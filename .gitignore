@@ -1,0 +1,81 @@
+# Keep the first repository baseline small and safe.
+# Generated data, databases, models, credentials, caches, and session exports
+# are local/runtime artifacts and must not enter Git by accident.
+
+# Python/runtime
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+ENV/
+
+# Data and generated market artifacts
+data/
+*.duckdb
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+*.csv
+*.tsv
+NinjaTrader Data/
+OldTradingData/
+
+# Models and large binary artifacts
+models/
+*.gguf
+*.bin
+*.safetensors
+*.onnx
+*.pt
+*.pth
+
+# Session exports, findings, feedback, and vision output
+TradingTools/miniend/TradingWorkflow/Feedback/
+TradingTools/miniend/TradingWorkflow/Trading sessons/findings/
+TradingTools/miniend/TradingWorkflow/Trading sessons/*.md
+TradingTools/miniend/TradingWorkflow/Trading sessons/*.csv
+TradingTools/miniend/TradingWorkflow/Trading sessons/*.json
+TradingTools/miniend/TradingWorkflow/Trading sessons/live vision/
+
+# Generated/query state
+TradingTools/miniend/pending_query.json
+*.log
+*.tmp
+*.temp
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+credentials/
+secrets/
+
+# Hermes local/runtime state
+# Project-scoped skills remain available locally but are not part of this
+# documentation-only baseline yet.
+.hermes/
+
+# Incomplete migration and editor/runtime directories
+TradingTools v2/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build/output directories
+build/
+dist/
+.cache/
+tmp/
+temp/
