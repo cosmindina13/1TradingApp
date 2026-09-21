@@ -9,7 +9,8 @@ The focus-map scanner and path resolver no longer block architecture navigation.
 
 ## Verified State
 
-- Git repository exists on `main` with two local architecture-cutover commits.
+- Git repository exists on `main`, and the architecture cutover is committed
+  locally.
 - No remote or push is configured.
 - Four active section contracts are embedded in their owning skills.
 - The retired section-contract files are absent, and canonical navigation
