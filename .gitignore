@@ -2,7 +2,10 @@
 # Generated data, databases, models, credentials, caches, and session exports
 # are local/runtime artifacts and must not enter Git by accident.
 
-# Python/runtime
+# Python/runtime caches are kept under architecture/runtime and ignored.
+architecture/runtime/ai/
+architecture/runtime/test/pytest/
+architecture/runtime/lint/ruff/
 __pycache__/
 *.py[cod]
 *$py.class
@@ -55,11 +58,16 @@ TradingTools/miniend/pending_query.json
 .env
 .env.*
 !.env.example
+.hermes.md
+SOUL.md
 *.pem
 *.key
 *.token
 credentials/
 secrets/
+
+# Generated AI orientation output is generated under architecture/runtime/.
+architecture/runtime/ai/
 
 # Hermes local/runtime state
 # Project-scoped skills remain available locally but are not part of this

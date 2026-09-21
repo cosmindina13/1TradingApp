@@ -1,0 +1,69 @@
+# Canonical Python project manifest for E:/1TradingApp.
+#
+# This is intentionally a phase-0 manifest. It standardizes the runtime and
+# dependencies without pretending the current fragmented directories are already
+# a clean installable package.
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradingtools"
+version = "0.1.0"
+description = "Trading data pipelines, analytics, reporting, and session workflow tools"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "duckdb>=1.5.5,<2.0",
+  "pandas>=3.0.5,<4.0",
+  "plotly>=6.9.0,<7.0",
+  "streamlit>=1.62.0,<2.0",
+  "Pillow>=12.3.0,<13.0",
+  "pywin32>=312,<313; sys_platform == 'win32'",
+  "jsonschema>=4.23,<5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<9.0",
+  "ruff>=0.12,<1.0",
+]
+
+# The current codebase is not yet a clean package. Prevent Setuptools from
+# accidentally publishing fragmented directories as unrelated top-level packages.
+# This setting will be revisited when packages/tradingtools-core and domain
+# packages are created during the sectional migration.
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+testpaths = ["architecture/tests"]
+pythonpath = ["architecture"]
+addopts = "-q"
+cache_dir = "architecture/runtime/test/pytest"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["TradingTools", "architecture/tools", "architecture/tests"]
+exclude = [
+  ".venv",
+  "models",
+  "NinjaTrader Data",
+  "**/__pycache__",
+  "TradingTools/miniend/TradingWorkflow/Trading sessons/findings",
+]
+
+[tool.ruff.lint]
+select = [
+  "E4",  # pycodestyle syntax/error checks
+  "E7",  # pycodestyle statement checks
+  "E9",  # pycodestyle runtime checks
+  "F",   # Pyflakes
+  "I",   # isort-compatible import ordering
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false

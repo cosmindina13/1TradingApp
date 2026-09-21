@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "project": {
+    "root": "."
+  },
+  "sections": {
+    "miniend": {
+      "resources": [
+        "query_entrypoint",
+        "replay_database",
+        "historical_database",
+        "performance_database"
+      ]
+    },
+    "db-data-pipeline": {
+      "resources": [
+        "replay_pipeline",
+        "replay_database",
+        "historical_database",
+        "replay_source_root"
+      ]
+    },
+    "daily-events": {
+      "resources": [
+        "event_measurer",
+        "london_open_0900",
+        "replay_database",
+        "historical_database"
+      ]
+    },
+    "raccoon-coach": {
+      "resources": [
+        "locked_query_entrypoint",
+        "session_startup",
+        "performance_database",
+        "replay_database"
+      ]
+    }
+  },
+  "resources": {
+    "query_entrypoint": {
+      "path": "TradingTools/miniend/_run_query.py",
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true
+    },
+    "replay_pipeline": {
+      "path": "TradingTools/etl/run_replay_pipeline.py",
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true
+    },
+    "event_measurer": {
+      "path": "TradingTools/miniend/scripts/event_measurer.py",
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true
+    },
+    "london_open_0900": {
+      "path": "TradingTools/miniend/scripts/09-10am_open/event_london_open_v1.py",
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true
+    },
+    "locked_query_entrypoint": {
+      "path": "TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/_raccoon_query.py",
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true
+    },
+    "session_startup": {
+      "path": "TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py",
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true
+    },
+    "replay_database": {
+      "path": "TradingTools/data/replaydata.duckdb",
+      "kind": "file",
+      "fingerprint": "metadata",
+      "required": true
+    },
+    "historical_database": {
+      "path": "TradingTools/data/historicaldata.duckdb",
+      "kind": "file",
+      "fingerprint": "metadata",
+      "required": true
+    },
+    "performance_database": {
+      "path": "TradingTools/data/perf.db",
+      "kind": "file",
+      "fingerprint": "metadata",
+      "required": true
+    },
+    "replay_source_root": {
+      "path": "NinjaTrader Data/NQ Replay data",
+      "kind": "directory",
+      "fingerprint": "directory",
+      "required": true
+    }
+  }
+}
