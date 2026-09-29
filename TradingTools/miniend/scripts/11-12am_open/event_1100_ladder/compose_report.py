@@ -1,0 +1,197 @@
+"""Compose a human-readable .md report from a census JSON.
+
+    "E:/1TradingApp/.venv/Scripts/python.exe" compose_report.py 2026-08-18 2026-08-14
+
+Writes event_1100_ladder.md next to the section root. It reads only the JSON
+records - it never touches the market, so the report can be regenerated from
+storage at any time without re-querying the database.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+SECTION = Path(__file__).resolve().parent.parent
+REPORTS = SECTION / "reports"
+OUT = SECTION / "event_1100_ladder.md"
+
+ATOM_ORDER = ("LEG_UP", "LEG_DOWN", "FLAT", "CONFLICT")
+
+
+def load(date_str: str) -> dict | None:
+    path = REPORTS / f"event_1100_ladder_{date_str}.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text())
+
+
+def counts(items, key: str) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for it in items:
+        out[it[key]] = out.get(it[key], 0) + 1
+    return out
+
+
+def table(rows: list[list[str]], header: list[str]) -> list[str]:
+    out = ["| " + " | ".join(header) + " |",
+           "|" + "|".join("---" for _ in header) + "|"]
+    out += ["| " + " | ".join(r) + " |" for r in rows]
+    return out
+
+
+def main() -> int:
+    dates = [a for a in sys.argv[1:] if not a.startswith("--")] or ["2026-08-18"]
+    loaded = [(d, load(d)) for d in dates]
+    loaded = [(d, r) for d, r in loaded if r]
+    if not loaded:
+        print("no census records found - run run_pilot.py first")
+        return 1
+
+    lines: list[str] = []
+    a = lines.append
+    a("# Tool 2 — `event_1100_ladder` — Stage 1 qualitative census")
+    a("")
+    a("**Read this before trusting any number below.**")
+    a("")
+    a("| | |")
+    a("|---|---|")
+    a("| Status | **PROVISIONAL.** Thresholds are first estimates, never calibrated |")
+    a("| Days | Named example days. Per `PLAN.md` §4 these can **falsify** only — they cannot calibrate |")
+    a("| n | Small. Descriptive only; **no recurrence claim at n<30** |")
+    a(f"| Source | `replaydata.duckdb`, `bars_1min`, NQ |")
+    a("| Scan window | 10:40–12:30 UTC, half-open. Frame 11:00–12:00 tagged separately |")
+    a("")
+    a("## What this tool measures")
+    a("")
+    a("Every 1-minute bar gets one of four **atoms**, then consecutive equal atoms")
+    a("are merged into **segments**, then segments are composed into named shapes.")
+    a("")
+    a("| Atom | Meaning |")
+    a("|---|---|")
+    a("| `LEG_UP` / `LEG_DOWN` | travelled and kept it — directional |")
+    a("| `CONFLICT` | travelled a lot, gave most of it back — a fight with no winner |")
+    a("| `FLAT` | barely travelled **relative to this day** |")
+    a("")
+    a("Two independent axes, never one combined number:")
+    a("")
+    a("```")
+    a("CONVICTION = |close-open| / (high-low)    how much travel was kept?")
+    a("TRAVEL     = (high-low)    / day_median   how big was it for THIS day?")
+    a("```")
+    a("")
+    a("A leg is **confirmed** only once held ≥ `min_run_bars`. Confirmation gates")
+    a("*naming* only — every bar stays in the census, so nothing is discarded.")
+    a("")
+
+    # --- cross-day summary ---
+    a("## Cross-day summary")
+    a("")
+    rows = []
+    for d, r in loaded:
+        cov, segs = r["coverage"], r["segments"]
+        c = counts(segs, "label")
+        tot = len(segs)
+        conf = sum(1 for s in segs if s.get("confirmed"))
+        named = sum(1 for p in r["patterns"] if p["named"])
+        rows.append([
+            d, str(r["n_bars"]), f"{r['day_scale']['median_range_pts']:.2f}",
+            str(tot), f"{r['n_bars']/max(tot,1):.2f}",
+            f"{c.get('LEG_UP',0)}/{c.get('LEG_DOWN',0)}",
+            f"{c.get('FLAT',0)}", f"{c.get('CONFLICT',0)}",
+            f"{conf}/{tot}", f"{named}/{len(r['patterns'])}",
+        ])
+    lines += table(rows, ["date", "bars", "day med range", "segments",
+                          "bars/seg", "UP/DN", "FLAT", "CONFLICT",
+                          "confirmed", "named"])
+    a("")
+    a("`bars/seg` is the health metric. **1.0–1.5 means the census is too fine** —")
+    a("re-labelling nearly every candle. 2.0+ means segments are real objects.")
+    a("")
+
+    for d, r in loaded:
+        cov, segs, pats = r["coverage"], r["segments"], r["patterns"]
+        scale = r["day_scale"]
+        c = counts(segs, "label")
+        tot = len(segs)
+
+        a(f"## {d}")
+        a("")
+        a(f"- day median bar range: **{scale['median_range_pts']}pt** "
+          f"(p90 {scale['p90_range_pts']}pt, {scale['bars']} bars)")
+        a(f"- partition exact: **{cov['partition_exact']}** · "
+          f"unreachable labels: {cov['labels_unreachable'] or 'none'}")
+        a("")
+        a("### Atom distribution")
+        a("")
+        lines += table(
+            [[k, f"{c.get(k,0)}/{tot}", f"{100*c.get(k,0)/max(tot,1):.0f}%"]
+             for k in ATOM_ORDER if c.get(k)],
+            ["atom", "count", "share"])
+        a("")
+
+        a("### Named structures")
+        a("")
+        named = [p for p in pats if p["named"]]
+        if not named:
+            a("**None.** A zero is a result — do not lower thresholds to force a fire.")
+        else:
+            nc = counts(named, "pattern")
+            lines += table(
+                [[k, f"{v}/{len(named)}", f"{100*v/len(named):.0f}%"]
+                 for k, v in sorted(nc.items(), key=lambda kv: -kv[1])],
+                ["structure", "count", "share"])
+            a("")
+            a("<details><summary>Every named structure, in time order</summary>")
+            a("")
+            lines += table(
+                [[p["pattern"], str(p["start"])[11:16], str(p["end"])[11:16],
+                  str(p["bars"]), str(p.get("pause_bars", "-"))]
+                 for p in named],
+                ["structure", "start", "end", "bars", "pause"])
+            a("")
+            a("</details>")
+            a("")
+
+        a("### Full atom timeline")
+        a("")
+        a("<details><summary>Every segment, in time order</summary>")
+        a("")
+        lines += table(
+            [[str(s["start_time"])[11:16], str(s["end_time"])[11:16],
+              s["label"], str(s["bars"]), f"{s['extent_pts']:.2f}",
+              s["zone"], "Y" if s["in_frame"] else ".",
+              "Y" if s.get("confirmed") else "n"]
+             for s in segs],
+            ["start", "end", "atom", "bars", "extent", "zone", "frame", "confirmed"])
+        a("")
+        a("</details>")
+        a("")
+
+    a("## Known limits — do not promote past these")
+    a("")
+    a("1. **1-minute atoms may be too fine.** A bar-by-bar census is a very small")
+    a("   ruler. Check `bars/seg` above before believing any structure count.")
+    a("2. **`CONFLICT` is a large share of the market** and may just be what a 1-min")
+    a("   NQ bar looks like. It needs its own calibration before it means anything.")
+    a("3. **No numerical calibration has been done.** Every threshold is a guess.")
+    a("4. **LADDER here is a same-direction *run*.** It is NOT your visual ladder —")
+    a("   a staircase of advances separated by pullbacks is not representable yet.")
+    a("5. **Both legs of a V/BOX must be confirmed**, so quiet two-legged shapes")
+    a("   read UNNAMED. That is intended, not a gap.")
+    a("")
+    a("## What to verify against the chart")
+    a("")
+    a("- Do the named structures land where you see them?")
+    a("- Where they are wrong, is the detector wrong, or the definition?")
+    a("- Is the FLAT/CONFLICT split matching your sense of 'going nowhere'?")
+    a("")
+
+    OUT.write_text("\n".join(lines) + "\n")
+    print(f"wrote {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

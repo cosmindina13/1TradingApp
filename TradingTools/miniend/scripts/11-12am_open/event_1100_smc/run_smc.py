@@ -1,0 +1,238 @@
+"""Standalone SMC structure-break report. INDEPENDENT of the census.
+
+    "E:/1TradingApp/.venv/Scripts/python.exe" run_smc.py 2026-08-18 2026-08-14
+
+Writes event_1100_smc.md. This tool reads NOTHING from the atom census and
+shares no threshold with it, on purpose: if the two are merged before either
+is trusted, agreement between them proves nothing. They are two independent
+measurements of the same window, and they are only worth comparing AFTER
+each has been checked against the chart on its own.
+
+Output shape: for every detected break, the bar it happened on, the
+direction, and the level that was broken - plus the per-session rate. Every
+rate carries its own denominator. A day with no breaks is reported as zero,
+never omitted.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import duckdb
+
+# .../scripts/11-12am_open/event_1100_smc/run_smc.py
+# tool dir = this file's dir; section root is one up; scripts root is two up.
+_TOOL = Path(__file__).resolve().parent
+SECTION = _TOOL.parent
+SCRIPTS = _TOOL.parent.parent
+sys.path.insert(0, str(SCRIPTS))
+from shared.smc_structure import structure_breaks, swings  # noqa: E402
+
+DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+REPORTS = SECTION / "reports"
+OUT = SECTION / "event_1100_smc.md"
+SCAN_LO, SCAN_HI = 640, 750          # 10:40 - 12:30 UTC
+MEASURED_LO, MEASURED_HI = 660, 720  # 11:00 - 12:00
+WINDOWS = (1, 2, 3, 5)
+KINDS = ("bos_bullish", "bos_bearish", "choch_bullish", "choch_bearish")
+LABEL = {"bos_bullish": "BOS bull", "bos_bearish": "BOS bear",
+         "choch_bullish": "CHOCH bull", "choch_bearish": "CHOCH bear"}
+
+
+def fetch(date_str):
+    hh, mm = divmod(SCAN_LO, 60)
+    eh, em = divmod(SCAN_HI, 60)
+    with duckdb.connect(DB, read_only=True) as con:
+        return con.execute(
+            "SELECT bucket, open, high, low, close FROM bars_1min "
+            "WHERE instrument = 'NQ' AND CAST(bucket AS DATE) = ? "
+            "AND bucket >= ? AND bucket < ? ORDER BY bucket",
+            [date_str, f"{date_str} {hh:02d}:{mm:02d}:00",
+             f"{date_str} {eh:02d}:{em:02d}:00"]).fetchall()
+
+
+def in_frame(idx, bars):
+    t = bars[idx][0]
+    m = t.hour * 60 + t.minute
+    return MEASURED_LO <= m < MEASURED_HI
+
+
+def main() -> int:
+    dates = [a for a in sys.argv[1:] if not a.startswith("--")] or ["2026-08-18"]
+    lines, store = [], {}
+    a = lines.append
+
+    a("# Tool 3 — `event_1100_smc` — structure breaks (BOS / CHOCH)")
+    a("")
+    a("**Independent of the atom census. Shares no threshold with it.**")
+    a("")
+    a("| | |")
+    a("|---|---|")
+    a("| Engine | `pyvsmc` 0.3.7 (MIT) via `shared/smc_structure.py` |")
+    a("| Data | `replaydata.duckdb`, `bars_1min`, NQ, 10:40–12:30 |")
+    a("| Window | 10:40–12:30 scan, 11:00–12:00 tagged as in-frame |")
+    a("| Break rule | `close` — a level must be **closed** through, not wicked |")
+    a("| Scale knob | `window_size` (fractal lookback) |")
+    a("")
+    a("## Why this tool exists at all")
+    a("")
+    a("Every other tool in this section is **retrospective** — it describes a")
+    a("stretch of bars *after* the fact. This one reports the **bar at which")
+    a("the market actually broke structure**, which is the only signal we have")
+    a("that answers \"is a leg starting right now?\"")
+    a("")
+    a("That was the open problem in `what_i_noticed.md` §5. If these breaks")
+    a("land where the turn is visible on the chart, the retrospective tools")
+    a("gain a real-time trigger. If they do not, we drop the idea.")
+    a("")
+    a("> **This is a test of that idea, not a finding.** n is small and every")
+    a("> day here is a *named* example day — falsification only.")
+    a("")
+
+    summary_rows = []
+    for date_str in dates:
+        bars = fetch(date_str)
+        if not bars:
+            a(f"## {date_str} — NO DATA in scan window")
+            a("")
+            summary_rows.append([date_str, "0", "-", "-", "-", "-", "-", "-"])
+            continue
+
+        a(f"## {date_str}")
+        a("")
+        a(f"- {len(bars)} bars, 10:40–12:30")
+        a("")
+
+        per_window = {}
+        for w in WINDOWS:
+            sw = swings(bars, window=w)
+            st = structure_breaks(bars, window=w)
+            events = []
+            for kind in KINDS:
+                for idx in st.get(kind, []):
+                    events.append({
+                        "kind": kind, "idx": idx,
+                        "time": str(bars[idx][0])[11:16],
+                        "in_frame": in_frame(idx, bars),
+                        "level": st.get(f"{kind.split('_')[0]}_level", [None] * len(bars))[idx]
+                        if kind.startswith("bos") else
+                        st.get("choch_level", [None] * len(bars))[idx],
+                    })
+            events.sort(key=lambda e: e["idx"])
+            per_window[w] = {
+                "swings": len(sw.get("swing_high", [])) + len(sw.get("swing_low", [])),
+                "events": events,
+                "counts": {k: len(st.get(k, [])) for k in KINDS},
+            }
+
+        a("### Rate across the fractal window ladder")
+        a("")
+        a("| window | swings | BOS bull | BOS bear | CHOCH bull | CHOCH bear | total | in-frame |")
+        a("|---:|---:|---:|---:|---:|---:|---:|---:|")
+        for w in WINDOWS:
+            d = per_window[w]
+            c = d["counts"]
+            total = sum(c.values())
+            frame = sum(1 for e in d["events"] if e["in_frame"])
+            a(f"| {w} | {d['swings']} | {c['bos_bullish']} | {c['bos_bearish']} "
+              f"| {c['choch_bullish']} | {c['choch_bearish']} | {total} | {frame} |")
+        a("")
+        a("Larger `window` = coarser structure. Read the whole ladder, not one row.")
+        a("")
+        a("`in-frame` column: **Y** = the break happened between 11:00 and 12:00,")
+        a("inside the section we actually measure. **.** = it happened in the scan")
+        a("context (10:40-11:00 or 12:00-12:30), outside the section but kept so you")
+        a("can see what led into it.")
+        a("")
+
+        w = 2
+        d = per_window[w]
+        if d["events"]:
+            a(f"<details><summary>Every break at window={w}, in time order</summary>")
+            a("")
+            a("| # | time | event | level | in-frame |")
+            a("|---:|---|---|---:|---|")
+            for i, e in enumerate(d["events"], 1):
+                lvl = e["level"]
+                lvl = f"{lvl:.2f}" if isinstance(lvl, (int, float)) else "-"
+                a(f"| {i} | {e['time']} | {LABEL[e['kind']]} | {lvl} "
+                  f"| {'Y' if e['in_frame'] else '.'} |")
+            a("")
+            a("</details>")
+            a("")
+        else:
+            a(f"**No structure breaks at window={w}.** A zero is a result. Do not")
+            a("loosen the rules to force one.")
+            a("")
+
+        c = d["counts"]
+        total = sum(c.values())
+        def rate(k):
+            n = c[k]
+            return f"{n} ({100 * n / max(len(bars), 1):.1f}%)"
+        summary_rows.append([
+            date_str, str(len(bars)), str(per_window[w]["swings"]),
+            rate("bos_bullish"), rate("bos_bearish"),
+            rate("choch_bullish"), rate("choch_bearish"), str(total),
+        ])
+        store[date_str] = {str(w): per_window[w] for w in WINDOWS}
+
+    a("## Cross-day summary (window=2)")
+    a("")
+    a("| date | bars | swings | BOS bull | BOS bear | CHOCH bull | CHOCH bear | total |")
+    a("|---|---:|---:|---|---|---|---|---:|")
+    for r in summary_rows:
+        a("| " + " | ".join(r) + " |")
+    a("")
+    a("### How to read these columns")
+    a("")
+    a("```")
+    a("swings        = swing highs + swing lows found (the turning points)")
+    a("BOS bull      = upward breaks, trend CONTINUING")
+    a("BOS bear      = downward breaks, trend CONTINUING")
+    a("CHOCH bull    = upward breaks AGAINST a downtrend -> the trend FLIPPED")
+    a("CHOCH bear    = downward breaks AGAINST an uptrend -> the trend FLIPPED")
+    a("total         = every event above combined")
+    a("```")
+    a("")
+    a("**A BOS means the trend kept going. A CHOCH means the trend turned.**")
+    a("If you only care about reversals, read the two CHOCH columns.")
+    a("")
+    a("Rates below are printed as `n events (x.x% of scanned bars)`. A rate is")
+    a("NEVER events per single bar — the percentage is of the whole scan window.")
+    a("n is far below 30, so **nothing here is a recurrence claim.**")
+    a("")
+
+    a("## What to verify against the chart")
+    a("")
+    a("- Do the breaks land where you see the turn?")
+    a("- **Especially the in-frame ones** — 11:00 to 12:00 is the section.")
+    a("- Is a CHOCH earlier than your own read of the turn? That is the only")
+    a("  thing that makes this worth having.")
+    a("- Where it fires early and wrongly, is `break_mode=\"close\"` the wrong")
+    a("  setting, or is `window` too small?")
+    a("")
+    a("## Known limits")
+    a("")
+    a("1. **No clock, no context.** pyvsmc never sees 11:00, the date, or the")
+    a("   day before. Every window and tag here is ours.")
+    a("2. **No day-relative yardstick.** It has no notion of what 'a big move'")
+    a("   means today, so it cannot be trusted across a violent and a quiet day")
+    a("   without the census's relative measures.")
+    a("3. **Not a strategy.** It labels bars. It has no opinion about edges,")
+    a("   entries or direction bias, and neither should anyone read into it.")
+    a("4. **Still no candles at 11:20 or 11:30 are explained by this.** It finds")
+    a("   breaks, not causes.")
+    a("")
+
+    OUT.write_text("\n".join(lines) + "\n")
+    (REPORTS / "event_1100_smc.json").write_text(
+        json.dumps(store, indent=2, default=str))
+    print(f"wrote {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,5 @@
+pandas>=2.0.0
+streamlit>=1.30.0
+plotly>=5.18.0
+duckdb>=1.0.0
+sqlite3  # built-in, listed for reference

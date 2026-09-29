@@ -50,6 +50,7 @@ TradingTools/miniend/TradingWorkflow/Trading sessons/live vision/
 
 # Generated/query state
 TradingTools/miniend/pending_query.json
+TradingTools/miniend/**/*.json
 *.log
 *.tmp
 *.temp
