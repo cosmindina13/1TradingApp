@@ -150,20 +150,20 @@ looks like, not a signal. Needs its own calibration.
 
 ---
 
-## 6. Legacy T1–T6 — superseded, kept for provenance
+## 6. Legacy T1–T6 — RETIRED, code deleted 2026-09-29
 
-| Identifier | Owner | Legacy definition | Status |
-|---|---|---|---|
-| `T1` zigzag legs | `shared/zigzag.py` | directional moves between confirmed pivots | superseded by `STRUCT_LEG` |
-| `T2` 11:00 volume spike gate | `legacy_scaffold/detectors.py` | volume ratio at 11:00 vs baseline | not in the current tool set |
-| `T3` consumption | `legacy_scaffold/detectors.py` | is the 11:00–11:30 move given back | superseded by `E7_*` |
-| `T4` 12:00 volume event | `legacy_scaffold/detectors.py` | volume ratio at 12:00 | **not implemented** in the current set |
-| `T5` slot displacement | `legacy_scaffold/detectors.py` | per-5-min magnitude | not in the current tool set |
-| `T6` V / reverse-V | `legacy_scaffold/detectors.py` | two-sided shape over the opening split | superseded by `STRUCT_V` |
+The T1–T6 code was removed. **Nothing current imports it**, and its three test
+modules were already broken (they could not resolve `shared` and failed at
+collection). It remains recoverable from git. Full history in `DETECTORS.md`.
 
-> **`T4` (the 12:00 volume event) is specified in the legacy record but has no
-> implementation in the current tool set.** Do not quote a 12:00 volume
-> number from this section — there is none.
+| Identifier | Legacy definition | Status now |
+|---|---|---|
+| `T1` zigzag legs | directional moves between confirmed pivots | superseded by `STRUCT_LEG` |
+| `T2` 11:00 volume spike gate | volume ratio at 11:00 vs baseline | **never implemented** in the current set |
+| `T3` consumption | is the 11:00–11:30 move given back | superseded by `E7_*` |
+| `T4` 12:00 volume event | volume ratio at 12:00 | **never implemented**. Do not quote a 12:00 volume number from this section — there is none. |
+| `T5` slot displacement | per-5-min magnitude | **never implemented** |
+| `T6` V / reverse-V | two-sided shape over the opening split | superseded by `STRUCT_V` |
 
 ---
 

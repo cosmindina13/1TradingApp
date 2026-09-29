@@ -53,7 +53,7 @@ These are the section's real export. Any later section should **import** them.
 |---|---|---|
 | `event_1100_ladder/pivot_separation.py` | **Depth is uncalibrated.** It sits here because its scale knob is still a first estimate. | Calibrate `depth` on random days, publish the ladder, then promote. The structure library needs it in every section. |
 | `event_1100_opening/measure_four_directions.py` | The four phases are specific to the 11:00 event, and `SPIKE_MAX_HI = 667` is a hard clock cap. | Extract the phase-splitting core; keep the clock constants local. |
-| `legacy_scaffold/detectors.py` | Legacy T1–T6. Superseded or unimplemented. | Nothing — kept for provenance only. |
+| ~~`legacy_scaffold/detectors.py`~~ | **DELETED 2026-09-29.** Legacy T1–T6, superseded or never implemented. | Nothing — retired. Recoverable from git. |
 
 ---
 
