@@ -1,6 +1,6 @@
 # 07:00-09am — Pre-London scanner (06:45-07:50 UTC)
 
-Source: `event_french_market_v4.py` · session **2026-09-15** · exit code 0 · generated 2026-10-01T17:29:40.559801+00:00
+Source: `event_french_market_v4.py` · session **2026-09-15** · exit code 0 · generated 2026-10-01T17:37:56.432837+00:00
 
 _Raw tool output, verbatim. No summarising, no interpretation - this file is the tool's own report so it can be checked against the source._
 
