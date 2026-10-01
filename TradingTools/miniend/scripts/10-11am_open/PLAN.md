@@ -13,7 +13,7 @@ Measure the user-described 10:20–11:10 UTC path as a sequence of direction-neu
 - The 09:50–10:20 V1 shape scanner is frozen and verified.
 - The 09:50–10:30 Layer 2 movement layer is frozen and verified.
 - The late-hour MVP measurement layer is implemented in `context/late_hour_core.py` with the CLI/report wrapper in `context/late_hour_cli.py`.
-- Verified late-hour pilot: 14 complete sessions from 2026-07-30 through 2026-08-21; 60/60 bars per session.
+- Verified late-hour pilot (SUPERSEDED 2026-09-30): the original sample was **14 complete sessions from 2026-07-30 through 2026-08-21**; 60/60 bars per session. That range was a hardcoded literal which omitted 09-01, 09-02 and 09-15. The current population is **17 sessions** via `shared/population.py`; pilot figures below were computed on 14 and are not directly comparable.
 - Existing 1-minute volume artifacts are available:
   - `volume_filter_09_11.json`
   - `volume_filter_details.json`

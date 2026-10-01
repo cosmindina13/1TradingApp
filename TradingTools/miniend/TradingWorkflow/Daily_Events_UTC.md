@@ -14,11 +14,11 @@
 | **08:00-08:15** | **🇬🇧 LONDON OPEN — Regime Change** | **15K+ (3-5× pre-London)** | **Volume spike, directional delta emerges, range breaks, session high/low often set** | **RESET BIAS** — wait 08:00-08:05 confirmation. Trade NEW regime. Pre-London exhaustion often reverses here |
 | **08:15-09:00** | **Post-London Momentum** | Variable (8-15K) | Trend continuation or chop | Follow confirmed direction from 08:00 |
 | **09:00-09:15** | **🇪🇺 Euro Cash Open (Structural Event)** | **10-15K** | Often directional, can extend or reverse London move | **WAIT 09:00-09:05 confirmation** — then trade delta direction |
-| **09:30-13:30** | **🟡 DIGESTION ZONE** | **2.5K-4K (<40% peak)** | **Range compresses >50%, CVD flat (±50), no conviction** | **NO ENTRIES** — wait for structural event. Manage existing positions only |
-| **11:30-12:00** | **Transition Period (Pre-12:00)** | 4K-8K | Slightly elevated, delta choppy, CVD flat | **NO ENTRIES** — not structural yet |
-| **12:00** | **🇺🇸 US Pre-market / 08:00 ET (Structural Event)** | **10-15K+** | **Strong directional delta, CVD trends** | **WAIT for 12:00 bar close** — trade delta direction |
-| **12:30** | **🇺🇸 08:30 ET Economic Data (Structural Event)** | **15-30K+** | **Acceleration of 12:00 trend, very strong** | **WAIT for 12:30 bar close** — trade trend continuation |
-| **13:30** | **🇺🇸 US CASH OPEN (Primary Session)** | **20-50K+** | **Trend establishment, highest volume** | **PRIMARY SESSION** — trade with confirmation |
+| **09:30-11:00** | **Midday digestion / Europe-active transition** | **2.5K-6K** | Activity normally lower than the 09:00–10:00 regime; behavior may fade toward a 10:00 break | **NO ENTRIES** — observe; do not assume this is one stable volume level |
+| **11:00-12:00** | **Digestion / transition regime (structure unconfirmed)** | **TBD from regime data** | Potentially quiet, possibly renewed activity; do not force it into the 09:30–13:30 average | **NO ENTRY POLICY YET** — measure first; use this as the primary 11–12am research baseline |
+| **12:00** | **Midday/US-prep transition** | **4K-10K+** | Potential renewed activity; structure must be confirmed from the actual bars | **WAIT for confirmation** — do not treat the clock alone as an event signal |
+| **12:30** | **Scheduled US data-window transition** | **10-30K+ when active** | May accelerate the 12:00 transition; data/calendar conditions must be recorded | **WAIT for the 12:30 bar close** — measure regime change first |
+| **13:30** | **US regular equity cash open (primary session)** | **20-50K+** | Highest sustained activity and trend establishment | **PRIMARY SESSION** — use confirmation; do not compare it directly with 09:00–12:00 regimes |
 | **13:30-15:00** | **US Morning Session** | High (15-30K) | Trend development, pullbacks, continuation | Trade pullbacks to VWAP/key levels |
 | **15:00-16:00** | **US Afternoon / EOD Positioning** | Declining (5-15K) | Range compression, profit-taking, chop | Reduce size, tighten stops, prepare for close |
 | **16:00-17:00** | **US Close / Settlement** | Low (2-5K) | Final positioning, range-bound | **NO NEW ENTRIES** — flatten or trail stops only |
@@ -74,26 +74,26 @@
 │  │                    │                                                                     │
 │  │                    ▼ VOLUME DROPS >40%, RANGE COMPRESSES >50%, CVD FLAT                  │
 │  │                                                                                          │
-│  │  🟡 DIGESTION ZONE (09:30-13:30)  ◄─── NO TRADE ZONE                                    │
+│  │  🟡 MIDDAY DIGESTION / TRANSITION (09:30-11:00)  ◄─── MEASURE BEFORE LABELING              │
 │  │  ┌──────────────────────────────────────────────────────────────────────────────────┐    │
-│  │  │ Volume: 2.5K-4K  │ Range compresses  │ CVD flat (±50)  │ NO ENTRIES              │    │
+│  │  │ Volume: 2.5K-6K  │ Range/delta vary  │ Measure 10:00-10:30 break and recovery       │    │
 │  │  │ Manage existing positions only  │ Wait for structural events                     │    │
 │  │  └──────────────────────────────────────────────────────────────────────────────────┘    │
 │  │                    │                    │                    │                           │
 │  │         ┌──────────┘                    │                    └──────────┐                │
 │  │         ▼                               ▼                               ▼                │
-│  │  🔄 TRANSITION 11:30-12:00        🔄 LONDON LUNCH 12:00         🇺🇸 12:00 EVENT          │
-│  │  Volume: 4K-8K                      Volume: 4K-8K                Volume: 10-15K+         │
+│  │  🔄 10:00-11:00 BREAK/RETURN     🔄 11:00-12:00 DIGESTION      🟡 12:00 TRANSITION       │
+│  │  Volume: regime-dependent          Volume: regime-dependent       Volume: 4K-10K+          │
 │  │  Delta: Choppy                      Delta: Choppy-Sell           Delta: STRONG           │
 │  │  CVD: Flat                          CVD: Flat                    CVD: TRENDING           │
-│  │  ❌ NO ENTRIES                      ❌ NO ENTRIES                ✅ WAIT BAR CLOSE     │
+│  │  ❌ NO ENTRY POLICY YET            ❌ NO ENTRY POLICY YET        ✅ WAIT BAR CLOSE       │
 │  │                                                                                          │
 │  │                                                                                          │
-│  │                              🇺🇸 12:30 ECONOMIC DATA  ◄─── STRUCTURAL EVENT               │
-│  │                              Volume: 15-30K+  │ Acceleration  │ ✅ WAIT BAR CLOSE       │
+│  │                              🟡 12:30 SCHEDULED DATA WINDOW  ◄─── MEASURE EVENT ACTIVITY     │
+│  │                              │ Volume: regime-dependent  │ Measure acceleration  │ WAIT BAR CLOSE       │    │
 │  │                                                                                          │
 │  │                                                                                          │
-│  │                              🇺🇸 US CASH OPEN 13:30  ◄─── PRIMARY SESSION                 │
+│  │                              🟡 MIDDAY / US-PREP TRANSITION 13:30                         │
 │  │                              ┌──────────────────────────────────────────────────┐        │
 │  │                              │ Volume: 20-50K+  │ Trend establishment           │        │
 │  │                              │ Highest volume  │ Trade pullbacks to VWAP/levels │        │
@@ -138,12 +138,12 @@
 | **London Open (Regime Change)** | **08:00-08:15** | ✅ **YES** | **Wait 08:00-08:05 confirmation** |
 | Post-London | 08:15-09:00 | ✅ YES | Follow confirmed direction |
 | **Euro Cash Open** | **09:00-09:15** | ✅ **YES** | **Wait 09:00-09:05 confirmation** |
-| **Digestion Zone** | **09:30-13:30** | ❌ **NO** | **NO ENTRIES — wait for structural events** |
-| Transition 1 | 11:30-12:00 | ❌ NO | Not structural yet |
-| **12:00 US Pre-market** | **12:00** | ✅ **YES** | **Wait for bar close** |
+| **Digestion / transition** | **09:30-11:00** | ❌ **NO** | Do not assume a single stable average; measure 10:00-10:30 behavior |
+| **11:00-12:00 research regime** | **11:00-12:00** | ❌ NO | Measure before defining event filters |
+| **12:00 midday transition** | **12:00** | ✅ **MAYBE** | Confirm from actual volume/price structure |
 | Transition 2 | 12:00-12:30 | ❌ NO | Not structural yet |
-| **12:30 Economic Data** | **12:30** | ✅ **YES** | **Wait for bar close** |
-| **US Cash Open** | **13:30** | ✅ **YES** | **Primary session** |
+| **12:30 scheduled data window** | **12:30** | ✅ **MAYBE** | Measure event-specific acceleration |
+| **13:30 regular equity cash open** | **13:30** | ✅ **YES** | **Primary session; outside this study** |
 | US Morning | 13:30-15:00 | ✅ YES | Trade pullbacks |
 | US Afternoon | 15:00-16:00 | ⚠️ REDUCED | Reduce size, tighten stops |
 | US Close | 16:00-17:00 | ❌ NO | No new entries |
@@ -161,10 +161,10 @@
 | **London Open (08:00)** | **15,000+** | **3-5× pre-London** |
 | Euro Cash Open (09:00) | 10,000-15,000 | Structural |
 | Digestion Zone | 2,500-4,000 | <40% of peak |
-| Transition | 4,000-8,000 | Elevated but not structural |
-| **12:00 US Pre-market** | **10,000-15,000+** | Structural |
-| **12:30 Economic Data** | **15,000-30,000+** | Very strong |
-| **US Cash Open (13:30)** | **20,000-50,000+** | Highest volume |
+| Midday transition | 4,000-8,000 | Elevated but not structural |
+| **12:00 midday transition** | **4,000-10,000+** | Measure; not assumed structural |
+| **12:30 scheduled data window** | **10,000-30,000+ when active** | Measure event-specific acceleration |
+| **13:30 regular equity cash open** | **20,000-50,000+** | Highest volume; outside this pre-US study |
 | US Morning | 15,000-30,000 | Sustained |
 | US Afternoon | 5,000-15,000 | Declining |
 | US Close | 2,000-5,000 | Thin |
@@ -186,12 +186,12 @@
 
 ## ⚡ Structural Event Checklist (For Digestion Zone)
 
-**During 09:30-13:30 digestion zone, ONLY trade at these times with confirmation:**
+**During the 09:30-13:30 transition/digestion period, only consider the following UTC event windows with confirmation:**
 
 - [ ] **09:00** — Euro Cash Open → Wait 09:00-09:05 bar close, check volume >10K + directional delta
-- [ ] **12:00** — US Pre-market → Wait 12:00 bar close, check volume >10K + CVD trending
-- [ ] **12:30** — Economic Data → Wait 12:30 bar close, check volume >15K + strong delta
-- [ ] **13:30** — US Cash Open → Primary session, trade with confirmation
+- [ ] **12:00** — Midday transition → Wait for 12:00 bar close, check volume/delta/CVD
+- [ ] **12:30** — Scheduled data window → Wait for 12:30 bar close, check volume/delta/CVD
+- [ ] **13:30** — US regular equity cash open → Primary session; outside this pre-US study
 
 **If none of the above: NO ENTRIES. Manage existing positions only.**
 
@@ -203,9 +203,9 @@
 
 - **07:00-08:00** = Range-fade playground. Exhaustion prints = opportunity. Breakouts = traps.
 - **08:00** = Hard reset. What happened before 08:00 is irrelevant. New regime, new bias.
-- **09:30-13:30** = The desert. No water (volume), no shade (trend). Don't wander in hoping for an oasis.
-- **12:00, 12:30, 13:30** = The oases. But wait for the bar to close before drinking.
-- **13:30** = The main event. Highest volume, truest trend. Respect it.
+- **09:30-13:30** = Long transition/digestion period; do not treat it as one uniform volume regime.
+- **12:00, 12:30, 13:30 UTC** = Potential event windows. Wait for the bar to close before drinking.
+- **13:30** = Primary US event. This pre-US study ends here; the US session has its own script.
 - **16:00** = Bell rings. Game over. Flatten or trail. No new bets.
 
 ---

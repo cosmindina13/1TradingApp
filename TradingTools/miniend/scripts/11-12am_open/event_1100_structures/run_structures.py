@@ -29,6 +29,10 @@ import json
 import sys
 from pathlib import Path
 
+import sys as _sys, pathlib as _pl  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+from shared.population import usable_sessions  # noqa: E402
+
 import duckdb
 
 _TOOL = Path(__file__).resolve().parent
@@ -68,10 +72,13 @@ def main() -> int:
         if args:
             ds = args
         else:
-            ds = [str(r[0]) for r in con.execute(
-                "SELECT DISTINCT CAST(bucket AS DATE) d FROM bars_1min "
-                "WHERE instrument='NQ' AND bucket >= '2026-01-01 10:40' "
-                "AND bucket < '2026-12-31 12:30' ORDER BY 1").fetchall()]
+            # Population is owned by shared/population.py. The old query
+            # swept a whole CALENDAR YEAR, which pulled in the three
+            # overnight-rollover dates (07-31, 08-05, 08-11). They hold no
+            # 10:40-12:30 session, so every rate here was divided by 20
+            # instead of 17. A silently wrong denominator is worse than a
+            # small one: the count looks complete.
+            ds, _pop_prov = usable_sessions(con, "bars_1min")
         cache = {d: fetch(con, d) for d in ds}
         sessions = {d: {str(w): analyse(cache[d], window=w, box_pct=BOX_PCT)
                         for w in WINDOWS} for d in ds}

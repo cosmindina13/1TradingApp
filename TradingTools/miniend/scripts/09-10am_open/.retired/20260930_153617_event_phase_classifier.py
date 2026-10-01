@@ -1,0 +1,301 @@
+"""event_phase_classifier.py — Detect events per fixed time window, direction-blind magnitude.
+
+The user defines THREE candidate event windows (UTC, 1-min bars):
+    EVENT_1   = 09:00 - 09:24   (first opening event)
+    EVENT_2   = 09:25 - 09:59   (second event)
+    MIDDLE    = 09:10 - 09:40   (middle lag event)
+Priority rule: if an event qualifies in EVENT_1 and/or EVENT_2 window, the MIDDLE
+window event for that session is IGNORED.
+
+
+QUALIFICATION (direction-blind magnitude, directional for structure):
+  A price leg qualifies as an event when it moves the SAME direction for
+  more than START_TICKS (20 ticks = 5.0 points) cumulatively AND spans more than
+  START_MIN_BARS (>3) 1-min bars in one direction.
+  The leg ENDS when 3 consecutive 1-min bars move the OPPOSITE direction, or when
+  the window / scan range ends. Direction reported as UP/DOWN for structure; the
+  magnitude (ticks/points) is what qualifies it — a big DOWN event qualifies just
+  like a big UP event.
+
+Purpose: capture event STRUCTURE (start / end / duration / direction / magnitude /
+peak) per window so we can build repeatable event categories and shapes.
+
+USAGE:
+    python event_phase_classifier.py --date 2026-08-12
+    python event_phase_classifier.py --all-dates --aggregate --json
+    python event_phase_classifier.py --all-dates --aggregate --json --verbose
+"""
+
+import argparse
+import json
+import os
+import sys
+from collections import Counter
+
+import duckdb
+
+DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+OUTPUT_DIR = "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/findings"
+
+TICK = 0.25                 # NQ tick size -> 4 ticks per point
+START_TICKS = 20            # a leg qualifies at >20 ticks = >5.0 points net
+START_MIN_BARS = 3          # a leg qualifies at >3 same-direction 1-min bars
+END_OPP_BARS = 3            # 3 consecutive opposite bars ends the leg
+MIN_REPORT_PTS = 15.0       # only report legs with >= this net pts (filters noise slivers)
+
+SCAN_LO, SCAN_HI = 525, 600           # scan 08:45 - 10:00 for full structure
+# The three windows (minutes-of-day, UTC)
+EVENT1_LO, EVENT1_HI = 540, 564      # 09:00 - 09:24
+EVENT2_LO, EVENT2_HI = 565, 599      # 09:25 - 09:59
+MID_LO, MID_HI = 550, 580            # 09:10 - 09:40
+WINDOWS = [
+    ("EVENT_1",   EVENT1_LO, EVENT1_HI),
+    ("EVENT_2",   EVENT2_LO, EVENT2_HI),
+    ("MIDDLE",    MID_LO, MID_HI),
+]
+
+
+def fetch_bars(conn, date_str):
+    try:
+        return conn.execute(
+            "SELECT bucket, open, high, low, close FROM bars_1min "
+            "WHERE instrument = ? AND bucket >= ? AND bucket <= ? ORDER BY bucket",
+            ["NQ", f"{date_str} 08:45:00", f"{date_str} 10:00:00"],
+        ).fetchall()
+    except Exception as e:
+        print(f"  WARN: {e}", file=sys.stderr)
+        return []
+
+
+def bar_sign(b):
+    """+1 / -1 / 0 from open->close (real market direction)."""
+    d = b[4] - b[1]       # close - open
+    if d > 0:
+        return 1
+    if d < 0:
+        return -1
+    return 0
+
+
+def detect_legs(bars):
+    """Scan the FULL range, splitting into legs by genuine 3-opposite-bar reversals.
+
+    Returns a list of qualifying event dicts (legs that clear >20 ticks AND >3
+    same-direction bars). Legs are split only where the market actually reverses
+    (3 consecutive opposite-direction bars), never at artificial window edges.
+    """
+    if not bars or len(bars) < 5:
+        return []
+    legs = []
+    n = len(bars)
+    i = 0
+    while i < n:
+        if bar_sign(bars[i]) == 0:
+            i += 1
+            continue
+        sig = bar_sign(bars[i])
+        leg_idx = [i]
+        opp_streak = 0
+        j = i + 1
+        while j < n:
+            s = bar_sign(bars[j])
+            if s == 0:
+                leg_idx.append(j)          # flat bar keeps leg alive
+            elif (s > 0) == (sig > 0):
+                leg_idx.append(j); opp_streak = 0
+            else:
+                opp_streak += 1
+                if opp_streak >= END_OPP_BARS:
+                    break                  # genuine reversal -> leg ends
+                leg_idx.append(j)          # small wick keeps leg going
+            j += 1
+        if len(leg_idx) > 1:
+            ev = build_event(bars, leg_idx)
+            if ev["qualifies"]:
+                legs.append(ev)
+        # next candidate leg starts at the first bar of the reversal
+        i = (leg_idx[-1] + 1) if leg_idx else i + 1
+    return legs
+
+
+def classify_start(ev):
+    """Classify a leg by its START minute -> the candidate windows."""
+    m = int(ev["start_time"][:2]) * 60 + int(ev["start_time"][3:])
+    if EVENT1_LO <= m <= EVENT1_HI:
+        return "EVENT_1"
+    if EVENT2_LO <= m <= EVENT2_HI:
+        return "EVENT_2"
+    if MID_LO <= m <= MID_HI:
+        return "MIDDLE"
+    return "OTHER"
+
+
+def is_persistent(ev):
+    """True if a leg essentially spans the whole 09:00-10:00 event cadence."""
+    m_end = int(ev["end_time"][:2]) * 60 + int(ev["end_time"][3:])
+    # started by 09:00 and still going past 09:45 => persistent whole-window move
+    return ev["start_time"] <= "09:05" and m_end >= 585  # 09:45
+
+
+def classify_session(bars):
+    """Detect all legs over the full range, classify each, apply priority."""
+    legs = detect_legs(bars)
+    if not legs:
+        return {"detected": [], "summary": [], "primary_fired": False}
+
+    # persistent whole-window legs -> OTHER (don't force into a window bucket)
+    tagged = []
+    for ev in legs:
+        if is_persistent(ev):
+            ev["class"] = "OTHER"
+            ev["reason"] = "persistent_whole_window"
+        else:
+            ev["class"] = classify_start(ev)
+        tagged.append(ev)
+
+    # priority: EVENT_1/EVENT_2 block MIDDLE
+    has_primary = any(e["class"] in ("EVENT_1", "EVENT_2") for e in tagged)
+    if has_primary:
+        for e in tagged:
+            if e["class"] == "MIDDLE":
+                e["_ignored_by_priority"] = True
+
+    summary = [e["class"] for e in tagged if e["class"] in ("EVENT_1", "EVENT_2")]
+    return {
+        "detected": tagged,
+        "summary": summary,
+        "primary_fired": has_primary,
+    }
+
+
+def build_event(bars, run):
+    first_open = bars[run[0]][1]
+    last_close = bars[run[-1]][3]
+    net = last_close - first_open
+    rng = max(bars[k][1] for k in run) - min(bars[k][2] for k in run)
+    start_t = bars[run[0]][0]
+    end_t = bars[run[-1]][0]
+    dur = (end_t - start_t).seconds // 60 if len(run) > 0 else len(run)
+    net_pts = round(abs(net), 2)
+    qualifies = (len(run) > START_MIN_BARS) and (abs(net) > START_TICKS * TICK)
+    return {
+        "start_time": start_t.strftime('%H:%M'),
+        "end_time": end_t.strftime('%H:%M'),
+        "duration_min": dur if dur > 0 else len(run),
+        "bars": len(run),
+        "direction": "UP" if net > 0 else "DOWN",
+        "net_pts": net_pts,
+        "net_ticks": round(net_pts / TICK, 1),
+        "range_pts": round(rng, 2),
+        "range_ticks": round(rng / TICK, 1),
+        "qualifies": qualifies,
+    }
+
+
+def get_all_dates():
+    conn = duckdb.connect(DB_PATH, read_only=True)
+    try:
+        days = conn.execute(
+            "SELECT DISTINCT CAST(bucket AS DATE) as d FROM bars_1min "
+            "WHERE instrument='NQ' AND bucket >= '2026-07-30' AND bucket < '2026-08-22' ORDER BY d"
+        ).fetchall()
+        return [d[0].isoformat() for d in days]
+    finally:
+        conn.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Per-window directional event detector")
+    parser.add_argument("--date", help="YYYY-MM-DD")
+    parser.add_argument("--all-dates", action="store_true")
+    parser.add_argument("--aggregate", action="store_true")
+    parser.add_argument("--json", action="store_true", help="Also write JSON to findings/")
+    parser.add_argument("--verbose", action="store_true")
+    args = parser.parse_args()
+
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+    if args.all_dates:
+        dates = get_all_dates()
+        print(f"Scanning {len(dates)} sessions...")
+    elif args.date:
+        dates = [args.date]
+    else:
+        print("ERROR: --date or --all-dates required"); sys.exit(1)
+
+    all_results = {}
+    for d in dates:
+        conn = duckdb.connect(DB_PATH, read_only=True)
+        bars = fetch_bars(conn, d)
+        conn.close()
+        if not bars:
+            print(f"  SKIP {d}: no data"); continue
+        res = classify_session(bars)
+        all_results[d] = res
+        if args.verbose:
+            for ev in res["detected"]:
+                flag = " [IGNORED-MIDDLE]" if ev.get("_ignored_by_priority") else ""
+                print(f"    {ev['class']}: {ev['start_time']}-{ev['end_time']} {ev['direction']} "
+                      f"{ev['net_pts']}pts/{ev['net_ticks']}t bars={ev['bars']} dur={ev['duration_min']}m{flag}")
+        lab = ",".join(res["summary"]) if res["summary"] else "NONE"
+        print(f"  {d}: {lab}")
+
+    if args.json:
+        for d, r in all_results.items():
+            with open(os.path.join(OUTPUT_DIR, f"{d}_phase.json"), 'w') as f:
+                json.dump(r, f, indent=2)
+        agg = {
+            "rules": {
+                "qualify_start": f">{START_TICKS} ticks AND >{START_MIN_BARS} same-dir 1-min bars",
+                "event_end": f"{END_OPP_BARS} opposite 1-min bars",
+                "windows": {
+                    "EVENT_1": "09:00-09:24",
+                    "EVENT_2": "09:25-09:59",
+                    "MIDDLE": "09:10-09:40",
+                },
+                "priority": "EVENT_1/EVENT_2 block MIDDLE",
+            },
+            "sessions": all_results,
+        }
+        with open(os.path.join(OUTPUT_DIR, "aggregate_phase.json"), 'w') as f:
+            json.dump(agg, f, indent=2)
+        print(f"  JSON written to {OUTPUT_DIR}/")
+
+    if args.aggregate and all_results:
+        fire = Counter()
+        dirs = Counter()
+        durs = []
+        range_ticks = []
+        for d, r in all_results.items():
+            for ev in r["detected"]:
+                if ev.get("_ignored_by_priority"):
+                    continue
+                c = ev["class"]
+                fire[c] += 1
+                dirs[ev["direction"]] += 1
+                durs.append(ev["duration_min"])
+                range_ticks.append(ev["range_ticks"])
+        print(f"\n=== AGGREGATE ({len(all_results)} days) ===")
+        print("Qualified events by classification (after MIDDLE-priority):")
+        for name in ["EVENT_1", "EVENT_2", "MIDDLE", "OTHER"]:
+            print(f"  {name:8} {fire[name]}  ({fire[name]/max(len(all_results),1)*100:.0f}% of days)")
+        print(f"\nDirection: UP={dirs['UP']}  DOWN={dirs['DOWN']}")
+        if durs:
+            durs.sort()
+            print(f"Event duration(min): min={durs[0]} med={durs[len(durs)//2]} max={durs[-1]}  n={len(durs)}")
+        if range_ticks:
+            range_ticks.sort()
+            print(f"Event range(ticks):  min={range_ticks[0]} med={range_ticks[len(range_ticks)//2]} max={range_ticks[-1]}")
+        print()
+        print("Definition of qualification:")
+        print("  A leg qualifies when >20 ticks net AND >3 same-direction 1-min bars.")
+        print("  Legs split only on genuine 3-opposite-bar reversals (full-range scan).")
+        print("  Classified by START time: EVENT_1 09:00-09:24 | EVENT_2 09:25-09:59 | MIDDLE 09:10-09:40.")
+        print("  Priority: EVENT_1/EVENT_2 fires => MIDDLE ignored.")
+        print("  Persistent whole-window 09-10am legs => OTHER (not force-bucketed).")
+        
+    print(f"\nDone. {len(all_results)} sessions.")
+
+
+if __name__ == "__main__":
+    main()

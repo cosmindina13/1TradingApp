@@ -25,12 +25,21 @@ These are local reproducible outputs and remain ignored by Git.
 - Date: 2026-08-10 UTC
 - Main scanner window: 06:45–07:50 UTC
 - Resistance sub-window: 07:16–07:19 UTC
-- 1-minute rows returned: 66
-- 15-second rows returned: 261
+- 1-minute rows returned: 66  (lock path; 65 on the half-open default)
+- 15-second rows returned: 261  (lock path; 260 on the half-open default)
 - Database: `E:/1TradingApp/TradingTools/data/replaydata.duckdb`
 - Time basis: UTC
 
-The scanner currently uses inclusive end timestamps in its SQL (`<=`). This is recorded as existing behavior and must not be silently changed during baseline freezing. The normalized contract uses half-open windows; the eventual adapter must document this boundary difference.
+**Boundary behavior — CHANGED 2026-10-01, parity preserved.** At freeze time the SQL used
+inclusive end timestamps (`<=`) for BOTH paths. The unlocked path is now half-open
+(`<`), matching the project standard `[start, end)`; the `--now`/`--to` lock path stays
+inclusive, because the cut minute is genuinely still observable.
+
+This did **not** alter the frozen result: the reproduction command above passes `--to 07:50`,
+which takes the lock path, so the inclusive bound is unchanged. Verified 2026-10-01 —
+66 one-minute / 261 fifteen-second rows and every recorded field (phase, confidence,
+peak, buildup, sell, resistance) are byte-identical to the frozen baseline. The unlocked
+default reads 65/260, which is the correct half-open count.
 
 ## Observed result
 

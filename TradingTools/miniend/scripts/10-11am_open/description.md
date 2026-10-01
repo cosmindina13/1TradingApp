@@ -29,7 +29,7 @@ Features:
 - Replace the 08:45–09:15 scan window and 09:00 event anchor.
 - Decide whether the 10:00–10:10 early context or another anchor should define the event baseline.
 - Recheck resolution thresholds against NQ 10–11 behavior before running aggregates.
-- Replace the fixed 2026-07-30–2026-08-22 date range when the working dataset changes.
+- ✅ **DONE 2026-09-30.** The fixed 2026-07-30–2026-08-22 date range is gone. Population now comes from `shared/population.py::usable_sessions()`, which returns the **17 usable sessions** and excludes the three overnight-rollover dates (07-31, 08-05, 08-11). The old range returned the WRONG 17 — it swapped those rollover days in for 09-01, 09-02 and 09-15, and the tools then reported "Done. 14 sessions". Pinned by `shared/tests/test_population.py`.
 
 ### `event_phase_classifier.py`
 
@@ -79,7 +79,7 @@ These remain in `09-10am_open` because they are calibrated to exact 09–10 stru
 - `event_0915_1000_patterns.py` — hard-coded 09:00 early anchor and 09:15–10:00 five-minute windows.
 - `event_0919_drop_scanner.py` — hard-coded 09:19 target, 09:15–09:21 zone, and 09:00–09:10 early predictor.
 - `event_box_pattern_scanner.py` — hard-coded 09:15–10:00 box scan and follow-up horizon; its source also contains a known band-height rollback defect that should not be carried forward silently.
-- `event_london_open_normalized.py` — specialized duplicate normalized view with a fixed 08:58–09:15 window and no CLI; `event_london_open_v1.py --normalized` is the preferred base.
+- `event_london_open_normalized.py` — specialized duplicate normalized view with a fixed 08:58–09:15 window and no CLI. ⚠️ **its stated base, `event_london_open_v1.py --normalized`, is SUPERSEDED as of 2026-09-30** — do not invoke it. The replacement is `shared/start_of_hour.py` with the anchor declared in `shared/anchors.py`.
 - `run_all_open.py` — unfinished 09–10 consolidator with mixed scanner contracts, placeholder cross-window fields, and 09–10 report wiring. It should be rebuilt only after the 10–11 scanners have stable return shapes.
 
 Markdown findings and the old `PLAN.md` / `STATUS.md` were not copied because they are historical 09–10 records, not reusable code.

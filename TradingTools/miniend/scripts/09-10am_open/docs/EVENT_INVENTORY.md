@@ -140,3 +140,39 @@ The London-open engine finds a post-open peak on every available session, but th
 - ~~`docs/09-10AM_MODERNIZATION_PLAN.md`~~ — **retired 2026-09-25**; the modernization it described is complete.
 - `docs/09-10AM_FEATURE_MATRIX.md`
 - `docs/EVENT_DATA_CONTRACT.md`
+
+---
+
+## Spike recurrence — ownership restored 2026-09-30
+
+`run_section.py` used to build this stage by reaching **across sections** into
+`11-12am_open/build_spike_recurrence.py`, which no longer exists. The call was
+wrapped in try/except, so the failure printed a `[warn]` and the build
+continued with evidence **frozen at 2026-09-25** while the report kept quoting
+it. `--check` only asserted the file existed, so the stale artifact passed as
+current evidence.
+
+| Before (stale artifact) | After (rebuilt) |
+|---|---|
+| 24 spikes | **65 spikes** |
+| 3 recurring windows | **9 recurring windows** |
+| no population stamp | canonical 17 sessions, stamped |
+
+- **Owner:** `09-10am_open/build_spike_recurrence.py` — local, no cross-section reach
+- **Run:** `python build_spike_recurrence.py`, or automatically as a stage of `run_section.py`
+- **Evidence:** `event_data/normalized/spike_recurrence/0910.json`
+- **Gate:** `--check` now fails on a missing population stamp, a population that
+  differs from the canonical 17, or a report older than its evidence. The
+  staleness guard was **observed failing** before being trusted.
+
+## Population corrected 2026-09-30
+
+Seven 09–10am tools carried their own copy of `2026-07-30 … 2026-08-22`.
+That range returns 17 dates **but the wrong 17** — it swaps three
+overnight-rollover days (zero bars) for 09-01, 09-02 and 09-15, and the tools
+reported *"Done. 14 sessions"*. All now read `shared/population.py`. Pinned by
+`shared/tests/test_population.py`.
+
+**Any figure in this document computed before 2026-09-30 used 14 sessions and
+is not directly comparable to a canonical 17-session figure.**
+

@@ -72,7 +72,7 @@ The original pending items remain below in `PLAN.md` as the historical V1 record
 1. Keep the verified 09:50-10:30 UTC baseline and late-hour MVP frozen; do not tune parameters without new evidence.
 2. Build the separate **resistance-outcome study** for post-contest travel at 5, 10, and 15 minutes.
 3. Run the outcome module against all available late-hour sessions and inspect cohort counts, denominators, medians, ranges, and missing coverage.
-4. Keep the current sample descriptive only: 14 valid sessions and one resisted session cannot support recurrent-event or future-likelihood language.
+4. Keep the current sample descriptive only: **17 valid sessions** (population corrected 2026-09-30; the old hardcoded range silently measured 14) and one resisted session cannot support recurrent-event or future-likelihood language.
 5. Return later to a separate market-tempo module for non-clock-bound whole-hour constructs.
 6. Do not start a unified orchestrator in this workstream; integration belongs to a separate plan.
 

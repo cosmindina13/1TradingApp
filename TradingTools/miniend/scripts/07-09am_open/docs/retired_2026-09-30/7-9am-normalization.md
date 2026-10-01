@@ -1,3 +1,10 @@
+> ⚠️ **HISTORICAL — SUPERSEDED 2026-09-30. NOT PRODUCTION.**
+> Everything below documents tooling that was **retired**, not the section's
+> current pipeline. The scripts it names no longer exist, and its commands
+> **will not run**. Do not follow it. For the live pipeline read
+> `../README.md`; for the live tool inventory read `../INVENTORY.md`.
+> Kept only as the record of *why* the early-London module was retired.
+
 # 7–9am Normalization Record
 
 **Contract:** `miniend.result/1.0`  

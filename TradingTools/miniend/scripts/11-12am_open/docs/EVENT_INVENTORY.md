@@ -249,6 +249,36 @@ presentation can change without changing measurement.
 
 ---
 
+## 8. PARITY VERDICT 2026-09-30 — the four-phase tool is KEPT, not superseded
+
+Compared `event_1100_opening/measure_four_directions.py` against
+`shared/start_of_hour.py` on the canonical 17 sessions
+(`07-09am_open/parity_11_00.py`, evidence `findings/parity_11_00.json`).
+
+| Field | Result |
+|---|---|
+| `SPIKE.pts` vs core `move_pts` | **0/17 agree.** Median legacy 13.0 pt vs core 39.2 pt; core larger on **17/17** |
+| Direction | 7/17 (41.2%) agree |
+| Core events ending after 11:27 | **15/17** |
+
+**They measure different events, so neither is wrong.** The four-phase tool
+measures the *initial impulse* inside a fixed 10:40–11:27 range. The core
+measures the *largest qualifying directional event at/after the anchor*, whose
+end can fall beyond 11:27 — which the legacy's fixed window cannot represent
+at all. Direction disagreement follows from the different anchors.
+
+**⇒ `OPEN_1100_FOUR_PHASE` remains ACTIVE and section-specific.** It is the
+only tool that reads FLOW → PRIMING → SPIKE → POST as a sequence on one
+denominator. Do not force it into the shared core and do not quote the core's
+`move_pts` as this section's spike size.
+
+**Definitional splits, recorded so nobody "fixes" them:** FLOW+PRIMING (two
+phases) vs core padding (one number); POST (share of event range) vs core
+aftermath (consumption vs the event's own move).
+
+
+---
+
 ## Related documents
 
 | File | What it holds |

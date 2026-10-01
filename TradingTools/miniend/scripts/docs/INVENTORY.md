@@ -70,7 +70,7 @@ See `09-10am_open/README.md`.
 | `context/late_hour_core.py` | `GENERAL_EVENT` + `TIMEFRAME_SPECIFIC` | Late-hour MVP windows defined in module | 1m only | Replay DuckDB; movement result payload | User-confirmed complete; tests pass |
 | `context/late_hour_cli.py` | `GENERAL_TOOL` + `TIMEFRAME_SPECIFIC` | CLI for late-hour core | Delegates to core | JSON/console; late-hour result files | User-confirmed complete; tests pass |
 | `context/resistance_outcome.py` | `EVENT_SPECIFIC` + `FROZEN` | Post-contest outcome study; source is late-hour result | Delegates to core; 1m | JSON/Markdown outcome report | Separate follow-up study; tests pass |
-| `event_london_open_v1.py` | `GENERAL_EVENT` + `LEGACY_COPY` | 08:45–09:15 | 5s/15s/1m | Replay DuckDB; copied 09–10am-era module | Not native 10–11am; keep separate |
+| `event_london_open_v1.py` | `GENERAL_EVENT` + **`LEGACY_COPY` / SUPERSEDED 2026-09-30** | 08:45–09:15 | 5s/15s/1m | Replay DuckDB; stale copy of the 09–10am module, missing `find_peak_after()` and the `NO_PEAK` status | ❌ **retired 2026-09-30.** Replaced by `shared/start_of_hour.py` + `shared/anchors.py`. Snapshotted to `10-11am_open/.retired/20260930_150523_event_london_open_v1.py`; warns on stderr at run time; **not deleted** |
 | `event_phase_classifier.py` | `GENERAL_EVENT` + `LEGACY_COPY` | Scan 08:45–10:00 | 1m | Replay DuckDB; copied 09–10am-era module | Not native 10–11am; keep separate |
 | `event_length_measurer.py` | `GENERAL_TOOL` + `LEGACY_COPY` | 09:00–10:00 | 1m | Replay DuckDB; copied 09–10am-era module | Not native 10–11am; keep separate |
 | `_explore_shape.py` | `RESEARCH_EXPLORER` | 09:45–10:25 | 1m | Replay DuckDB; exploratory calculations | Not an orchestrator input; retain as research evidence/tool |
@@ -149,3 +149,12 @@ in exactly one place.
 ## Phase 0 conclusion
 
 The project is sufficiently mapped to begin documentation and contract work. Physical relocation, shared-code extraction, and output normalization are not yet approved. **Update: `shared/` now exists and is approved (see registry); `09-10am_open` is closed and self-verifying via `run_section.py`.**
+
+---
+
+## Related
+
+| Doc | What it is |
+|---|---|
+| `SECTION_FILE_STRUCTURE.md` | what every folder owns and how it runs |
+| `../REPLAY_PREDICTION_PROTOCOL.md` | locked-clock rules for testing a known day |

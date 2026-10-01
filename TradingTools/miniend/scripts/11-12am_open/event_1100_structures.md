@@ -6,7 +6,7 @@
 |---|---|
 | Engine | `shared/smc_events.py` over `shared/smc_structure.py` (pyvsmc) |
 | Data | `replaydata.duckdb`, `bars_1min`, NQ, 10:40–12:30 |
-| Sessions | **20** with data |
+| Sessions | **17** with data |
 | Fractal windows | 2 / 3 / 5 — read the whole ladder |
 | Break rule | `close` — a level must be closed through, not wicked |
 | Box threshold | published as a ladder, never one chosen value |
@@ -38,7 +38,7 @@ Three consequences, all from the user's ruling:
 
 | Validation | Result |
 |---|---|
-| sessions with at least one named structure | **17/20** |
+| sessions with at least one named structure | **17/17** |
 | named structures that are boxes | **195/327** |
 | **BOX counted as a real give-back** (registered drop) | **yes** |
 

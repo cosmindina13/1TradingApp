@@ -71,8 +71,11 @@ def run_build(day: str | None) -> int:
         print(f"[warn] context diagnostics failed: {type(exc).__name__}: {exc}", file=sys.stderr)
     # Cross-day volume-spike recurrence for this window.
     try:
-        sys.path.insert(0, str(HERE.parent / "11-12am_open"))
-        recurrence = load_stage(str(HERE.parent / "11-12am_open" / "build_spike_recurrence.py"))
+        # LOCAL, not a cross-section reach. This used to load
+        # 11-12am_open/build_spike_recurrence.py, which no longer exists;
+        # the try/except turned that into a silent [warn] and the evidence
+        # froze at 2026-09-25 while the report kept quoting it.
+        recurrence = load_stage(str(HERE / "build_spike_recurrence.py"))
         recurrence.write(recurrence.run("09-10"))
         print("[build] spike recurrence evidence")
     except Exception as exc:
@@ -148,6 +151,34 @@ def check_consistency() -> list[str]:
                 problems.append(f"recurrence window {window['window_start_utc']} below min_sessions gate")
             if window.get("window_width_minutes", 0) > cfg.get("tolerance_minutes", 10):
                 problems.append(f"recurrence window {window['window_start_utc']} wider than tolerance")
+        # A stage that cannot be REBUILT is not evidence. The old check only
+        # asserted the file existed, so an artifact frozen at 2026-09-25
+        # passed while the report kept quoting it. The record must now carry
+        # the population it was built from, and it must match the canonical
+        # session list.
+        if "population" not in rec:
+            problems.append(
+                "spike_recurrence/0910.json: no population stamp -- this is a "
+                "pre-migration artifact and its denominators cannot be trusted")
+        else:
+            from build_spike_recurrence import DB as _REC_DB
+            # --check runs WITHOUT the build stages, so nothing has put the
+            # scripts root on sys.path yet. The build path gets it from
+            # build_event_data; the check-only path must add it itself.
+            import sys as _sys
+            if str(HERE.parent) not in _sys.path:
+                _sys.path.insert(0, str(HERE.parent))
+            from shared.population import usable_sessions as _us
+            import duckdb as _duck
+            _c = _duck.connect(_REC_DB, read_only=True)
+            try:
+                _days, _prov = _us(_c, "bars_1min")
+            finally:
+                _c.close()
+            if rec["population"].get("n_sessions") != len(_days):
+                problems.append(
+                    f"spike_recurrence population {rec['population'].get('n_sessions')}"
+                    f" != canonical {len(_days)}")
 
     # Report freshness: a report older than the newest JSON is stale.
     newest_json = max((p.stat().st_mtime for p in EVENT_DATA.rglob("*.json")), default=0)

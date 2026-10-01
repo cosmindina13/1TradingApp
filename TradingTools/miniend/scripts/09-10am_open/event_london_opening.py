@@ -27,6 +27,14 @@ import statistics
 from datetime import datetime, timedelta
 from pathlib import Path
 
+# Population is owned by shared/population.py -- do NOT inline a date
+# range here. Eleven tools used to carry their own copy of
+# 2026-07-30..2026-08-22, which silently returned the WRONG 17 dates
+# (it swapped the three September sessions for three rollover days with
+# zero bars). One query, one population, every section.
+import sys as _sys, pathlib as _pl  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+from shared.population import usable_sessions  # noqa: E402
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
@@ -373,12 +381,8 @@ def get_all_dates():
     """Get all dates with NQ data in the 08:45-09:15 window."""
     conn = duckdb.connect(DB_PATH, read_only=True)
     try:
-        days = conn.execute("""
-            SELECT DISTINCT CAST(bucket AS DATE) as d FROM bars_15sec
-            WHERE instrument='NQ' AND bucket >= '2026-07-30' AND bucket < '2026-08-22'
-            ORDER BY d
-        """).fetchall()
-        return [d[0].isoformat() for d in days]
+        days, _pop_prov = usable_sessions(conn, table="bars_15sec")
+        return days
     finally:
         conn.close()
 
@@ -441,14 +445,9 @@ def normalized_analysis(resolution="15sec", min_range_ticks=14):
         # Get all valid dates
         table = RES_CONFIG[resolution]["table"]
         factor = RES_CONFIG[resolution]["factor"]
-        dates = conn.execute(f"""
-            SELECT DISTINCT CAST(bucket AS DATE) as d FROM {table}
-            WHERE instrument='NQ' AND bucket >= '2026-07-30' AND bucket < '2026-08-22'
-            ORDER BY d
-        """).fetchall()
+        candidate_days, _pop_prov = usable_sessions(conn, table=table)
         valid_days = []
-        for d in dates:
-            d_str = d[0].isoformat()
+        for d_str in candidate_days:
             # Quick check: does this date have bars at 08:58?
             n = conn.execute(f"""
                 SELECT COUNT(*) FROM {table} WHERE instrument='NQ'

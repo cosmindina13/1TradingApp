@@ -29,10 +29,18 @@ import os
 import sys
 from collections import Counter
 
+# Population is owned by shared/population.py -- do NOT inline a date
+# range here. Eleven tools used to carry their own copy of
+# 2026-07-30..2026-08-22, which silently returned the WRONG 17 dates
+# (it swapped the three September sessions for three rollover days with
+# zero bars). One query, one population, every section.
+import sys as _sys, pathlib as _pl  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+from shared.population import usable_sessions  # noqa: E402
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-OUTPUT_DIR = "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/findings"
+OUTPUT_DIR = str(_pl.Path(__file__).resolve().parent / "findings")
 
 CHOP_THRESHOLD_TICKS = 15   # |net| < 15 ticks = chop
 TICK = 0.25                 # NQ tick size
@@ -41,12 +49,8 @@ TICK = 0.25                 # NQ tick size
 def get_all_dates():
     conn = duckdb.connect(DB_PATH, read_only=True)
     try:
-        days = conn.execute(
-            "SELECT DISTINCT CAST(bucket AS DATE) as d FROM bars_1min "
-            "WHERE instrument='NQ' AND bucket >= '2026-07-30' AND bucket < '2026-08-22' "
-            "ORDER BY d"
-        ).fetchall()
-        return [d[0].isoformat() for d in days]
+        days, _pop_prov = usable_sessions(conn, table="bars_1min")
+        return days
     finally:
         conn.close()
 

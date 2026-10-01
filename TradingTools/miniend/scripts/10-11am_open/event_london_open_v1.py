@@ -1,25 +1,38 @@
-"""event_london_open_v1.py — London Open (09:00 UTC) event measurement engine.
+"""event_london_open_v1.py - SUPERSEDED. DO NOT USE. Kept for reference only.
 
-Runs the 09:00 UTC event analysis across multiple bar resolutions (5, 15, 1 min).
-Gracefully skips days with missing data. Outputs per-day and aggregate results.
+SUPERSEDED 2026-09-30. Use instead:
+    shared/start_of_hour.py      the unified, clock-free start-of-hour engine
+    shared/anchors.py            per-section anchor + threshold declaration
+    09-10am_open/event_london_opening.py   the MAINTAINED copy of this tool
 
-USAGE:
-    python event_london_open_v1.py --date 2026-08-12
-    python event_london_open_v1.py --date 2026-08-12 --bars 5sec,15sec,1min
-    python event_london_open_v1.py --all-dates
-    python event_london_open_v1.py --all-dates --bars 15sec --aggregate
-    python event_london_open_v1.py --all-dates --bars 15sec --normalized --min-range 14
+WHY THIS FILE IS WRONG
+Stale copy of event_london_opening.py, taken before it received two fixes:
+  1. find_peak_after() - searching the whole 08:45-09:15 window let a
+     pre-open high win, producing a silent "no peak found" on EVERY
+     session. Fixing it moved peak detection from 0/17 to 17/17.
+  2. an explicit status NO_PEAK with a reason, replacing a record that
+     reported no event and no explanation.
 
-RESOLUTION STRATEGY:
-    Default: 15-sec (optimal for most events). Falls back to whatever's available.
-    5-sec:   For explosive sub-2-min events.
-    1-min:   Coarse overview, faster queries.
+VERIFIED by parity audit 2026-09-30 (parity_legacy_london.py), 17 sessions:
+the maintained tool agrees with the shared core on the peak of 8/8 up-open
+sessions, gap exactly 0.0 points.
 
-NORMALIZED MODE (--normalized):
-    08:58 close = 0% baseline. Peak = 100%. Drop = % of event range erased.
-    --min-range: Minimum event range in ticks (default 14; <14t = noisy day).
+ALSO VERIFIED: the maintained tool is DIRECTION-BLIND. find_peak_after
+maximises the high, so on a down-open day it returns the first post-anchor
+bar as the peak (4 of 17 sessions). The shared core does not have this
+defect - a DOWN event extreme is a low.
+
+HASH sha256 ecb9bd0588bd2ab529264a2071a51ac3c9efa883198453b100b773e78a2ed81c
+matches the inventory entry in 10-11am_open/description.md.
+Snapshotted to .retired/20260930_150523_event_london_open_v1.py
+
+The code below is preserved UNMODIFIED. Do not wire it into anything.
 """
 
+import sys as _sys
+print("DEPRECATED: event_london_open_v1.py is SUPERSEDED by "
+      "shared/start_of_hour.py. It is missing find_peak_after() and the "
+      "NO_PEAK status. Do not use its numbers.", file=_sys.stderr)
 import argparse
 import json
 import sys
@@ -505,7 +518,8 @@ def normalized_analysis(resolution="15sec", min_range_ticks=14):
 # ---------------------------------------------------------------------------
 def parse_args():
     p = argparse.ArgumentParser(
-        description="London Open (09:00 UTC) event measurement engine")
+        description="[DEPRECATED - superseded by shared/start_of_hour.py] "
+                    "London Open 09:00 engine (stale copy)")
     p.add_argument("--date", help="YYYY-MM-DD (single day)")
     p.add_argument("--all-dates", action="store_true", help="Run all available dates")
     p.add_argument("--bars", default="5sec,15sec,1min",

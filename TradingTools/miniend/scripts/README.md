@@ -2,7 +2,20 @@
 
 This folder is the active miniend event-research tree. Raw market data remains in the canonical DuckDB stores; normalized results and derived features are separate artifacts.
 
-## Read in this order
+## Two different jobs, two different files
+
+| You are | Read |
+|---|---|
+| **trading a live session**, or asked about the live chart | ⚠️ **`PRODUCTION_BRIEFING.md`** — the map of sections, reports, identifiers, and what is *not* tracked. Start here. |
+| **running a replay prediction session** (locked clock, scoring your calls) | ⚠️ **`REPLAY_PREDICTION_PROTOCOL.md`** — the locked-clock rules, the scoring scale, and the bar for proposing a new filter. |
+| **building or changing code** | this file, below |
+
+**`PRODUCTION_BRIEFING.md` is the one to load before a production session.** It
+also carries the method for answering a chart question: which report to
+consult, and the falsification order (direction first — if a report disagrees
+with the chart, the detection is wrong, not the threshold).
+
+## Read in this order (building)
 
 1. **Building anything new?** `docs/SCANNER_INDUCTION_GUIDE.md` — the method, the
    finished section structure, and the pre-merge checklist.

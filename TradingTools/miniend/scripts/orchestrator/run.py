@@ -1,22 +1,48 @@
-"""Run selected miniend modules directly and write separate results."""
+"""orchestrator/run.py — RETIRED. A hard stop, not a shim.
+
+WHY THIS FILE IS NOW AN ERROR
+-----------------------------
+It used to map two modules:
+
+  early_london -> 07-09am_open/early_london_measurement.py
+  late_hour    -> 10-11am_open/context/late_hour_cli.py
+
+`early_london_measurement.py` was RETIRED 2026-09-30 (4 of its 5 windows
+duplicated `market_features_30m`, which already covers 06:00-13:00 across
+17 sessions). So the only module this file could actually run had already
+been deleted, and the surviving `late_hour` branch raised SystemExit
+anyway -- it never wrote a result.
+
+Leaving a MODULES table full of dead paths is how a section ends up
+"working" because nothing checks whether the file it names exists. This
+entry point is now refused outright.
+
+USE INSTEAD
+
+    python orchestrator/run_all.py            # build or check every section
+    python orchestrator/run_reports.py --all  # just the report runners
+
+Both dispatch through each section's own run_section.py, which validates
+its evidence and reports drift instead of pointing at hardcoded filenames.
+"""
 from __future__ import annotations
-import argparse, importlib.util, json
-from datetime import date
-from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]
-MODULES={
- 'early_london': ROOT/'07-09am_open'/'early_london_measurement.py',
- 'late_hour': ROOT/'10-11am_open'/'context'/'late_hour_cli.py',
-}
+import sys
 
-def load(path):
- s=importlib.util.spec_from_file_location(path.stem,path); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+MESSAGE = __doc__.split("USE INSTEAD")[0].strip()
+
 
 def main() -> int:
- ap=argparse.ArgumentParser(); ap.add_argument('--module',choices=sorted(MODULES),required=True); ap.add_argument('--date',required=True); ap.add_argument('--output-dir',type=Path,default=ROOT/'findings'/'orchestrator'); args=ap.parse_args()
- outdir=args.output_dir; outdir.mkdir(parents=True,exist_ok=True); mod=load(MODULES[args.module]); day=date.fromisoformat(args.date)
- if args.module=='early_london': result=mod.analyze_day(day)
- else: raise SystemExit('late_hour module requires its dedicated CLI contract')
- path=outdir/f'{args.module}_{day.isoformat()}.json'; path.write_text(json.dumps(result,indent=2,default=str)+'\n',encoding='utf-8'); manifest=outdir/'manifest.json'; entries=json.loads(manifest.read_text()) if manifest.exists() else {'schema':'miniend.orchestrator/1.0','runs':[]}; entries['runs']=[x for x in entries['runs'] if not (x.get('module')==args.module and x.get('date')==day.isoformat())]; entries['runs'].append({'module':args.module,'date':day.isoformat(),'result':path.name,'status':result.get('status','UNKNOWN')}); manifest.write_text(json.dumps(entries,indent=2)+'\n',encoding='utf-8'); print(path); return 0
-if __name__=='__main__': raise SystemExit(main())
+    print("ERROR: orchestrator/run.py is RETIRED and will not run.", file=sys.stderr)
+    print(MESSAGE, file=sys.stderr)
+    print(
+        "\nUse:\n"
+        "  python orchestrator/run_all.py            # build or check every section\n"
+        "  python orchestrator/run_reports.py --all  # just the report runners\n",
+        file=sys.stderr,
+    )
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

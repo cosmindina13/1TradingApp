@@ -114,16 +114,22 @@ candidate structural event. Spikes are marked at >= 1.3x the preceding
 30 minutes, clustered within +/-10 min, and kept
 only when seen on >= 3 distinct sessions.
 
-- Spikes detected: **24** across **17** sessions
-- Recurring windows: **3**
-- Spikes inside a recurring window: **19**
-- Isolated spikes discarded as non-recurring: **5**
+- Spikes detected: **65** across **17** sessions
+- Recurring windows: **9**
+- Spikes inside a recurring window: **62**
+- Isolated spikes discarded as non-recurring: **3**
 
 | Window UTC | Center | Width | Sessions | Rate | Mean peak | Dates |
 |---|---|---:|---:|---:|---:|---|
-| `09:46-09:56` | `09:51` | 10 min | 9/17 | 52.9% | 1.5x | 08-04, 08-07, 08-10, 08-18, 08-19, 08-20, 08-21, 09-01, 09-02 |
-| `09:05-09:15` | `09:10` | 10 min | 5/17 | 29.4% | 1.61x | 08-06, 08-14, 08-18, 09-01, 09-15 |
-| `09:29-09:38` | `09:33` | 9 min | 5/17 | 29.4% | 1.44x | 08-07, 08-12, 08-17, 08-21, 09-15 |
+| `09:00-09:06` | `09:03` | 6 min | 17/17 | 100.0% | 3.63x | 07-30, 08-03, 08-04, 08-06, 08-07, 08-10, 08-12, 08-13, 08-14, 08-17, 08-18, 08-19, 08-20, 08-21, 09-01, 09-02, 09-15 |
+| `09:49-09:58` | `09:53` | 9 min | 8/17 | 47.1% | 1.5x | 08-07, 08-10, 08-12, 08-18, 08-19, 08-21, 09-01, 09-02 |
+| `08:36-08:46` | `08:42` | 10 min | 7/17 | 41.2% | 1.75x | 08-06, 08-10, 08-12, 08-17, 08-19, 08-20, 09-01 |
+| `09:14-09:21` | `09:17` | 7 min | 7/17 | 41.2% | 1.5x | 07-30, 08-03, 08-07, 08-12, 08-20, 09-01, 09-15 |
+| `09:27-09:36` | `09:31` | 9 min | 7/17 | 41.2% | 1.47x | 08-03, 08-07, 08-12, 08-17, 08-21, 09-01, 09-15 |
+| `08:13-08:23` | `08:17` | 10 min | 5/17 | 29.4% | 1.71x | 08-03, 08-04, 08-17, 08-18, 08-20 |
+| `08:25-08:33` | `08:30` | 8 min | 4/17 | 23.5% | 1.66x | 08-18, 08-19, 08-20, 08-21 |
+| `08:47-08:52` | `08:49` | 5 min | 4/17 | 23.5% | 1.83x | 08-13, 08-14, 08-17, 09-15 |
+| `09:38-09:46` | `09:42` | 8 min | 3/17 | 17.6% | 1.43x | 08-04, 08-20, 09-15 |
 
 **These are candidates, not events.** The session counts are what justify chart
 review; the rates are observed across this sample only and are not probabilities.
