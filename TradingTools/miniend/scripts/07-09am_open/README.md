@@ -1,17 +1,34 @@
 # 07–09am Open
 
+**Status: AS-BUILT | as-of 2026-10-26**
+
 The quiet 7–9am NQ period. **All times UTC.** Half-open windows `[lo, hi)`.
 Prices in POINTS, thresholds in TICKS.
 
-**Read in this order:**
+**Evidence authority:** authority = `findings/07-09am_scan.json`; every `reports/*` file is a projection; `findings/07_00am_opening.json` is the authority for the opening window only.
+
+## Read in this order — two tiers
+
+**Tier 1 — you can run it after these two files:**
 
 | # | File | What it gives you |
 |---|---|---|
-| 1 | **this file** | what exists and how to run it |
-| 2 | `docs/INVENTORY.md` | every identifier, window, threshold, and the NOT-tracked table |
-| 3 | `docs/FEATURE_MATRIX.md` | what to borrow from `shared/`, and what not to rebuild |
-| 4 | `List_of_filters.md` | one line per filter, with its rate and confidence |
-| 5 | `../REPLAY_PREDICTION_PROTOCOL.md` | **how we test a day we already know** — locked-clock prediction rules |
+| 1 | **this file** | what exists, how to run it, which report to open |
+| 2 | `docs/DATA_CONTRACT.md` | the storage authority: which JSON is truth, what regenerates it, rollback |
+
+**Tier 2 — read before you write a detector:**
+
+| # | File | What it gives you |
+|---|---|---|
+| 3 | `docs/INVENTORY.md` | every identifier, window, threshold, and the NOT-tracked table |
+| 4 | `docs/FEATURE_MATRIX.md` | what to borrow from `shared/`, and what not to rebuild |
+| 5 | `docs/GRADER_BASELINE.md` | **candidate input** from the 30-min grader — documented, deliberately NOT adopted |
+| 6 | `../REPLAY_PREDICTION_PROTOCOL.md` | **how we test a day we already know** — locked-clock prediction rules |
+
+Tier 2 is not required to answer a question or run the section. It is required
+before adding a scanner, a filter, or a new claim.
+
+Every rate lives in `docs/INVENTORY.md` §1/§3; there is no separate per-filter list.
 
 ---
 
@@ -25,6 +42,11 @@ S="E:/1TradingApp/TradingTools/miniend/scripts"
 ```
 
 07–09am registers **5 runners**. A failed section never hides the others.
+
+**Where things live.** `07-09am_open/findings/` holds the machine evidence — JSON,
+regenerated every run, never hand-edited. `07-09am_open/reports/` holds the rendered
+projection of it (`.md` + `.html`), also generated. Nothing else in this section is
+evidence.
 
 ### Flags on the section's own command
 
@@ -52,13 +74,37 @@ Verified: evidence file checksums are unchanged after `--date`.
 
 | Script | Window | What it actually measures |
 |---|---|---|
-| **`scan_07_09am.py`** | 07:00–09:00, all sessions | Volume spikes and SMC structure breaks, whether they **coincide**, and how much of each leg is **consumed**. Cross-session. |
-| **`event_french_market_v4.py`** | 06:45–07:50, one date | One named event: **buildup → peak → 15s resistance tag → coordinated sell**, plus a phase, confidence, and a `coverage` block. Tested by `tests/test_event_french_market_v4.py`. |
-| **`volume_filter_scanner.py`** | parametrised | Volume expansion vs a trailing local baseline **and** a prior-hour baseline, kept only when it repeats on ≥3 distinct days. Searches; does not assume. |
-| `study_tools.py` | — | Runs the two tools above across every valid session and aggregates. |
-| `render_report.py` | — | Main report (`.md` + styled `.html`) from the raw snapshot. |
-| `render_tools_report.py` | — | The two all-days evidence reports. |
-| `detect_changes.py` | — | Diffs the new snapshot against the previous one. |
+| **`pipelines/scan_07_09am.py`** | 07:00–09:00, all sessions | Volume spikes and SMC structure breaks, whether they **coincide**, and how much of each leg is **consumed**. Cross-session. |
+| **`tools/event_french_market_v4.py`** | 06:45–07:50, one date | One named event: **buildup → peak → 15s resistance tag → coordinated sell**, plus a phase, confidence, and a `coverage` block. Tested by `tests/test_event_french_market_v4.py`. |
+| **`tools/volume_filter_scanner.py`** | parametrised | Volume expansion vs a trailing local baseline **and** a prior-hour baseline, kept only when it repeats on ≥3 distinct days. Searches; does not assume. |
+| `pipelines/study_tools.py` | — | Runs the two tools above across every valid session and aggregates. |
+| `tools/measure_0716_spike_event.py` | 07:16–07:19, all sessions | The spike tag measured **inside its own perimeter** → `findings/0716_spike_event.json`. |
+| `tools/measure_event_extension.py` | 06:45–08:30, all sessions | What happens **after** the tool stops at 07:50 → `findings/event_extension_0830.json`. |
+| `renderers/render_report.py` | — | Main report (`.md` + styled `.html`). Thin orchestrator; sections in `render_parts/report_parts_main/`. |
+| `renderers/render_tools_report.py` | — | Per-session evidence report. Thin orchestrator; sections in `render_parts/report_parts/`. |
+
+### Renderers are orchestrators, not scripts
+
+Both renderers were single files until 2026-10-02 and were split, because
+reordering a large file by editing line ranges destroyed verified content —
+once 570 lines and six whole sections. The rule now:
+
+| directory | owns |
+|---|---|
+| `common.py` | the **numbers** and the shared helpers |
+| `*_*.py` | the **wording**, one report section each |
+| `ORDER` in the renderer | the **order** |
+
+To reorder or hide a section, edit `ORDER`. Nothing else can break.
+
+| renderer | owns package | package holds |
+|---|---|---|
+| `renderers/render_report.py` | `render_parts/report_parts_main/` | the section report — `reports/07-09am.html` + `.md` |
+| `renderers/render_tools_report.py` | `render_parts/report_parts/` | the per-session evidence report |
+
+**One owner per package.** The two packages are not duplicates and must not be
+merged: each has its own `common.py` holding that report's numbers, and merging
+them back into one file is the exact edit that deleted 570 lines twice.
 
 `scan_07_09am.py` borrows from `shared/` and never copies it:
 `smc_structure` (breaks), `smc_events` (`MIN_LEG_BARS`, `LEG_RANGE_FRAC`),
@@ -74,18 +120,22 @@ Verified: evidence file checksums are unchanged after `--date`.
 cd E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open
 P="E:/1TradingApp/.venv/Scripts/python.exe"
 
-"$P" scan_07_09am.py        # -> findings/07-09am_scan.json
-"$P" render_report.py       # -> reports/07-09am.md + .html
-"$P" detect_changes.py      # -> reports/07-09am_changes.md
-"$P" study_tools.py         # -> findings/07-09am_tools_study.json
-"$P" render_tools_report.py # -> the two tool-named reports below
+"$P" pipelines/scan_07_09am.py        # -> findings/07-09am_scan.json
+"$P" renderers/render_report.py       # -> reports/07-09am_spike_measurements.md + .html
+"$P" pipelines/study_tools.py         # -> findings/07-09am_tools_study.json
+"$P" tools/measure_0716_spike_event.py   # -> findings/0716_spike_event.json
+"$P" tools/measure_event_extension.py    # -> findings/event_extension_0830.json
+"$P" renderers/render_tools_report.py # -> the per-session report
 ```
+
+Both renderers skip a section when its snapshot is missing rather than
+printing an empty table, and the Contents says so.
 
 Single-date runs:
 
 ```bash
-"$P" event_french_market_v4.py --date 2026-09-15
-"$P" volume_filter_scanner.py --target 07:00,09:00 --baseline 06:00,07:00 \
+"$P" tools/event_french_market_v4.py --date 2026-09-15
+"$P" tools/volume_filter_scanner.py --target 07:00,09:00 --baseline 06:00,07:00 \
                               --all-dates
 ```
 
@@ -104,86 +154,39 @@ overnight data, not an intraday session. Every rate is `/17` unless stated.
 | File | What it is |
 |---|---|
 | `reports/07-09am.html` | **the main report — start here** |
-| `reports/07-09am.md` | same, plain text |
-| `reports/07-09am_changes.md` | what moved since the last scan |
-| `reports/07-09am_tool_event_french_market_v4__per_session.md` | `event_french_market_v4.py` across all 17 days |
-| `reports/07-09am_tool_volume_filter_scanner__cross_day_volume.md` | `volume_filter_scanner.py` cross-day recurrence |
-| `reports/07-09am_pre_london.md` | raw `event_french_market_v4.py` output, verbatim |
+| `reports/07-09am_spike_measurements.md` | same, plain text |
+| `reports/07-09am_large_event_french_market_v4.md` | `tools/event_french_market_v4.py` across all 17 days |
+| `reports/07_00am_opening_index.md` | the 07:00 opening index, every known figure |
+| `reports/report_start_of_hour.md` | start-of-hour, the 07:00 and 08:00 anchors |
+| `reports/report_start_of_hour_all_sections.md` | start-of-hour, all six anchors |
 
-## `reports/sections/` — the PENDING worklist
+Every rate ships **n/N**. The Markdown is a **projection** of the JSON in
+`findings/` — change the scan, never the report.
 
-`reports/07-09am.html` is finished. This section also generates **five more
-reports** holding real evidence that is **not yet in the HTML**:
+### `reports/sections/` was removed 2026-10-10
 
-```text
-report_start_of_hour.md
-report_start_of_hour_all_sections.md
-07-09am_tool_event_french_market_v4__per_session.md
-07-09am_tool_volume_filter_scanner__cross_day_volume.md
-07-09am_changes.md
-07-09am_pre_london.md
-```
+There used to be a numbered **split** of these same reports, one file per
+section, generated by `render_pending_sections.py` and presented as a
+worklist of "what is not in the HTML yet". Both the folder and that
+generator are gone.
 
-So `reports/sections/` is a **worklist of what is NOT yet in the HTML**, split
-one file per section, numbered, each file naming the script that produced it:
+It was deleted after a measured check, not on suspicion:
 
-| # | section | from | rows already in HTML |
-|---|---|---|---|
-| 01 | `1. The anchor-tolerance ladder` | `report_start_of_hour.md` | 0/6 |
-| 02 | `2. Linking the coin flip to volume` | `report_start_of_hour.md` | 0/4 |
-| 03 | `3. What happens after the event` | `report_start_of_hour.md` | 0/2 |
-| 04 | `4. Leg count` | `report_start_of_hour.md` | 0/7 |
-| 05 | `5. The pre-anchor padding (:45 → :00)` | `report_start_of_hour.md` | 0/2 |
-| 06 | `6. Per-day raw rows` | `report_start_of_hour.md` | 0/34 |
-| 07 | `7. Limits — read before quoting any number above this` | `report_start_of_hour.md` | — |
-| 08 | `Verdict at a glance` | `report_start_of_hour.md` | 0/6 |
-| 09 | `1. Coverage` | `report_start_of_hour_all_sections.md` | 0/6 |
-| 10 | `2. Tolerance ladder, all six anchors` | `report_start_of_hour_all_sections.md` | 0/6 |
-| 11 | `3. Do the hours relate to each other?` | `report_start_of_hour_all_sections.md` | 0/11 |
-| 12 | `4. The one contrast that is real` | `report_start_of_hour_all_sections.md` | 0/2 |
-| 13 | `5. Per-anchor detail` | `report_start_of_hour_all_sections.md` | 0/6 |
-| 14 | `6. Limits` | `report_start_of_hour_all_sections.md` | — |
-| 15 | `Clusters` | `reports/07-09am_changes.md` | — |
-| 16 | `Event totals` | `reports/07-09am_changes.md` | 0/6 |
-| 17 | `Interpretation rules` | `reports/07-09am_changes.md` | — |
-| 18 | raw `event_french_market_v4.py` output | `reports/07-09am_pre_london.md` | — |
-| 19 | `Interpretation limits` | `reports/07-09am_tool_event_french_market_v4__per_session.md` | — |
-| 20 | `What each tool measures` | `reports/07-09am_tool_event_french_market_v4__per_session.md` | 0/1 |
-| 21 | `How to read this` | `reports/07-09am_tool_volume_filter_scanner__cross_day_volume.md` | — |
-| 22 | `Recurring spike areas` | `reports/07-09am_tool_volume_filter_scanner__cross_day_volume.md` | 0/22 |
-| 23 | `Pre-London scanner — 06:45–07:50 UTC` **PARTIAL** | `reports/07-09am_tool_event_french_market_v4__per_session.md` | 2/19 |
-
-Filenames carry the number, the producing script, and the section title, e.g.
-`reports/sections/06_scan_start_of_hour__6_Per_day_raw_rows.md`.
-
-### Already-promoted content is NOT proposed again
-
-```text
-reports/sections/90_already_in_html/
-```
-
-Anything already fully present in the HTML is written there instead, headed
-**ALREADY IN `reports/07-09am.html`** — readable in one place, never proposed
-a second time. Currently one section lives there:
-`reports/sections/90_already_in_html/24_volume_filter_scanner__Method_and_denominators.md`.
-
-### Status meanings
-
-| Status | Meaning |
+| Check | Result |
 |---|---|
-| **PENDING** | not in the HTML yet — decide whether to add it |
-| **PARTIAL** | some table rows are already there — add only the missing ones |
-| **PROMOTED** | fully in the HTML — reference only, moved to the appendix |
-| **UNKNOWN** | nobody classified it — `--check` fails until you do |
+| lines in the source reports | 3,477 |
+| lines across all 21 split sections | 391 |
+| lines **not** already present in their source | **0** |
 
-```bash
-"$P" render_pending_sections.py           # regenerate the worklist
-"$P" render_pending_sections.py --check   # list it; exit 2 on UNKNOWN
-```
+Every apparent difference was the generator's own metadata header or
+table-separator whitespace. The folder was a **pure projection** of reports
+that already exist, so it duplicated content without adding evidence.
 
-Classification lives in `IDENTS` in `render_pending_sections.py`. Adding a new
-report section there is how you tell the worklist whether it belongs in the
-HTML.
+**Consequence:** content that was not in `reports/07-09am.html` is simply not in
+it. If a section needs promoting, promote it in the HTML directly — there is no
+longer a numbered worklist tracking that. The generator and its test were
+removed with the folder, and `run_section.py` no longer regenerates or
+freshness-checks it.
 
 ---
 
@@ -216,33 +219,31 @@ one.
 
 ---
 
-## Retired 2026-09-30
+## 30-minute grader — a complete feature
 
-`.retired/20260930_035333/` — recoverable, not deleted.
+`../30min_map_prototype/` grades every 30-minute block **07:00–13:00 UTC**
+across all 17 sessions. It is **built and available**, not a prototype to be
+adopted later: it is measured, documented, and readable with **no rescan**.
 
-| Retired | Why |
+| What | Where |
 |---|---|
-| `early_london_measurement.py` | 4 of 5 windows duplicated `market_features_30m`, which already covers 06:00–13:00 across 17 sessions with the same net/range/path/efficiency/volume fields |
-| `early_london_adapter.py` | adapter for the above |
-| `event_measurer.py` | verified byte-identical to `event_french_market_v4.py` |
-| `run_section.py` | superseded by `scan_07_09am.py` |
-| 2 test files | covered the retired tools |
+| the grader and its scanners | `../30min_map_prototype/` |
+| the baseline numbers for every block | **`docs/GRADER_BASELINE.md`** |
+| this section's four blocks (07:00, 07:30, 08:00, 08:30) | all present and verified |
 
-**Gap closed 2026-10-01.** `tests/test_event_french_market_v4.py` — 48 tests,
-no database required. It pins the four defects that were silently wrong:
+**What it is good for:** answering *"was this block ordinary today?"* by
+comparing a session's `net_ratio` against that block's own median.
 
-| Defect | Symptom | Fix |
-|---|---|---|
-| `post_peak_stall_min` | ~344,000 "minutes" (cross-date subtraction) | within-day minute offset |
-| resistance trailing baseline | inclusive end → the `07:16:00` bar sat in its own baseline | half-open `[07:11, 07:16)` |
-| `aggregate()` | `KeyError` on a day with no measurable buildup | `.get()` + type check |
-| CLI | malformed `--date` died in a DuckDB traceback | `DATE_RE`/`TIME_RE` guards, exit 2 |
+**What it is not:** a direction call. Its own continuation test reads **51.3%**
+against a null p95 of **56.7%** — inside noise. It is a **filter**, not an edge.
 
-Coverage is now reported per session (`COMPLETE`/`PARTIAL`/`MISSING` with
-expected/observed/missing/duplicate counts) and rates carry a numeric
-denominator. All 17 valid sessions read `COMPLETE`.
+Read `docs/GRADER_BASELINE.md` before writing any filter that uses it.
 
 ---
+
+
+---
+
 
 ## Conventions
 

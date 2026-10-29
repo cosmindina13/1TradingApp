@@ -4,10 +4,18 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 SECTION = Path(__file__).resolve().parents[1]
+# Detector modules live in <section>/tools/ after the detectors move;
+# resolve there first, falling back to the section root for any straggler.
+TOOLS = SECTION / "tools"
+
+
+def detector_path(filename):
+    path = TOOLS / filename
+    return path if path.exists() else SECTION / filename
 
 
 def load(name, filename):
-    spec = importlib.util.spec_from_file_location(name, SECTION / filename)
+    spec = importlib.util.spec_from_file_location(name, detector_path(filename))
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

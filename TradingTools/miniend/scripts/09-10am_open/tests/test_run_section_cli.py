@@ -1,0 +1,126 @@
+"""Regression tests for the canonical `run_section.py` contract (Phase C1/C10).
+
+Two behaviours are covered, because both were silently wrong before the rewrite:
+
+1. **Stage targeting** — `--only <stage>` must address exactly one of the
+   `STAGES` keys, and an unknown key must fail loudly (exit 2) instead of
+   falling through to a full rebuild.
+2. **`--date` is a READ** — the section's stages are cross-session, so a
+   one-date run must leave `event_data/` byte-identical. A rebuild here would
+   replace the 17-session denominator with n=1 and corrupt every published
+   percentage.
+
+Style follows the other files in this folder: import the module by path with
+`importlib.util.spec_from_file_location`, no package context.
+"""
+import hashlib
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+SECTION = Path(__file__).resolve().parents[1]
+RUN_SECTION = SECTION / "run_section.py"
+EVENT_DATA = SECTION / "event_data"
+
+
+def load_runner():
+    spec = importlib.util.spec_from_file_location("run_section_0910", RUN_SECTION)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def evidence_digest() -> dict[str, str]:
+    """md5 of every file under event_data/, keyed by relative path."""
+    out = {}
+    for path in sorted(EVENT_DATA.rglob("*")):
+        if path.is_file():
+            out[str(path.relative_to(EVENT_DATA))] = hashlib.md5(path.read_bytes()).hexdigest()
+    return out
+
+
+runner = load_runner()
+
+
+# --------------------------------------------------------------------------
+# stage maps
+# --------------------------------------------------------------------------
+
+def test_stages_cover_the_three_build_steps():
+    assert set(runner.STAGES) == {"build", "context", "recurrence"}
+    assert set(runner.STAGE_FUNCS) == set(runner.STAGES)
+    # every stage names the evidence it owns
+    for key, (module, label, evidence) in runner.STAGES.items():
+        assert module.endswith(".py"), key
+        assert label, key
+        assert isinstance(evidence, list) and evidence, key
+
+
+def test_renderers_are_separate_from_per_session_renderers():
+    assert set(runner.RENDERERS) >= {"render_all_days", "render_secondary"}
+    # compose_event_report needs a date, so it must NOT be in the chain
+    assert "render_event" in runner.PER_SESSION_RENDERERS
+    assert "render_event" not in runner.RENDERERS
+
+
+# --------------------------------------------------------------------------
+# --only targeting
+# --------------------------------------------------------------------------
+
+def test_only_rejects_an_unknown_stage():
+    with pytest.raises(SystemExit) as exc:
+        runner.main(["--only", "bogus"])
+    assert exc.value.code == 2
+
+
+def test_only_dispatches_exactly_one_stage(monkeypatch):
+    called = []
+
+    def fake(key):
+        def _run(day=None):
+            called.append(key)
+        return _run
+
+    for key in runner.STAGES:
+        monkeypatch.setitem(runner.STAGE_FUNCS, key, fake(key))
+    monkeypatch.setattr(runner, "run_renderers", lambda only=None: [])
+    monkeypatch.setattr(runner, "report_stale_check", lambda: 0)
+
+    assert runner.main(["--only", "context"]) == 0
+    assert called == ["context"]
+
+
+def test_only_context_runs_for_real():
+    # Real execution of the stage (no monkeypatching): the stage must not raise
+    # and the runner must exit 0. --skip-check keeps the test to the stage.
+    assert runner.main(["--only", "context", "--skip-check"]) == 0
+
+
+# --------------------------------------------------------------------------
+# --date is read-only
+# --------------------------------------------------------------------------
+
+def test_date_leaves_event_data_byte_identical():
+    before = evidence_digest()
+    assert before, "event_data/ is empty — build the section before running tests"
+
+    exit_code = runner.main(["--date", "2026-08-12"])
+
+    after = evidence_digest()
+    assert exit_code == 0
+    assert after == before, (
+        "run_section.py --date wrote evidence; --date must be a READ "
+        f"(changed: {sorted(set(after.items()) ^ set(before.items()))[:5]})"
+    )
+
+
+def test_date_rejects_a_malformed_day(capsys):
+    assert runner.main(["--date", "12-08-2026"]) == 2
+    assert "YYYY-MM-DD" in capsys.readouterr().err
+
+
+def test_date_rejects_an_impossible_day(capsys):
+    assert runner.main(["--date", "2026-02-31"]) == 2
+    assert "not a real date" in capsys.readouterr().err

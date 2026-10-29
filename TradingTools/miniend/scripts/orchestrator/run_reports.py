@@ -55,8 +55,14 @@ RUNNERS: dict[str, tuple[str, Path, str]] = {
     # analyze_day contract. `scan_07_09am.py` re-measures the whole
     # population on every run, so it takes no --date at all: passing one
     # would be meaningless, because the output is cross-session by design.
-    "07-09am": ("07–09am", SCRIPTS / "07-09am_open" / "scan_07_09am.py", "noargs_nodate"),
-    "09-10am": ("09–10am", SCRIPTS / "09-10am_open" / "run_section.py", "eqflag"),
+    "07-09am": ("07–09am", SCRIPTS / "07-09am_open" / "pipelines" / "scan_07_09am.py", "noargs_nodate"),
+    # The 09-10am section's single command is `run_section.py` (canonical
+    # STAGES/RENDERERS contract, same flags as 07-09am). Its separate
+    # `orchestrator/run_reports.py` wrapper was retired 2026-10-26: two
+    # entrypoints with two different flag sets is exactly the "which shape is
+    # this section?" problem the template exists to remove. Mode `section`
+    # speaks the canonical CLI: `--all`, or `--date <d>` (a READ, no rebuild).
+    "09-10am": ("09–10am", SCRIPTS / "09-10am_open" / "run_section.py", "section"),
     "10-11am": ("10–11am", SCRIPTS / "10-11am_open" / "context" / "late_hour_cli.py", "allflag"),
     "11-12am": ("11–12am", SCRIPTS / "11-12am_open" / "event_1100_consumption" / "run_consumption.py", "noargs"),
     "12-1pm": ("12–1pm", SCRIPTS / "12-1pm_open" / "event_1200_events" / "run_events.py", "noargs"),
@@ -64,13 +70,12 @@ RUNNERS: dict[str, tuple[str, Path, str]] = {
     # The renderer turns the raw snapshot into the human report, so it is a
     # runner in its own right. Sorting keeps 07-09am-scan before 07-09am
     # report, which is the order the report depends on.
-    "07-09am-report": ("07–09am report", SCRIPTS / "07-09am_open" / "render_report.py", "noargs_nodate"),
-    "07-09am-changes": ("07–09am changes", SCRIPTS / "07-09am_open" / "detect_changes.py", "noargs_nodate"),
+    "07-09am-report": ("07–09am report", SCRIPTS / "07-09am_open" / "renderers" / "render_report.py", "noargs_nodate"),
     # Cross-day study of the section's OWN per-session tools. Separate from
     # the scan above: that one measures spike/break/consumption relationships,
     # this one runs the four existing tools and aggregates what they return.
-    "07-09am-tools": ("07–09am tools", SCRIPTS / "07-09am_open" / "study_tools.py", "noargs_nodate"),
-    "07-09am-tools-report": ("07–09am tools report", SCRIPTS / "07-09am_open" / "render_tools_report.py", "noargs_nodate"),
+    "07-09am-tools": ("07–09am tools", SCRIPTS / "07-09am_open" / "pipelines" / "study_tools.py", "noargs_nodate"),
+    "07-09am-tools-report": ("07–09am tools report", SCRIPTS / "07-09am_open" / "renderers" / "render_tools_report.py", "noargs_nodate"),
 }
 
 #: sections known to exist but not yet runnable, surfaced by `--list`
@@ -92,6 +97,17 @@ def build_cmd(path: Path, mode: str, date: str | None) -> list[str]:
     if mode == "eqflag":                       # 09-10am
         # `--date 2026-09-15` is rejected by this parser; it wants `--date=...`
         return cmd + ([f"--date={date}"] if date else ["--reports-only"])
+    if mode == "section":                      # 09-10am (canonical run_section.py)
+        # The canonical section CLI: no date = the whole chain (`--all`),
+        # a date = READ-ONLY per-session (the section's stages are
+        # cross-session, so `--date` must never shrink the denominator).
+        return cmd + (["--date", date] if date else ["--all"])
+    if mode == "selforch":                     # retired 2026-10-26 (kept for clarity)
+        # the per-section orchestrator owns the full chain; forward the shared
+        # level flags it understands (--date, --timeout via runner timeout)
+        if date:
+            return cmd + [f"--date={date}"]
+        return cmd + ["--all"]
     if mode == "onedate":
         if not date:
             raise ValueError("this runner requires --date")

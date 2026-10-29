@@ -55,7 +55,7 @@ def main() -> int:
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / f"event_1100_ladder_{date_str}.json").write_text(
-        json.dumps(result, indent=2, default=str))
+        json.dumps(result, indent=2, default=str), encoding="utf-8")
 
     if as_json:
         print(json.dumps(result, indent=2, default=str))

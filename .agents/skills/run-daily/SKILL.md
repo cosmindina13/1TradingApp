@@ -1,6 +1,7 @@
 ---
 name: run-daily
 description: "Full-pipeline orchestrator for TradingTools: ETL → import performance → generate report → spike analysis. Includes optional flags to skip steps."
+whenToUse: Load when the user asks to run the full TradingTools pipeline or any subset of its ETL/import/report/spike steps.
 trigger_keywords:
   - "run daily"
   - "pipeline"

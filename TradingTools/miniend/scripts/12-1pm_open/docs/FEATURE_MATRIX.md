@@ -23,7 +23,7 @@ Instrument NQ. Source `E:/1TradingApp/TradingTools/data/replaydata.duckdb`.
 
 | # | Capability | Status | Location | Reuse | Note |
 |---|---|---|---|---|---|
-| 1 | **Session population** | ✅ BUILT | `shared/population.py` | ⭐ **SHARED** | `usable_sessions()` → the canonical **17 usable sessions**, rollover days excluded. Never a date literal |
+| 1 | **Session population** | ❌ REMOVED | `shared/population.py` | ⭐ **SHARED** | `usable_sessions()` → the canonical **17 usable sessions**, rollover days excluded. Never a date literal |
 | 2 | **Start-of-hour event** | ✅ BUILT | `shared/start_of_hour.py` | ⭐ **SHARED** | 12:00 anchor declared in `shared/anchors.py`. Padding, event, leg count, first-bar sign, countermove |
 | 3 | **Consumption / give-back** | ✅ BUILT | `shared/consumption.py` | ⭐ **SHARED** | `find_wide_event`, `measure_wipe`, `grade_wipe`, `section_wipe`, `count_secondary_attempts`. Capped at 100% |
 | 4 | **Zigzag legs** | ✅ BUILT | `shared/zigzag.py` | ⭐ **SHARED** | `detect_zigzag`, `ZigzagConfig` — reversal points, confirm bars, wick guard, min leg size |
@@ -38,7 +38,7 @@ Instrument NQ. Source `E:/1TradingApp/TradingTools/data/replaydata.duckdb`.
 | 13 | **Section reversal (12:30 middle)** | ✅ BUILT | ↑ same | 🔒 section | Success = return to origin **held ≥15 min**. ⚠️ the SIDE must hold, never the LEVEL |
 | 14 | **The 12:45 close event** | ✅ BUILT | ↑ same | 🔒 section | Five user questions, answered in report §4 |
 | 15 | **12:00 major moves** | ✅ BUILT | `event_1200_major_moves/run_major_moves.py` | 🔒 section | Separate move study |
-| 16 | **Start-of-hour parity harness** | ✅ BUILT | `07-09am_open/parity_11_00.py` (pattern) | ⭐ **SHARED** (method) | Run new core vs a legacy tool, classify each difference as *disagreement* / *definitional* / *defect* |
+| 16 | **Start-of-hour parity harness** | ✅ BUILT | *(pattern retired — the harness was deleted 2026-10-10; build against `shared/start_of_hour.py` instead)* | ⭐ **SHARED** (method) | Run new core vs a legacy tool, classify each difference as *disagreement* / *definitional* / *defect* |
 | 17 | **Section runner** | ✅ BUILT | `12-1pm_open/run_section.py` | 🔒 section | One command: rebuild → reports → `--check` exits 2 on drift |
 | 18 | **12:30 ±5min "turn" gate** | ❌ **DROPPED** | — | — | Two definitions both read 0/17 in **opposite** directions — a structural artifact. Keep the first-leg reading as the better *measurement*; never judge the turn |
 | 19 | **Level / resistance recurrence** | ❌ not built | — | — | No cross-day level clustering for this window |

@@ -194,9 +194,10 @@ def main() -> int:
     a("   record and the structures.")
     a("")
 
-    OUT.write_text("\n".join(lines) + "\n")
+    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     (REPORTS / "pivot_depth_ladder.json").write_text(json.dumps(
-        {"depths": list(DEPTHS), "status": "provisional"}, indent=2))
+        {"depths": list(DEPTHS), "status": "provisional"}, indent=2),
+        encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 

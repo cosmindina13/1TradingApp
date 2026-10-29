@@ -128,7 +128,7 @@ something true.
 
 | Step | Deliverable | Definition of done |
 |---|---|---|
-| 0 | **Section runner** `07-09am_open/run_section.py` | writes `07-09am.md` + `reports/*.json`; registered in `RUNNERS`; `--all` goes 6/6 |
+| 0 | **Section runner** `07-09am_open/run_section.py` | writes `07-09am_spike_measurements.md` + `reports/*.json`; registered in `RUNNERS`; `--all` goes 6/6 |
 | 1 | **Spike census**, clock-free | per-minute volume ratio vs trailing baseline, **every minute of 00:00–09:00**, ranked across all 20 historical days, with n/20 on each |
 | 2 | **07:02 baseline snapshot** | what the 00:00–07:02 range did historically, so the live day has a reference for its opening |
 | 3 | **Resistance / level map** | recurring price levels that got defended or broken ≥3 distinct days, with the clock they matter at |
@@ -177,7 +177,7 @@ fork, and a fork silently diverges. The user has said this.
 
 ## 5. The report a human reads in 60 seconds
 
-`07-09am.md` must lead with the **expectation table** — what is likely, how
+`07-09am_spike_measurements.md` must lead with the **expectation table** — what is likely, how
 likely, and what would prove it wrong. Raw measurements go *below* the fold.
 
 ```markdown

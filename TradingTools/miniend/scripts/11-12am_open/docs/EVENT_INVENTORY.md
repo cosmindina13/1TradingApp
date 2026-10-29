@@ -253,7 +253,7 @@ presentation can change without changing measurement.
 
 Compared `event_1100_opening/measure_four_directions.py` against
 `shared/start_of_hour.py` on the canonical 17 sessions
-(`07-09am_open/parity_11_00.py`, evidence `findings/parity_11_00.json`).
+(parity harness deleted 2026-10-10 — re-verify against `shared/start_of_hour.py` before citing).
 
 | Field | Result |
 |---|---|

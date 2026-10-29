@@ -1,6 +1,7 @@
 ---
 name: project-structure
 description: Use when a 1TradingApp task needs a path, data source, or section route. Single navigation bootstrap — one command, then escalate only if it misses.
+whenToUse: Load before any filesystem navigation when a 1TradingApp task needs a canonical path, data source, or section route.
 trigger_keywords:
   - architecture
   - project structure

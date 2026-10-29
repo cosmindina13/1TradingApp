@@ -2,7 +2,7 @@
 
 Ten entry points existed at the section root: a scan, two renderers, a tools
 study, a change detector, the start-of-hour scan plus its two renderers, and
-two parity harnesses. Nothing chained them, so a report could quote evidence
+Nothing chained them, so a report could quote evidence
 from a different run than the one on disk. This is the single command, with
 the flags every section shares (see ../docs/SECTION_TEMPLATE.md §4).
 
@@ -18,14 +18,8 @@ Stages that WRITE evidence and are therefore part of a normal rebuild:
 Renderers and the change detector are run AFTER the build, not as stages:
 
     render_report, render_tools_report,
-    render_start_of_hour_report, render_all_sections_report, detect_changes
+    render_start_of_hour_report, render_all_sections_report
 
-Parity harnesses are NOT part of a rebuild. They compare the shared core
-against a legacy tool and their verdicts are recorded findings, not
-regenerated artifacts. Run them deliberately:
-
-    python parity_legacy_london.py
-    python parity_11_00.py
 
 THE CHECK
 ---------
@@ -56,42 +50,59 @@ sys.path.insert(0, str(HERE.parent))
 
 #: stage key -> (module, label, evidence it owns)
 STAGES: dict[str, tuple[str, str, list[str]]] = {
-    "scan": ("scan_07_09am.py",
+    "scan": ("pipelines/scan_07_09am.py",
              "07-09am scan (volume, SMC, consumption)",
              ["findings/07-09am_scan.json"]),
-    "study_tools": ("study_tools.py",
+    "study_tools": ("pipelines/study_tools.py",
                     "the section's own tools across every session",
                     ["findings/07-09am_tools_study.json"]),
-    "soh": ("scan_start_of_hour.py",
+    "soh": ("pipelines/scan_start_of_hour.py",
             "start-of-hour, 07:00 and 08:00",
             ["findings/start_of_hour.json"]),
-    "soh_all": ("scan_start_of_hour.py",
+    "soh_all": ("pipelines/scan_start_of_hour.py",
                 "start-of-hour, all six anchors",
                 ["findings/start_of_hour_all.json"]),
+    # the 07:00 opening shape ladder — its own window (06:55-07:15), its own
+    # evidence file, and its own renderer. Kept separate from the section scan
+    # because it measures a different question.
+    "pre_london": ("pipelines/render_pre_london_report.py",
+                   "raw pre-London tool output (06:45-07:50)",
+                   ["findings/pre_london_latest.json"]),
+    "opening": ("pipelines/scan_07_00am_opening.py",
+                "07:00 opening window shape (06:55-07:15)",
+                ["findings/07_00am_opening.json"]),
 }
 
 #: renderer -> (module, the reports it regenerates from which evidence)
 RENDERERS: dict[str, tuple[str, list[str]]] = {
-    "render_report": ("render_report.py", ["findings/07-09am_scan.json"]),
-    "render_tools": ("render_tools_report.py",
+    "render_report": ("renderers/render_report.py", ["findings/07-09am_scan.json"]),
+    "render_tools": ("renderers/render_tools_report.py",
                      ["findings/07-09am_tools_study.json"]),
-    "render_soh": ("render_start_of_hour_report.py",
+    "render_soh": ("renderers/render_start_of_hour_report.py",
                    ["findings/start_of_hour.json"]),
-    "render_soh_all": ("render_all_sections_report.py",
+    "render_soh_all": ("renderers/render_all_sections_report.py",
                        ["findings/start_of_hour_all.json"]),
-    # the PENDING worklist: every generated report section NOT yet in the HTML,
-    # numbered, with the script that produced it. Reads the finished
-    # 07-09am.md to decide what is already promoted, so it runs AFTER
-    # render_report and after the other renderers that feed the comparison.
-    "render_pending": ("render_pending_sections.py",
-                       ["reports/07-09am.md"]),
     # the raw dump is now GENERATED rather than hand-pasted, so it joins the
     # freshness rules instead of living forever as a stale copy on disk.
-    "render_pre_london": ("render_pre_london_report.py",
-                          ["findings/07-09am_scan.json"]),
+    # the raw pre-London dump is EVIDENCE, not a report: it moved out of
+    # reports/ on 2026-10-01 and is listed as a scan stage so --check treats
+    # it as something that must exist and be fresh.
+
+    # the 07:00 opening shape ladder. Its own scan + own evidence, so it is
+    # regenerated from findings/07_00am_opening.json rather than the section
+    # scan — otherwise a stale report would look fresh.
+    # the 07:00 opening INDEX — every known figure about the opening, extracted
+    # from evidence rather than typed. Volume figures are read from the tools
+    # JSON directly: the standalone cross-day volume report was deleted
+    # 2026-10-02 as redundant with 07-09am_spike_measurements.md section 3b.
+    "render_opening_index": ("renderers/render_07_00am_opening_index.py",
+                             ["findings/07_00am_opening.json",
+                              "findings/07-09am_tools_study.json",
+                              "reports/07-09am_spike_measurements.md",
+                              "reports/07-09am_large_event_french_market_v4.md",
+                              "docs/INVENTORY.md"]),
 }
 
-CHANGE_DETECTOR = ("detect_changes.py", ["findings/07-09am_scan.json"])
 
 #: soh and soh_all share a module; they differ by argv.
 #:
@@ -130,27 +141,11 @@ DATE_CAPABLE_STAGES: set[str] = set()
 
 #: report -> the evidence it is generated from, for the freshness check.
 #:
-#: `07-09am_pre_london.md` is generated NOW (2026-10-01) by
-#: `render_pre_london_report.py`, so it has a real evidence source and a real
-#: freshness rule. The note below records why it was exempt until then.
-#: the verbatim stdout-style output of `event_french_market_v4.py` for a
-#: single named session -- not something derived from a findings snapshot.
-#: Comparing its mtime against `findings/07-09am_scan.json` flagged a healthy
-#: file as 792 minutes stale, which is a false positive created by mapping a
-#: report to evidence it never read.
-REPORT_SOURCES = {
-    "reports/07-09am.md": "findings/07-09am_scan.json",
-    # Renamed 2026-10-01 to name their TOOL rather than "part1"/"part2".
-    # The old names moved to .retired/20260930_035333/.
-    "reports/07-09am_tool_event_french_market_v4__per_session.md":
-        "findings/07-09am_tools_study.json",
-    "reports/07-09am_tool_volume_filter_scanner__cross_day_volume.md":
-        "findings/07-09am_tools_study.json",
-    "report_start_of_hour.md": "findings/start_of_hour.json",
-    "report_start_of_hour_all_sections.md": "findings/start_of_hour_all.json",
-}
+#: 2026-10-01: the raw pre-London dump moved OUT of reports/ to
+#: findings/pre_london_latest.json. It is JSON evidence that no human
+#: reads, so it is a STAGE (it produces evidence), not a RENDERER, and
+#: it no longer appears in REPORT_SOURCES.
 
-REPORT_SOURCES["reports/07-09am_pre_london.md"] = "findings/07-09am_scan.json"
 
 #: reports that must merely EXIST, with no freshness relationship
 REPORTS_PRESENT_ONLY: list[str] = []
@@ -158,8 +153,10 @@ REPORTS_PRESENT_ONLY: list[str] = []
 
 def load(rel: str) -> Any:
     path = HERE / rel
+    # the module name must be a legal identifier: "m_renderers/render_report"
+    # would be a SyntaxError-free but unusable name. Swap the slash for a dot.
     spec = importlib.util.spec_from_file_location(
-        "m_" + rel.removesuffix(".py"), path)
+        "m_" + rel.removesuffix(".py").replace("/", "."), path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -204,6 +201,22 @@ def run_renderers() -> None:
         print(f"[report] {name}")
 
 
+#: report file -> the evidence it was generated from. Drives the freshness
+#: check (a report must never be older than the evidence it reads).
+#:
+#: 2026-10-01: the raw pre-London dump left reports/ for
+#: findings/pre_london_latest.json. It is JSON evidence nobody reads, so it is
+#: a STAGE that produces evidence, not a RENDERER, and it is not here.
+REPORT_SOURCES = {
+    "reports/07-09am_spike_measurements.md": "findings/07-09am_scan.json",
+    "reports/07-09am_large_event_french_market_v4.md":
+        "findings/07-09am_tools_study.json",
+    "reports/07_00am_opening_index.md": "findings/07_00am_opening.json",
+    "reports/report_start_of_hour.md": "findings/start_of_hour.json",
+    "reports/report_start_of_hour_all_sections.md": "findings/start_of_hour_all.json",
+}
+
+
 def check_consistency() -> list[str]:
     problems: list[str] = []
 
@@ -242,36 +255,6 @@ def check_consistency() -> list[str]:
             problems.append(
                 f"{report}: older than {ev} by {age:.1f} min (stale)")
 
-    # The numbered split is a projection of reports/07-09am.md. If the master
-    # report moved on and the split did not, the numbered files are lying about
-    # which section is which, which is the one thing they exist to guarantee.
-    manifest = HERE / "reports" / "sections" / "_manifest.json"
-    master = HERE / "reports" / "07-09am.md"
-    if master.exists():
-        if not manifest.exists():
-            problems.append(
-                "reports/sections/_manifest.json: missing — run render_pending_sections.py")
-        elif manifest.stat().st_mtime < master.stat().st_mtime - 2.0:
-            age = (master.stat().st_mtime - manifest.stat().st_mtime) / 60.0
-            problems.append(
-                f"reports/sections/: older than reports/07-09am.md by {age:.1f} min (stale)")
-        else:
-            # every section in the report must have a numbered file
-            try:
-                man = json.loads(manifest.read_text(encoding="utf-8"))
-                if man.get("counts", {}).get("UNKNOWN"):
-                    problems.append(
-                        f"reports/sections/: {man['counts']['UNKNOWN']} UNKNOWN "
-                        "section(s) — classify them in IDENTS (render_pending_sections.py)")
-                for s in man.get("sections", []):
-                    if s["status"] in ("PENDING", "PARTIAL"):
-                        f = HERE / "reports" / "sections" / s["file"]
-                        if not f.exists():
-                            problems.append(f"reports/sections/{s['file']}: listed but missing")
-            except Exception as exc:
-                problems.append(
-                    f"reports/sections/_manifest.json: unreadable ({type(exc).__name__})")
-
     return problems
 
 
@@ -289,7 +272,7 @@ def run_single_session(day: str) -> int:
         return 2
 
     print(f"[session] {day}: per-session tool, no evidence is written")
-    call("event_french_market_v4.py", ["--date", day])
+    call("tools/event_french_market_v4.py", ["--date", day])
 
     problems = check_consistency()
     if problems:
@@ -306,7 +289,7 @@ def main() -> int:
     ap.add_argument("--date", metavar="YYYY-MM-DD",
                     help=("single session. Every STAGE here is cross-session by "
                           "design, so --date does NOT re-scan: it runs the "
-                          "per-session tool event_french_market_v4.py for that "
+                          "per-session tool tools/event_french_market_v4.py for that "
                           "date instead. Omit it for the normal full rebuild."))
     ap.add_argument("--only", choices=sorted(STAGES))
     ap.add_argument("--reports-only", action="store_true")
@@ -330,8 +313,6 @@ def main() -> int:
     if not a.reports_only:
         run_stages(a.only)
     run_renderers()
-    if not a.only:
-        call(CHANGE_DETECTOR[0])
 
     problems = check_consistency()
     if problems:

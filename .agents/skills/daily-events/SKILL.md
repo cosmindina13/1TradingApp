@@ -1,6 +1,7 @@
 ---
 name: daily-events
 description: "Detect daily NQ event patterns using hybrid bar resolution. Three components: resistance signal at peak, buildup length, and sell-off. Covers Pre-London (06:45-07:50 UTC) and extends to other session events as they are added."
+whenToUse: Load when the user asks to detect or measure recurring intraday market-event patterns such as the Pre-London open.
 trigger_keywords:
   - "pre-london"
   - "pre-london scanner"

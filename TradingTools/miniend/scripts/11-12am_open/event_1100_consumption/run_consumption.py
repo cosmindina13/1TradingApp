@@ -500,7 +500,7 @@ def main() -> int:
     a("4. **Retrospective.** It measures what happened; it does not predict.")
     a("")
 
-    OUT.write_text("\n".join(L) + "\n")
+    OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / "event_1100_consumption.json").write_text(
         json.dumps({"windows": {"scan": [SCAN_LO, SCAN_HI],
@@ -508,7 +508,7 @@ def main() -> int:
                                 "pre": [PRE_LO, PRE_HI],
                                 "res": [RES_LO, RES_HI]},
                     "min_minutes": MIN_MINUTES, "rows": rows,
-                    "detail": store}, indent=2, default=str))
+                    "detail": store}, indent=2, default=str), encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 

@@ -227,9 +227,9 @@ def main() -> int:
     a("   breaks, not causes.")
     a("")
 
-    OUT.write_text("\n".join(lines) + "\n")
+    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     (REPORTS / "event_1100_smc.json").write_text(
-        json.dumps(store, indent=2, default=str))
+        json.dumps(store, indent=2, default=str), encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 

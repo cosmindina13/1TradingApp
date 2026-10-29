@@ -188,7 +188,7 @@ def main() -> int:
     a("- Is the FLAT/CONFLICT split matching your sense of 'going nowhere'?")
     a("")
 
-    OUT.write_text("\n".join(lines) + "\n")
+    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 

@@ -1,5 +1,7 @@
 # 07–09am FEATURE MATRIX — what exists, what to borrow
 
+**Status: AS-BUILT | as-of 2026-10-26**
+
 **Purpose:** so nobody reinvents a wheel. Every capability that could serve
 07–09am, whether it exists, where it lives, and whether it is *shared* or
 *section-locked*. Read this before writing a new detector.
@@ -31,16 +33,16 @@
 | 7 | **Return-to-origin / containment / census** | ✅ BUILT | `shared/returns.py` | ⭐ SHARED | `return_to_origin()`, `containment()`, `minute_census()`. ⚠️ `containment` is an absolute-point band — **not day-relative**; violent and quiet days are not comparable |
 | 8 | **Window-agnostic leg detection** | ✅ BUILT | `shared/structure.py` | ⭐ SHARED | `detect_legs()`, `bar_sign()` |
 | 9 | **Half-open coverage + missing bars** | ✅ BUILT | `shared/coverage.py` | ⭐ SHARED | `expected_timestamps()`, `coverage()`. Use for every window |
-| 10 | **Bar loading from DuckDB** | ⚠️ AD-HOC | duplicated per script | ❌ **not shared** | Each script hardcodes `DB_PATH`. Known gap — a `../shared/query.py` (there is no `../shared/query.py`) would fix it |
+| 10 | **Bar loading from DuckDB** | ⚠️ AD-HOC | duplicated per script | ❌ **not shared** | Each script hardcodes `DB_PATH`. `../shared/query.py` **exists** (99 lines: `resolve_period`, `query_feature_rows`, `query_period_rows`, `query_prior_session_rows`) but reads **derived feature tables**, not `bars_1min`. Do not re-create it — extend it |
 | 11 | **30-min features + baselines** | ✅ BUILT | `09-10am_open/` | 🔒 section | 06:00–13:30 UTC. **Closed and self-verifying** (`--check` exits 2 on drift). **This section does NOT cover 07:00–09:00 — a gap worth closing** |
 | 12 | **Shape taxonomy V/BOX/drift** | ✅ BUILT | 12–1pm `OPENING_SHAPE` | 🔒 section | Definitions reusable; **window is 12:00, must be re-parameterised** |
 | 13 | **Reversal turn semantics** | ✅ BUILT | 12–1pm `REVERSAL_TURN` | 🔒 section | ⚠️ `REVERSAL_TURN` = **first leg's end**, NOT the section extreme. Confusing these is a known past bug |
 | 14 | **Churn signature (travel-far/end-near)** | ✅ BUILT | 11–12am E7 | 🔒 section | Retry ≈ 1.0× initial leg |
-| 15 | **7–8am pre-London scanner** | ✅ BUILT | `07-09am_open/event_french_market_v4.py` | 🔒 own section | 06:45–07:50, resistance 07:16–07:19. ⚠️ **zero unit tests**. ⚠️ docstring lies — calls itself `pre_london_scanner_v4` |
+| 15 | **7–8am pre-London scanner** | ✅ BUILT | `07-09am_open/tools/event_french_market_v4.py` | 🔒 own section | 06:45–07:50, resistance 07:16–07:19. ⚠️ **zero unit tests**. ⚠️ docstring lies — calls itself `pre_london_scanner_v4` |
 | 16 | **8–9am descriptive module** | ❌ RETIRED 2026-09-30 | `early_london_measurement.py` (in `.retired/`) | 🔒 own section | 5 windows incl. `pre_boundary` 07:50–08:00. Descriptive only |
 | 17 | **Result normalization** | ❌ RETIRED 2026-09-30 | `early_london_adapter.py` (in `.retired/`) | 🔒 own section | → `miniend.result/1.0`. The template for wiring a new runner |
 | 18 | **General spec engine** | ❌ RETIRED 2026-09-30 | `event_measurer.py` (in `.retired/`) | — | Only `pre_london` registered. The `early_london` spec is **commented out** |
-| 19 | **Section runner** | ❌ **NOT BUILT** | `07-09am_open/run_section.py` | — | **Step 0 of the build order.** Nothing is orchestrator-visible without it |
+| 19 | **Section runner** | ✅ **BUILT** | `07-09am_open/run_section.py` | — | Orchestrator-visible; `--check` exits 2 on drift, `--date` is a read. Step 0 of the build order is done |
 | 20 | **Resistance / level map** | ❌ not built for 07–09 | — | — | 07:16–07:19 tag exists but is a scanner field, not a recurrence analysis |
 | 21 | **Event length stats** | ❌ not built | — | — | The user's next ask: average length of an event |
 | 22 | **News / causal trigger** | ❌ out of scope | — | — | By user decision. Do not imply one exists |
@@ -54,7 +56,7 @@ Each row = one report. Everything comes from ⭐ SHARED unless noted.
 
 | Step | Report | Ingredients (all shared) | Status |
 |---|---|---|---|
-| 0 | `run_section.py` | adapter pattern from #17 | ❌ build |
+| 0 | `run_section.py` | adapter pattern from #17 | ✅ **BUILT** |
 | 1 | **Volume census** | #1, #2 | ✅ **works today** — see §3 |
 | 2 | **SMC value-change map** | #3, #4, #5 | ✅ importable now |
 | 3 | **Consumption after spike** | #6 + #1 | ✅ importable now |
@@ -134,7 +136,7 @@ Archived in `.retired/20260930_035333/`, recoverable.
 | `run_section.py` | superseded by `scan_07_09am.py` |
 | `tests/test_early_london_*.py` | covered the retired tools |
 
-**Still available, do not rebuild:** `event_french_market_v4.py`,
+**Still available, do not rebuild:** `tools/event_french_market_v4.py`,
 `volume_filter_scanner.py`, and everything in `shared/`.
 
 **Known gap:** `event_french_market_v4.py` has **no unit tests**, so the
@@ -145,13 +147,47 @@ section currently has none.
 | File | Holds |
 |---|---|
 | `INVENTORY.md` | every identifier, window, definition, run command |
+| **`GRADER_BASELINE.md`** | **the 30-min grader as a candidate input — documented, deliberately NOT adopted. Read before writing a filter that uses it.** |
 | `../../PRODUCTION_SESSION.md` | blind-day protocol + forecast contract |
 | `../../PRODUCTION_BRIEFING.md` | project-wide map |
 | `../docs/12-1pm_open/../../docs/SCANNER_INDUCTION_GUIDE.md` | method for building a new section |
 
 ---
 
-## Why `report_start_of_hour_all_sections.md` is NOT replaced by `30min_map_prototype`
+## 5. The 30-min grader — candidate input, not adopted
+
+`../../30min_map_prototype/` grades every block **07:00–13:00 UTC** on three
+axes (`DIR` −3…+3, `ACT` 0…3, `POS` −3…+3) plus raw `path`, calibrated
+**per clock block, leave-one-day-out across the same 17 sessions**.
+
+**All four of this section's blocks — 07:00, 07:30, 08:00, 08:30 — are
+present and verified.** Read them with **no rescan** from
+`findings/grade_scale.json`.
+
+**Reuse verdict: document it, do not adopt it.** Its own lag-1 continuation
+test reads **51.3% (61/119)** against a null p95 of **56.7%** — inside noise.
+Its link rule states no section may cite it until a claim survives a null
+model, and that rule is **still binding**.
+
+Legitimate uses *today*:
+- **condition** on a new filter ("only test this when 08:00 was ordinary")
+- **reference** for "was this block usual, or out of the ordinary?"
+- reading `net_ratio` against **that block's own median** — never a
+  cross-block average
+
+Forbidden uses:
+- reporting a grade as a prediction or a directional call
+- treating `DIR 0` as "flat" (it means net finished inside a third of that
+  block's own typical move — 08:00 on 2026-09-15 was `DIR 0` on **434.75pt
+  of path**)
+- narrowing the grid and reusing these numbers (medians are per-grid)
+
+Full numbers, the Sep 15 worked example, and the import recipe:
+**`GRADER_BASELINE.md`**.
+
+---
+
+## Why `reports/report_start_of_hour_all_sections.md` is NOT replaced by `30min_map_prototype`
 
 Recorded 2026-10-01, because the two were about to be confused for duplicates.
 They overlap heavily — **and the user's read was largely correct.**

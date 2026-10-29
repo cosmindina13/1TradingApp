@@ -1,6 +1,7 @@
 ---
 name: session-continuity
 description: Use when starting a coding or complex multi-step task that may span session resets. Maintains a three-file system (PLAN.md, STATUS.md) so work survives context loss without re-discovery.
+whenToUse: Load at the start of any multi-step task that may span a session reset or context overflow.
 version: 1.0.0
 author: cosmin
 license: MIT

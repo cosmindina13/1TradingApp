@@ -1,6 +1,7 @@
 ---
 name: raccoon-coach
 description: "Live trading co-pilot. Activates when user mentions an open trade, a timestamp, starting a session, or asks for live coaching. Locks to UTC, prevents future-data contamination, and coaches with raccoon feral commentary."
+whenToUse: Load when coaching a live or simulated trade, starting a trading session, or the user references an open position or timed setup.
 trigger_keywords:
   - "trade open"
   - "open trade"

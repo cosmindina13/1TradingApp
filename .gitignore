@@ -88,3 +88,4 @@ dist/
 .cache/
 tmp/
 temp/
+.opencode/team/runs/

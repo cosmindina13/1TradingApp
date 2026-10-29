@@ -1,10 +1,12 @@
 # 07–09am EVENT INVENTORY — what is tracked, and what is not
 
+**Status: AS-BUILT | as-of 2026-10-26**
+
 **Purpose:** so a live session never has to ask *"are we tracking this?"* or
 quote a number never measured. **All times UTC.** Half-open `[lo, hi)`.
 Prices in **POINTS**. Every rate carries **numerator and denominator**.
 
-**Status:** 07–09am is UNDERDEVELOPED. Most rows below are *available but
+**Development state:** 07–09am is UNDERDEVELOPED. Most rows below are *available but
 not yet run as a report*. "AVAILABLE" means the shared tool exists and has
 been verified importable — it does **not** mean a report exists.
 
@@ -50,6 +52,8 @@ been verified importable — it does **not** mean a report exists.
 | **News / causal trigger** | out of scope **by user decision** | *"we deliberately do not use news"* |
 | **L2 / book depth** | data present (940k rows), user-deferred | *"the data exists but nothing reads it"* |
 | **1–2:30pm** | deliberately last | *"separate section, not started"* |
+| **30-min block grades as a trading input** | the grader at `../../30min_map_prototype/` produces `DIR`/`ACT`/`POS` for 07:00/07:30/08:00/08:30 and they are **documented but deliberately NOT adopted** — its own continuation test is 51.3% vs a null p95 of 56.7%, inside noise, and its link rule forbids a section citing it | *"the 30-min grader exists as a reference table, not as a signal; nothing here trades on it"* |
+| **08:00 internal sign-flip as a rule** | measured **13/17 (76%)** that the first and last 10-min sub-scores point opposite ways, but adjacent sub-scores are **not independent samples** and no null has been run | *"the flip rate is a hypothesis, not a rule"* |
 
 ---
 
@@ -103,7 +107,7 @@ list.** 08:00 and 07:02 both survive at 2× — they are not marginal.
 | 14:00 | 6/17 | 35.3% | 2.53 | |
 | 10:00 | 5/17 | 29.4% | 2.29 | ⚠️ only 5/17 — weak |
 
-### 3.3 The genuine 07–09am candidates
+### 3.3 The genuine 07–09am candidates — 2026-09-29 reading, SUPERSEDED (see §6.4)
 
 Only **two** survive scrutiny, and only one is clean:
 
@@ -129,7 +133,9 @@ The cross-day hour-slot baseline (FEATURE_MATRIX §3, config C) produced
 **zero** perfect-rate round hours while preserving 08:00 at 15/17 and 07:30
 at 13/17 — i.e. it separates the real part of the signal from the artifact.
 
-**⇒ 07:02 is the only 07–09am reading I would stand behind today.**
+**⇒ 07:02 is the only 07–09am reading this pass would stand behind — but read
+§6.4 first: it is real only at `spike_ratio>=2.0`, and the section's only
+non-null result is the break/spike coincidence, not 07:02.**
 
 ---
 
@@ -171,7 +177,6 @@ section currently has none.
 | File | Holds |
 |---|---|
 | `FEATURE_MATRIX.md` | what to borrow, and from where |
-| `retired_2026-09-30/7-9am-study.md` | the earlier 08:00–09:00 descriptive study |
 | `../../PRODUCTION_SESSION.md` | blind-day forecast contract + confidence bands |
 
 
@@ -183,7 +188,7 @@ section currently has none.
 |---|---|---|---|---|---|
 | `START_OF_HOUR` | anchor −15 → +15 (resolution to +35) | one row per anchor per session: padding, event, leg count, first-bar sign, countermove | `../shared/start_of_hour.py` + `../shared/anchors.py` | `python scan_start_of_hour.py --anchor 08:00` | ✅ **BUILT**, all 6 anchors × 17 sessions = **102/102 COMPLETE** |
 | `SOH_LADDER` | ±0 / ±2 / ±4 min | the event may arrive 2–4 min late; all three rungs published | `TOLERANCE_LADDER` in `../shared/anchors.py` | same, `ladder[]` in the JSON | ✅ published side by side, never collapsed |
-| `SOH_PARITY` | 09:00 | shared core vs the maintained London tool | `parity_legacy_london.py` | `python parity_legacy_london.py` | ✅ UP peaks **8/8 exact, 0.0pt gap**; first-move agrees 14/17 (definitional) |
+| `SOH_PARITY` | ~~09:00~~ | **REMOVED 2026-10-10** — the parity harnesses audited *other sections'* legacy tools (09–10am, 11–12am) at anchors outside this section. 07–09am anchors are measured by `START_OF_HOUR` above. | — | — | ~~deleted — not a 07–09am measurement~~ |
 
 **Replaces four duplicated implementations:** the London-open engine that lives in the
 09–10am section (still active there for its multi-resolution and normalized sell scan —
@@ -206,9 +211,58 @@ peak stayed section-owned because it measures 5/15-sec behaviour at one exchange
 
 ---
 
-## 6. CORRECTION 2026-09-29 — 07:02-07:05 was a 2x THRESHOLD ARTIFACT
+## 5b. OPENING SHAPE LADDER — BUILT 2026-10-01
 
-**Supersedes INVENTORY.md 3.3.** The earlier claim that 07:02-07:05 was
+| Identifier | Window | Definition | Threshold / source | Run command | State |
+|---|---|---|---|---|---|
+| `OPENING_SHAPE` | 06:55–07:15 | one shape per session from the named legs of `smc_events.analyse()`: `SINGLE_MOVE` / `V_REVERSAL` / `SEQUENCE_OF_VS` | leg count only; **no price threshold** | `python run_section.py --only opening` | ✅ **BUILT**, 15 valid sessions |
+
+| state | sessions | rate |
+|---|---:|---:|
+| `SINGLE_MOVE` — one named leg | 3/15 | 20.0% |
+| `V_REVERSAL` — two named legs, opposite | 5/15 | 33.3% |
+| `SEQUENCE_OF_VS` — three or more | 7/15 | 46.7% |
+
+**`TWO_SAME_DIRECTION` is RETIRED** — it reads 0/15 **by construction**:
+consecutive pivot legs always alternate, so the state is undefined on pivot
+legs. `smc_events.ladder_count`'s docstring names this exact trap. Five prior
+attempts at a two-step V failed for this and related reasons (see
+`docs/prediction_protocol/2026-10-01/`); all five are recorded there.
+
+**Limits:** n=15 of20 candidate dates (3 rollover days with no bars, 2
+`NO_LEGS`). Descriptive only — **no null model was run**, and first-leg
+direction (UP 9/15, DOWN 6/15) is chance and **not tradeable**.
+
+**Evidence:** `findings/07_00am_opening.json` (authority) →
+`reports/07_00am_opening_index.md` (generated, never hand-edited).
+
+**Start here:** `reports/07_00am_opening_index.md` — ONE report for the whole
+07:00 opening. §1–3 are the shape ladder straight from the JSON; §4 extracts
+every other known figure from four evidence files; §5 maps each question to
+its source. The former `07_00am_opening.md` and the hand-written
+`docs/07_00AM_OPENING_INDEX.md` were merged into it on 2026-10-01 so one window
+has one report.
+
+---
+
+## 6. VOLUME vs STRUCTURE — chronological record, one current verdict
+
+**Read §6.4 for the verdict.** §6.1-§6.3 are kept in the order the claims were
+made, because each step corrects the one before it. Nothing was deleted — only
+the framing and the duplication changed, so a reader can see *why* the current
+verdict is what it is.
+
+### 6.1 2026-09-29 — the first reading: 07:02-07:05 looked like the one clean signal
+
+The original pass ranked every recurring minute and kept two 07-09am candidates:
+**07:02-07:05 (13/17, 76.5%, mean ratio 2.71)**, called "the one clean signal",
+and **07:30-07:31 (13/17)**, called "plausible". The full table is in **§3.3**
+and its *counts* are unchanged and still correct. What changed is what those
+counts are allowed to mean. **This reading is superseded by §6.2.**
+
+### 6.2 2026-09-29 — CORRECTION: 07:02-07:05 was a 2x THRESHOLD ARTIFACT
+
+**Supersedes §3.3's verdict (not its counts).** The earlier claim that 07:02-07:05 was
 "the one clean signal" was **wrong in framing**. It is real at `spike_ratio>=2.0`
 (13/17) but **absent at the shared tool's default 1.3x** — it does not appear
 in the top-26 minutes at 1.3x. A signal that only exists at a threshold the
@@ -261,12 +315,12 @@ missing. Direction claims need a forward window that runs past 09:00.
 
 ---
 
-## 6. VERIFIED 2026-09-29 — SMC breaks vs volume spikes (the alignment)
+### 6.3 2026-09-29 — SMC breaks vs volume spikes (the alignment)
 
 **This is the first non-null result in the section.** Method: `pyvsmc`
 `break_mode="close"`, window=2, detected on 06:00-09:00 so a break at 07:04
 sees pre-section swings; only breaks LANDING in 07:00-09:00 counted.
-Spikes use the hour-slot 2x criterion (INVENTORY 5).
+Spikes use the hour-slot 2x criterion (`FEATURE_MATRIX.md` §3, config C).
 
 ### Volume: there is NO hot clock minute
 
@@ -319,6 +373,32 @@ BEAR is *inverted* (31.9% agree, median +8.50pt UP after a bearish break),
 which is suspicious and needs the window-edge fix before interpretation.
 **Do not trade a 07-09am break on its own direction.**
 
+### 6.4 CURRENT VERDICT — 2026-10-26 (this is the only verdict in the section)
+
+Three claims, three different fates. Quote them together or not at all.
+
+| Claim | Current status | Number |
+|---|---|---|
+| **Volume timing** — some minute is "the" volume minute | ❌ **DEAD FILTER** | best minute 07:09 = 4/17; random-placement P=0.977. 08:00, 07:02, 07:30 were artifacts |
+| **07:02-07:05 as "the clean signal"** | ⚠️ **REAL BUT NARROW** — true at `spike_ratio>=2.0`, absent at the shared default 1.3x | 13/17 at 2.0x; not in the top-26 minutes at 1.3x |
+| **Breaks coincide with spikes** | ✅ **THE ONE NON-NULL RESULT** | 27/197 (13.7%) on a spike minute, p=0.024; 39/197 (19.8%) within ±2 min, p<0.001 |
+| **Direction from a break** | ❌ **NOT ESTABLISHED** — and the sample is biased | BULL 24/51 (47.1%); BEAR inverted at 15/47 (31.9%) |
+
+**How to state it in one breath:** *volume timing in 07:00-09:00 is a dead
+filter; the only real structure is that breaks land on volume-spike minutes
+more often than chance; no direction claim survives.*
+
+**Do NOT claim:** that volume leads price or price leads volume (the offset
+histogram is bimodal with boundary piles at ±15, not a lead/lag); that 07:02 is
+"where volume happens" (it is a threshold reading, not a clock location); that
+BEAR breaks are bearish (they read inverted, and need the window-edge fix
+before interpretation); anything at all beyond **n=17 — descriptive only**.
+
+**Still open:** the direction sample discards every spike after ~08:49 because
+it requires a full 10-bar forward window inside 07:00-09:00. A forward window
+that runs past 09:00 is the fix, and until then the direction rows above are a
+biased sample, not a null.
+
 ---
 
 ## The section's one command — flags
@@ -349,7 +429,7 @@ byte-identical.
 |---|---|---|
 | Unit tests | `python -m pytest TradingTools/miniend/scripts/07-09am_open -q` | **161 passed** |
 | Section consistency | `python run_section.py --check` | **OK** |
-| Frozen baseline | `event_french_market_v4.py --date 2026-08-10 --to 07:50` | **byte-identical** to `docs/7-8am-baseline.md` |
+| Frozen baseline | `tools/event_french_market_v4.py --date 2026-08-10 --to 07:50` | **byte-identical** across two runs — evidence `findings/pre_london_2026-08-10_run1.json` = `run2.json` (sha 37f6a536) |
 | Coverage | all 17 valid sessions | **17/17 `COMPLETE`** |
 
 `tests/test_event_french_market_v4.py` (48 tests, no database required) pins four
@@ -361,16 +441,32 @@ and the malformed-`--date` traceback.
 
 | Report | Generated from | Regenerated by |
 |---|---|---|
-| `reports/07-09am.html` / `.md` | `findings/07-09am_scan.json` | `render_report.py` |
-| `reports/07-09am_changes.md` | previous vs current scan | `detect_changes.py` |
-| `reports/07-09am_tool_event_french_market_v4__per_session.md` | `findings/07-09am_tools_study.json` | `render_tools_report.py` |
-| `reports/07-09am_tool_volume_filter_scanner__cross_day_volume.md` | `findings/07-09am_tools_study.json` | `render_tools_report.py` |
-| `reports/sections/01_…md` … `10_…md` | `reports/07-09am.md` | `render_pending_sections.py` |
-| `report_start_of_hour.md` | `findings/start_of_hour.json` | `render_start_of_hour_report.py` |
-| `report_start_of_hour_all_sections.md` | `findings/start_of_hour_all.json` | `render_all_sections_report.py` |
-| `reports/07-09am_pre_london.md` | none — raw tool stdout | run `event_french_market_v4.py` by hand |
+| `reports/07-09am_spike_measurements.md` / `.html` | `findings/07-09am_scan.json` | `renderers/render_report.py` |
+| `reports/07-09am_large_event_french_market_v4.md` | `findings/07-09am_tools_study.json` + `findings/0716_spike_event.json` + `findings/event_extension_0830.json` | `renderers/render_tools_report.py` |
+| ~~`reports/07-09am_tool_volume_filter_scanner__cross_day_volume.md`~~ | `findings/07-09am_tools_study.json` | **RETIRED 2026-10-02** — redundant with `07-09am_spike_measurements.md` §3b; same evidence, rendered once |
+| `reports/report_start_of_hour.md` | `findings/start_of_hour.json` | `renderers/render_start_of_hour_report.py` |
+| `reports/report_start_of_hour_all_sections.md` | `findings/start_of_hour_all.json` | `renderers/render_all_sections_report.py` |
+| ~~`reports/07-09am_pre_london.md`~~ | **REMOVED 2026-10-01** — a JSON fence nobody read. Now `findings/pre_london_latest.json` | `pipelines/render_pre_london_report.py` |
+
+> **Removed 2026-10-10.** `reports/sections/` was a pure projection of these reports (verified: 0 unique lines across 21 sections); it is gone, along with `render_pending_sections.py`. Promote content into `reports/07-09am.html` directly.
 
 Reports are generated, never hand-edited.
+
+### Renderer structure (2026-10-02)
+
+Both renderers are thin orchestrators; their sections live in packages.
+
+| renderer | orchestrator | package | rule |
+|---|---:|---|---|
+| `render_report.py` | 211 lines | `report_parts_main/` | `common.py` owns the numbers, parts own the wording, `ORDER` owns the order |
+| `render_tools_report.py` | 82 lines | `report_parts/` | same |
+
+Reorder or hide a section by editing `ORDER` — never by editing line ranges.
+An earlier attempt at that deleted 570 lines and six verified sections.
+
+Retired 2026-10-02: `.retired/20261002_194500/render_report.py` is the
+pre-split renderer. It printed the deferred footer **twice**; the split fixed
+that, verified as the single difference against its own output.
 
 ## Related tool outside this section — NOT a duplicate
 
@@ -386,5 +482,5 @@ of that grid. It is **kept alongside**, not substituted, because:
 - its own header forbids linking a section to it until a correlation survives
   the null model.
 
-Full comparison: `FEATURE_MATRIX.md` § "Why `report_start_of_hour_all_sections.md`
+Full comparison: `FEATURE_MATRIX.md` § "Why `reports/report_start_of_hour_all_sections.md`
 is NOT replaced by `30min_map_prototype`".

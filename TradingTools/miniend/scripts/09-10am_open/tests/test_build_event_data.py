@@ -5,7 +5,7 @@ from pathlib import Path
 
 import duckdb
 
-MODULE = Path(__file__).resolve().parents[1] / "build_event_data.py"
+MODULE = Path(__file__).resolve().parents[1] / "pipelines" / "build_event_data.py"
 SPEC = importlib.util.spec_from_file_location("build_event_data", MODULE)
 assert SPEC and SPEC.loader
 module = importlib.util.module_from_spec(SPEC)

@@ -1,6 +1,7 @@
 ---
 name: miniend
 description: "The raccoon's command center. Activated when the user asks for data analysis, query execution, session processing, or performance reporting."
+whenToUse: Load when the user asks to query, analyze, or report on trading data from perf.db or the DuckDB stores.
 trigger_keywords:
   - "miniend"
   - "command center"

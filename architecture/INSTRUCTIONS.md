@@ -58,6 +58,8 @@ active room labels and data maps. Shared protocols live under
 | `project-structure` | architecture, component map, embedded section contract, project navigation | Compatibility shim to `architecture/ARCHITECTURE.md`, owning skills' embedded contracts, and bounded focus maps |
 | `db-data-pipeline` | ETL, parquet, bar building, rollup, replay import, DuckDB troubleshooting | Lean workflow skill; loads `references/known-issues.md` only for DB/replay issues |
 | `run-daily` | full pipeline orchestration | SKILL.md |
+| `free-worker-dispatch` | dispatching the opencode free worker team (opencode run --agent, self-contained briefs, destructive-overwrite safety) | Coordinator dispatch playbook; coordinator-scoped (workers use their own skill sets) |
+| `opencode files/WORKER_KNOWN_ISSUES.md` | worker-experience / briefing / deliverable frictions | Subagent-facing known issues; consult when a worker hits briefing/destructive-overwrite/deliverable friction |
 | `TradingTools/etl/trades_report/PLAN.md` | trades report build plan | Local doc, not a skill |
 
 ## C. Data Schema & Query References
@@ -76,6 +78,25 @@ active room labels and data maps. Shared protocols live under
 | `TradingTools\\etl\\support_tools\\README.md` | ✅ **REPLAY AUDIT SUPPORT TOOL** | General-purpose NinjaTrader CSV preflight, statuses, CLI, UTC assumptions, and limits |
 | `NinjaTrader Data\\NQ Replay data\\KNOWN_ISSUES.md` | 🔗 POINTER ONLY | Source-folder pointer to the canonical DB/replay issue catalog; never edit a duplicate catalog here |
 | `pyproject.toml` | ✅ **CANONICAL PYTHON MANIFEST** | Python runtime, dependencies, pytest, Ruff, package and lint configuration |
+
+## C2. miniend time-window sections (uniform template)
+
+Each `TradingTools/miniend/scripts/<window>_open/` section follows the 07-09am
+AS-BUILT template: one orchestrator = build -> render -> check; `findings/` =
+evidence authority; `reports/` = generated projection; `docs/` = Tier 1 (README +
+data contract) and Tier 2 (inventory, feature matrix, grader baseline).
+Cross-section runner: `TradingTools/miniend/scripts/orchestrator/run_all.py` /
+`run_reports.py`.
+
+| Section | Entry docs | Orchestrator |
+|---|---|---|
+| `07-09am_open` | `README.md`, `docs/DATA_CONTRACT.md`, `docs/INVENTORY.md`, `docs/FEATURE_MATRIX.md`, `docs/GRADER_BASELINE.md`, `reports/List of info for trading.md` | `run_section.py` (registered in orchestrator) |
+| `09-10am_open` | `README.md`, `docs/LIST_OF_TOOLS.md`, `docs/INVENTORY.md`, `docs/DATA_CONTRACT.md`, `docs/FEATURE_MATRIX.md`, `docs/retired_2026-10-26/SECTION_HANDOFF.md`, `plan.md`, `IMPLEMENTATION_PLAN.md` | `run_section.py` (**the** entrypoint: `STAGES`/`RENDERERS`, `--all/--only/--reports-only/--check/--date`; shared orchestrator mode `section`); stages→`pipelines/`, render→`renderers/`, detectors→`tools/`, reports→`reports/` |
+
+Order: 07-09am, 09-10am, 10-11am, 11-12am, 12-1pm. The 09-10am section is the
+current clarity target: docs added plus a per-section orchestrator (verified
+`--check` green), still converging toward the 07-09am folder shape (reports/,
+renderers/, pipelines/).
 
 ## D. Trading Workflow Playbooks (`TradingTools\\miniend\\TradingWorkflow\\`)
 
@@ -102,6 +123,31 @@ active room labels and data maps. Shared protocols live under
 | `.agents\skills\*` (miniend, db-data-pipeline, run-daily) | STALE copies — `.hermes\skills\` versions are newer (e.g. miniend lacks scope rule + absorbed routing) |
 | `.clinerules\raccoon-coach.md` (23K) | Pre-migration original; active trimmed version lives in `.hermes\skills\raccoon-coach\` (9.8K) |
 | `.clinerules\project-structure.md` | Legacy pointer only; the canonical router is `.hermes/skills/project-structure/SKILL.md` |
+
+## H. opencode Integration (worker agent + coordinator loop)
+
+| File | Agent Use |
+|---|---|
+| `.opencode/team/{README,contract}.md` | ✅ **opencode team** — task map + role/loop rules (opencode-only; loaded via `instructions[]`) |
+| `opencode files/MODEL_LIMITS.md` | ✅ worker model windows + the 128K display fallback |
+| `AGENTS.md` | ✅ **ROOT-LOCKED** — auto-loaded into EVERY opencode session; navigation doctrine + hard rules |
+| `opencode.json` | ✅ **ROOT-LOCKED** — project config: model pin + `traderwork`/`dex`/`glm` agents + `instructions[]` |
+| `.agents/skills/<name>/SKILL.md` | ✅ mirror of `.hermes/skills/` for opencode's `instructions[]` (root-relative paths) |
+| `opencode files/OPENCODE_CHECKPOINT.md` | Architecture: both methods, session continuity, file inventory, known bugs |
+| `opencode files/COORDINATOR_COST_PLAN.md` | Cost discipline + §14 final state / rollback / remaining optimisation |
+| `opencode files/opencode_proxy.py` | Method 2 bridge (OpenAI ↔ opencode session API); capability-proven, not daily |
+| `~/.local/share/opencode/opencode.db` | Session + token ledger (read-only) — the cost source of truth |
+
+**Root-lock rule:** `opencode.json`, `AGENTS.md`, and `.agents/skills/` must stay at the
+project root — opencode reads them from there and `instructions[]` uses root-relative paths.
+(`opencode.json` can *technically* relocate via the `OPENCODE_CONFIG` env var; do not — the
+env var must then be set on every invocation or the agent definitions silently vanish.)
+
+> ⚠️ **CORRECTION 2026-10-24 — section G is stale on this point.** Section G lists
+> `.agents/skills/*` as "STALE copies". **Measured: all 7 mirrors in `.agents/skills/` are
+> byte-identical (md5) to `.hermes/skills/`** — it is a *maintained mirror*, not old copies.
+> `.clinerules/.agents/skills/` is a third identical copy. Treat `.hermes/skills/` as the
+> source of truth and re-mirror after editing a skill; diff before trusting a copy.
 
 ## 📄 Frontmatter Convention (docs >20K / >200 lines)
 

@@ -38,7 +38,7 @@ scripts/
 ├── 11-12am_open/          ← session 11:00–12:00 UTC
 ├── 12-1pm_open/           ← session 12:00–13:00 UTC
 │
-└── 30min_map_prototype/   ← NOT a section (see §6)
+└── 30min_map_prototype/   ← NOT a section, UNFINISHED (see §6)
 ```
 
 **`findings/` is not a section.** It holds `orchestrator/` and
@@ -113,13 +113,21 @@ on 07–09am: evidence checksums unchanged after `--date`.
 ├── docs/
 │   ├── INVENTORY.md          ← every identifier, window, threshold, run command
 │   ├── FEATURE_MATRIX.md     ← what to borrow from shared/, what must not move
-│   └── EVENT_INVENTORY.md    ← the events the section owns
+│   └── DATA_CONTRACT.md      ← storage authority (findings/ vs event_data/ vs reports/)
 ├── findings/             ← GENERATED evidence (JSON). Never hand-edited.
 ├── reports/              ← GENERATED reports (.md/.html). Never hand-edited.
 └── tests/                ← section tests
 ```
 
 ### Hard boundaries
+
+> **Doc names, decided 2026-10-26.** A section has ONE inventory document.
+> `09-10am_open` merged its old `EVENT_INVENTORY.md` into `INVENTORY.md` (identifiers,
+> windows, thresholds and the events it owns, in one file) and renamed
+> `EVENT_DATA_CONTRACT.md` to `DATA_CONTRACT.md`. Sections that still carry a separate
+> `EVENT_INVENTORY.md` (`11-12am_open`, `12-1pm_open`) keep it until they migrate; do
+> **not** add a new `EVENT_INVENTORY.md` next to an existing `INVENTORY.md` in the same
+> section — that split is how the two indexes drifted apart in the first place.
 
 | Rule | Why |
 |---|---|
@@ -161,22 +169,67 @@ asked.
 
 ---
 
-## 6. `30min_map_prototype/` — NOT a section
+## 6. `30min_map_prototype/` — NOT a section, and UNFINISHED
 
 It looks like a section and sits among them, which is exactly why it is called
 out here.
 
+**Status: UNFINISHED — under active development.** This folder's own
+`README.md` is the authority, not this page. Anything below that describes
+run commands or artifacts should be checked against it before use.
+
 - **No `run_section.py`** — deliberately. It is a prototype.
 - Its own README states it *claims no section, feeds no section, and is
   referenced by no section's report*, and that it must not be linked to one
-  until a correlation survives the null model.
-- It samples the **same clock axis at twice the density**: 15 half-hour blocks,
-  06:00–13:00, of which **all six hourly anchors are members**.
-- It is **not** a replacement for `report_start_of_hour_all_sections.md`,
-  because it reads the pre-aggregated `market_features_30m` (30-min net/range/
-  efficiency) while the 07–09am tool reads and stores **1-min raw bars**.
-- To run it: `cd 30min_map_prototype && python scan_30min_map.py`, then
-  `python render_30min_map_report.py`.
+  until a claim survives a null model. **That link rule is still binding.**
+- It samples the **same clock axis at twice the density**: 30-minute
+  blocks, **07:00–13:00 UTC (12 blocks/day)**, all six hourly anchors
+  included.
+- It reads **1-min raw bars** from `bars_1min`, not the pre-aggregated
+  `market_features_30m`, because it needs per-block `path` and
+  session-relative position, which the feature table does not carry.
+- It is **not** a replacement for `reports/report_start_of_hour_all_sections.md`.
+
+### Two generations live in the folder — know which is which
+
+| | iteration 1 (kept) | iteration 2 (**current**) |
+|---|---|---|
+| scanner | `scan_30min_map.py` | `scan_grade_scale.py` |
+| authority | `findings/30min_map.json` | `findings/grade_scale.json` |
+| report | `reports/30min_map.md` | `reports/grade_scale.md` |
+| axes | 1 (net, day-relative) | 3 — `DIR` / `ACT` / `POS` — plus raw `path` |
+| calibration | per-DAY total | per-CLOCK-BLOCK, leave-one-day-out |
+| sub-scores | none | 10-minute |
+
+A **third artifact** re-slices iteration 2 without rescanning:
+
+```bash
+cd 30min_map_prototype
+python scan_grade_scale.py               # -> findings/grade_scale.json
+python scan_section_baseline.py          # -> findings/section_baseline.json
+python render_grade_scale_report.py      # -> reports/grade_scale.md
+python render_section_baseline_report.py # -> reports/section_baseline.md
+python -m pytest tests/ -q               # 29 tests, run after ANY grading change
+```
+
+Iteration 1 is retained deliberately: its lag-1 reading (**47.9%**) against
+iteration 2's (**51.3%**, 61/119) is the evidence that better measurement
+did **not** manufacture an edge. **Do not delete `scan_30min_map.py` or its
+outputs.**
+
+### What is unfinished
+
+- **The tempo hypothesis is still unsupported.** Lag-1 same-direction
+  51.3% against a null p95 of 56.7%. This folder is a **ruler, not a
+  signal.**
+- **The 08:00 internal sign-flip rate (13/17, 76%) is descriptive only.**
+  Adjacent sub-scores are not independent samples and a rotate-by-day null
+  has not been run. Do not quote it as a finding.
+- **Rungs are a published ladder, not calibration** — chosen so the scale
+  spreads, not fitted to an outcome.
+- **`POS` is the weak axis** — `+3` fired once in 204 block-days; `0`
+  occupies 78/204 because most blocks finish near the session open.
+- **Day-type variations** (quiet/active, trending/reversing) are **not built**.
 
 ---
 

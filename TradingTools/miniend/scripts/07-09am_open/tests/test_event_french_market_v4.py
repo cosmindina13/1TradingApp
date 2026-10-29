@@ -34,7 +34,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-SCRIPT = HERE.parent / "event_french_market_v4.py"
+SCRIPT = HERE.parent / "tools" / "event_french_market_v4.py"
 
 
 def _load():

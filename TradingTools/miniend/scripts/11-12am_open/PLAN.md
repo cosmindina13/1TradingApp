@@ -466,15 +466,39 @@ The user asks whether to build the zigzag (legs) first and the rest after.
 
 ## 13. Current build state
 
-**Nothing is built yet.** Steps 1–6 are specified and, where a claim could be
-tested without code, validated above — including two corrections (7b direction vs
-magnitude, 10.3 consumption measure) and one null result (7a the 10-minute grid).
-Ready to implement from step 1.
+**BUILT — 5 of 5 tools, wired behind `run_section.py`.** This section is no
+longer a plan awaiting implementation; it is a working library. (An earlier
+revision of this section said "Nothing is built yet." That was true on
+2026-09-26 and was left stale for a month — corrected 2026-10-27.)
+
+| Tool | Stage key | Report |
+|---|---|---|
+| `event_1100_opening` — four-phase 11:00 event | `opening` | `event_1100_opening.md` |
+| `event_1100_consumption` — Event 7 | `consumption` | `event_1100_consumption.md` |
+| `event_1100_structures` — **structure authority** | `structures` | `event_1100_structures.md` |
+| `event_1100_smc` — trend continuation vs turn | `smc` | `event_1100_smc.md` |
+| `event_1100_ladder` — atom census (superseded) | `ladder`, `ladder_ab` | `event_1100_ladder.md` |
+
+`run_section.py` is the ONE entrypoint; `--check` verifies evidence freshness.
+See `README.md` for the run commands.
+
+**The caveats above still govern and are not retired by the code existing:**
+
+- **10.3 — the consumption measure was corrected.** The original
+  net-displacement instrument and its 65% / 141% figures are **withdrawn**.
+  Do not quote them.
+- **7a — the 10-minute anchor grid is a NULL result.** Do not build it.
+- **7b — the 11:20–11:30 effect is magnitude, not direction.**
+- **n = 17–20.** Every rate in every report is descriptive. No recurrence claim.
+
+**Built ≠ calibrated.** Every threshold remains a first estimate, and every day
+measured so far is a *named* example day — falsification only, never calibration
+(§4).
 
 ## 14. Related documents
 
 - `what_i_noticed.md` — the user's observations, verbatim, authoritative
 - `README.md` — section operating guide
 - `KNOWN_ISSUES.md` — defects and how to retarget these detectors to another window
-- `../09-10am_open/docs/EVENT_INVENTORY.md` — donor event identifiers
+- `../09-10am_open/docs/INVENTORY.md` — donor event identifiers
 - `../docs/FEATURE_MATRIX.md` — shared-vs-local classification rules

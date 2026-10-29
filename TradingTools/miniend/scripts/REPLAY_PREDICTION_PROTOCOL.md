@@ -169,17 +169,17 @@ we already know the answer to.
 
 ### 6.2 The per-day raw rows
 
-`reports/sections/06_scan_start_of_hour__6_Per_day_raw_rows.md` carries a row
-per anchor per session. For the tested date, each row should be reproducible
-from the bars. Spot-check at least one anchor per hour.
+`reports/report_start_of_hour.md` §6 *Per-day raw rows* carries a row per anchor per
+session. For the tested date, each row should be reproducible from the bars.
+Spot-check at least one anchor per hour.
 
-### 6.3 The pending worklist
+> **Removed 2026-10-10.** `reports/sections/` was a pure projection of these reports (verified: 0 unique lines across 21 sections); it is gone, along with `render_pending_sections.py`. Promote content into `reports/07-09am.html` directly.
 
-Any of the 23 pending sections can be validated against the test day. If a
-pending section's claim cannot be reproduced from the bars, it is not ready for
-the HTML.
+### 6.3 Promoting a section into the HTML
 
----
+There is no longer a numbered worklist. If a section of any report is not yet
+in `reports/07-09am.html`, promote it there directly — and first confirm its
+claim reproduces from the bars.
 
 ## 7. What counts as a new pattern
 
@@ -295,11 +295,11 @@ S="E:/1TradingApp/TradingTools/miniend/scripts"
 # per-session event tool
 "$V" "$S/07-09am_open/event_french_market_v4.py" --date YYYY-MM-DD
 
-# what is still not in the HTML
-ls "$S/07-09am_open/reports/sections/"
+# what the section generates
+ls "$S/07-09am_open/reports/"
 
-# already in the HTML, do not propose again
-ls "$S/07-09am_open/reports/sections/90_already_in_html/"
+# what is not yet in the HTML
+grep -c "" "$S/07-09am_open/reports/07-09am_spike_measurements.md"
 
 # section health
 cd "$S/07-09am_open" && "$V" run_section.py --check

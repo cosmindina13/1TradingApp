@@ -19,10 +19,10 @@ def load(name, path):
     return module
 
 
-builder = load("build_event_data", SECTION / "build_event_data.py")
-context = load("analyze_context_diagnostics", SECTION / "analyze_context_diagnostics.py")
-primary_report = load("compose_all_days_report", SECTION / "compose_all_days_report.py")
-secondary_report = load("compose_secondary_report", SECTION / "compose_secondary_report.py")
+builder = load("build_event_data", SECTION / "pipelines" / "build_event_data.py")
+context = load("analyze_context_diagnostics", SECTION / "pipelines" / "analyze_context_diagnostics.py")
+primary_report = load("compose_all_days_report", SECTION / "renderers" / "compose_all_days_report.py")
+secondary_report = load("compose_secondary_report", SECTION / "renderers" / "compose_secondary_report.py")
 normalizer = load("utility_price_normalizer", SECTION / "utility_price_normalizer.py")
 validator = load("contract_validator", VALIDATOR_PATH)
 

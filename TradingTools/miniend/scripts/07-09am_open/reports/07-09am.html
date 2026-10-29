@@ -45,6 +45,21 @@ li{margin:.35rem 0}
         color:var(--fg);font:inherit;font-size:.9rem}
 .meta{color:var(--mut);font-size:.9rem;margin-bottom:1.4rem}
 .mono{font-family:ui-monospace,Menlo,monospace}
+/* ---- sortable tables ----
+   Headers become interactive only when the JS attaches. cursor:pointer plus a
+   caret affordance, and a visible marker for the active sort direction. */
+th.sortable{cursor:pointer;user-select:none;position:relative;padding-right:1.1rem}
+th.sortable:hover{color:var(--acc)}
+th.sortable:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+/* Use the literal glyph, not an escape. "95" is OCTAL in a normal Python
+   string - it emitted U+0011 followed by "95", which renders as a tofu box.
+   CSS "95" is also wrong: CSS needs 4 hex digits. A plain ⇕ needs none. */
+th.sortable::after{content:"⇕";opacity:.28;font-size:.85em;margin-left:.35rem}
+th.sortable.sort-asc::after{content:"↑";opacity:1;color:var(--acc)}
+th.sortable.sort-desc::after{content:"↓";opacity:1;color:var(--acc)}
+#sorthelp{color:var(--mut);font-size:.85rem;margin:-.6rem 0 1.2rem}
+#sorthelp code{background:var(--chip);padding:.1rem .3rem;border-radius:4px;
+  font-family:ui-monospace,Menlo,monospace;font-size:.9em}
 </style></head><body>
 <h1>07–09am — persistent pattern report</h1>
 <p><strong>Population<strong> <strong>17 sessions<strong> (2026-07-30 → 2026-09-15) · 18,261 one-minute bars</p>
@@ -52,9 +67,7 @@ li{margin:.35rem 0}
 <table><thead><tr>
 <th>UTC range</th>
 <th><strong>n/days<strong></th>
-<th>events</th>
 <th>events/day</th>
-<th>sig/events</th>
 <th>up-first</th>
 <th><strong>consumed<strong></th>
 <th>H/P/F</th>
@@ -62,33 +75,33 @@ li{margin:.35rem 0}
 <th>mean pts</th>
 <th>max pts</th>
 </tr></thead><tbody>
-<tr><td>07:00–07:06</td><td>10/17</td><td>16</td><td>1.6</td><td>16/16</td><td>5/16</td><td>100.0%</td><td>0/2/14</td><td>~07:30 (+20m)</td><td>38.6</td><td>58.2</td></tr>
-<tr><td>07:06–07:12</td><td>9/17</td><td>17</td><td>1.9</td><td>17/17</td><td>9/17</td><td>100.0%</td><td>2/2/13</td><td>~07:30 (+13m)</td><td>34.5</td><td>58.5</td></tr>
-<tr><td>07:12–07:18</td><td>12/17</td><td>19</td><td>1.6</td><td>19/19</td><td>11/19</td><td>100.0%</td><td>1/3/15</td><td>~07:25 (+5m)</td><td>31.4</td><td>71.2</td></tr>
-<tr><td>07:18–07:24</td><td>8/17</td><td>12</td><td>1.5</td><td>12/12</td><td>8/12</td><td>100.0%</td><td>1/3/8</td><td>~08:12 (+44m)</td><td>36.4</td><td>65.2</td></tr>
-<tr><td>07:24–07:30</td><td>14/17</td><td>19</td><td>1.4</td><td>19/19</td><td>9/19</td><td>100.0%</td><td>0/4/15</td><td>~08:01 (+27m)</td><td>35.9</td><td>63.5</td></tr>
-<tr><td>07:31–07:37</td><td>10/17</td><td>12</td><td>1.2</td><td>12/12</td><td>4/12</td><td>100.0%</td><td>1/2/9</td><td>~08:04 (+26m)</td><td>28.2</td><td>40.5</td></tr>
-<tr><td>07:37–07:43</td><td>7/17</td><td>12</td><td>1.7</td><td>12/12</td><td>3/12</td><td>100.0%</td><td>0/0/12</td><td>~08:00 (+13m)</td><td>33.0</td><td>67.5</td></tr>
-<tr><td>07:43–07:49</td><td>6/17</td><td>14</td><td>2.3</td><td>14/14</td><td>7/14</td><td>97.0%</td><td>3/4/7</td><td>~08:00 (+4m)</td><td>38.6</td><td>69.5</td></tr>
-<tr><td>07:49–07:55</td><td>7/17</td><td>14</td><td>2.0</td><td>14/14</td><td>12/14</td><td>100.0%</td><td>0/5/9</td><td>~08:21 (+19m)</td><td>57.7</td><td>108.0</td></tr>
-<tr><td>07:55–08:01</td><td>13/17</td><td>17</td><td>1.3</td><td>17/17</td><td>10/17</td><td>100.0%</td><td>2/5/10</td><td>~08:18 (+12m)</td><td>48.2</td><td>108.0</td></tr>
-<tr><td>08:01–08:07</td><td>10/17</td><td>17</td><td>1.7</td><td>17/17</td><td>5/17</td><td>100.0%</td><td>0/8/9</td><td>~08:24 (+12m)</td><td>51.1</td><td>72.5</td></tr>
-<tr><td>08:08–08:14</td><td>11/17</td><td>18</td><td>1.6</td><td>18/18</td><td>9/18</td><td>65.3%</td><td>5/6/7</td><td>~08:36 (+18m)</td><td>49.1</td><td>106.8</td></tr>
-<tr><td>08:14–08:20</td><td>9/17</td><td>20</td><td>2.2</td><td>20/20</td><td>14/20</td><td>90.8%</td><td>0/12/8</td><td>~08:40 (+16m)</td><td>48.1</td><td>90.8</td></tr>
-<tr><td>08:20–08:26</td><td>13/17</td><td>21</td><td>1.6</td><td>21/21</td><td>11/21</td><td>100.0%</td><td>1/6/14</td><td>~08:37 (+8m)</td><td>37.0</td><td>75.2</td></tr>
-<tr><td>08:26–08:32</td><td>7/17</td><td>14</td><td>2.0</td><td>14/14</td><td>5/14</td><td>65.0%</td><td>6/2/6</td><td>~08:44 (+6m)</td><td>51.0</td><td>86.2</td></tr>
-<tr><td>08:32–08:37</td><td>10/17</td><td>17</td><td>1.7</td><td>17/17</td><td>8/17</td><td>61.0%</td><td>3/10/4</td><td>~08:50 (+8m)</td><td>49.8</td><td>98.8</td></tr>
-<tr><td>08:38–08:44</td><td>8/17</td><td>14</td><td>1.8</td><td>14/14</td><td>8/14</td><td>97.4%</td><td>1/6/7</td><td>~08:50 (+6m)</td><td>35.5</td><td>68.5</td></tr>
-<tr><td>08:44–08:50</td><td>8/17</td><td>11</td><td>1.4</td><td>11/11</td><td>1/11</td><td>52.7%</td><td>5/4/1</td><td>~08:49 (+0m)</td><td>35.0</td><td>49.2</td></tr>
-<tr><td>08:50–08:56</td><td>8/17</td><td>19</td><td>2.4</td><td>19/19</td><td>8/19</td><td>74.0%</td><td>1/8/0</td><td>-</td><td>31.9</td><td>50.8</td></tr>
-<tr><td>08:56–08:59</td><td>5/17</td><td>5</td><td>1.0</td><td>5/5</td><td>2/5</td><td>100.0%</td><td>0/0/1</td><td>~08:57 (+0m)</td><td>15.6</td><td>22.0</td></tr>
+<tr><td>07:00–07:06</td><td>10/17</td><td>1.6</td><td>5/16</td><td>100.0%</td><td>0/2/14</td><td>~07:30 (+20m)</td><td>38.6</td><td>58.2</td></tr>
+<tr><td>07:06–07:12</td><td>9/17</td><td>1.9</td><td>9/17</td><td>100.0%</td><td>2/2/13</td><td>~07:30 (+13m)</td><td>34.5</td><td>58.5</td></tr>
+<tr><td>07:12–07:18</td><td>12/17</td><td>1.6</td><td>11/19</td><td>100.0%</td><td>1/3/15</td><td>~07:25 (+5m)</td><td>31.4</td><td>71.2</td></tr>
+<tr><td>07:18–07:24</td><td>8/17</td><td>1.5</td><td>8/12</td><td>100.0%</td><td>1/3/8</td><td>~08:12 (+44m)</td><td>36.4</td><td>65.2</td></tr>
+<tr><td>07:24–07:30</td><td>14/17</td><td>1.4</td><td>9/19</td><td>100.0%</td><td>0/4/15</td><td>~08:01 (+27m)</td><td>35.9</td><td>63.5</td></tr>
+<tr><td>07:31–07:37</td><td>10/17</td><td>1.2</td><td>4/12</td><td>100.0%</td><td>1/2/9</td><td>~08:04 (+26m)</td><td>28.2</td><td>40.5</td></tr>
+<tr><td>07:37–07:43</td><td>7/17</td><td>1.7</td><td>3/12</td><td>100.0%</td><td>0/0/12</td><td>~08:00 (+13m)</td><td>33.0</td><td>67.5</td></tr>
+<tr><td>07:43–07:49</td><td>6/17</td><td>2.3</td><td>7/14</td><td>97.0%</td><td>3/4/7</td><td>~08:00 (+4m)</td><td>38.6</td><td>69.5</td></tr>
+<tr><td>07:49–07:55</td><td>7/17</td><td>2.0</td><td>12/14</td><td>100.0%</td><td>0/5/9</td><td>~08:21 (+19m)</td><td>57.7</td><td>108.0</td></tr>
+<tr><td>07:55–08:01</td><td>13/17</td><td>1.3</td><td>10/17</td><td>100.0%</td><td>2/5/10</td><td>~08:18 (+12m)</td><td>48.2</td><td>108.0</td></tr>
+<tr><td>08:01–08:07</td><td>10/17</td><td>1.7</td><td>5/17</td><td>100.0%</td><td>0/8/9</td><td>~08:24 (+12m)</td><td>51.1</td><td>72.5</td></tr>
+<tr><td>08:08–08:14</td><td>11/17</td><td>1.6</td><td>9/18</td><td>65.3%</td><td>5/6/7</td><td>~08:36 (+18m)</td><td>49.1</td><td>106.8</td></tr>
+<tr><td>08:14–08:20</td><td>9/17</td><td>2.2</td><td>14/20</td><td>90.8%</td><td>0/12/8</td><td>~08:40 (+16m)</td><td>48.1</td><td>90.8</td></tr>
+<tr><td>08:20–08:26</td><td>13/17</td><td>1.6</td><td>11/21</td><td>100.0%</td><td>1/6/14</td><td>~08:37 (+8m)</td><td>37.0</td><td>75.2</td></tr>
+<tr><td>08:26–08:32</td><td>7/17</td><td>2.0</td><td>5/14</td><td>65.0%</td><td>6/2/6</td><td>~08:44 (+6m)</td><td>51.0</td><td>86.2</td></tr>
+<tr><td>08:32–08:37</td><td>10/17</td><td>1.7</td><td>8/17</td><td>61.0%</td><td>3/10/4</td><td>~08:50 (+8m)</td><td>49.8</td><td>98.8</td></tr>
+<tr><td>08:38–08:44</td><td>8/17</td><td>1.8</td><td>8/14</td><td>97.4%</td><td>1/6/7</td><td>~08:50 (+6m)</td><td>35.5</td><td>68.5</td></tr>
+<tr><td>08:44–08:50</td><td>8/17</td><td>1.4</td><td>1/11</td><td>52.7%</td><td>5/4/1</td><td>~08:49 (+0m)</td><td>35.0</td><td>49.2</td></tr>
+<tr><td>08:50–08:56</td><td>8/17</td><td>2.4</td><td>8/19</td><td>74.0%</td><td>1/8/0</td><td>-</td><td>31.9</td><td>50.8</td></tr>
+<tr><td>08:56–08:59</td><td>5/17</td><td>1.0</td><td>2/5</td><td>100.0%</td><td>0/0/1</td><td>~08:57 (+0m)</td><td>15.6</td><td>22.0</td></tr>
 </tbody></table>
-<p><strong>Move size when both occur:<strong> median <strong>38.5 pts<strong>, mean 40.39 pts, max 108.0 pts (n=308).</p>
+<p>### The 07:00 / 08:00 anchor event</p>
+<blockquote><p><code>findings/start_of_hour.json<code> not found — run <code>scan_start_of_hour.py<code> to populate this section.</p></blockquote>
 <h2>2. Where volume spikes tend to happen</h2>
 <table><thead><tr>
 <th>UTC range</th>
 <th><strong>n/days<strong></th>
-<th>events</th>
 <th>events/day</th>
 <th>up-first</th>
 <th><strong>consumed<strong></th>
@@ -97,91 +110,39 @@ li{margin:.35rem 0}
 <th>mean pts</th>
 <th>max pts</th>
 </tr></thead><tbody>
-<tr><td>07:00–07:06</td><td>10/17</td><td>16</td><td>1.6</td><td>5/16</td><td>100.0%</td><td>0/2/14</td><td>~07:30 (+20m)</td><td>38.6</td><td>58.2</td></tr>
-<tr><td>07:06–07:12</td><td>9/17</td><td>17</td><td>1.9</td><td>9/17</td><td>100.0%</td><td>2/2/13</td><td>~07:30 (+13m)</td><td>34.5</td><td>58.5</td></tr>
-<tr><td>07:12–07:18</td><td>12/17</td><td>19</td><td>1.6</td><td>11/19</td><td>100.0%</td><td>1/3/15</td><td>~07:25 (+5m)</td><td>31.4</td><td>71.2</td></tr>
-<tr><td>07:18–07:24</td><td>8/17</td><td>12</td><td>1.5</td><td>8/12</td><td>100.0%</td><td>1/3/8</td><td>~08:12 (+44m)</td><td>36.4</td><td>65.2</td></tr>
-<tr><td>07:24–07:30</td><td>14/17</td><td>19</td><td>1.4</td><td>9/19</td><td>100.0%</td><td>0/4/15</td><td>~08:01 (+27m)</td><td>35.9</td><td>63.5</td></tr>
-<tr><td>07:30–07:35</td><td>2/17</td><td>2</td><td>1.0</td><td>0/2</td><td>100.0%</td><td>0/0/2</td><td>~07:52 (+10m)</td><td>32.1</td><td>39.8</td></tr>
-<tr><td>07:31–07:37</td><td>10/17</td><td>12</td><td>1.2</td><td>4/12</td><td>100.0%</td><td>1/2/9</td><td>~08:04 (+26m)</td><td>28.2</td><td>40.5</td></tr>
-<tr><td>07:37–07:43</td><td>7/17</td><td>12</td><td>1.7</td><td>3/12</td><td>100.0%</td><td>0/0/12</td><td>~08:00 (+13m)</td><td>33.0</td><td>67.5</td></tr>
-<tr><td>07:43–07:49</td><td>6/17</td><td>14</td><td>2.3</td><td>7/14</td><td>97.0%</td><td>3/4/7</td><td>~08:00 (+4m)</td><td>38.6</td><td>69.5</td></tr>
-<tr><td>07:49–07:55</td><td>7/17</td><td>14</td><td>2.0</td><td>12/14</td><td>100.0%</td><td>0/5/9</td><td>~08:21 (+19m)</td><td>57.7</td><td>108.0</td></tr>
-<tr><td>07:55–08:01</td><td>13/17</td><td>17</td><td>1.3</td><td>10/17</td><td>100.0%</td><td>2/5/10</td><td>~08:18 (+12m)</td><td>48.2</td><td>108.0</td></tr>
-<tr><td>08:01–08:07</td><td>10/17</td><td>17</td><td>1.7</td><td>5/17</td><td>100.0%</td><td>0/8/9</td><td>~08:24 (+12m)</td><td>51.1</td><td>72.5</td></tr>
-<tr><td>08:08–08:14</td><td>11/17</td><td>18</td><td>1.6</td><td>9/18</td><td>65.3%</td><td>5/6/7</td><td>~08:36 (+18m)</td><td>49.1</td><td>106.8</td></tr>
-<tr><td>08:14–08:20</td><td>9/17</td><td>20</td><td>2.2</td><td>14/20</td><td>90.8%</td><td>0/12/8</td><td>~08:40 (+16m)</td><td>48.1</td><td>90.8</td></tr>
-<tr><td>08:18–08:24</td><td>2/17</td><td>3</td><td>1.5</td><td>1/3</td><td>100.0%</td><td>0/1/2</td><td>~08:43 (+11m)</td><td>56.1</td><td>63.5</td></tr>
-<tr><td>08:20–08:26</td><td>13/17</td><td>21</td><td>1.6</td><td>11/21</td><td>100.0%</td><td>1/6/14</td><td>~08:37 (+8m)</td><td>37.0</td><td>75.2</td></tr>
-<tr><td>08:24–08:30</td><td>2/17</td><td>2</td><td>1.0</td><td>0/2</td><td>63.6%</td><td>1/0/1</td><td>~08:43 (+10m)</td><td>47.8</td><td>63.5</td></tr>
-<tr><td>08:26–08:32</td><td>7/17</td><td>14</td><td>2.0</td><td>5/14</td><td>65.0%</td><td>6/2/6</td><td>~08:44 (+6m)</td><td>51.0</td><td>86.2</td></tr>
-<tr><td>08:32–08:37</td><td>10/17</td><td>17</td><td>1.7</td><td>8/17</td><td>61.0%</td><td>3/10/4</td><td>~08:50 (+8m)</td><td>49.8</td><td>98.8</td></tr>
-<tr><td>08:37–08:43</td><td>2/17</td><td>2</td><td>1.0</td><td>1/2</td><td>56.9%</td><td>0/2/0</td><td>-</td><td>68.1</td><td>98.8</td></tr>
-<tr><td>08:38–08:44</td><td>8/17</td><td>14</td><td>1.8</td><td>8/14</td><td>97.4%</td><td>1/6/7</td><td>~08:50 (+6m)</td><td>35.5</td><td>68.5</td></tr>
-<tr><td>08:44–08:50</td><td>8/17</td><td>11</td><td>1.4</td><td>1/11</td><td>52.7%</td><td>5/4/1</td><td>~08:49 (+0m)</td><td>35.0</td><td>49.2</td></tr>
-<tr><td>08:50–08:56</td><td>8/17</td><td>19</td><td>2.4</td><td>8/19</td><td>74.0%</td><td>1/8/0</td><td>-</td><td>31.9</td><td>50.8</td></tr>
-<tr><td>08:56–08:59</td><td>5/17</td><td>5</td><td>1.0</td><td>2/5</td><td>100.0%</td><td>0/0/1</td><td>~08:57 (+0m)</td><td>15.6</td><td>22.0</td></tr>
-<tr><td>08:58–09:00</td><td>2/17</td><td>3</td><td>1.5</td><td>1/3</td><td>-</td><td>-</td><td>-</td><td>10.3</td><td>16.0</td></tr>
+<tr><td>07:00–07:06</td><td>10/17</td><td>1.6</td><td>5/16</td><td>100.0%</td><td>0/2/14</td><td>~07:30 (+20m)</td><td>38.6</td><td>58.2</td></tr>
+<tr><td>07:06–07:12</td><td>9/17</td><td>1.9</td><td>9/17</td><td>100.0%</td><td>2/2/13</td><td>~07:30 (+13m)</td><td>34.5</td><td>58.5</td></tr>
+<tr><td>07:12–07:18</td><td>12/17</td><td>1.6</td><td>11/19</td><td>100.0%</td><td>1/3/15</td><td>~07:25 (+5m)</td><td>31.4</td><td>71.2</td></tr>
+<tr><td>07:18–07:24</td><td>8/17</td><td>1.5</td><td>8/12</td><td>100.0%</td><td>1/3/8</td><td>~08:12 (+44m)</td><td>36.4</td><td>65.2</td></tr>
+<tr><td>07:24–07:30</td><td>14/17</td><td>1.4</td><td>9/19</td><td>100.0%</td><td>0/4/15</td><td>~08:01 (+27m)</td><td>35.9</td><td>63.5</td></tr>
+<tr><td>07:30–07:35</td><td>2/17</td><td>1.0</td><td>0/2</td><td>100.0%</td><td>0/0/2</td><td>~07:52 (+10m)</td><td>32.1</td><td>39.8</td></tr>
+<tr><td>07:31–07:37</td><td>10/17</td><td>1.2</td><td>4/12</td><td>100.0%</td><td>1/2/9</td><td>~08:04 (+26m)</td><td>28.2</td><td>40.5</td></tr>
+<tr><td>07:37–07:43</td><td>7/17</td><td>1.7</td><td>3/12</td><td>100.0%</td><td>0/0/12</td><td>~08:00 (+13m)</td><td>33.0</td><td>67.5</td></tr>
+<tr><td>07:43–07:49</td><td>6/17</td><td>2.3</td><td>7/14</td><td>97.0%</td><td>3/4/7</td><td>~08:00 (+4m)</td><td>38.6</td><td>69.5</td></tr>
+<tr><td>07:49–07:55</td><td>7/17</td><td>2.0</td><td>12/14</td><td>100.0%</td><td>0/5/9</td><td>~08:21 (+19m)</td><td>57.7</td><td>108.0</td></tr>
+<tr><td>07:55–08:01</td><td>13/17</td><td>1.3</td><td>10/17</td><td>100.0%</td><td>2/5/10</td><td>~08:18 (+12m)</td><td>48.2</td><td>108.0</td></tr>
+<tr><td>08:01–08:07</td><td>10/17</td><td>1.7</td><td>5/17</td><td>100.0%</td><td>0/8/9</td><td>~08:24 (+12m)</td><td>51.1</td><td>72.5</td></tr>
+<tr><td>08:08–08:14</td><td>11/17</td><td>1.6</td><td>9/18</td><td>65.3%</td><td>5/6/7</td><td>~08:36 (+18m)</td><td>49.1</td><td>106.8</td></tr>
+<tr><td>08:14–08:20</td><td>9/17</td><td>2.2</td><td>14/20</td><td>90.8%</td><td>0/12/8</td><td>~08:40 (+16m)</td><td>48.1</td><td>90.8</td></tr>
+<tr><td>08:18–08:24</td><td>2/17</td><td>1.5</td><td>1/3</td><td>100.0%</td><td>0/1/2</td><td>~08:43 (+11m)</td><td>56.1</td><td>63.5</td></tr>
+<tr><td>08:20–08:26</td><td>13/17</td><td>1.6</td><td>11/21</td><td>100.0%</td><td>1/6/14</td><td>~08:37 (+8m)</td><td>37.0</td><td>75.2</td></tr>
+<tr><td>08:24–08:30</td><td>2/17</td><td>1.0</td><td>0/2</td><td>63.6%</td><td>1/0/1</td><td>~08:43 (+10m)</td><td>47.8</td><td>63.5</td></tr>
+<tr><td>08:26–08:32</td><td>7/17</td><td>2.0</td><td>5/14</td><td>65.0%</td><td>6/2/6</td><td>~08:44 (+6m)</td><td>51.0</td><td>86.2</td></tr>
+<tr><td>08:32–08:37</td><td>10/17</td><td>1.7</td><td>8/17</td><td>61.0%</td><td>3/10/4</td><td>~08:50 (+8m)</td><td>49.8</td><td>98.8</td></tr>
+<tr><td>08:37–08:43</td><td>2/17</td><td>1.0</td><td>1/2</td><td>56.9%</td><td>0/2/0</td><td>-</td><td>68.1</td><td>98.8</td></tr>
+<tr><td>08:38–08:44</td><td>8/17</td><td>1.8</td><td>8/14</td><td>97.4%</td><td>1/6/7</td><td>~08:50 (+6m)</td><td>35.5</td><td>68.5</td></tr>
+<tr><td>08:44–08:50</td><td>8/17</td><td>1.4</td><td>1/11</td><td>52.7%</td><td>5/4/1</td><td>~08:49 (+0m)</td><td>35.0</td><td>49.2</td></tr>
+<tr><td>08:50–08:56</td><td>8/17</td><td>2.4</td><td>8/19</td><td>74.0%</td><td>1/8/0</td><td>-</td><td>31.9</td><td>50.8</td></tr>
+<tr><td>08:56–08:59</td><td>5/17</td><td>1.0</td><td>2/5</td><td>100.0%</td><td>0/0/1</td><td>~08:57 (+0m)</td><td>15.6</td><td>22.0</td></tr>
+<tr><td>08:58–09:00</td><td>2/17</td><td>1.5</td><td>1/3</td><td>-</td><td>-</td><td>-</td><td>10.3</td><td>16.0</td></tr>
 </tbody></table>
 <p><strong>Frequency profile<strong> (each bar = one cluster, left→right 07:00 onward):  <code>▆▅▇▅█▁▆▄▃▄█▆▇▅▁█▁▄▆▁▅▅▅▃▁<code></p>
 <h2>3b. Volume recurrence - second method</h2>
-<blockquote><p><strong>Live.<strong> Run on all 17 valid sessions. Compared against the frozen retirement snapshot: identical to the frozen snapshot.</p></blockquote>
-<p>### Method and denominators</p>
-<table><thead><tr>
-<th>setting</th>
-<th>value</th>
-</tr></thead><tbody>
-<tr><td>source tool</td><td><code>volume_filter_scanner.py<code></td></tr>
-<tr><td>target window</td><td>07:00-09:00</td></tr>
-<tr><td>baseline window</td><td>06:00-07:00</td></tr>
-<tr><td>valid sessions</td><td>17</td></tr>
-<tr><td>incomplete sessions</td><td>3</td></tr>
-<tr><td>local trailing baseline</td><td>10 min</td></tr>
-<tr><td>local spike ratio</td><td>1.3x</td></tr>
-<tr><td>baseline spike ratio</td><td>1.3x</td></tr>
-<tr><td>minimum recurrence</td><td>3 distinct sessions</td></tr>
-</tbody></table>
-<p>A minute qualifies only if volume clears <strong>both<strong> a trailing local baseline and the prior-hour baseline, and repeats on at least 3 distinct sessions. Both ratios are printed because they answer different questions: <em>big right now<em> versus <em>big for the time of day<em>.</p>
-<p>### Recurring spike areas</p>
-<table><thead><tr>
-<th>UTC range</th>
-<th>min</th>
-<th>sessions</th>
-<th>rate</th>
-<th>avg local</th>
-<th>avg baseline</th>
-<th>max baseline</th>
-</tr></thead><tbody>
-<tr><td>07:00-07:03</td><td>4</td><td>17/17</td><td>100%</td><td>1.70x</td><td>1.77x</td><td>6.14x</td></tr>
-<tr><td>07:06-07:06</td><td>1</td><td>5/17</td><td>29%</td><td>1.03x</td><td>1.34x</td><td>2.17x</td></tr>
-<tr><td>07:15-07:15</td><td>1</td><td>4/17</td><td>24%</td><td>1.18x</td><td>1.39x</td><td>2.12x</td></tr>
-<tr><td>07:20-07:20</td><td>1</td><td>5/17</td><td>29%</td><td>1.12x</td><td>1.31x</td><td>2.67x</td></tr>
-<tr><td>07:25-07:25</td><td>1</td><td>3/17</td><td>18%</td><td>1.01x</td><td>1.14x</td><td>1.73x</td></tr>
-<tr><td>07:29-07:31</td><td>3</td><td>16/17</td><td>94%</td><td>1.49x</td><td>1.65x</td><td>4.89x</td></tr>
-<tr><td>07:35-07:35</td><td>1</td><td>3/17</td><td>18%</td><td>0.95x</td><td>1.16x</td><td>2.24x</td></tr>
-<tr><td>07:47-07:47</td><td>1</td><td>4/17</td><td>24%</td><td>1.03x</td><td>0.86x</td><td>1.53x</td></tr>
-<tr><td>07:50-07:50</td><td>1</td><td>4/17</td><td>24%</td><td>1.01x</td><td>0.83x</td><td>1.56x</td></tr>
-<tr><td>07:54-07:55</td><td>2</td><td>6/17</td><td>35%</td><td>1.04x</td><td>0.79x</td><td>1.66x</td></tr>
-<tr><td>07:58-07:59</td><td>2</td><td>14/17</td><td>82%</td><td>1.44x</td><td>1.11x</td><td>2.25x</td></tr>
-<tr><td>08:00-08:03</td><td>4</td><td>17/17</td><td>100%</td><td>2.59x</td><td>2.76x</td><td>7.24x</td></tr>
-<tr><td>08:16-08:16</td><td>1</td><td>4/17</td><td>24%</td><td>1.01x</td><td>1.49x</td><td>2.36x</td></tr>
-<tr><td>08:26-08:26</td><td>1</td><td>3/17</td><td>18%</td><td>1.01x</td><td>1.27x</td><td>2.39x</td></tr>
-<tr><td>08:28-08:28</td><td>1</td><td>3/17</td><td>18%</td><td>1.00x</td><td>1.21x</td><td>2.03x</td></tr>
-<tr><td>08:30-08:32</td><td>3</td><td>8/17</td><td>47%</td><td>1.13x</td><td>1.36x</td><td>2.60x</td></tr>
-<tr><td>08:35-08:36</td><td>2</td><td>7/17</td><td>41%</td><td>1.04x</td><td>1.31x</td><td>3.45x</td></tr>
-<tr><td>08:40-08:40</td><td>1</td><td>3/17</td><td>18%</td><td>0.98x</td><td>1.22x</td><td>3.23x</td></tr>
-<tr><td>08:43-08:45</td><td>3</td><td>6/17</td><td>35%</td><td>1.10x</td><td>1.22x</td><td>4.44x</td></tr>
-<tr><td>08:47-08:49</td><td>3</td><td>7/17</td><td>41%</td><td>1.08x</td><td>1.25x</td><td>3.33x</td></tr>
-<tr><td>08:55-08:55</td><td>1</td><td>3/17</td><td>18%</td><td>0.93x</td><td>1.13x</td><td>3.26x</td></tr>
-<tr><td>08:59-08:59</td><td>1</td><td>3/17</td><td>18%</td><td>1.03x</td><td>1.10x</td><td>2.60x</td></tr>
-</tbody></table>
-<blockquote><p><strong>This is the corroboration worth reading.<strong> 07:29-07:31 fires on 16/17 here and appears in section 1 as well - two independent implementations agreeing on a window that is <strong>not<strong> a round hour. 07:00-07:03 and 08:00-08:03 read 17/17, but both sit on a data boundary, so a perfect score there is structural until proven otherwise. Same table, opposite verdicts.</p></blockquote>
-<blockquote><p><strong>Redundancy test in progress.<strong> While these two methods keep agreeing, section 3b duplicates the spike table in section 1. Once they diverge, both stay; when they agree indefinitely, this section and its tool can be retired.</p></blockquote>
+<p>_volume_filter_scanner failed (exit 2) - not a finding_</p>
 <h2>3. Where bull / bear structure changes tend to happen</h2>
 <table><thead><tr>
 <th>UTC range</th>
 <th><strong>n/days<strong></th>
-<th>events</th>
 <th>events/day</th>
 <th>up-first</th>
 <th><strong>consumed<strong></th>
@@ -190,51 +151,32 @@ li{margin:.35rem 0}
 <th>mean pts</th>
 <th>max pts</th>
 </tr></thead><tbody>
-<tr><td>07:00–07:06</td><td>10/17</td><td>16</td><td>1.6</td><td>5/16</td><td>100.0%</td><td>0/2/14</td><td>~07:30 (+20m)</td><td>38.6</td><td>58.2</td></tr>
-<tr><td>07:06–07:12</td><td>9/17</td><td>17</td><td>1.9</td><td>9/17</td><td>100.0%</td><td>2/2/13</td><td>~07:30 (+13m)</td><td>34.5</td><td>58.5</td></tr>
-<tr><td>07:12–07:18</td><td>12/17</td><td>19</td><td>1.6</td><td>11/19</td><td>100.0%</td><td>1/3/15</td><td>~07:25 (+5m)</td><td>31.4</td><td>71.2</td></tr>
-<tr><td>07:18–07:24</td><td>8/17</td><td>12</td><td>1.5</td><td>8/12</td><td>100.0%</td><td>1/3/8</td><td>~08:12 (+44m)</td><td>36.4</td><td>65.2</td></tr>
-<tr><td>07:24–07:30</td><td>14/17</td><td>19</td><td>1.4</td><td>9/19</td><td>100.0%</td><td>0/4/15</td><td>~08:01 (+27m)</td><td>35.9</td><td>63.5</td></tr>
-<tr><td>07:31–07:37</td><td>10/17</td><td>12</td><td>1.2</td><td>4/12</td><td>100.0%</td><td>1/2/9</td><td>~08:04 (+26m)</td><td>28.2</td><td>40.5</td></tr>
-<tr><td>07:37–07:43</td><td>7/17</td><td>12</td><td>1.7</td><td>3/12</td><td>100.0%</td><td>0/0/12</td><td>~08:00 (+13m)</td><td>33.0</td><td>67.5</td></tr>
-<tr><td>07:43–07:49</td><td>6/17</td><td>14</td><td>2.3</td><td>7/14</td><td>97.0%</td><td>3/4/7</td><td>~08:00 (+4m)</td><td>38.6</td><td>69.5</td></tr>
-<tr><td>07:49–07:55</td><td>7/17</td><td>14</td><td>2.0</td><td>12/14</td><td>100.0%</td><td>0/5/9</td><td>~08:21 (+19m)</td><td>57.7</td><td>108.0</td></tr>
-<tr><td>07:55–08:01</td><td>13/17</td><td>17</td><td>1.3</td><td>10/17</td><td>100.0%</td><td>2/5/10</td><td>~08:18 (+12m)</td><td>48.2</td><td>108.0</td></tr>
-<tr><td>08:01–08:07</td><td>10/17</td><td>17</td><td>1.7</td><td>5/17</td><td>100.0%</td><td>0/8/9</td><td>~08:24 (+12m)</td><td>51.1</td><td>72.5</td></tr>
-<tr><td>08:08–08:14</td><td>11/17</td><td>18</td><td>1.6</td><td>9/18</td><td>65.3%</td><td>5/6/7</td><td>~08:36 (+18m)</td><td>49.1</td><td>106.8</td></tr>
-<tr><td>08:14–08:20</td><td>9/17</td><td>20</td><td>2.2</td><td>14/20</td><td>90.8%</td><td>0/12/8</td><td>~08:40 (+16m)</td><td>48.1</td><td>90.8</td></tr>
-<tr><td>08:20–08:26</td><td>13/17</td><td>21</td><td>1.6</td><td>11/21</td><td>100.0%</td><td>1/6/14</td><td>~08:37 (+8m)</td><td>37.0</td><td>75.2</td></tr>
-<tr><td>08:26–08:32</td><td>7/17</td><td>14</td><td>2.0</td><td>5/14</td><td>65.0%</td><td>6/2/6</td><td>~08:44 (+6m)</td><td>51.0</td><td>86.2</td></tr>
-<tr><td>08:32–08:37</td><td>10/17</td><td>17</td><td>1.7</td><td>8/17</td><td>61.0%</td><td>3/10/4</td><td>~08:50 (+8m)</td><td>49.8</td><td>98.8</td></tr>
-<tr><td>08:38–08:44</td><td>8/17</td><td>14</td><td>1.8</td><td>8/14</td><td>97.4%</td><td>1/6/7</td><td>~08:50 (+6m)</td><td>35.5</td><td>68.5</td></tr>
-<tr><td>08:44–08:50</td><td>8/17</td><td>11</td><td>1.4</td><td>1/11</td><td>52.7%</td><td>5/4/1</td><td>~08:49 (+0m)</td><td>35.0</td><td>49.2</td></tr>
-<tr><td>08:50–08:56</td><td>8/17</td><td>19</td><td>2.4</td><td>8/19</td><td>74.0%</td><td>1/8/0</td><td>-</td><td>31.9</td><td>50.8</td></tr>
-<tr><td>08:54–09:00</td><td>5/17</td><td>5</td><td>1.0</td><td>2/5</td><td>-</td><td>-</td><td>-</td><td>4.5</td><td>13.5</td></tr>
-<tr><td>08:56–08:59</td><td>5/17</td><td>5</td><td>1.0</td><td>2/5</td><td>100.0%</td><td>0/0/1</td><td>~08:57 (+0m)</td><td>15.6</td><td>22.0</td></tr>
+<tr><td>07:00–07:06</td><td>10/17</td><td>1.6</td><td>5/16</td><td>100.0%</td><td>0/2/14</td><td>~07:30 (+20m)</td><td>38.6</td><td>58.2</td></tr>
+<tr><td>07:06–07:12</td><td>9/17</td><td>1.9</td><td>9/17</td><td>100.0%</td><td>2/2/13</td><td>~07:30 (+13m)</td><td>34.5</td><td>58.5</td></tr>
+<tr><td>07:12–07:18</td><td>12/17</td><td>1.6</td><td>11/19</td><td>100.0%</td><td>1/3/15</td><td>~07:25 (+5m)</td><td>31.4</td><td>71.2</td></tr>
+<tr><td>07:18–07:24</td><td>8/17</td><td>1.5</td><td>8/12</td><td>100.0%</td><td>1/3/8</td><td>~08:12 (+44m)</td><td>36.4</td><td>65.2</td></tr>
+<tr><td>07:24–07:30</td><td>14/17</td><td>1.4</td><td>9/19</td><td>100.0%</td><td>0/4/15</td><td>~08:01 (+27m)</td><td>35.9</td><td>63.5</td></tr>
+<tr><td>07:31–07:37</td><td>10/17</td><td>1.2</td><td>4/12</td><td>100.0%</td><td>1/2/9</td><td>~08:04 (+26m)</td><td>28.2</td><td>40.5</td></tr>
+<tr><td>07:37–07:43</td><td>7/17</td><td>1.7</td><td>3/12</td><td>100.0%</td><td>0/0/12</td><td>~08:00 (+13m)</td><td>33.0</td><td>67.5</td></tr>
+<tr><td>07:43–07:49</td><td>6/17</td><td>2.3</td><td>7/14</td><td>97.0%</td><td>3/4/7</td><td>~08:00 (+4m)</td><td>38.6</td><td>69.5</td></tr>
+<tr><td>07:49–07:55</td><td>7/17</td><td>2.0</td><td>12/14</td><td>100.0%</td><td>0/5/9</td><td>~08:21 (+19m)</td><td>57.7</td><td>108.0</td></tr>
+<tr><td>07:55–08:01</td><td>13/17</td><td>1.3</td><td>10/17</td><td>100.0%</td><td>2/5/10</td><td>~08:18 (+12m)</td><td>48.2</td><td>108.0</td></tr>
+<tr><td>08:01–08:07</td><td>10/17</td><td>1.7</td><td>5/17</td><td>100.0%</td><td>0/8/9</td><td>~08:24 (+12m)</td><td>51.1</td><td>72.5</td></tr>
+<tr><td>08:08–08:14</td><td>11/17</td><td>1.6</td><td>9/18</td><td>65.3%</td><td>5/6/7</td><td>~08:36 (+18m)</td><td>49.1</td><td>106.8</td></tr>
+<tr><td>08:14–08:20</td><td>9/17</td><td>2.2</td><td>14/20</td><td>90.8%</td><td>0/12/8</td><td>~08:40 (+16m)</td><td>48.1</td><td>90.8</td></tr>
+<tr><td>08:20–08:26</td><td>13/17</td><td>1.6</td><td>11/21</td><td>100.0%</td><td>1/6/14</td><td>~08:37 (+8m)</td><td>37.0</td><td>75.2</td></tr>
+<tr><td>08:26–08:32</td><td>7/17</td><td>2.0</td><td>5/14</td><td>65.0%</td><td>6/2/6</td><td>~08:44 (+6m)</td><td>51.0</td><td>86.2</td></tr>
+<tr><td>08:32–08:37</td><td>10/17</td><td>1.7</td><td>8/17</td><td>61.0%</td><td>3/10/4</td><td>~08:50 (+8m)</td><td>49.8</td><td>98.8</td></tr>
+<tr><td>08:38–08:44</td><td>8/17</td><td>1.8</td><td>8/14</td><td>97.4%</td><td>1/6/7</td><td>~08:50 (+6m)</td><td>35.5</td><td>68.5</td></tr>
+<tr><td>08:44–08:50</td><td>8/17</td><td>1.4</td><td>1/11</td><td>52.7%</td><td>5/4/1</td><td>~08:49 (+0m)</td><td>35.0</td><td>49.2</td></tr>
+<tr><td>08:50–08:56</td><td>8/17</td><td>2.4</td><td>8/19</td><td>74.0%</td><td>1/8/0</td><td>-</td><td>31.9</td><td>50.8</td></tr>
+<tr><td>08:54–09:00</td><td>5/17</td><td>1.0</td><td>2/5</td><td>-</td><td>-</td><td>-</td><td>4.5</td><td>13.5</td></tr>
+<tr><td>08:56–08:59</td><td>5/17</td><td>1.0</td><td>2/5</td><td>100.0%</td><td>0/0/1</td><td>~08:57 (+0m)</td><td>15.6</td><td>22.0</td></tr>
 </tbody></table>
 <h2>7. Pre-existing 07–09am tools (per session)</h2>
 <p>Two tools already existed in this section and are frozen on 2026-08-10. They measure a SINGLE session, so they are reported per day, not across the population. Newest scanned day is used here: <strong>2026-09-15<strong>.</p>
-<p>### 7a. Pre-London scanner — 06:45–07:50 UTC</p>
-<p><code>event_french_market_v4.py<code> — buildup, peak, sell, phase, confidence, plus a 15-second resistance tag at 07:16–07:19. Frozen baseline; <strong>has no unit tests<strong>.</p>
-<table><thead><tr>
-<th>field</th>
-<th>value</th>
-</tr></thead><tbody>
-<tr><td>bars (1m / 15s)</td><td>65 / 260</td></tr>
-<tr><td>peak</td><td>06:54</td></tr>
-<tr><td>buildup</td><td>112.0 ticks over 9 min (avg vol 7961.0)</td></tr>
-<tr><td>peak body %</td><td>19.0</td></tr>
-<tr><td>peak vol ratio</td><td>0.59</td></tr>
-<tr><td><strong>sell<strong></td><td>2026-09-15 07:07:00 · 67.0 ticks · vol ratio 1.54</td></tr>
-<tr><td>sell vs buildup</td><td>133.0%</td></tr>
-<tr><td>event ended</td><td>True</td></tr>
-<tr><td><strong>phase<strong></td><td><strong>COORDINATED_SELL<strong></td></tr>
-<tr><td><strong>confidence<strong></td><td><strong>PARTIAL<strong></td></tr>
-<tr><td>resistance 07:16–07:19</td><td><strong>not detected<strong> · 12 15s bars · trailing avg vol 2239.0</td></tr>
-<tr><td>best candidate</td><td>07:16 @ 1.14× volume</td></tr>
-<tr><td>rejection hits</td><td>0</td></tr>
-</tbody></table>
-<p><code>phase<code> and <code>confidence<code> are the tool&#x27;s own calibrated outputs, not a forecast. <code>resistance_detected: false<code> on a day means the tag did not fire — that is a measurement, not a failure.</p>
+<p>### 7a. Pre-London scanner — moved</p>
+<p><code>event_french_market_v4.py<code> (buildup, peak, sell, phase, confidence, 15s resistance tag at 07:16–07:19) is no longer summarised here. It has one home: <code>reports/07-09am_large_event_french_market_v4.md<code> — all 17 sessions, both phases, the decoder and the glossary.</p>
 <h2>Consumption — how much of a move survives</h2>
 <p>Measured on <strong>331 significant legs<strong>. Graded with the calibrated 11–12am rules: <strong>HELD<strong> &amp;lt;50% given back · <strong>PARTIAL<strong> 50–99% · <strong>FULL<strong> ≥100%.</p>
 <table><thead><tr>
@@ -274,11 +216,10 @@ li{margin:.35rem 0}
 <tr><td>mean lag from the leg&#x27;s own extreme</td><td>16.2 min</td><td>188</td></tr>
 </tbody></table>
 <h2>4. Half measure — volume spike, no significant price move</h2>
-<p><em>Kept on purpose. At 17 sessions we cannot separate a real artifact from a rare coincidence from noise. Revisit when the population grows — <code>detect_changes.py<code> tracks these._</p>
+<p><em>Kept on purpose. At 17 sessions we cannot separate a real artifact from a rare coincidence from noise. Revisit when the population grows — re-read this file each run._</p>
 <table><thead><tr>
 <th>UTC range</th>
 <th><strong>n/days<strong></th>
-<th>events</th>
 <th>events/day</th>
 <th>up-first</th>
 <th><strong>consumed<strong></th>
@@ -287,17 +228,16 @@ li{margin:.35rem 0}
 <th>mean pts</th>
 <th>max pts</th>
 </tr></thead><tbody>
-<tr><td>07:30–07:35</td><td>2/17</td><td>2</td><td>1.0</td><td>0/2</td><td>100.0%</td><td>0/0/2</td><td>~07:52 (+10m)</td><td>32.1</td><td>39.8</td></tr>
-<tr><td>08:18–08:24</td><td>2/17</td><td>3</td><td>1.5</td><td>1/3</td><td>100.0%</td><td>0/1/2</td><td>~08:43 (+11m)</td><td>56.1</td><td>63.5</td></tr>
-<tr><td>08:24–08:30</td><td>2/17</td><td>2</td><td>1.0</td><td>0/2</td><td>63.6%</td><td>1/0/1</td><td>~08:43 (+10m)</td><td>47.8</td><td>63.5</td></tr>
-<tr><td>08:37–08:43</td><td>2/17</td><td>2</td><td>1.0</td><td>1/2</td><td>56.9%</td><td>0/2/0</td><td>-</td><td>68.1</td><td>98.8</td></tr>
-<tr><td>08:58–09:00</td><td>2/17</td><td>3</td><td>1.5</td><td>1/3</td><td>-</td><td>-</td><td>-</td><td>10.3</td><td>16.0</td></tr>
+<tr><td>07:30–07:35</td><td>2/17</td><td>1.0</td><td>0/2</td><td>100.0%</td><td>0/0/2</td><td>~07:52 (+10m)</td><td>32.1</td><td>39.8</td></tr>
+<tr><td>08:18–08:24</td><td>2/17</td><td>1.5</td><td>1/3</td><td>100.0%</td><td>0/1/2</td><td>~08:43 (+11m)</td><td>56.1</td><td>63.5</td></tr>
+<tr><td>08:24–08:30</td><td>2/17</td><td>1.0</td><td>0/2</td><td>63.6%</td><td>1/0/1</td><td>~08:43 (+10m)</td><td>47.8</td><td>63.5</td></tr>
+<tr><td>08:37–08:43</td><td>2/17</td><td>1.0</td><td>1/2</td><td>56.9%</td><td>0/2/0</td><td>-</td><td>68.1</td><td>98.8</td></tr>
+<tr><td>08:58–09:00</td><td>2/17</td><td>1.5</td><td>1/3</td><td>-</td><td>-</td><td>-</td><td>10.3</td><td>16.0</td></tr>
 </tbody></table>
 <h2>5. Half measure — price move, no notable volume spike</h2>
 <table><thead><tr>
 <th>UTC range</th>
 <th><strong>n/days<strong></th>
-<th>events</th>
 <th>events/day</th>
 <th>up-first</th>
 <th><strong>consumed<strong></th>
@@ -306,7 +246,7 @@ li{margin:.35rem 0}
 <th>mean pts</th>
 <th>max pts</th>
 </tr></thead><tbody>
-<tr><td>08:54–09:00</td><td>5/17</td><td>5</td><td>1.0</td><td>2/5</td><td>-</td><td>-</td><td>-</td><td>4.5</td><td>13.5</td></tr>
+<tr><td>08:54–09:00</td><td>5/17</td><td>1.0</td><td>2/5</td><td>-</td><td>-</td><td>-</td><td>4.5</td><td>13.5</td></tr>
 </tbody></table>
 <h2>6. What this does and does not say</h2>
 <ul>
@@ -324,34 +264,59 @@ li{margin:.35rem 0}
 <p><strong>Column meanings<strong> — the numbers per row that are easy to conflate:</p>
 <ul>
 <li><strong><code>n/days<code><strong> — on how many of the 17 scanned sessions did anything happen in this range. <strong>This is recurrence and it is the number to trust.<strong></li>
-<li><strong><code>events<code><strong> — raw count of separate spike/break occasions, summed over all days. No denominator, so a big number alone means nothing.</li>
-<li><strong><code>events/day<code><strong> — <code>events ÷ days<code>. A mean, so it is not a cap.</li>
+<li><strong><code>events/day<code><strong> — separate spike/break occasions per active day. A mean, so it is not a cap: a row can exceed it.</li>
 <li><strong><code>consumed<code><strong> — median % of the leg&#x27;s own range given back afterwards. <strong>Not<strong> % of account, % of price, or % of the whole section. <code>-<code> = could not be measured.</li>
-<li><strong><code>H/P/F<code><strong> — how many of those legs were <strong>HELD<strong> (survived, &lt;50% given back), <strong>PARTIAL<strong>, or <strong>FULL<strong>. Read beside <code>consumed<code>: a median of 100% across 4 events is not a median of 100% across 40.</li>
+<li><strong><code>H/P/F<code><strong> — how many of those legs were <strong>HELD<strong> (survived, &lt;50% given back), <strong>PARTIAL<strong>, or <strong>FULL<strong>. Read beside <code>consumed<code>: a median of 100% across 4 legs is not a median of 100% across 40.</li>
 <li><strong><code>give-back starts<code><strong> — <strong>the trade-timing column.<strong> <code>~HH:MM (+Nm)<code> = for spikes in this range, the median clock time the give-back completed and the median minutes after that leg&#x27;s own extreme. So <code>~08:12 (+11m)<code> means spikes here are typically fully given back around 08:12, about 11 minutes after their own peak. <code>-<code> = measured but never fully consumed. The median leg, not a deadline.</li>
-<p>A row reading <code>14/17 · 19 events · 1.4/day<code> means: something happened on 14 of 17 days, 19 occasions in total, typically 1.4 per active day. Those are separate spike or break <em>occasions<em> inside a 6-minute range, not composite structures.</p>
-<p><strong>The headline: the median significant 07–09am leg gives back 100.0% of its own range.<strong> The mean is lower (84.3%) because a minority of legs survive much better. A leg that expands and then fully retraces is the section&#x27;s normal outcome, not an exception.</p>
-<p><strong>Detected<strong> volume ≥ 2.0× the same minute on other days · spike↔structure break within 5 min · significant = SMC-calibrated: leg &gt;= 2 bars AND &gt;= 10% of the section&#x27;s own range · leg measured over 10 bars</p>
-<p>Every <code>n/17<code> below means <em>out of 17 scanned sessions<em> — <strong>17 is the maximum possible<strong>, so a row showing 14/17 fired on 14 of those 17 days.</p>
-<p><strong>Column meanings<strong> — the numbers per row that are easy to conflate:</p>
-<ul>
-<li><strong><code>n/days<code><strong> — on how many of the 17 scanned sessions did anything happen in this range. <strong>This is recurrence and it is the number to trust.<strong></li>
-<li><strong><code>events<code><strong> — raw count of separate spike/break occasions, summed over all days. No denominator, so a big number alone means nothing.</li>
-<li><strong><code>events/day<code><strong> — <code>events ÷ days<code>. A mean, so it is not a cap.</li>
-<li><strong><code>consumed<code><strong> — median % of the leg&#x27;s own range given back afterwards. <strong>Not<strong> % of account, % of price, or % of the whole section. <code>-<code> = could not be measured.</li>
-<li><strong><code>H/P/F<code><strong> — how many of those legs were <strong>HELD<strong> (survived, &lt;50% given back), <strong>PARTIAL<strong>, or <strong>FULL<strong>. Read beside <code>consumed<code>: a median of 100% across 4 events is not a median of 100% across 40.</li>
-<li><strong><code>give-back starts<code><strong> — <strong>the trade-timing column.<strong> <code>~HH:MM (+Nm)<code> = for spikes in this range, the median clock time the give-back completed and the median minutes after that leg&#x27;s own extreme. So <code>~08:12 (+11m)<code> means spikes here are typically fully given back around 08:12, about 11 minutes after their own peak. <code>-<code> = measured but never fully consumed. The median leg, not a deadline.</li>
-<p>A row reading <code>14/17 · 19 events · 1.4/day<code> means: something happened on 14 of 17 days, 19 occasions in total, typically 1.4 per active day. Those are separate spike or break <em>occasions<em> inside a 6-minute range, not composite structures.</p>
+<p>A row reading <code>14/17 · 1.4/day<code> means: something happened on 14 of the 17 scanned days, on average 1.4 times per active day. Those are separate spike or break <em>occasions<em> inside a 6-minute range, not composite structures.</p>
 <p><strong>The headline: the median significant 07–09am leg gives back 100.0% of its own range.<strong> The mean is lower (84.3%) because a minority of legs survive much better. A leg that expands and then fully retraces is the section&#x27;s normal outcome, not an exception.</p>
 <hr>
-<p class="meta">Source: <code>findings/07-09am_scan.json<code>. After any new session: <code>scan_07_09am.py<code> → <code>render_report.py<code> → <code>detect_changes.py<code>.</p>
+<p><em>Source: <code>findings/07-09am_scan.json<code>. After any new session: <code>scan_07_09am.py<code> → <code>render_report.py<code> → no drift diff is generated — the snapshot is overwritten each run</p>
 <input id="filter" placeholder="filter rows, e.g. 08:  " autocomplete="off">
+<div id="sorthelp">Click any column header to sort. Click again to reverse.
+Numeric columns sort by value; <code>n/days</code> sorts on the numerator.</div>
 <script>
 const q=document.getElementById('filter');
 q.addEventListener('input',()=>{
   const v=q.value.trim().toLowerCase();
   document.querySelectorAll('tbody tr').forEach(tr=>{
     tr.style.display=!v||tr.textContent.toLowerCase().includes(v)?'':'none';
+  });
+});
+
+// ---- column sorting -------------------------------------------------------
+// Numeric-aware so "10/17" ranks above "8/17" and "57.7" above "15.6",
+// instead of sorting as text. Cells carrying data-sort override the parser.
+function cellValue(td){
+  const forced = td.getAttribute('data-sort');
+  if (forced !== null) return parseFloat(forced);
+  const t = td.textContent.trim().replace(/[%,~+]/g,'').replace(/\s+/g,'');
+  const frac = t.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if (frac) return parseFloat(frac[1]);
+  const first = t.match(/^(-?\d+(?:\.\d+)?)/);
+  return first ? parseFloat(first[1]) : NaN;
+}
+document.querySelectorAll('table').forEach(tbl=>{
+  const ths = tbl.querySelectorAll('thead th');
+  ths.forEach((th,ci)=>{
+    th.classList.add('sortable');
+    th.setAttribute('tabindex','0');
+    let asc = true;
+    const run = ()=>{
+      const body = tbl.tBodies[0];
+      if (!body) return;
+      const rows = Array.from(body.rows);
+      const keyed = rows.map(tr=>({tr, v: cellValue(tr.cells[ci])}));
+      const allNum = keyed.every(k=>!isNaN(k.v));
+      if (!allNum) return;                       // leave non-numeric tables alone
+      keyed.sort((a,b)=> asc ? a.v-b.v : b.v-a.v);
+      keyed.forEach(k=>body.appendChild(k.tr));
+      ths.forEach(x=>x.classList.remove('sort-asc','sort-desc'));
+      th.classList.add(asc ? 'sort-asc' : 'sort-desc');
+      asc = !asc;
+    };
+    th.addEventListener('click', run);
+    th.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();run();} });
   });
 });
 </script></body></html>

@@ -1,6 +1,7 @@
 ---
 name: db-data-pipeline
 description: Route NinjaTrader replay and historical ETL into DuckDB.
+whenToUse: Load when routing NinjaTrader replay/historical data into DuckDB or debugging ETL, Parquet, or bar-rollup steps.
 version: 2.0.0
 author: cosmin, Hermes Agent
 license: MIT

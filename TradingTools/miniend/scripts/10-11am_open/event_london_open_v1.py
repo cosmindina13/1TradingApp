@@ -13,7 +13,12 @@ Stale copy of event_london_opening.py, taken before it received two fixes:
   2. an explicit status NO_PEAK with a reason, replacing a record that
      reported no event and no explanation.
 
-VERIFIED by parity audit 2026-09-30 (parity_legacy_london.py), 17 sessions:
+SUPERSEDED 2026-09-30 by the shared engine `shared/start_of_hour.py`, which is
+what the 07-09am section now runs for 07:00/08:00 and for all six anchors. The
+parity harness that once verified this tool was deleted 2026-10-10: it audited
+this section's legacy tool against a core that has since moved on, and its
+verdict must NOT be cited as current. Re-verify against the shared engine
+before quoting any figure below.
 the maintained tool agrees with the shared core on the peak of 8/8 up-open
 sessions, gap exactly 0.0 points.
 
