@@ -46,6 +46,7 @@ from collections import Counter
 import sys as _sys, pathlib as _pl  # noqa: E402
 _sys.path.insert(0, str(next(p for p in _pl.Path(__file__).resolve().parents if (p / "shared" / "population.py").exists())))
 from shared.population import usable_sessions  # noqa: E402
+from shared.measurements import segment_metrics  # noqa: E402
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
@@ -123,11 +124,14 @@ def classify_0919(date_str, bars):
         return None
 
     # Bar metrics. NOTE: OHLC stored in POINTS (NQ tick = 0.25 pts).
-    # net (close-open) is points -> convert to ticks. high-low stays in
-    # POINTS for the range-type comparison (NARROW_WIDE boundary is points).
-    t_bucket, t_high, t_low, t_open, t_close, t_vol = target[0], target[2], target[3], target[1], target[4], target[5]
-    net_ticks = (t_close - t_open) / TICK
-    rng_pts = t_high - t_low  # in POINTS, matches Range Type boundary
+    # The open/close and high/low arithmetic belongs to shared/measurements.py:
+    # segment_metrics reads the (bucket, open, high, low, close, volume) row.
+    # net is points -> converted to ticks below; high-low stays in POINTS for
+    # the range-type comparison (NARROW_WIDE boundary is points).
+    t_vol = target[5]
+    _bar = segment_metrics([target])
+    net_ticks = _bar["net_points"] / TICK
+    rng_pts = _bar["range_points"]
 
     # Drop category (direction-blind: only negative net matters)
     if net_ticks < -BIG_DROP_TICKS:

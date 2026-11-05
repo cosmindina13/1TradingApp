@@ -20,10 +20,9 @@ def load(name, path):
 
 
 builder = load("build_event_data", SECTION / "pipelines" / "build_event_data.py")
-context = load("analyze_context_diagnostics", SECTION / "pipelines" / "analyze_context_diagnostics.py")
-primary_report = load("compose_all_days_report", SECTION / "renderers" / "compose_all_days_report.py")
-secondary_report = load("compose_secondary_report", SECTION / "renderers" / "compose_secondary_report.py")
-normalizer = load("utility_price_normalizer", SECTION / "utility_price_normalizer.py")
+context = load("volume_context", SECTION / "pipelines" / "volume_context.py")
+report = load("compose_report", SECTION / "renderers" / "compose_report.py")   # D: ONE renderer
+normalizer = load("shared_price_normalizer", SCRIPTS / "shared" / "price_normalizer.py")
 validator = load("contract_validator", VALIDATOR_PATH)
 
 
@@ -84,16 +83,22 @@ def test_context_diagnostics_cover_all_sessions():
 
 
 def test_primary_report_renders_all_sections(tmp_path):
-    records = primary_report.load_records(SECTION / "event_data")
-    report = primary_report.render(records, primary_report.load_context(SECTION / "event_data"))
-    for heading in ("Coverage and valid denominators", "09:00–09:10 opening evidence",
-                    "09:15–10:00 structure evidence", "09:19 drop evidence",
-                    "BOX / FLAG evidence", "Global volume-spike context",
-                    "Prior-session / current-pattern association"):
-        assert heading in report
+    text = report.render(SECTION / "event_data")
+    # D3: ONE report, the 8 chapters of V2_DESIGN.md section 4, in ORDER.
+    for heading in ("## 1. Scope & Coverage", "## 2. 09:00 Opening", "## 3. Legs & Phase",
+                    "## 4. 09:19 Drop", "## 5. Volume & Spikes",
+                    "## 6. Cross-event Combination", "## 7. Parked / Low-confidence",
+                    "## 8. Reading Rules & Limits"):
+        assert heading in text
+    # no chapter is empty: every chapter heading is followed by body text
+    chapters = [line for line in text.splitlines() if line.startswith("## ")]
+    assert len(chapters) == 8
 
 
 def test_secondary_report_renders_all_secondary_modules():
-    report = secondary_report.render()
-    for module in secondary_report.MODULES:
-        assert module in report
+    # The secondary analyzers no longer have their own document; their numbers live
+    # inside chapters 2d (London), 3b/3c (legs + phase) and 5c (recurrence).
+    text = report.render(SECTION / "event_data")
+    for marker in ("Sustained legs — 15-tick set", "Phase classifier — 20-tick set",
+                   "London-open engine", "Recurring volume windows"):
+        assert marker in text

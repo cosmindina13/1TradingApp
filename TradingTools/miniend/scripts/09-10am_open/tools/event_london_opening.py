@@ -35,6 +35,7 @@ from pathlib import Path
 import sys as _sys, pathlib as _pl  # noqa: E402
 _sys.path.insert(0, str(next(p for p in _pl.Path(__file__).resolve().parents if (p / "shared" / "population.py").exists())))
 from shared.population import usable_sessions  # noqa: E402
+from shared.price_normalizer import normalize_surge  # noqa: E402
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
@@ -316,6 +317,15 @@ def analyze_event_0900(date_str, resolution="15sec"):
                 "vol_ratio": round(surge_bar[5] / pre_avg_vol, 1),
             }
 
+        # Normalized measurement over the same 08:58-09:15 opening window the
+        # rest of the opening evidence uses. Additive evidence only: existing
+        # keys, the peak engine and the sell scan are untouched.
+        _ns_rows = [b for b in bars if (b[0].hour, b[0].minute) >= (8, 58) and len(b) >= 6]
+        normalized_surge = normalize_surge(
+            _ns_rows, start_utc="08:58", end_utc="09:15",
+            baseline_utc="08:58", min_range_ticks=14.0, name="london_surge",
+        )
+
         # Sell scan — re-target over an extended window so a fade that starts
         # after 09:15 (late-peak days) is not truncated. Peak/buildup stay
         # anchored to the opening window.
@@ -355,6 +365,7 @@ def analyze_event_0900(date_str, resolution="15sec"):
             "n_up": n_up,
             "n_dn": n_dn,
             "surge": surge_info,
+            "normalized_surge": normalized_surge,
             "sell": sell,
             "total_min": round(total_min, 1),
         }

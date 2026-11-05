@@ -37,6 +37,11 @@ from collections import Counter
 import sys as _sys, pathlib as _pl  # noqa: E402
 _sys.path.insert(0, str(next(p for p in _pl.Path(__file__).resolve().parents if (p / "shared" / "population.py").exists())))
 from shared.population import usable_sessions  # noqa: E402
+# C3: the net arithmetic comes from the ONE leg owner (tools/legs.py -> shared/measurements),
+# so this classifier never re-derives close-open inline. It does NOT re-segment: the 09:15-10:00
+# grammar is 5-minute windows bucketed by clock, a different reading from legs.py's leg list.
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+from legs import net_points  # noqa: E402
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
@@ -74,7 +79,7 @@ def classify_session(bars):
 
     # ---- Early trend (09:00-09:10) ----
     early_bars = bars[:10]  # bars 0-9 (09:00-09:09)
-    early_net = early_bars[-1][4] - early_bars[0][1]
+    early_net = net_points(early_bars)   # legs.py -> shared/measurements
     early_dir = "UP" if early_net > 0 else ("DOWN" if early_net < 0 else "FLAT")
     early_ticks = early_net / TICK
 
@@ -84,9 +89,7 @@ def classify_session(bars):
     for start in range(5, len(bars), 5):
         end = min(start + 4, len(bars) - 1)
         if end > start:
-            w_open = bars[start][1]
-            w_close = bars[end][4]
-            w_net = w_close - w_open
+            w_net = net_points(bars[start:end + 1])   # legs.py -> shared/measurements
             w_ticks = w_net / TICK
             w_dir = "UP" if w_net > 0 else ("DOWN" if w_net < 0 else "FLAT")
             chop = abs(w_ticks) < CHOP_THRESHOLD_TICKS

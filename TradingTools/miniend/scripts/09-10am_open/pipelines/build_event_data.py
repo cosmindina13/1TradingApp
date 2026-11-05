@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import sys
 from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -16,6 +17,9 @@ from typing import Any, Callable
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT.parent))          # scripts/ — shared/ lives there
+from shared.coverage import coverage_from_counts  # noqa: E402
+from shared.price_normalizer import normalize_surge  # noqa: E402
 DEFAULT_DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 CONTRACT = "miniend.result/1.0"
 
@@ -29,15 +33,24 @@ SCANNERS = {
 # Secondary analyzers that measure their own event/leg evidence. They are
 # repository modules with distinct scopes, not more 09-10am pattern labels.
 EVENT_MODULES = {
-    "event_length": "event_directional_run_counter",
-    "phase": "event_leg_segmenter",
+    # Both leg measurements now live in ONE owner. The two threshold sets stay
+    # separate and are supplied BY THE CALLER (below), never by the module.
+    "event_length": "legs",      # 15-tick sustained-leg set
+    "phase": "legs",             # 20-tick phase-leg set
     "london_open": "event_london_opening",
 }
 
+#: The caller-owned threshold sets for `tools/legs.py`. Stated here, explicitly,
+#: because changing any value changes every published `/17` rate.
+SUSTAINED_LEG_SET = {"threshold_ticks": 15, "settle_ticks": 10, "min_bars": 3}
+PHASE_LEG_SET = {"start_ticks": 20, "start_min_bars": 3, "end_opp_bars": 3}
+
 # Reusable 15-second normalization. It is a caller-supplied methodology, not a
 # fixed event, so it is stored as a separate evidence stream rather than as a
-# per-event repository module.
-NORMALIZER_MODULE = "utility_price_normalizer"
+# per-event repository module. The primitive itself lives in scripts/shared/
+# because more than one section tool consumes it.
+NORMALIZER_MODULE = "shared.price_normalizer"
+NORMALIZER_SOURCE_FILE = "shared/price_normalizer.py"
 NORMALIZER_WINDOWS = {
     "london_surge": {
         "name": "london_surge",
@@ -76,13 +89,8 @@ def duckdb_connection():
 
 
 def coverage(status: str, expected: int, observed: int) -> dict[str, Any]:
-    return {
-        "status": status,
-        "expected_bars": expected,
-        "observed_bars": observed,
-        "missing_bars": max(0, expected - observed),
-        "duplicate_bars": 0,
-    }
+    """Call-site wrapper; the arithmetic lives in shared/coverage.py."""
+    return coverage_from_counts(observed, expected, status)
 
 
 def normalize_result(module_key: str, source: dict[str, Any], raw_bars: int, generated_at: str) -> dict[str, Any]:
@@ -160,7 +168,7 @@ def run_event_module(module_key: str, module_name: str, day: date, generated_at:
     warnings: list[dict[str, str]] = []
     resolution = "1min"
     if module_key == "event_length":
-        result = module.measure_session(day.isoformat()) or {}
+        result = module.measure_session(day.isoformat(), **SUSTAINED_LEG_SET) or {}
         events = []
         for key in ("event1", "event2"):
             value = result.get(key)
@@ -171,7 +179,7 @@ def run_event_module(module_key: str, module_name: str, day: date, generated_at:
         labels = {"phase": result.get("phase", "UNKNOWN")} if result.get("phase") else {}
     elif module_key == "phase":
         bars = module.fetch_bars(duckdb_connection(), day.isoformat())
-        result = module.classify_session(bars) or {}
+        result = module.classify_session(bars, **PHASE_LEG_SET) or {}
         record_events = [{"type": "PHASE_LEG", **leg} for leg in result.get("detected", [])]
         # A session can hold several legs. Report counts per class, not a
         # joined string, so "two LATE_LEG legs" is not read as one phase.
@@ -237,7 +245,6 @@ def run_normalizer(day: date) -> dict[str, Any]:
     Stored as a separate evidence stream because the methodology is reusable and
     its window is caller-supplied, unlike the fixed event modules.
     """
-    module = load_scanner(NORMALIZER_MODULE)
     connection = duckdb_connection()
     try:
         rows = connection.execute(
@@ -250,7 +257,7 @@ def run_normalizer(day: date) -> dict[str, Any]:
         connection.close()
     windows = {}
     for key, config in NORMALIZER_WINDOWS.items():
-        payload = module.normalize_surge(rows, **{
+        payload = normalize_surge(rows, **{
             field: config[field] for field in ("start_utc", "end_utc", "baseline_utc", "min_range_ticks", "name")
         })
         windows[key] = payload

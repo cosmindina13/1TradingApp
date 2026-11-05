@@ -38,11 +38,35 @@ from typing import Any, Sequence
 
 TICK = 0.25
 
-# Phase windows, minutes-of-day UTC.
-FLOW_LO, FLOW_HI = 640, 660      # 10:40 - 11:00
-EVENT_MIN = 660                   # 11:00
-POST_LO, POST_HI = 661, 687       # 11:01 - 11:27
-PRIMING_LO = 655                   # 10:55 - priming is the tail of the flow
+
+@dataclass(frozen=True)
+class PhaseWindows:
+    """The phase windows in minutes-of-day UTC, as data instead of literals.
+
+    The 11:00 event uses this default set. Another anchor (e.g. the 09:00 open)
+    passes the SAME offsets shifted onto its own anchor -- see
+    09-10am_open/tools/phase_decompose.py -- so the phase grammar is reusable
+    without a second copy of the reading.
+    """
+
+    flow_lo: int = 640       # 10:40
+    flow_hi: int = 660       # 11:00
+    event_min: int = 660     # 11:00
+    post_lo: int = 661       # 11:01
+    post_hi: int = 687       # 11:27
+    priming_lo: int = 655    # 10:55 - priming is the tail of the flow
+
+
+#: The 11:00 event windows -- the published reading's clock.
+DEFAULT_WINDOWS = PhaseWindows()
+
+# Back-compat aliases: external imports of these names keep working.
+FLOW_LO = DEFAULT_WINDOWS.flow_lo
+FLOW_HI = DEFAULT_WINDOWS.flow_hi
+EVENT_MIN = DEFAULT_WINDOWS.event_min
+POST_LO = DEFAULT_WINDOWS.post_lo
+POST_HI = DEFAULT_WINDOWS.post_hi
+PRIMING_LO = DEFAULT_WINDOWS.priming_lo
 
 
 @dataclass(frozen=True)
@@ -74,12 +98,22 @@ def _dir(v: float) -> str:
     return "UP" if v > 0 else "DOWN" if v < 0 else "FLAT"
 
 
-def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig()
-              ) -> dict[str, Any]:
-    """Read the 11:00 event as a phase sequence, normalized by the pre-range."""
-    flow = _win(bars, FLOW_LO, FLOW_HI)
-    post = _win(bars, POST_LO, POST_HI)
-    spike = _win(bars, EVENT_MIN, EVENT_MIN + 1)
+def _hhmm(minute: int) -> str:
+    """Minutes-of-day -> 'HH:MM' (UTC), for the human-readable window labels."""
+    hh, mm = divmod(int(minute) % (24 * 60), 60)
+    return f"{hh:02d}:{mm:02d}"
+
+
+def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig(),
+              windows: PhaseWindows = DEFAULT_WINDOWS) -> dict[str, Any]:
+    """Read the 11:00 event as a phase sequence, normalized by the pre-range.
+
+    `windows` defaults to the published 11:00 clock; pass a shifted
+    `PhaseWindows` to read the same grammar at another anchor.
+    """
+    flow = _win(bars, windows.flow_lo, windows.flow_hi)
+    post = _win(bars, windows.post_lo, windows.post_hi)
+    spike = _win(bars, windows.event_min, windows.event_min + 1)
     if len(flow) < 10 or not post or not spike:
         return {"status": "INSUFFICIENT_DATA", "scalable": False, "denominator": 0}
 
@@ -90,8 +124,9 @@ def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig()
     if f_range < cfg.min_pre_range_pts:
         return {"status": "UNSCALABLE", "scalable": False,
                 "pre_range_pts": round(f_range, 2),
-                "reason": f"pre-11:00 range {f_range:.1f}pt below the "
-                          f"{cfg.min_pre_range_pts}pt floor; ratios would explode",
+                "reason": f"pre-{_hhmm(windows.flow_hi)} range {f_range:.1f}pt "
+                          f"below the {cfg.min_pre_range_pts}pt floor; "
+                          f"ratios would explode",
                 "denominator": len(flow)}
 
     def norm(v: float) -> float:
@@ -127,7 +162,7 @@ def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig()
     s_body = s[4] - s[1]
     s_range = s[2] - s[3]
     spike_dir = _dir(s_body) if abs(s_body) > 0 else _dir(s[4] - bars[[i for i, b in
-              enumerate(bars) if _m(b[0]) < EVENT_MIN][-1]][4])
+              enumerate(bars) if _m(b[0]) < windows.event_min][-1]][4])
     spike_frac = norm(s_range)
     spike_real = spike_frac >= cfg.spike_min_frac
 
@@ -154,6 +189,13 @@ def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig()
     resid_dir = _dir(resid_net)
     resid_frac = norm(resid_net)
 
+    # Human-readable labels derived from `windows`. With DEFAULT_WINDOWS these
+    # reproduce the published strings byte-for-byte ("10:40-11:00", ...).
+    flow_label = f"{_hhmm(windows.flow_lo)}-{_hhmm(windows.flow_hi)}"
+    post_label = f"{_hhmm(windows.post_lo)}-{_hhmm(windows.post_hi)}"
+    resid_label = f"to {_hhmm(windows.post_hi)}"
+    norm_name = f"pre_{_hhmm(windows.event_min).replace(':', '_')}_range_pts"
+
     # ---- Recovery attempts inside POST ------------------------------------
     # The user counts these explicitly on Aug-18 ("three separate occasions
     # where the market tries to recover but eventually goes down").
@@ -165,13 +207,13 @@ def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig()
         "scalable": True,
         "denominator": len(flow),
         "normalizer": {
-            "name": "pre_11_00_range_pts",
+            "name": norm_name,
             "value": round(f_range, 2),
             "rationale": "same unit on both sides; spans 17.8-57.5pt across "
                          "sessions while net/range stays within -0.67..+0.86",
         },
         "flow": {
-            "window": "10:40-11:00",
+            "window": flow_label,
             "direction": flow_dir,
             "pts": round(flow_pts, 2),
             "frac": norm(flow_pts),
@@ -200,7 +242,7 @@ def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig()
             "volume": s[5],
         },
         "post": {
-            "window": "11:01-11:27",
+            "window": post_label,
             "direction": post_dir,
             "pts": round(post_pts, 2),
             "frac": post_frac,
@@ -210,7 +252,7 @@ def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig()
             "recovery_holds": recovery_holds,
         },
         "residual": {
-            "window": "to 11:27",
+            "window": resid_label,
             "direction": resid_dir,
             "net_pts": round(resid_net, 2),
             "frac": resid_frac,

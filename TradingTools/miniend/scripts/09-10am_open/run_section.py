@@ -55,8 +55,10 @@ HERE = Path(__file__).resolve().parent
 EVENT_DATA = HERE / "event_data"
 REPORTS = HERE / "reports"
 
-PRIMARY_REPORT = "report_09am_30days_part1.md"
-SECONDARY_REPORT = "report_09am_30days_part2.md"
+# ONE report (V2 Phase D). The v1 `part1`/`part2` filenames were REMOVED on 2026-11-05
+# (coordinator sign-off): one report, one filename, no alias copies.
+REPORT = "09-10am.md"
+ALL_REPORTS = (REPORT,)
 
 #: stage key -> (module, label, evidence it owns)
 #: Order matters: `context` and `recurrence` read what `build` just wrote.
@@ -64,28 +66,36 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
     "build": ("pipelines/build_event_data.py",
               "normalized per-session evidence for every module",
               ["event_data/normalized", "event_data/manifest.json"]),
-    "context": ("pipelines/analyze_context_diagnostics.py",
-                "global context diagnostics (volume/spike chapters)",
-                ["event_data/context_diagnostics.json"]),
-    "recurrence": ("pipelines/build_spike_recurrence.py",
-                   "cross-day volume-spike recurrence, 09-10 window",
-                   ["event_data/normalized/spike_recurrence/0910.json"]),
+    "volume_context": ("pipelines/volume_context.py",
+                       "volume stage: 30-min regime ratio, 1-min spike episodes, "
+                       "cross-day recurrence",
+                       ["event_data/context_diagnostics.json",
+                        "event_data/normalized/spike_recurrence/0910.json"]),
+}
+
+#: OPTIONAL stages are NOT part of the default chain. They are run by name
+#: (`--only buffer`) and their evidence is never read by a report chapter.
+#: The buffer is context AROUND the event window; it widens no detector.
+OPTIONAL_STAGES: dict[str, tuple[str, str, list[str]]] = {
+    "buffer": ("pipelines/build_context_buffer.py",
+               "read-only 08:45-10:15 context buffer (never feeds a detector or a rate)",
+               ["event_data/context_buffer.json"]),
 }
 
 #: renderer -> (module, the evidence it regenerates from)
 #: Renderers only read evidence; they never write JSON.
 RENDERERS: dict[str, tuple[str, list[str]]] = {
-    "render_all_days": ("renderers/compose_all_days_report.py",
-                        ["event_data/normalized", "event_data/context_diagnostics.json"]),
-    "render_secondary": ("renderers/compose_secondary_report.py",
-                         ["event_data/normalized"]),
+    "report": ("renderers/compose_report.py",
+               ["event_data/normalized", "event_data/context_diagnostics.json",
+                "event_data/normalized/spike_recurrence/0910.json"]),
 }
 
 #: Per-session renderers are NOT part of the chain: they need a date argument.
 #: `--date` uses them in print-only mode so the read path still shows the
 #: per-session projection without touching `reports/` or `event_data/`.
 PER_SESSION_RENDERERS: dict[str, tuple[str, list[str]]] = {
-    "render_event": ("renderers/compose_event_report.py", ["event_data/normalized"]),
+    # former compose_event_report.py -- now a mode of the ONE renderer
+    "render_event": ("renderers/compose_report.py", ["event_data/normalized"]),
 }
 
 
@@ -119,58 +129,67 @@ def stage_build(day: _date | None = None) -> None:
     print("[build] build: all available days")
 
 
-def stage_context(day: _date | None = None) -> None:
-    """Global context diagnostics — feeds the volume-spike chapter of part1.
+def stage_volume_context(day: _date | None = None) -> None:
+    """The one volume stage: 30-min regime context + 1-min episodes + recurrence.
 
-    Cheap relative to the main build, and it was silently absent once when
-    `event_data/` was removed by hand, which shrank the report without any
-    error. It is its own stage so `--only context` can regenerate it alone.
+    Merged from the old `context` and `recurrence` stages (V2 Phase C1). The
+    module parses sys.argv, so it is given a clean argv for the same reason the
+    old context stage was: passing `--only volume_context` through made argparse
+    print a usage error (and then run anyway).
+
+    A stage that cannot be REBUILT is not evidence, so both halves are attempted
+    and any failure is reported by name. The exit-code contract is unchanged:
+    1 = a stage failed, 2 = consistency drift.
     """
+    failures: list[str] = []
     try:
-        module = load_stage("analyze_context_diagnostics.py")
-        # The stage parses sys.argv. Passing `--only context` through to it made
-        # argparse print a usage error (and then run anyway). Give it a clean
-        # argv so the stage sees no section flags.
+        module = load_stage("volume_context.py")
         saved = sys.argv
-        sys.argv = [str(HERE / "pipelines" / "analyze_context_diagnostics.py")]
+        sys.argv = [str(HERE / "pipelines" / "volume_context.py")]
         try:
             module.main()
         finally:
             sys.argv = saved
-        print("[build] context: context diagnostics")
+        print("[build] volume_context: context diagnostics + recurrence")
     except SystemExit:
-        print("[build] context: context diagnostics")
-    except Exception as exc:  # a missing context file must never kill the build
-        print(f"[warn] context diagnostics failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        print("[build] volume_context: context diagnostics + recurrence")
+    except Exception as exc:  # reported, never swallowed silently
+        failures.append(f"volume_context: {type(exc).__name__}: {exc}")
+    for failure in failures:
+        print(f"[warn] volume stage failed -> {failure}", file=sys.stderr)
 
 
-def stage_recurrence(day: _date | None = None) -> None:
-    """Cross-day volume-spike recurrence for this window.
+def stage_buffer(day: _date | None = None) -> None:
+    """Read-only 08:45-10:15 context buffer (OPTIONAL; not in the default chain).
 
-    LOCAL module, not a cross-section reach. This used to load
-    11-12am_open/build_spike_recurrence.py, which no longer exists; the
-    try/except turned that into a silent [warn] and the evidence froze at
-    2026-09-25 while the report kept quoting it.
+    Deliberately separate from `STAGES`: a buffer that surrounded the event window
+    and then got folded into a detector would silently change a fixed-window rate.
+    This writes its own evidence file and nothing else.
     """
+    module = load_stage("build_context_buffer.py")
+    saved = sys.argv
+    sys.argv = [str(HERE / "pipelines" / "build_context_buffer.py")]
     try:
-        recurrence = load_stage("build_spike_recurrence.py")
-        recurrence.write(recurrence.run("09-10"))
-        print("[build] recurrence: spike recurrence evidence")
-    except Exception as exc:
-        print(f"[warn] spike recurrence failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        module.main()
+    finally:
+        sys.argv = saved
+    print("[buffer] context buffer: 08:45-10:15 UTC (read-only context)")
 
 
 STAGE_FUNCS: dict[str, Callable[..., None]] = {
     "build": stage_build,
-    "context": stage_context,
-    "recurrence": stage_recurrence,
+    "volume_context": stage_volume_context,
+    "buffer": stage_buffer,
 }
 
 
+
 def run_stages(only: str | None = None) -> None:
+    if only:
+        # argparse restricts `--only` to STAGES | OPTIONAL_STAGES.
+        STAGE_FUNCS[only]()
+        return
     for key in STAGES:
-        if only and key != only:
-            continue
         STAGE_FUNCS[key]()
 
 
@@ -179,27 +198,19 @@ def run_stages(only: str | None = None) -> None:
 # --------------------------------------------------------------------------
 
 def render_one(name: str) -> list[Path]:
-    """Render one report to reports/ AND mirror it into event_data/reports/."""
-    module = load_stage(RENDERERS[name][0])
-    if name == "render_all_days":
-        report = module.render(module.load_records(EVENT_DATA), module.load_context(EVENT_DATA))
-        filename = PRIMARY_REPORT
-    elif name == "render_secondary":
-        report = module.render()
-        filename = SECONDARY_REPORT
-    else:  # pragma: no cover - guarded by RENDERERS
-        raise SystemExit(f"unknown renderer {name}")
+    """Render the report to reports/ AND mirror it into event_data/reports/.
 
-    written: list[Path] = []
-    target = REPORTS / filename
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(report, encoding="utf-8")
-    written.append(target)
-    mirror = EVENT_DATA / "reports" / filename
-    mirror.parent.mkdir(parents=True, exist_ok=True)
-    mirror.write_text(report, encoding="utf-8")
-    written.append(mirror)
-    print(f"[report] {target.relative_to(HERE)}")
+    V2: there is ONE renderer. It owns the one report plus the legacy aliases, so
+    the runner delegates the whole write (both directories) to the module instead
+    of re-writing files itself.
+    """
+    if name != "report":  # pragma: no cover - guarded by RENDERERS
+        raise SystemExit(f"unknown renderer {name}")
+    module = load_stage(RENDERERS[name][0])
+    report = module.render(EVENT_DATA)
+    written = module.write(report, REPORTS, EVENT_DATA)
+    for path in written:
+        print(f"[report] {path.relative_to(HERE)}")
     return written
 
 
@@ -277,7 +288,7 @@ def check_consistency() -> list[str]:
             for _p in (HERE, HERE / "pipelines", HERE.parent):
                 if str(_p) not in _sys.path:
                     _sys.path.insert(0, str(_p))
-            from build_spike_recurrence import DB as _REC_DB
+            from volume_context import DB as _REC_DB
             # --check runs WITHOUT the build stages, so nothing has put the
             # scripts dir on sys.path yet. The build path gets it from
             # build_event_data; the check-only path must add it itself.
@@ -294,8 +305,11 @@ def check_consistency() -> list[str]:
                     f" != canonical {len(_days)}")
 
     # Report freshness: a report older than the newest JSON is stale.
-    newest_json = max((p.stat().st_mtime for p in EVENT_DATA.rglob("*.json")), default=0)
-    for name in (PRIMARY_REPORT, SECONDARY_REPORT):
+    # The optional context buffer is context, not evidence any report quotes, so a
+    # fresh `--only buffer` run must not mark the reports stale.
+    newest_json = max((p.stat().st_mtime for p in EVENT_DATA.rglob("*.json")
+                       if p.name != "context_buffer.json"), default=0)
+    for name in ALL_REPORTS:
         path = REPORTS / name
         if not path.exists():
             problems.append(f"{name}: missing")
@@ -379,8 +393,9 @@ def main(argv: list[str] | None = None) -> int:
                        help="re-render reports from existing JSON, no rescan")
     group.add_argument("--check", action="store_true",
                        help="verify consistency only; writes nothing; exit 2 on drift")
-    parser.add_argument("--only", choices=sorted(STAGES),
-                        help="run ONE stage (then check) instead of the whole chain")
+    parser.add_argument("--only", choices=sorted(set(STAGES) | set(OPTIONAL_STAGES)),
+                        help=("run ONE stage (then check) instead of the whole chain; "
+                              "`buffer` is optional and is never part of the default chain"))
     parser.add_argument("--skip-check", action="store_true",
                         help="09-10am extension: skip the consistency check after the run")
     args = parser.parse_args(argv)
@@ -394,9 +409,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if not args.reports_only:
             run_stages(args.only)
-        # Renderers always follow the stages (07 contract): a stage that
+        # Renderers always follow the DEFAULT stages (07 contract): a stage that
         # rewrote evidence must not leave the reports quoting the old JSON.
-        run_renderers()
+        # An optional stage (the read-only buffer) renders nothing: no chapter cites it.
+        if args.only not in OPTIONAL_STAGES:
+            run_renderers()
     except Exception as exc:  # surface the failing stage, not a traceback wall
         print(f"[fail] {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1

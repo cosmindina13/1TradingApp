@@ -6,7 +6,7 @@ percentages of that window's own range.
 
 Typical use from another section:
 
-    from utility_price_normalizer import normalize_surge, SURGE_DEFAULTS
+    from shared.price_normalizer import normalize_surge, SURGE_DEFAULTS
     result = normalize_surge(rows, start_utc="10:20", end_utc="11:15",
                              min_range_ticks=SURGE_DEFAULTS["min_range_ticks"])
 

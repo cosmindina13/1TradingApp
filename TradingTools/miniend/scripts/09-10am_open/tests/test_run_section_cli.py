@@ -48,9 +48,13 @@ runner = load_runner()
 # stage maps
 # --------------------------------------------------------------------------
 
-def test_stages_cover_the_three_build_steps():
-    assert set(runner.STAGES) == {"build", "context", "recurrence"}
-    assert set(runner.STAGE_FUNCS) == set(runner.STAGES)
+def test_stages_cover_the_two_build_steps():
+    # V2 Phase C1 merged `context` + `recurrence` into one `volume_context` stage.
+    assert set(runner.STAGES) == {"build", "volume_context"}
+    # E: the buffer is an OPTIONAL stage, runnable by name, never in the default chain.
+    assert set(runner.OPTIONAL_STAGES) == {"buffer"}
+    assert not set(runner.OPTIONAL_STAGES) & set(runner.STAGES)
+    assert set(runner.STAGE_FUNCS) == set(runner.STAGES) | set(runner.OPTIONAL_STAGES)
     # every stage names the evidence it owns
     for key, (module, label, evidence) in runner.STAGES.items():
         assert module.endswith(".py"), key
@@ -59,7 +63,8 @@ def test_stages_cover_the_three_build_steps():
 
 
 def test_renderers_are_separate_from_per_session_renderers():
-    assert set(runner.RENDERERS) >= {"render_all_days", "render_secondary"}
+    # D: ONE renderer owns the one report; the per-session projection is a mode of it.
+    assert set(runner.RENDERERS) == {"report"}
     # compose_event_report needs a date, so it must NOT be in the chain
     assert "render_event" in runner.PER_SESSION_RENDERERS
     assert "render_event" not in runner.RENDERERS
@@ -88,14 +93,14 @@ def test_only_dispatches_exactly_one_stage(monkeypatch):
     monkeypatch.setattr(runner, "run_renderers", lambda only=None: [])
     monkeypatch.setattr(runner, "report_stale_check", lambda: 0)
 
-    assert runner.main(["--only", "context"]) == 0
-    assert called == ["context"]
+    assert runner.main(["--only", "volume_context"]) == 0
+    assert called == ["volume_context"]
 
 
-def test_only_context_runs_for_real():
+def test_only_volume_context_runs_for_real():
     # Real execution of the stage (no monkeypatching): the stage must not raise
     # and the runner must exit 0. --skip-check keeps the test to the stage.
-    assert runner.main(["--only", "context", "--skip-check"]) == 0
+    assert runner.main(["--only", "volume_context", "--skip-check"]) == 0
 
 
 # --------------------------------------------------------------------------

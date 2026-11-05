@@ -22,7 +22,7 @@ def load(name, filename):
     return module
 
 
-phase = load("event_leg_segmenter", "event_leg_segmenter.py")
+phase = load("legs", "legs.py")   # C2: one leg owner (both threshold sets)
 london = load("event_london_opening", "event_london_opening.py")
 
 
