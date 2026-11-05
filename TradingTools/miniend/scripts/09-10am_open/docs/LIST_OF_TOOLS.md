@@ -60,5 +60,6 @@ Reports are written to **`reports/`** at the section root, mirrored into
 
 ## What is NOT a tool here
 
-- No `chart/` folder yet (reports are markdown; charts if needed would be added to `reports/`.
-- No `tools/nt/` NinjaTrader-read helpers yet (none needed for event-level analysis).
+- `chart/` **EXISTS** (`build_0910_chart.py`, `build_section_chart.py`, `report_parser.py`) and writes
+  `reports/09-10am.html` — a plotly **chart page**, NOT a rendered report. The 8 chapters are markdown only.
+- `tools/nt/` exists but is **EMPTY** — no NinjaTrader-read helpers (none needed for event-level analysis).
