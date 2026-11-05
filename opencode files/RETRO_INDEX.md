@@ -25,3 +25,8 @@ here verbatim. This file is **append-only**: rows are never edited, reordered, o
 A failed retro step warns and skips the row; it never alters a dispatch's exit code.
 
 2026-11-05 | RETRO_SMOKE_OK smoke test | supervisor | 0 | 0 | 0 | 1 | .opencode/team/runs/retro-20261105-193638/retro.md
+2026-11-05 | Section blueprint recon for miniend intraday scripts | supervisor | 58 | 1 | 0 | 1 | .opencode/team/runs/20261105-2047-section-blueprint/retro.md
+2026-11-05 | Add outcomes layer to 09-10am report | supervisor | 124 | 5 | 0 | 4 | .opencode/team/runs/20261105-2059-outcomes-0910/retro.md
+2026-11-05 | Building 09-10am outcomes review HTML page | supervisor | 54 | 1 | 0 | 1 | .opencode/team/runs/retro-20261105-212125/retro.md
+2026-11-05 | 09-10am_open feature-complete audit | supervisor | 140 | 1 | 0 | 3 | .opencode/team/runs/retro-20261105-212732/retro.md
+2026-11-05 | Implement R1-R7 consolidation for 09-10am section | supervisor | 234 | 2 | 2 | 8 | .opencode/team/runs/20261105-2137-r1-r7-consolidation/retro.md

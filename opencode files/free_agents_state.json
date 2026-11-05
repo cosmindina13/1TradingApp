@@ -1,0 +1,26 @@
+{
+  "generated": {
+    "beam": "beam-free",
+    "deepseek": "deepseek-v4.1-flash-free",
+    "flint": "flint-40b-free",
+    "mimo": "mimo-v2.6-flash-free",
+    "nemotron-lightning": "nemotron-3.5-lightning-free",
+    "nemotron-super-vl": "nemotron-3.5-super-vl-free",
+    "pickle": "big-pickle",
+    "pulse": "pulse-alpha-free"
+  },
+  "slugs": [
+    "beam-free",
+    "big-pickle",
+    "crouton-alpha-free",
+    "deepseek-v4.1-flash-free",
+    "flint-40b-free",
+    "glm-5.3-flash-free",
+    "mimo-v2.6-flash-free",
+    "nemotron-3.5-lightning-free",
+    "nemotron-3.5-super-vl-free",
+    "pulse-alpha-free"
+  ],
+  "stamp": "2026-11-05T18:32:32+00:00",
+  "roster_sha": "959945758"
+}

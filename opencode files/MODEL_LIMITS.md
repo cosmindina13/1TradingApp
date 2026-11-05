@@ -11,7 +11,7 @@
 |---|---|---|---|
 | `opencode/deepseek-v4.1-flash-free` | unverified | unverified | **DEFAULT worker** (top-level + supervisor/traderwork/dex); reasoning; text+image |
 | `opencode/glm-5.3-flash-free` | unverified | unverified | pinned by `glm`; web research; text+image+video |
-| `opencode/big-pickle` | 200,000 | 32,000 | **ACTIVE**; pinned by no agent in `opencode.json` |
+| `opencode/big-pickle` | 200,000 | 32,000 | **ALWAYS FREE, NO `-free` SUFFIX** — opencode's blind-test placeholder: the public slug is stable, the model behind it rotates to whatever is unreleased. Free > public release; data-trains upstream hard. Suffix-only filters (`grep free`) MISS it — the sync script allowlists it via `EXTRA_SLUGS`. Probed 2026-11-05: `pickle · big-pickle` replied OK, exit 0. |
 | `opencode/beam-free` | 1,048,576 | 131,072 | large window |
 | `opencode/nemotron-3.5-lightning-free` | 262,144 | 262,144 | |
 | `opencode/flint-40b-free` | unverified | unverified | advertised but has 503'd — verify live |
@@ -25,8 +25,9 @@ re-verify before relying on a number.
 `opencode/space-bunny-free` (absent from the live roster; the models cache marks it `deprecated`
 and still lists 1,048,576 / 524,288 — treat as archive).
 
-**Not retired — `opencode/big-pickle` is ACTIVE.** It is not absent from the cache and never left
-the roster: it is simply pinned by no agent in `opencode.json`, which is why nothing selects it.
+**Not retired — `opencode/big-pickle` is ACTIVE and always free.** It is not absent from the
+catalog; it is simply not a `-free` slug. Do NOT prune it as "retired": `sync_free_agents.py`
+carries it in `EXTRA_SLUGS` for exactly that reason.
 
 ## The "128K" display fallback
 
