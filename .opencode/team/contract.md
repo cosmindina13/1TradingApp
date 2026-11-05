@@ -23,6 +23,7 @@
   `DONE:` / `PARTIAL:` / `BLOCKED:`, then these fields, one per line:
   `WORK` (<=3 lines) · `FILES` (paths only) · `VERIFIED` (exact command + result, or
   `none`) · `UNCERTAIN` (or `none`) · `NEXT`.
+  `FRICTION:` (<=2 lines, only when something actually struggled - a tool that failed, an ambiguity that cost steps, a missing file; write `none` otherwise).
 - Preserve literals; UTC-only; never "fix" a token that fails a stated format.
 - **Single-value deliverables:** if the task asks for one value, the output file must
   contain ONLY that value (no metadata/extra lines) — appended lines break byte-exact checks.
@@ -37,10 +38,14 @@
 
 1. PRE-FLIGHT: restate the task in one line; write the plan.
 2. Create `.opencode/team/runs/<task-id>/`; write `spec.md` + `plan.md`.
-3. Delegate subtasks to workers by spawning an `subagent` tool call with the agent name:
-   `agent: \"traderwork\"` (reasoning), `agent: \"dex\"` (mechanical), `agent: \"glm\"`
-   (web research). Give each a self-contained brief + deliverable path. There is no
-   `@mention` mechanism — do not instruct workers/coordinators to use `@name`.
+3. Delegate subtasks to workers by spawning an `subagent` tool call with the agent name.
+   **Pick the worker from `.opencode/team/WORKERS.md` — that roster is generated from the
+   live `opencode models` catalog, so it is the only truthful list.** Roles: `traderwork`
+   (reasoning), `dex` (mechanical), `glm` (web research), `crouton` (long-context coding),
+   plus one agent per live free model (`pulse`, `deepseek`, `mimo`, `flint`, `beam`,
+   `nemotron-lightning`, `nemotron-super-vl`, `pickle`). Match the model to the TASK, not
+   to habit. Give each a self-contained brief + deliverable path. There is no `@mention`
+   mechanism — do not instruct workers/coordinators to use `@name`.
 4. Append each worker's result to `progress.md` (so a FRESH worker can resume).
 5. When a brief and `spec.md` disagree, the **brief must reference the run's `spec.md` by
    path and state that `spec.md` wins**; never restate figures that live in `spec.md`.
