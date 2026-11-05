@@ -46,6 +46,9 @@ import sys as _sys, pathlib as _pl  # noqa: E402
 _sys.path.insert(0, str(next(p for p in _pl.Path(__file__).resolve().parents if (p / "shared" / "population.py").exists())))
 from shared.population import usable_sessions  # noqa: E402
 from shared.measurements import segment_metrics  # noqa: E402
+# shared/structure.py owns the leg algorithm (HOW); this module owns the
+# caller-supplied thresholds and the 09-10am perspective (WHAT/WHEN).
+from shared.structure import LegConfig, detect_legs as _detect_legs  # noqa: E402
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
@@ -325,16 +328,6 @@ def fetch_bars(conn, date_str, lo="08:45:00", hi="10:00:00"):
         return []
 
 
-def bar_sign(b):
-    """+1 / -1 / 0 from open->close (real market direction)."""
-    d = b[4] - b[1]       # close - open
-    if d > 0:
-        return 1
-    if d < 0:
-        return -1
-    return 0
-
-
 def build_event(bars, run, start_ticks=20, start_min_bars=3):
     """Build one leg record from a contiguous run of bar indices.
 
@@ -364,46 +357,10 @@ def build_event(bars, run, start_ticks=20, start_min_bars=3):
 
 
 def detect_legs(bars, start_ticks=20, start_min_bars=3, end_opp_bars=3):
-    """Scan the FULL range, splitting into legs by genuine opposite-bar reversals.
-
-    Returns a list of qualifying event dicts (legs that clear `start_ticks` AND
-    more than `start_min_bars` same-direction bars). Legs are split only where the
-    market actually reverses (`end_opp_bars` consecutive opposite bars), never at
-    artificial window edges.
-    """
-    if not bars or len(bars) < 5:
-        return []
-    legs = []
-    n = len(bars)
-    i = 0
-    while i < n:
-        if bar_sign(bars[i]) == 0:
-            i += 1
-            continue
-        sig = bar_sign(bars[i])
-        leg_idx = [i]
-        opp_streak = 0
-        j = i + 1
-        while j < n:
-            s = bar_sign(bars[j])
-            if s == 0:
-                leg_idx.append(j)          # flat bar keeps leg alive
-            elif (s > 0) == (sig > 0):
-                leg_idx.append(j); opp_streak = 0
-            else:
-                opp_streak += 1
-                if opp_streak >= end_opp_bars:
-                    break                  # genuine reversal -> leg ends
-                leg_idx.append(j)          # small wick keeps leg going
-            j += 1
-        if len(leg_idx) > 1:
-            ev = build_event(bars, leg_idx, start_ticks=start_ticks,
-                             start_min_bars=start_min_bars)
-            if ev["qualifies"]:
-                legs.append(ev)
-        # next candidate leg starts at the first bar of the reversal
-        i = (leg_idx[-1] + 1) if leg_idx else i + 1
-    return legs
+    """Adapter over shared.structure.detect_legs. Thresholds stay caller-owned."""
+    cfg = LegConfig(start_ticks=start_ticks, start_min_bars=start_min_bars,
+                    end_opp_bars=end_opp_bars, min_report_pts=MIN_REPORT_PTS)
+    return _detect_legs(bars, cfg)
 
 
 def classify_start(ev):

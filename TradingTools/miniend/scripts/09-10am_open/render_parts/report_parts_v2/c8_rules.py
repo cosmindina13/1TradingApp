@@ -35,7 +35,8 @@ def render(ctx) -> list[str]:
         "(`stopped` / `window_exhausted` / `no_sell_bar`).",
         "- Volume: a single spike is indistinguishable from news or a glitch, so only cross-day recurring "
         "windows are candidates. Recurrence rates are sample-wide, not probabilities.",
-        "- BOX/FLAG is parked with a known band-tracking defect. Its counts are published, not trusted.",
+        "- BOX/FLAG is low-confidence: the band-tracking defect was fixed by adopting the shared detector, "
+        "but its counts stay descriptive, not trusted.",
         "- Prior-session association is low-confidence and demoted to chapter 7.",
         "",
         "**Provenance**",

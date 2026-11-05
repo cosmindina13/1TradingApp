@@ -30,10 +30,10 @@ This inventory prevents duplicate event identifiers and separates reusable calcu
 | `AFTERMATH_0919` | `tools/event_0919_drop_scanner.py` | 09:20–09:21 UTC | Two-bar aftermath direction | post-event net/signs | `REVERSAL_UP`, `CONTINUES_DOWN`, `MIXED` | No; event-specific |
 | `EARLY_AFTERMATH_HYPOTHESIS` | `tools/event_0919_drop_scanner.py` | 09:00–09:21 UTC | Legacy early-direction rule for big drops | early direction, drop category | `prediction` | No; descriptive/legacy only |
 | `BOX_FLAG` | `tools/event_box_pattern_scanner.py` | 09:15–10:00 UTC | Drop → bounded box → recovery | drop, body, height, recovery, timing | box record | No; event-specific |
-| `SUSTAINED_LEG` | `tools/event_directional_run_counter.py` | 09:00–10:00 UTC | Directional move of 15+ ticks from the 09:00 baseline sustained over 3+ consecutive bars | start/end, duration, direction, peak, trough, drop, volume at peak | `UP`, `DOWN`, phase tags | Leg concept is a general candidate; thresholds are local |
+| `SUSTAINED_LEG` | `tools/legs.py` (`measure_session`/`detect_events`, 15-tick set) | 09:00–10:00 UTC | Directional move of 15+ ticks from the 09:00 baseline sustained over 3+ consecutive bars | start/end, duration, direction, peak, trough, drop, volume at peak | `UP`, `DOWN`, phase tags | Leg concept is a general candidate; thresholds are local |
 | `LONDON_OPEN_PEAK` | `tools/event_london_opening.py` | 08:45–09:15 UTC; peak measured from 09:00 | Highest post-09:00 high inside the window | peak time/height, buildup, surge, first move, sell scan | `london_open_peak_detected`, `sell_event_ended`, `event_confirmed` | Event-specific; no global reuse |
-| `PHASE_CLASSIFIER` | `tools/event_leg_segmenter.py` | 08:45–10:00 UTC | Directional-leg phase labels | legs, duration, net, range | `EARLY_LEG`, `LATE_LEG`, `OVERLAP_ZONE`, `OTHER` | Leg measurement only; labels remain local |
-| `NORMALIZED_SURGE` | `utility_price_normalizer.py` | Caller-supplied (default 08:58–09:15) | Rescales an arbitrary window's move as baseline 0% and peak 100% | baseline, peak, time to peak, drop %, recovery % | `COMPLETE`, `NO_SURGE`, `MISSING_DATA` | Reusable normalization tool; not an event |
+| `PHASE_CLASSIFIER` | `tools/legs.py` (`classify_session`/`detect_legs`, 20-tick set) | 08:45–10:00 UTC | Directional-leg phase labels | legs, duration, net, range | `EARLY_LEG`, `LATE_LEG`, `OVERLAP_ZONE`, `OTHER` | Leg measurement only; labels remain local |
+| `NORMALIZED_SURGE` | `shared/price_normalizer.py` | Caller-supplied (default 08:58–09:15) | Rescales an arbitrary window's move as baseline 0% and peak 100% | baseline, peak, time to peak, drop %, recovery % | `COMPLETE`, `NO_SURGE`, `MISSING_DATA` | Reusable normalization tool; not an event |
 
 ## Thresholds and ownership
 
@@ -47,32 +47,47 @@ This inventory prevents duplicate event identifiers and separates reusable calcu
 | Box band | `tools/event_box_pattern_scanner.py` | 15 points | Frozen event threshold |
 | Box body minimum | `tools/event_box_pattern_scanner.py` | 3 bars | Frozen event threshold |
 | Box recovery | `tools/event_box_pattern_scanner.py` | 20 ticks / 5 bars | Frozen event threshold |
-| Sustained-leg threshold | `tools/event_directional_run_counter.py` | 15 ticks / 3 bars from 09:00 baseline | Event-owned |
-| Sustained-leg settle | `tools/event_directional_run_counter.py` | 10 ticks from baseline | Event-owned |
-| Phase leg qualification | `tools/event_leg_segmenter.py` | >20 ticks net and >3 same-direction bars | Event-owned |
-| Phase leg end | `tools/event_leg_segmenter.py` | 3 consecutive opposite bars | Event-owned |
+| Sustained-leg threshold | `tools/legs.py` (`measure_session`/`detect_events`) | 15 ticks / 3 bars from 09:00 baseline | Event-owned |
+| Sustained-leg settle | `tools/legs.py` (`measure_session`/`detect_events`) | 10 ticks from baseline | Event-owned |
+| Phase leg qualification | `tools/legs.py` (`classify_session`/`detect_legs`) | >20 ticks net and >3 same-direction bars | Event-owned |
+| Phase leg end | `tools/legs.py` (`classify_session`/`detect_legs`) | 3 consecutive opposite bars | Event-owned |
 | London sell-bar range | `tools/event_london_opening.py` | 2.0x buildup average range | Event-owned; not tuned |
 | London sell-bar volume | `tools/event_london_opening.py` | 2.0x buildup average volume | Event-owned; not tuned |
 | London sell continuation | `tools/event_london_opening.py` | 10 ticks over 6-bar scan windows | Event-owned; not tuned |
-| Normalized-surge noise floor | `utility_price_normalizer.py` | 14 ticks minimum event range | Reusable parameter, caller-owned |
+| Normalized-surge noise floor | `shared/price_normalizer.py` | 14 ticks minimum event range | Reusable parameter, caller-owned |
 
 Thresholds do not move into `shared/` merely because their formulas are reusable.
 
 ## Repository status
 
-All seven event/measurement modules currently produce normalized per-session records under `event_data/normalized/`:
+All nine module directories under `event_data/normalized/` are produced by the section's stages:
 
 ```text
 0900_0910      primary detector
 0915_1000      primary detector
 0919_drop      primary detector
-box_flag       primary detector
-event_length   secondary measurement
-phase          secondary structural
+box_flag       primary detector (adapter over shared/structure.py::detect_boxes)
+event_length   secondary measurement (tools/legs.py, 15-tick sustained set)
+phase          secondary structural (tools/legs.py, 20-tick phase set)
 london_open    secondary event engine
+outcomes       outcomes stage (consumption / post-09:35 resolution / give-back timing)
+spike_recurrence  cross-day aggregate (0910.json, not a per-session record)
 ```
 
-`utility_price_normalizer.py` is intentionally **not** a repository module because it is a normalization tool with a caller-supplied window rather than a fixed event.
+`shared/price_normalizer.py` (the promoted form of the old root-level normalizer) is intentionally **not** a repository module: it normalizes a caller-supplied window rather than a fixed event.
+
+### Outcomes layer
+
+`pipelines/outcomes.py` writes `findings/outcomes_0910.json` and
+`event_data/normalized/outcomes/<day>.json`. It produces three blocks:
+
+- **consumption** — imports `shared/consumption.py::detect_event7` unchanged, over 17 usable sessions
+- **post-09:35 resolution** — how the session resolves after 09:35
+- **give-back timing** — when the move is given back
+
+Windows are imported from `tools/consumption_0910.py`, which is the single owner (one
+owner, no duplicated window literals). `tools/phase_decompose.py` is an adapter over
+`shared/event_phase.py` and carries no threshold of its own.
 
 ## Reuse boundary
 
@@ -110,7 +125,7 @@ These need focused definitions and at least two compatible use cases before extr
 
 - Existing scanner field names mix points and ticks.
 - Several scanners use inclusive end timestamps; adapters must preserve and document this.
-- `tools/event_box_pattern_scanner.py` has a known band-tracking defect; do not repair it during output migration.
+- `tools/event_box_pattern_scanner.py::find_boxes` now delegates to `shared/structure.py::detect_boxes` (2026-11-05, R6); the old `# noop rollback` self-assignment is gone. Box COUNTS are unchanged; box heights now stop at the first bar that breaks the band.
 - The 09:19 scanner contains a legacy `prediction` field; it must remain under `legacy` or a clearly marked feature until a separate outcome study is approved.
 - The London-open, phase, and length analyzers declare their own UTC windows, so their denominators are independent of the four primary 09–10am detectors.
 

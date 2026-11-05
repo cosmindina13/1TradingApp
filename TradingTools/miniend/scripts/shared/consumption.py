@@ -50,6 +50,8 @@ GRADES = (HELD, PARTIAL, FULL)
 
 #: percentages at or above this count as "a noticeable drop" (user: 50%)
 NOTABLE_PCT = 50.0
+#: the 100% cap — at/above this the event is a success
+FULL_PCT = 100.0
 
 
 def minute_of(ts: Any) -> int:
@@ -144,7 +146,7 @@ def find_wide_event(bars, search_idxs, min_minutes: int = 20,
     return best or {"status": NOT_FOUND}
 
 
-def measure_wipe(bars, event, res_idxs, cap: float = 100.0) -> dict[str, Any]:
+def measure_wipe(bars, event, res_idxs, cap: float = FULL_PCT) -> dict[str, Any]:
     """Adverse excursion from the event's PEAK, out to the resolution window.
 
     The 100% CAP (user: "if 100% is been consumed we can stop the filter and
@@ -202,14 +204,14 @@ def grade_wipe(wipe_pct) -> dict[str, Any]:
     """50% is already a noticeable drop. 100% is success."""
     if wipe_pct is None:
         return {"status": NOT_FOUND, "graded": False}
-    if wipe_pct >= 100.0:
+    if wipe_pct >= FULL_PCT:
         g = FULL
     elif wipe_pct >= NOTABLE_PCT:
         g = PARTIAL
     else:
         g = HELD
     return {"status": g, "graded": True, "pct": wipe_pct,
-            "notable": wipe_pct >= NOTABLE_PCT, "successful": wipe_pct >= 100.0}
+            "notable": wipe_pct >= NOTABLE_PCT, "successful": wipe_pct >= FULL_PCT}
 
 
 def section_wipe(bars, pre_idxs, res_idxs, direction) -> dict[str, Any]:

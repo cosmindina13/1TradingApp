@@ -72,3 +72,70 @@ Ranked highest-value gaps:
 ---
 
 *Read-only analysis. No pipeline was run; no report was regenerated.*
+
+
+
+
+AI recommandations
+----------------------------------------------
+
+What it produced (verified, not trusted)
+09-10am_open/docs/GAP_ANALYSIS_vs_07-09am.md — 74 lines, 8 artifact rows + 6 tool rows + 7 recreatable sections. Committed as 6c4e4c9.
+
+I spot-checked its load-bearing claims myself:
+
+claim	my check
+"no consumption chapter"	grep -ci consum reports/09-10am.md → 0 ✅
+"tools/consumption_0910.py exists, print-only"	8,040 B, 5 print() calls ✅
+"09-10am.html is a chart page, not a report"	<title>plotly-logomark</title>, grep -c "Reading Rules" → 0 ✅
+"LIST_OF_TOOLS says no chart/ folder"	confirmed false — fixed it ✅
+"tools/nt/ exists but empty"	ls -A → empty ✅
+Your three questions
+1. Sections that can be recreated for 09-10am? — 7, ranked by value:
+
+#	section	extends	why it's cheap
+C1	2e. Consumption — was the 09:00–09:45 move given back by 10:30? HELD/PARTIAL/FULL	Ch 2	tool + thresholds already exist, only a renderer is missing
+C2	2f. Post-window resolution — what unresolved London-open sessions did after 09:35	Ch 2	sell scan already runs to 09:35; only the classification is missing
+C3	5d. When the give-back starts (median clock + lag from extreme)	Ch 5	same bar table 07-09am used
+C4	1b. Anchor-tolerance ladder for 09:00/10:00	Ch 1	zero new measurement — 09:00 row already published (8/17, p=1.000)
+C5	1c. Per-session roster (one row per session)	Ch 1/6	same normalized JSON the chapters read
+C6	7c. Wick-rejection geometry on a 15-sec tag window	Ch 7	gates already written in measure_0716_spike_event.py
+C7	3d. Spike ↔ structure-break co-occurrence	Ch 3	both halves exist, never joined
+2. Tools still implementable? — 2 of 6, and only one matters.
+
+PORT: measure_event_extension.py → classify RESOLVED_DOWN/UP/CHOPPED/NO_PEAK. This is the one with teeth: 07-09am's own headline correction was that its scan cutoff manufactured a finding (8/17 resolve inside the window, 11/17 after). 09-10am's end_reason records that the scan stopped, not what price did.
+PORT (conditional): nt/nt_live_read.py — only if you ever coach 09-10am live.
+SKIP: volume_filter_scanner.py (superseded by volume_context.py — porting recreates the duplication V2 just killed), event_french_market_v4.py (no 09-10am window), measure_0716_spike_event.py (literal 07:16–07:19 window), nt_list_windows.py (plumbing).
+3. Feature complete? — NO, but honestly close. 5 detectors, 2 structure analyzers, 8 chapters, every number with a denominator. What's missing is the "and then what" layer.
+
+The gap I'd fix first — and it's not a chapter
+reports/09-10am.html is a plotly chart page, not a report. 07-09am's declared entry point is 07-09am.html (all chapters rendered); 09-10am's 8 chapters exist only as markdown. Effort S, and it makes every future review cheaper. Then C1 (consumption), then C2.
+
+Two things worth flagging
+Worker reliability: the supervisor's own note — "2 dispatch attempts returned nothing; 3rd wrote the file and hit its step cap mid-correction, so I applied 4 verified line fixes." Free-tier children failed twice before landing. It self-corrected, but that's the failure mode to expect.
+Stray artifacts cleaned: the dex — "Write test file" child left dispatch_test.txt + tmp/ in the run dir. Removed. Run dir now holds only spec/plan/progress/review.md.
+
+
+Lets to a checkpoint
+-------------------------------------
+
+Besfore we start implementing new features into this section
+
+- does the implmentations will conflict with the currect report? or can we make the new implementations into a new report to review it before we consider merging them
+- sesson 20261105_181447_c06fbb made a relatevly stable version:
+    - can we make a list with all the changes and implementation. you can go beyong that sesson but those are the last good changes that should be implemented
+    - do that same for this new proposed changes 
+    - we make this list as a blueprint so we can implement it into the other sections like 10-11am and 11-12am 
+    - having a blueprint will speed the reorganization and implemetation of missing tools and report  much faster
+
+- lets make a plan for it the new recomandations and let opencode agents implement it if does not overlap with the already existing structure
+- same for the .html file, make a new version so we can review both of them before we combine them
+
+- let me if the plan can be implemented before start working on it 
+
+
+
+
+
+
+

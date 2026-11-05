@@ -50,7 +50,9 @@ runner = load_runner()
 
 def test_stages_cover_the_two_build_steps():
     # V2 Phase C1 merged `context` + `recurrence` into one `volume_context` stage.
-    assert set(runner.STAGES) == {"build", "volume_context"}
+    assert set(runner.STAGES) == {"build", "volume_context", "outcomes"}
+    # Phase 2: the outcomes stage runs AFTER the stage whose evidence it extends.
+    assert list(runner.STAGES)[-1] == "outcomes"
     # E: the buffer is an OPTIONAL stage, runnable by name, never in the default chain.
     assert set(runner.OPTIONAL_STAGES) == {"buffer"}
     assert not set(runner.OPTIONAL_STAGES) & set(runner.STAGES)
@@ -63,11 +65,17 @@ def test_stages_cover_the_two_build_steps():
 
 
 def test_renderers_are_separate_from_per_session_renderers():
-    # D: ONE renderer owns the one report; the per-session projection is a mode of it.
-    assert set(runner.RENDERERS) == {"report"}
+    # D: the two markdown renderers plus the entry-page HTML renderer (R5).
+    assert set(runner.RENDERERS) == {"report", "outcomes_report", "report_html"}
+    # R5: the HTML page is built FROM the two markdown reports, so it runs last.
+    assert list(runner.RENDERERS)[-1] == "report_html"
+    assert runner.RENDERERS["report_html"][0].endswith("render_report_html.py")
     # compose_event_report needs a date, so it must NOT be in the chain
     assert "render_event" in runner.PER_SESSION_RENDERERS
     assert "render_event" not in runner.RENDERERS
+    # Phase 2 companion report: separate renderer, separate file, same chain.
+    assert runner.OUTCOMES_REPORT == "09-10am_outcomes.md"
+    assert runner.ALL_REPORTS == ("09-10am.md", "09-10am_outcomes.md")
 
 
 # --------------------------------------------------------------------------

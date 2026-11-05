@@ -89,3 +89,6 @@ dist/
 tmp/
 temp/
 .opencode/team/runs/
+
+# SECTION_BLUEPRINT.json is a hand-authored contract doc, not generated data
+!TradingTools/miniend/scripts/docs/SECTION_BLUEPRINT.json

@@ -1,4 +1,8 @@
-"""Writer for reports/09-10am.html. The ONLY script that touches the artifact."""
+"""Writer for reports/09-10am_chart.html. The ONLY script that touches that artifact.
+
+The entry page `reports/09-10am.html` is written by `chart/render_report_html.py`
+(registered as the `report_html` renderer); this builder never overwrites it.
+"""
 from __future__ import annotations
 
 import argparse
@@ -18,8 +22,8 @@ import report_parser  # noqa: E402
 from shared import population, spike_recurrence  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-OUT = SECTION.parent / "reports" / "09-10am.html"
-PREV = SECTION / "_prev" / "09-10am.html"
+OUT = SECTION.parent / "reports" / "09-10am_chart.html"
+PREV = SECTION / "_prev" / "09-10am_chart.html"
 
 X0_MIN, X1_MIN = 495, 615   # 08:15-10:15 UTC, minutes of day
 

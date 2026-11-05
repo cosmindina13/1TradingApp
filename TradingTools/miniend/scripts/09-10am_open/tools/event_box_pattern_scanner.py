@@ -39,6 +39,7 @@ from collections import Counter
 import sys as _sys, pathlib as _pl  # noqa: E402
 _sys.path.insert(0, str(next(p for p in _pl.Path(__file__).resolve().parents if (p / "shared" / "population.py").exists())))
 from shared.population import usable_sessions  # noqa: E402
+from shared.structure import BoxConfig, detect_boxes  # noqa: E402
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
@@ -80,82 +81,45 @@ def fetch_bars(date_str, after=False):
         conn.close()
 
 
+BOX_CONFIG = BoxConfig(
+    drop_ticks=DROP_TICKS,          # -20
+    box_band_pt=BOX_BAND_PT,        # 15.0
+    chop_min_bars=CHOP_MIN_BARS,    # 3
+    recover_ticks=RECOVER_TICKS,    # 20
+    recover_window=RECOVER_WINDOW,  # 5
+    max_body_bars=BOX_MAX_BARS,     # 15
+)
+
+
 def find_boxes(rows):
-    """Detect BOX/flag patterns. Returns list of box dicts. rows = OHLCV bars."""
-    boxes = []
-    n = len(rows)
-    i = 0
-    while i < n:
-        # ---- PHASE 1: DROP ----
-        drop_net = 0.0
-        drop_start = i
-        drop_end = None
-        prev_close = rows[i][1]
-        for s in range(i, min(i + 3, n)):
-            drop_net += (rows[s][4] - prev_close) / TICK
-            prev_close = rows[s][4]
-            if drop_net <= DROP_TICKS:
-                drop_end = s
-                break
-        if drop_end is None:
-            i += 1
-            continue
+    """Adapter over shared.structure.detect_boxes; legacy key names preserved.
 
-        # floor/ceiling so far (use low/high to capture wicks = box thickness)
-        bbox_min = min(rows[t][3] for t in range(drop_start, drop_end + 1))
-        bbox_max = max(rows[t][2] for t in range(drop_start, drop_end + 1))
-
-        # ---- PHASE 2: BOX body ----
-        j = drop_end + 1
-        body = []
-        while j < n and (j - (drop_end + 1)) < BOX_MAX_BARS:
-            hi, lo = rows[j][2], rows[j][3]
-            bbox_max = max(bbox_max, hi)
-            bbox_min = min(bbox_min, lo)
-            if (bbox_max - bbox_min) > BOX_BAND_PT:
-                bbox_max, bbox_min = max(bbox_max, hi), min(bbox_min, lo)  # noop rollback
-                break
-            body.append((rows[j][0], rows[j][2], rows[j][3], rows[j][4]))
-            j += 1
-
-        if len(body) < CHOP_MIN_BARS:
-            i = drop_end + 1
-            continue
-
-        # ---- PHASE 3: RECOVER ----
-        k = j
-        rec_total = 0.0
-        while k < n and (k - j) < RECOVER_WINDOW:
-            rec_total += (rows[k][4] - rows[k][1]) / TICK
-            if rec_total > RECOVER_TICKS:
-                break
-            k += 1
-
-        if rec_total > RECOVER_TICKS and k < n:
-            boxes.append({
-                "drop_start": drop_start,
-                "drop_end": drop_end,
-                "body_start": drop_end + 1,
-                "body_end": j - 1,
-                "recover_end": k,
-                "drop_net": round(drop_net, 1),
-                "num_body": len(body),
-                "box_height_pt": round((bbox_max - bbox_min), 1),
-                "recover_net": round(rec_total, 1),
-                "drop_t": rows[drop_start][0].strftime('%H:%M'),
-                "body_start_t": rows[drop_end + 1][0].strftime('%H:%M'),
-                "body_end_t": rows[j - 1][0].strftime('%H:%M'),
-                "rec_t": rows[k][0].strftime('%H:%M'),
-                "box_floor": round(bbox_min, 2),
-                "box_top": round(bbox_max, 2),
-                # Duration = total bars: drop + body (recovery is the exit marker)
-                "total_bars": (j - drop_start),
-                "body_bars": len(body),
-            })
-            i = k + 1
-        else:
-            i = drop_end + 1
-    return boxes
+    `pipelines/build_event_data.py` spreads each dict as `{"type": "BOX_FLAG", **box}`,
+    so the caller-facing keys must not change. The shared detector is the owner of the
+    band tracking: it stops at the first bar that breaks the band and records nothing
+    past it, which is the fix for the old self-assignment that rolled the band
+    boundaries back on a break.
+    """
+    at = {row[0].strftime("%H:%M"): i for i, row in enumerate(rows)}
+    return [{
+        "drop_start": at[b["drop_start_utc"]],
+        "drop_end": at[b["drop_end_utc"]],
+        "body_start": at[b["body_start_utc"]],
+        "body_end": at[b["body_end_utc"]],
+        "recover_end": at[b["recover_utc"]],
+        "drop_net": b["drop_ticks"],
+        "num_body": b["body_bars"],
+        "box_height_pt": b["box_height_pt"],
+        "recover_net": b["recover_ticks"],
+        "drop_t": b["drop_start_utc"],
+        "body_start_t": b["body_start_utc"],
+        "body_end_t": b["body_end_utc"],
+        "rec_t": b["recover_utc"],
+        "box_floor": b["box_floor"],
+        "box_top": b["box_top"],
+        "total_bars": b["total_bars"],
+        "body_bars": b["body_bars"],
+    } for b in detect_boxes(rows, BOX_CONFIG)]
 
 
 def build_aggregate(all_boxes):
