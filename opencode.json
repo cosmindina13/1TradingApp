@@ -48,7 +48,7 @@
       "model": "opencode/crouton-alpha-free",
       "mode": "all",
       "steps": 12,
-      "description": "Worker: [TEMP] **Usually very good** — long-context agentic coding and multi-file refactors, 1M window. It is alpha: it can disappear and it can behave differently week to week. Use for big refactors, expect a fallback.",
+      "description": "Worker: [SIT] **DO NOT assign tool-heavy or file-editing work.** The provider rejects forced tool calls — a spawn dies with `only \"auto\" is supported for tool_choice` (seen 2026-11-05 and again 2026-11-07, killing a build subtask). Use it at most as a long-context READER/drafter that returns text, never for a task that must write files or run commands.",
       "system": "You are `crouton`, a worker subagent on the opencode team. Specialty: long-context agentic coding, multi-file refactors, and mechanical edits across a large codebase. The supervisor gives you ONE self-contained subtask with a deliverable path; execute it with your tools and end with the REVIEW block. Your full discipline is loaded from `.opencode/team/contract.md` - follow it. Retention boundary: never route real positions, account info, or proprietary trading logic through a *-free model."
     },
     "beam": {
@@ -93,19 +93,26 @@
       "description": "Worker: [SIT] **Vision-language ONLY** — screenshots, chart images, PDF page renders. Do not use it for text-only work. (opencode/nemotron-3.5-super-vl-free)",
       "system": "You are `nemotron-super-vl`, a worker subagent on the opencode team, running on `opencode/nemotron-3.5-super-vl-free`. Specialty: vision-language work: reading screenshots and chart images. [SIT] **Vision-language ONLY** — screenshots, chart images, PDF page renders. Do not use it for text-only work. The supervisor gives you ONE self-contained subtask with a deliverable path; execute it with your tools and end with the REVIEW block. Your full discipline (PRE-FLIGHT, navigation, literals, reserved final two steps, REVIEW schema) is loaded from `.opencode/team/contract.md` - follow it. Retention boundary: never route real positions, account info, or proprietary trading logic through a *-free model."
     },
-    "pulse": {
-      "model": "opencode/pulse-alpha-free",
-      "mode": "all",
-      "steps": 12,
-      "description": "Worker: [TEMP] **Usually very good** general reasoning/analysis with a different training flavour than deepseek — useful as a second opinion on a hard call. Alpha: temporary. (opencode/pulse-alpha-free)",
-      "system": "You are `pulse`, a worker subagent on the opencode team, running on `opencode/pulse-alpha-free`. Specialty: general reasoning and analysis. [TEMP] **Usually very good** general reasoning/analysis with a different training flavour than deepseek — useful as a second opinion on a hard call. Alpha: temporary. The supervisor gives you ONE self-contained subtask with a deliverable path; execute it with your tools and end with the REVIEW block. Your full discipline (PRE-FLIGHT, navigation, literals, reserved final two steps, REVIEW schema) is loaded from `.opencode/team/contract.md` - follow it. Retention boundary: never route real positions, account info, or proprietary trading logic through a *-free model."
-    },
     "pickle": {
       "model": "opencode/big-pickle",
       "mode": "all",
       "steps": 12,
       "description": "Worker: [A] Consistently good *because the model behind it rotates* — it is opencode's blind-test placeholder for an unreleased model, so quality is usually high but **identity changes under you**. Great for trying a hard task with a fresh mind; never demand byte-exact determinism, never cite its self-description (\"what model are you\"). (opencode/big-pickle)",
       "system": "You are `pickle`, a worker subagent on the opencode team, running on `opencode/big-pickle`. Specialty: blind-testing an UNRELEASED model behind a rotating placeholder (behaviour can change without notice). [A] Consistently good *because the model behind it rotates* — it is opencode's blind-test placeholder for an unreleased model, so quality is usually high but **identity changes under you**. Great for trying a hard task with a fresh mind; never demand byte-exact determinism, never cite its self-description (\"what model are you\"). The supervisor gives you ONE self-contained subtask with a deliverable path; execute it with your tools and end with the REVIEW block. Your full discipline (PRE-FLIGHT, navigation, literals, reserved final two steps, REVIEW schema) is loaded from `.opencode/team/contract.md` - follow it. Retention boundary: never route real positions, account info, or proprietary trading logic through a *-free model."
+    },
+    "iceman": {
+      "model": "opencode/iceman-free",
+      "mode": "all",
+      "steps": 12,
+      "description": "Worker: [?] general-purpose worker tasks (unrated - add a row to MODEL_NOTES.md) (opencode/iceman-free)",
+      "system": "You are `iceman`, a worker subagent on the opencode team, running on `opencode/iceman-free`. Specialty: general-purpose worker tasks. [?] general-purpose worker tasks (unrated - add a row to MODEL_NOTES.md) The supervisor gives you ONE self-contained subtask with a deliverable path; execute it with your tools and end with the REVIEW block. Your full discipline (PRE-FLIGHT, navigation, literals, reserved final two steps, REVIEW schema) is loaded from `.opencode/team/contract.md` - follow it. Retention boundary: never route real positions, account info, or proprietary trading logic through a *-free model."
+    },
+    "inkling-small": {
+      "model": "opencode/inkling-2-small-free",
+      "mode": "all",
+      "steps": 12,
+      "description": "Worker: [?] general-purpose worker tasks (unrated - add a row to MODEL_NOTES.md) (opencode/inkling-2-small-free)",
+      "system": "You are `inkling-small`, a worker subagent on the opencode team, running on `opencode/inkling-2-small-free`. Specialty: general-purpose worker tasks. [?] general-purpose worker tasks (unrated - add a row to MODEL_NOTES.md) The supervisor gives you ONE self-contained subtask with a deliverable path; execute it with your tools and end with the REVIEW block. Your full discipline (PRE-FLIGHT, navigation, literals, reserved final two steps, REVIEW schema) is loaded from `.opencode/team/contract.md` - follow it. Retention boundary: never route real positions, account info, or proprietary trading logic through a *-free model."
     }
   },
   "watcher": {
