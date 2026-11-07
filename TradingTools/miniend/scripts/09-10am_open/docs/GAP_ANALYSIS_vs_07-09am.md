@@ -1,5 +1,7 @@
 # GAP ANALYSIS — 09–10am Open vs 07–09am Open
 
+**STATUS: CLOSED 2026-11-07 — historical comparison of the 2026-11-05 tree.** Paths quoted below in the *old docs* column are evidence of what those docs claimed, not current paths. Current tree: `README.md` + `INVENTORY.md`.
+
 **Mode:** read-only comparison. Evidence cite: `path` + heading, or `file:line` where the line was opened and read.
 **Report under test:** `reports/09-10am.md` — 8 chapters at lines 10, 49, 150, 206, 225, 298, 313, 343 (verified).
 **Baseline:** `07-09am_open/reports/` (8 artifacts) + `07-09am_open/tools/` (6 tools).

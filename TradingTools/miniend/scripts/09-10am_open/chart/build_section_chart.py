@@ -1,23 +1,14 @@
 """Pure chart builder for the 09-10am section. Writes NOTHING.
 
 Dataviz reference: three stacked panels sharing a minute-of-day x axis.
-Panels: price + spike markers, volume + spike threshold, recurrence count
-across all canonical sessions with parsed windows shaded.
+Panels: price + spike markers, volume + spike threshold, and the count of
+live-computed sessions spiking at each minute (no parsed recurrence table).
 """
 from __future__ import annotations
-
-import sys
-from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-
-_CHART_DIR = Path(__file__).resolve().parent
-if str(_CHART_DIR) not in sys.path:
-    sys.path.insert(0, str(_CHART_DIR))
-
-import report_parser  # noqa: E402
 
 X0_MIN = 495  # 08:15
 X1_MIN = 615  # 10:15
@@ -26,12 +17,6 @@ X1_MIN = 615  # 10:15
 def _hhmm(minute: int) -> str:
     m = int(minute)
     return f"{m // 60:02d}:{m % 60:02d}"
-
-
-def _parse_rows() -> list[dict]:
-    """Parsed recurrence-table rows; [] when the report table is absent."""
-    rows, _flags = report_parser.load()
-    return rows
 
 
 def _trailing_mean(df: pd.DataFrame, window: int = 30) -> pd.Series:
@@ -49,8 +34,6 @@ def build(df, focus, spike_x=1.3):
     focus: session_date to highlight in the price panel
     spike_x: volume multiple of trailing-30-min mean that counts as a spike
     """
-    rows = _parse_rows()
-
     work = df.copy()
     work["session_date"] = work["session_date"].astype(str)
     work = work.sort_values(["session_date", "minute"])
@@ -60,19 +43,13 @@ def build(df, focus, spike_x=1.3):
     focus_df = work[(work["session_date"] == str(focus)) & (work["minute"].between(X0_MIN, X1_MIN))]
     recon_spikes = int(focus_df["is_spike"].sum())
 
-    def _window_label(minute: int) -> str:
-        for r in rows:
-            if int(r["x0"]) <= int(minute) <= int(r["x1"]):
-                return f"{r['start']}-{r['end']}"
-        return "isolated"
-
     fig = make_subplots(
         rows=3,
         cols=1,
         shared_xaxes=True,
         row_heights=[0.50, 0.20, 0.30],
         vertical_spacing=0.03,
-        subplot_titles=("Price (1-min close)", "Volume vs spike threshold", "Recurrence across sessions"),
+        subplot_titles=("Price (1-min close)", "Volume vs spike threshold", "Sessions spiking at each minute (live)"),
     )
 
     # --- Panel 1: price ---
@@ -90,7 +67,6 @@ def build(df, focus, spike_x=1.3):
 
     sp = focus_df[focus_df["is_spike"]]
     if len(sp):
-        labels = [_window_label(m) for m in sp["minute"]]
         fig.add_trace(
             go.Scatter(
                 x=sp["minute"],
@@ -98,7 +74,7 @@ def build(df, focus, spike_x=1.3):
                 mode="markers",
                 name="spike minute",
                 marker=dict(color="#f87171", size=8, line=dict(color="#fecaca", width=1)),
-                text=[f"{_hhmm(m)} {lab}" for m, lab in zip(sp["minute"], labels)],
+                text=[f"{_hhmm(m)}" for m in sp["minute"]],
                 hovertemplate="%{text}<br>%{y:.2f}<extra></extra>",
             ),
             row=1,
@@ -149,25 +125,6 @@ def build(df, focus, spike_x=1.3):
         col=1,
     )
 
-    for r in rows:
-        a = max(X0_MIN, int(r["x0"]))
-        b = min(X1_MIN, int(r["x1"]))
-        if b < a:
-            continue
-        fig.add_vrect(
-            x0=a,
-            x1=b,
-            fillcolor="#60a5fa",
-            opacity=0.10,
-            line_width=0,
-            layer="below",
-            row=3,
-            col=1,
-            annotation_text=f"{r['start']}-{r['end']}",
-            annotation_position="top left",
-            annotation_font=dict(size=9, color="#93c5fd"),
-        )
-
     tickvals = list(range(X0_MIN, X1_MIN + 1, 15))
     ticktext = [_hhmm(v) for v in tickvals]
 
@@ -191,8 +148,8 @@ def build(df, focus, spike_x=1.3):
     )
 
     checks = {
-        "parsed_rows": len(rows),
+        "parsed_rows": 0,
         "recomputed_spikes": recon_spikes,
-        "parsed_matches_recomputed": bool(recon_spikes > 0),
+        "parsed_matches_recomputed": "n/a (recurrence table retired)",
     }
     return focus, fig, checks

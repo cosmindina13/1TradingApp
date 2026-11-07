@@ -1,8 +1,12 @@
 # 09–10am Open — V2 DESIGN (report + script consolidation)
 
+**NOTE: design record — module names below are PROPOSALS from design time.** Several were never created under those names (the shipped tree is described in `INVENTORY.md`).
+
 **Date:** 2026-10-29
 **Inputs:** `reports/report_09am_30days_part1.md`, `reports/report_09am_30days_part2.md`, `Stuff that i see.md`, `docs/REVIEW_RESPONSE.md` (ownership table), `docs/{INVENTORY,FEATURE_MATRIX}.md`, `../07-09am_open/` (reference architecture), `../shared/`, `../30min_map_prototype/`
 **Type:** REFERENCE — a design list, not a decision record. No code changed here.
+
+**STATUS 2026-11-07: built, then extended.** The report shipped as the 8 chapters below and now has **11** (the outcomes layer merged in as chapters 9–10, reading rules as 11). The 30-minute regime ratio (D6/§2b), the 1-minute episode block and the 15-second overlay are **RETIRED**; chapter 5 is a pointer to `reports/09-10am_spike_measurements.md`. All counts below are the design-time figures.
 
 ---
 
@@ -49,7 +53,7 @@ Both reports re-derive the **same four measurements** (coverage, volume, legs/ph
 | v2 file | Replaces | Change |
 |---|---|---|
 | `pipelines/build_event_data.py` | same | Import `shared/measurements` (kill inline net/range at `event_0919:185`, `event_leg_segmenter:208`) and `shared/coverage` (kill hand-rolled at `:78`) |
-| `pipelines/volume_context.py` | `analyze_context_diagnostics.py` **+** `build_spike_recurrence.py` | **Merge** the two volume stages into one: 30-min regime ratio (global tables), 1-min episodes (local trailing), cross-day recurrence (`shared/spike_recurrence`) |
+| `pipelines/volume_context.py` | `analyze_context_diagnostics.py` **+** `build_spike_recurrence.py` | **RETIRED BLOCKS 2026-11-07** — the 30-min regime ratio, the 1-min episodes and the cross-day recurrence are gone; the stage now writes prior-day associations only (`context_diagnostics.json`). |
 
 **Pipeline count: 2** (was 3). `SPIKE_RATIO=1.3` stays caller-side here.
 
@@ -98,7 +102,7 @@ This is the "one tool, one owner" table. **GLOBAL** = already exists in `shared/
 
 ## 4. V2 report structure — old → new mapping
 
-**ONE report** (`reports/09-10am.md` + `.html`), 8 chapters, replacing the current 16-section two-report split.
+**ONE report** (`reports/09-10am.md` + `.html`), **8 chapters as designed / 11 as built** (+ consumption, resolution, roster), replacing the current 16-section two-report split.
 
 | # | v2 chapter | Absorbs (old) |
 |---|---|---|
@@ -117,7 +121,7 @@ This is the "one tool, one owner" table. **GLOBAL** = already exists in `shared/
 
 | Metric | Now | V2 |
 |---|---:|---:|
-| **Report chapters** | **16** (10 in part1 + 6 in part2) | **8** (one report) |
+| **Report chapters** | **16** (10 in part1 + 6 in part2) | **8 designed / 11 as built** |
 | **.py tools (detectors/measurement)** | 8 | **8** (net flat: −2 merged, −1 folded, +0 new) |
 | **.py pipelines** | 3 | **2** |
 | **.py renderers** | 3 | **1** (+1 parts package) |
@@ -151,7 +155,7 @@ Each step: `run_section.py --check` (exit 0) + `pytest tests/ -q` + `git diff` o
 
 | Question | Decision |
 |---|---|
-| One report or two? | **ONE report, 8 chapters.** Split later only if it grows too large — and v2 makes that cheap (see §9). |
+| One report or two? | **ONE report.** 8 chapters as designed, **11 as built**. Split later only if it grows too large — and v2 makes that cheap (see §9). |
 | Buffer zone? | **ADD IT.** Spec-only module (±15 min context, 08:45–10:15), a NEW separate evidence file. Never a widened detector. |
 | BOX/FLAG? | **PARK.** Keep the scripts as-is, keep a mention in the global tools index, and start a variant census (`docs/BOX_FLAG_VARIANTS.md`) so all 3–4 variants get designed ONCE, later. Do not repair now. |
 | `utility_price_normalizer` → `shared/`? | **PROMOTE** — but see §8 for the honest caveat (1 consumer today, not 2). |

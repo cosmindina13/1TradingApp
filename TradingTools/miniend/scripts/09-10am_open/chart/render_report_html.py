@@ -1,18 +1,13 @@
 #!/usr/bin/env python
-"""`report_html` renderer — the section ENTRY PAGE: 8 chapters + 5 outcomes + chart.
+"""`report_html` renderer — the section ENTRY PAGE: 11 chapters + chart.
 
 Registered as `RENDERERS["report_html"]` in `run_section.py`, last in the chain
-so the two markdown renderers have already written their files. Writes exactly
-ONE file:
+so the markdown renderer has already written its file. Writes exactly ONE file:
 
     reports/09-10am.html
 
-`reports/09-10am_outcomes.html` is the reviewed artifact and is NOT written by
-this module.
-
 Inputs are read-only:
-    reports/09-10am.md            (8 `## ` chapters)
-    reports/09-10am_outcomes.md   (5 `## ` chapters)
+    reports/09-10am.md            (11 `## ` chapters)
     the chart figure, rebuilt by the existing builders (no SQL lives here)
 
 Formatting only. Every number in the page is copied from the source markdown
@@ -44,13 +39,12 @@ from shared import population  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 MAIN_MD = SECTION / "reports" / "09-10am.md"
-OUTCOMES_MD = SECTION / "reports" / "09-10am_outcomes.md"
 OUT_HTML_NAME = "09-10am.html"
 OUT_HTML = SECTION / "reports" / OUT_HTML_NAME
 
-TITLE = "09-10am Open - review report (8 chapters + 5 outcomes)"
+TITLE = "09-10am Open - review report (11 chapters)"
 BANNER = "REVIEW BUILD - not the entry point yet"
-EXPECTED_H2 = 13
+EXPECTED_H2 = 11
 
 #: plotly.js delivery for `render()`. The runner path always uses the default
 #: ("inline"); `main(--plotly cdn)` overrides it for a lighter CLI page.
@@ -420,11 +414,10 @@ def plotly_tag(mode: str) -> str:
     return "<script>%s</script>" % js
 
 
-def build_page(main_md: str, outcomes_md: str, fragment: str, plotly_js: str,
+def build_page(main_md: str, fragment: str, plotly_js: str,
                *, banner: str | None = BANNER) -> str:
     body = [
         render_blocks(main_md.splitlines(), h1_kind="h1"),
-        render_blocks(outcomes_md.splitlines(), h1_kind="part-title"),
         "<h3>Chart</h3>",
         '<div class="chart-wrap">%s</div>' % fragment,
         TOOLBAR,
@@ -469,18 +462,16 @@ def build_chart() -> tuple[str, str, dict]:
 
 
 def render(event_data=None) -> str:
-    """Build the entry page from the two markdown reports + the chart panel."""
+    """Build the entry page from the markdown report + the chart panel."""
     del event_data                # the page reads reports/, never event_data/
-    for path in (MAIN_MD, OUTCOMES_MD):
-        if not path.is_file():
-            raise FileNotFoundError("missing input %s" % path)
+    if not MAIN_MD.is_file():
+        raise FileNotFoundError("missing input %s" % MAIN_MD)
 
     main_md = MAIN_MD.read_text(encoding="utf-8")
-    outcomes_md = OUTCOMES_MD.read_text(encoding="utf-8")
 
     focus, fragment, checks = build_chart()
     page = build_page(
-        main_md, outcomes_md, fragment, plotly_tag(PLOTLY_MODE), banner=None
+        main_md, fragment, plotly_tag(PLOTLY_MODE), banner=None
     )
 
     h2 = page.count("<h2")
@@ -489,6 +480,8 @@ def render(event_data=None) -> str:
             "rendered page has %d <h2>, expected %d" % (h2, EXPECTED_H2)
         )
     print("focus: %s" % focus)
+    if checks.get("parsed_rows") == 0:
+        print("note: recurrence table retired - 0 parsed rows, no parse-comparison possible")
     print("checks: %s" % checks)
     return page
 

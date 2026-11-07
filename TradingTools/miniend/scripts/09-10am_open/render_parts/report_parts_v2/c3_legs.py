@@ -40,20 +40,14 @@ def render(ctx) -> list[str]:
     legs = complete["event_length"]
     phase_records = complete["phase"]
 
-    lines += ["", "### 3b. Sustained legs — 15-tick set (09:00–10:00 UTC)", "",
-              "A leg qualifies at 15+ ticks from the 09:00 baseline with 3+ consecutive bars.", "",
-              "| Phase | Count | Rate |", "|---|---:|---:|"]
-    phases = Counter(r.get("labels", {}).get("phase", "UNKNOWN") for r in legs)
-    for label, count in phases.most_common():
-        lines.append(f"| `{label}` | {count} | {pct(count, len(legs))} |")
+    # 3d inputs are collected here but PRINTED after 3c: the 20-tick set is the
+    # primary instrument, the 15-tick set is demoted to a three-line footnote.
+    # Nothing is dropped -- every number 3b used to publish still appears below.
     all_legs = [e for r in legs for e in r.get("events", [])]
     durations = [float(e["length_minutes"]) for e in all_legs if "length_minutes" in e]
     peak_ratio = [float(r.get("measurements", {}).get("volume_ratio_peak_to_avg")) for r in legs
                   if isinstance(r.get("measurements", {}).get("volume_ratio_peak_to_avg"), (int, float))]
-    lines += ["", f"- Detected legs: **{len(all_legs)}** across **{len(legs)}** sessions ({pct(len(all_legs), len(legs))} per session)",
-              f"- Leg duration (minutes): {stats(durations)}",
-              f"- Peak-to-average volume ratio: {stats(peak_ratio)}",
-              f"- Leg direction: {dict(Counter(e.get('direction', 'UNKNOWN') for e in all_legs))}"]
+    peak_phases = Counter(r.get("labels", {}).get("phase", "UNKNOWN") for r in legs)
 
     phase_legs = [e for r in phase_records for e in r.get("events", [])]
     lines += ["", "### 3c. Phase classifier — 20-tick set (08:45–10:00 UTC)", "",
@@ -79,4 +73,18 @@ def render(ctx) -> list[str]:
               f"- Sessions where EARLY_LEG/LATE_LEG fired: {pct(sum(1 for r in phase_records if r.get('measurements', {}).get('primary_fired')), len(phase_records))}",
               "- Note: a session may hold several legs of the same class, because the classifier buckets legs by start time rather than by window exclusivity. Class counts above are therefore leg counts, not window counts.",
               "- Note: the 15-tick set is BASELINE-RELATIVE (distance from the 09:00 close) and the 20-tick set is LEG-RELATIVE (distance travelled inside one continuous run). They are different measurements; their counts are not interchangeable."]
+
+    # 3d — the demoted 15-tick set: three lines, no table (signed off 2026-11-07).
+    # Every number 3b used to publish is still here; only the table and the
+    # duplicate duration/volume bullets were folded into these three lines.
+    phase_breakdown = " / ".join(f"{label} {count}" for label, count in peak_phases.most_common())
+    lines += ["", "### 3d. Sustained legs — 15-tick set (baseline-relative, 09:00–10:00 UTC)", "",
+              f"- Legs: **{len(all_legs)}** across **{len(legs)}** sessions "
+              f"({len(all_legs) / len(legs):.2f} per session) · direction "
+              f"{dict(Counter(e.get('direction', 'UNKNOWN') for e in all_legs))} · "
+              f"peak-to-average volume ratio {stats(peak_ratio)}",
+              f"- Duration (minutes): {stats(durations)}",
+              f"- Peak-time phase of the session's absolute high: {phase_breakdown} — a CLOCK-TIME "
+              "BUCKET of that high, not a structural verdict (`tools/legs.py`: 09:00–09:15 → "
+              "`CLEAR_0900`, > 09:35 → `LATE_BUILD`, else `BUILDING`)."]
     return lines

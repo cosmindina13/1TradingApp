@@ -1,6 +1,6 @@
 """Tests for the Phase 2 OUTCOMES stage and its companion renderer.
 
-Four contracts are pinned here, because each was a way the evidence could lie:
+Three contracts are pinned here, because each was a way the evidence could lie:
 
 1. **Window literals** — `pipelines/outcomes.py` declares its own copies of the
    caller-supplied windows. They must match `tools/consumption_0910.py` exactly,
@@ -10,13 +10,10 @@ Four contracts are pinned here, because each was a way the evidence could lie:
    re-implements a threshold.
 3. **Denominators** — every published rate must name the population it divides
    by: 17 usable sessions, and the rollover sessions are not among them.
-4. **Renderer isolation** — the companion renderer writes ONE file,
-   `09-10am_outcomes.md`, and never touches `09-10am.md` / `.html`.
 
 Style follows the other files in this folder: modules are loaded by file path with
 `importlib.util.spec_from_file_location`, no package context, plain pytest functions.
 """
-import hashlib
 import importlib.util
 import json
 import re
@@ -28,11 +25,9 @@ import pytest
 SECTION = Path(__file__).resolve().parents[1]
 SCRIPTS = SECTION.parent  # scripts/ — holds shared/
 OUTCOMES_PIPELINE = SECTION / "pipelines" / "outcomes.py"
-OUTCOMES_RENDERER = SECTION / "renderers" / "compose_outcomes.py"
 CONSUMPTION_TOOL = SECTION / "tools" / "consumption_0910.py"
 FINDINGS = SECTION / "findings" / "outcomes_0910.json"
 NORMALIZED = SECTION / "event_data" / "normalized" / "outcomes"
-REPORTS = SECTION / "reports"
 
 #: overnight-rollover days: no session exists for them, so they must not appear
 ROLLOVER_DAYS = ("2026-07-31", "2026-08-05", "2026-08-11")
@@ -56,10 +51,6 @@ def load_or_skip(name, path, why):
         return load_module(name, path)
     except ImportError as exc:  # pragma: no cover - environment guard
         pytest.skip(f"{why}: {exc}")
-
-
-def md5(path):
-    return hashlib.md5(path.read_bytes()).hexdigest()
 
 
 def evidence():
@@ -175,37 +166,3 @@ def test_every_published_rate_carries_a_denominator():
     sessions = set(population["sessions"])
     for day in ROLLOVER_DAYS:
         assert day not in sessions, day
-
-
-# --------------------------------------------------------------------------
-# 4. renderer writes only its own file
-# --------------------------------------------------------------------------
-
-def test_outcomes_renderer_never_writes_the_main_report(tmp_path):
-    renderer = load_module("compose_outcomes_renderer", OUTCOMES_RENDERER)
-
-    main_report = REPORTS / "09-10am.md"
-    html_report = REPORTS / "09-10am.html"
-    before_md5 = md5(main_report)
-    before_html = (html_report.stat().st_mtime_ns, html_report.read_bytes()) \
-        if html_report.exists() else None
-
-    text = renderer.render(SECTION / "event_data")
-    written = renderer.write(text, tmp_path, SECTION / "event_data")
-
-    # exactly one file, and it is the companion
-    assert written == [tmp_path / "09-10am_outcomes.md"]
-    assert written[0].exists()
-    assert renderer.REPORT_NAME == "09-10am_outcomes.md"
-    for path in written:
-        assert path.name != "09-10am.md", "renderer wrote the main report"
-        assert path.parent == tmp_path, "renderer wrote outside the tmp reports dir"
-
-    # the real reports were not touched
-    assert md5(main_report) == before_md5, "reports/09-10am.md changed"
-    if before_html is not None:
-        assert (html_report.stat().st_mtime_ns, html_report.read_bytes()) == before_html, \
-            "reports/09-10am.html changed"
-
-    # five chapters, matching the companion shape
-    assert text.count("\n## ") == 5

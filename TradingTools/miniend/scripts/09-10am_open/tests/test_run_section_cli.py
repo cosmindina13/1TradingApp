@@ -65,17 +65,16 @@ def test_stages_cover_the_two_build_steps():
 
 
 def test_renderers_are_separate_from_per_session_renderers():
-    # D: the two markdown renderers plus the entry-page HTML renderer (R5).
-    assert set(runner.RENDERERS) == {"report", "outcomes_report", "report_html"}
-    # R5: the HTML page is built FROM the two markdown reports, so it runs last.
+    # D: ONE markdown renderer plus the entry-page HTML renderer (R5).
+    assert set(runner.RENDERERS) == {"report", "report_html"}
+    # R5: the HTML page is built FROM the markdown report, so it runs last.
     assert list(runner.RENDERERS)[-1] == "report_html"
     assert runner.RENDERERS["report_html"][0].endswith("render_report_html.py")
     # compose_event_report needs a date, so it must NOT be in the chain
     assert "render_event" in runner.PER_SESSION_RENDERERS
     assert "render_event" not in runner.RENDERERS
-    # Phase 2 companion report: separate renderer, separate file, same chain.
-    assert runner.OUTCOMES_REPORT == "09-10am_outcomes.md"
-    assert runner.ALL_REPORTS == ("09-10am.md", "09-10am_outcomes.md")
+    # The outcomes companion report was merged into the main report (2026-11-07).
+    assert runner.ALL_REPORTS == ("09-10am.md",)
 
 
 # --------------------------------------------------------------------------

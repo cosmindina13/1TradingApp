@@ -77,28 +77,34 @@ def test_every_available_session_builds_and_validates(tmp_path):
 
 def test_context_diagnostics_cover_all_sessions():
     result = context.run()
-    assert result["volume_windows"], "no volume context"
-    assert result["fifteen_second_overlay"]["candidate_dates"] == len(available_days())
-    assert set(result["volume_summary"]) == {"09:00:00", "09:30:00"}
+    assert "one_minute_spikes" not in result
+    assert "volume_windows" not in result
+    assert "volume_summary" not in result
 
 
 def test_primary_report_renders_all_sections(tmp_path):
     text = report.render(SECTION / "event_data")
-    # D3: ONE report, the 8 chapters of V2_DESIGN.md section 4, in ORDER.
+    # D3: ONE report, 11 chapters (the 8 of V2_DESIGN.md section 4 + 3 merged
+    # outcomes chapters), in ORDER.
     for heading in ("## 1. Scope & Coverage", "## 2. 09:00 Opening", "## 3. Legs & Phase",
                     "## 4. 09:19 Drop", "## 5. Volume & Spikes",
                     "## 6. Cross-event Combination", "## 7. Parked / Low-confidence",
-                    "## 8. Reading Rules & Limits"):
+                    "## 8. Consumption — did the wide move get given back?",
+                    "## 9. Post-window resolution past 09:35",
+                    "## 10. Per-session roster", "## 11. Reading Rules & Limits"):
         assert heading in text
     # no chapter is empty: every chapter heading is followed by body text
     chapters = [line for line in text.splitlines() if line.startswith("## ")]
-    assert len(chapters) == 8
+    assert len(chapters) == 11
+    numbers = [int(line.split(".")[0].removeprefix("## ")) for line in chapters]
+    assert numbers == list(range(1, 12))
 
 
 def test_secondary_report_renders_all_secondary_modules():
     # The secondary analyzers no longer have their own document; their numbers live
-    # inside chapters 2d (London), 3b/3c (legs + phase) and 5c (recurrence).
+    # inside chapters 2d (London) and 3b/3c (legs + phase). Chapter 5 is now a
+    # pointer to the companion spike-measurements report.
     text = report.render(SECTION / "event_data")
     for marker in ("Sustained legs — 15-tick set", "Phase classifier — 20-tick set",
-                   "London-open engine", "Recurring volume windows"):
+                   "London-open engine", "Volume detail lives in"):
         assert marker in text

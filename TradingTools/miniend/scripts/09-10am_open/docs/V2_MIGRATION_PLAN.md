@@ -1,9 +1,12 @@
 # 09–10am — V2 MIGRATION PLAN (executable)
 
+**NOTE: plan record — module names below are PROPOSALS from planning time.** Several were never created under those names (the shipped tree is described in `INVENTORY.md`).
+
 **Date:** 2026-11-05
 **Companion:** `docs/V2_DESIGN.md` (the design + locked decisions)
 **Section:** `E:/1TradingApp/TradingTools/miniend/scripts/09-10am_open`
 **Venv:** `E:/1TradingApp/.venv/Scripts/python.exe`
+**STATUS: COMPLETE 2026-11-07.** All phases (A–E) were implemented; the migration is the current tree. Kept as the record.
 
 ---
 

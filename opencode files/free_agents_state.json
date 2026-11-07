@@ -3,11 +3,12 @@
     "beam": "beam-free",
     "deepseek": "deepseek-v4.1-flash-free",
     "flint": "flint-40b-free",
+    "iceman": "iceman-free",
+    "inkling-small": "inkling-2-small-free",
     "mimo": "mimo-v2.6-flash-free",
     "nemotron-lightning": "nemotron-3.5-lightning-free",
     "nemotron-super-vl": "nemotron-3.5-super-vl-free",
-    "pickle": "big-pickle",
-    "pulse": "pulse-alpha-free"
+    "pickle": "big-pickle"
   },
   "slugs": [
     "beam-free",
@@ -16,11 +17,12 @@
     "deepseek-v4.1-flash-free",
     "flint-40b-free",
     "glm-5.3-flash-free",
+    "iceman-free",
+    "inkling-2-small-free",
     "mimo-v2.6-flash-free",
     "nemotron-3.5-lightning-free",
-    "nemotron-3.5-super-vl-free",
-    "pulse-alpha-free"
+    "nemotron-3.5-super-vl-free"
   ],
-  "stamp": "2026-11-05T18:32:32+00:00",
-  "roster_sha": "959945758"
+  "stamp": "2026-11-07T18:02:48+00:00",
+  "roster_sha": "2954515439"
 }

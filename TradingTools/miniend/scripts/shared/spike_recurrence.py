@@ -82,21 +82,29 @@ def session_spikes(bars: Bar, cfg: SpikeConfig) -> list[dict[str, Any]]:
     Contiguous or near-contiguous spikes are grouped with a small internal
     tolerance (5 minutes) so a sustained 4-minute expansion is reported once,
     not four times.
+
+    This is now a thin wrapper: grouping comes from
+    `episodes(..., contiguous=False, merge_minutes=5)` — the single grouping
+    implementation. The record shape is unchanged (byte-identical output): the
+    peak is the highest-volume MARKED bar inside the group (first max wins on
+    ties, an unmarked bar inside the span can never win), and `peak_ratio` is
+    still measured against the trailing `baseline_minutes` bars before that
+    peak, not against the episode's first-bar baseline.
     """
     marked = mark_spike_bars(bars, cfg)
     if not marked:
         return []
-    groups: list[list[int]] = []
-    for index in marked:
-        if groups and index - groups[-1][-1] <= 5:
-            groups[-1].append(index)
-        else:
-            groups.append([index])
+    grouped = episodes(bars, cfg, contiguous=False, merge_minutes=5)
+    # `episodes` reports timestamps, not indices; map back to recover the
+    # marked bars that formed each group.
+    index_of = {bars[index][0].isoformat(): index for index in range(len(bars))}
 
     out: list[dict[str, Any]] = []
-    for group in groups:
+    for episode in grouped:
+        start_bar = index_of[episode["start_utc"]]
+        end_bar = index_of[episode["end_utc"]]
+        group = [index for index in marked if start_bar <= index <= end_bar]
         peak = _representative(group, bars)
-        start_bar, end_bar = group[0], group[-1]
         baseline = bars[max(0, peak - cfg.baseline_minutes):peak]
         base_mean = (sum(b[5] for b in baseline) / len(baseline)) if baseline else 0
         out.append({
@@ -109,6 +117,109 @@ def session_spikes(bars: Bar, cfg: SpikeConfig) -> list[dict[str, Any]]:
             "peak_volume": bars[peak][5],
             "peak_ratio": round(bars[peak][5] / base_mean, 2) if base_mean else None,
         })
+    return out
+
+
+def episodes(bars: Bar, cfg: SpikeConfig, *, contiguous: bool = True,
+             merge_minutes: int | None = None) -> list[dict[str, Any]]:
+    """1-minute volume episodes above `spike_ratio` x their trailing baseline.
+
+    This is the lifted 5b body: `09-10am_open/pipelines/volume_context.py::
+    one_minute_spikes`, kept bit-for-bit for `contiguous=True` — which is the
+    contract. Why `contiguous=True` is STRICT ADJACENCY: the local detector
+    walks the bars and extends an episode only while the very NEXT bar is still
+    above the threshold (`index == previous + 1`). There is no 5-minute merge
+    tolerance here, because a 1-minute episode is meant to describe an
+    uninterrupted burst; a two-bar gap is two events, not one. The baseline is
+    the mean of the `baseline_minutes` bars immediately BEFORE the episode's
+    first bar and is held CONSTANT for the whole episode, so every bar in the
+    episode is judged against the same denominator.
+
+    `contiguous=False` is an additive variant, not used by the 09-10am report:
+    a bar joins the current episode when its index gap from the previous marked
+    bar is at most 5 minutes (this module's existing merge tolerance), and the
+    baseline is still computed at the episode's first bar only.
+
+    THREE MODES
+    -----------
+    - `contiguous=True` (default): strict adjacency, threshold frozen at the
+      episode's first bar. Feeds `volume_context.one_minute_spikes` and both
+      pipelines' `trailing_episodes`; kept bit-for-bit.
+    - `contiguous=False, merge_minutes=None`: the fixed 5-minute-gap merge
+      above, threshold still frozen at the episode's first bar.
+    - `merge_minutes=<n>`: the mode `session_spikes` uses (n=5). Bars are marked
+      first by `mark_spike_bars`, i.e. each bar is judged against its OWN
+      trailing baseline rather than a threshold frozen at the episode start.
+      Two marked indices join the same group when
+      `index - previous_marked_index <= merge_minutes`. `merge_minutes`
+      overrides `contiguous`. Each group reports the baseline from the
+      `baseline_minutes` bars immediately before its FIRST bar, `peak_volume`
+      as the max volume in the group and `mean_episode_volume` over the group's
+      bars.
+
+    Volume is read at index 5 of a full OHLCV `Bar` and at index 1 of the
+    `(bucket, volume)` rows the 09-10am window query returns. (Grouping in
+    `merge_minutes` mode goes through `mark_spike_bars`, which reads index 5
+    and therefore expects full OHLCV bars.)
+    """
+    # Volume column: a full OHLCV bar carries it at index 5, while the 09-10am
+    # window query returns `(bucket, volume)` rows, where it sits at index 1.
+    volumes = [float((bar[5] if len(bar) > 5 else bar[1]) or 0) for bar in bars]
+    count = len(bars)
+    out: list[dict[str, Any]] = []
+    if merge_minutes is not None:
+        groups: list[list[int]] = []
+        for index in mark_spike_bars(bars, cfg):
+            if groups and index - groups[-1][-1] <= merge_minutes:
+                groups[-1].append(index)
+            else:
+                groups.append([index])
+        for group in groups:
+            start, end = group[0], group[-1]
+            prior = volumes[max(0, start - cfg.baseline_minutes):start]
+            baseline = sum(prior) / len(prior) if prior else 0
+            window = volumes[start:end + 1]
+            out.append({
+                "session_date": bars[start][0].date().isoformat(),
+                "start_utc": bars[start][0].isoformat(),
+                "end_utc": bars[end][0].isoformat(),
+                "duration_minutes": end - start + 1,
+                "baseline_average_volume": round(baseline, 2),
+                "peak_volume": max(window),
+                "mean_episode_volume": round(sum(window) / (end - start + 1), 2),
+            })
+        return out
+    max_gap = 1 if contiguous else 5
+    i = 0
+    while i < count:
+        prior = volumes[max(0, i - cfg.baseline_minutes):i]
+        baseline = sum(prior) / len(prior) if prior else 0
+        threshold = baseline * cfg.spike_ratio
+        if not baseline or volumes[i] < threshold:
+            i += 1
+            continue
+        start = i
+        while True:
+            join = None
+            for candidate in range(i + 1, min(i + max_gap + 1, count)):
+                if volumes[candidate] >= threshold:
+                    join = candidate
+                    break
+            if join is None:
+                break
+            i = join
+        end = i
+        window = volumes[start:end + 1]
+        out.append({
+            "session_date": bars[start][0].date().isoformat(),
+            "start_utc": bars[start][0].isoformat(),
+            "end_utc": bars[end][0].isoformat(),
+            "duration_minutes": end - start + 1,
+            "baseline_average_volume": round(baseline, 2),
+            "peak_volume": max(window),
+            "mean_episode_volume": round(sum(window) / (end - start + 1), 2),
+        })
+        i += 1
     return out
 
 

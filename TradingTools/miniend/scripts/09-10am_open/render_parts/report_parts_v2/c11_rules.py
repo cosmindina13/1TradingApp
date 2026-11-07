@@ -1,4 +1,4 @@
-"""Chapter 8 — Reading Rules & Limits.
+"""Chapter 11 — Reading Rules & Limits.
 
 Absorbs: p2 §Interpretation limits + the four inline part1 "Interpretation:" notes.
 One appendix so a reader does not have to collect caveats from every section.
@@ -9,7 +9,7 @@ from __future__ import annotations
 def render(ctx) -> list[str]:
     counts = ctx["counts"]
     return [
-        "", "## 8. Reading Rules & Limits", "",
+        "", "## 11. Reading Rules & Limits", "",
         "**How to read every rate in this report**",
         "",
         "- Rates are observed frequencies on complete records only, over a fixed window, with a "

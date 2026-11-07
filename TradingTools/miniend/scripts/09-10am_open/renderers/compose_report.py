@@ -3,7 +3,7 @@
 Replaces three renderers:
   * `compose_all_days_report.py`   -> chapters 1,2,3,4,5,6,7 (all-days evidence)
   * `compose_secondary_report.py`  -> folded into chapters 2d (London), 3b/3c (legs),
-                                      5c (recurrence), 8 (limits)
+                                      5c (recurrence), 11 (limits)
   * `compose_event_report.py`      -> the `--date` per-session mode (`render_report`)
 
 Shape (the 07–09am rule): **parts = wording, `common.py` = numbers, `ORDER` = order.**
@@ -34,11 +34,14 @@ if str(SECTION / "render_parts") not in sys.path:
     sys.path.insert(0, str(SECTION / "render_parts"))
 
 from report_parts_v2 import (  # noqa: E402
-    c1_scope, c2_opening, c3_legs, c4_drop, c5_volume, c6_cross, c7_parked, c8_rules,
+    c1_scope, c2_opening, c3_legs, c4_drop, c5_volume, c6_cross, c7_parked,
+    c8_consumption, c9_resolution, c10_roster, c11_rules,
 )
 from report_parts_v2 import common  # noqa: E402
 
 #: THE order. Chapter modules are additive: drop one here to drop it from the report.
+#: Chapters 1-7 are the original event chapters; 8-10 are the merged outcomes
+#: chapters; 11 is the reading-rules appendix and stays LAST.
 ORDER = (
     "c1_scope",
     "c2_opening",
@@ -47,7 +50,10 @@ ORDER = (
     "c5_volume",
     "c6_cross",
     "c7_parked",
-    "c8_rules",
+    "c8_consumption",
+    "c9_resolution",
+    "c10_roster",
+    "c11_rules",
 )
 CHAPTERS = {
     "c1_scope": c1_scope.render,
@@ -57,7 +63,10 @@ CHAPTERS = {
     "c5_volume": c5_volume.render,
     "c6_cross": c6_cross.render,
     "c7_parked": c7_parked.render,
-    "c8_rules": c8_rules.render,
+    "c8_consumption": c8_consumption.render,
+    "c9_resolution": c9_resolution.render,
+    "c10_roster": c10_roster.render,
+    "c11_rules": c11_rules.render,
 }
 
 REPORT_NAME = "09-10am.md"

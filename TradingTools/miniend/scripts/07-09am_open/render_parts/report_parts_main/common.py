@@ -192,7 +192,7 @@ def _sum_french(d):
 
 
 def _volume_scanner_section(snap):
-    """Section 3b: volume recurrence from `volume_filter_scanner.py`.
+    """Section 3c: volume recurrence from `volume_filter_scanner.py`.
 
     LIVE again as of 2026-09-30. The tool was briefly retired, then restored
     because the user wants the two methods compared over time: if the scanner
@@ -213,7 +213,7 @@ def _volume_scanner_section(snap):
                        # scanner lives beside this package, not inside it
     try:
         r = subprocess.run(
-            [sys.executable, str(SECTION_DIR / "volume_filter_scanner.py"),
+            [sys.executable, str(SECTION_DIR / "tools" / "volume_filter_scanner.py"),
              "--target", "07:00,09:00", "--baseline", "06:00,07:00",
              "--all-dates"],
             cwd=str(here), capture_output=True, text=True, timeout=300)

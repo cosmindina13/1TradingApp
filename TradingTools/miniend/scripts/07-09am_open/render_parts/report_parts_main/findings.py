@@ -110,9 +110,42 @@ def both_happen(L, x):
     start_of_hour.verdict(L, x, terse=terse)
 
 
+def trailing_episodes(L, x):
+    L.append("## [p3b] 3b. Trailing-baseline episodes - LIVE view")
+    L.append("")
+    te = x.s.get("trailing_episodes") or {}
+    warm = (te.get("config") or {}).get("warmup_from") or "06:00"
+    warm_hm = warm[:5]
+    terse = bool(getattr(x, "terse", False))
+    if not terse:
+        L.append("One-minute bars at or above 1.3x the mean of the preceding 30 "
+                 f"minutes, detection warmed from {warm_hm} so the 07:00 baseline "
+                 "is not starved. Only episodes whose PEAK is at or after 07:00 "
+                 "are shown.")
+        L.append("")
+    eps = sorted(te.get("episodes") or [],
+                 key=lambda e: (e.get("session_date", ""), e.get("start_utc", "")))
+    if eps:
+        L.append(tbl(
+            ["session", "start UTC", "end UTC", "duration", "peak volume",
+             "mean volume", "baseline"],
+            [[e["session_date"], e["start_utc"][11:16], e["end_utc"][11:16],
+              f"{e['duration_minutes']} min", e["peak_volume"],
+              e["mean_episode_volume"], e["baseline_average_volume"]]
+             for e in eps],
+            ["---", "---", "---", "---:", "---:", "---:", "---:"]))
+        L.append("")
+    else:
+        L.append("_none_")
+        L.append("")
+    L.append(f"{len(eps)} episodes with a {warm_hm} warm-up; a cold in-window "
+             "baseline under-reports.")
+    L.append("")
+
+
 def volume_recurrence(L, x):
     p, c, t, N = x.p, x.c, x.t, x.N
-    L.append("## [p2b] 3b. Volume recurrence - second method")
+    L.append("## [p3c] 3c. Volume recurrence - second method")
     L.append("")
     L.extend(_volume_scanner_section(x.s))
     L.append("")

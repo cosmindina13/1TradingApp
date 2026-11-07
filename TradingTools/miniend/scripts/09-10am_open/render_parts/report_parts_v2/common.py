@@ -76,9 +76,29 @@ def load_context(repository: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def load_recurrence(repository: Path) -> dict[str, Any]:
-    path = repository / "normalized" / "spike_recurrence" / "0910.json"
+def load_outcomes(repository: Path) -> dict[str, Any]:
+    """The outcomes roll-up (`findings/outcomes_0910.json`), empty when absent."""
+    path = repository.parent / "findings" / "outcomes_0910.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def load_outcome_sessions(repository: Path) -> list[dict[str, Any]]:
+    """The per-session outcomes records, sorted by session date."""
+    folder = repository / "normalized" / "outcomes"
+    records = [json.loads(path.read_text(encoding="utf-8"))
+               for path in sorted(folder.glob("*.json"))]
+    return sorted(records, key=lambda record: record.get("session_date")
+                  or record["consumption"]["date"])
+
+
+def dash_text(value: Any) -> str:
+    """Print an evidence value, `—` for a missing one."""
+    return "—" if value is None else str(value)
+
+
+def dash_num(value: Any) -> str:
+    """Print a numeric evidence value without inventing precision."""
+    return "—" if value is None else f"{value:g}"
 
 
 def complete_of(records: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
@@ -90,7 +110,6 @@ def bundle(repository: Path) -> dict[str, Any]:
     """Everything a chapter needs, computed once."""
     records = load_records(repository)
     context = load_context(repository)
-    recurrence = load_recurrence(repository)
     complete = complete_of(records)
     dates = sorted({r["session_date"] for values in records.values() for r in values
                     if r.get("session_date")})
@@ -107,7 +126,8 @@ def bundle(repository: Path) -> dict[str, Any]:
         "records": records,
         "complete": complete,
         "context": context,
-        "recurrence": recurrence,
+        "outcomes": load_outcomes(repository),
+        "outcome_sessions": load_outcome_sessions(repository),
         "dates": dates,
         "resolutions": resolutions,
         "by_date": by_date,

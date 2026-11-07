@@ -1,22 +1,23 @@
 # List of Tools — 09–10am Open
 
-**Status:** Living doc — regenerated from disk on 2026-11-05 (R3 consolidation).
+**Status:** Living doc — regenerated from disk on 2026-11-07 (final organisation pass).
 **Authority for this file:** `ls tools/ pipelines/ renderers/ chart/ tests/` + `run_section.py`.
 
 > **Reports live here:** `reports/` at the section root.
 >
 > | file | role |
 > |---|---|
-> | `reports/09-10am.md` | the 8-chapter report source (markdown) |
-> | `reports/09-10am_outcomes.md` | the 5-block outcomes companion report (markdown) |
-> | `reports/09-10am.html` | **the readable ENTRY page** — 13 chapters (8 + 5), rendered from the two markdown files by `chart/render_report_html.py` |
-> | `reports/09-10am_chart.html` | the preserved chart-only plotly page (`chart/build_0910_chart.py`) |
-> | `reports/09-10am_outcomes.html` | the reviewed outcomes artifact (untouched by the chain) |
+> | `reports/09-10am.md` | the 11-chapter report source (markdown), rendered by `renderers/compose_report.py`, mirrored to `event_data/reports/09-10am.md` |
+> | `reports/09-10am.html` | **the readable ENTRY page** — 11 chapters + chart, rendered by `chart/render_report_html.py` |
+> | `reports/09-10am_chart.html` | the chart-only plotly page (`chart/build_0910_chart.py`, standalone) |
+> | `reports/09-10am_spike_measurements.md` | the separate spike-measurements report, rendered by `renderers/render_spike_measurements.py` from `findings/spike_measurements_0910.json` |
 >
-> `event_data/reports/` mirrors **only** `09-10am.md`. The two markdown reports
-> and the entry page are regenerated every run; `09-10am_chart.html` is rebuilt
-> by its standalone builder and `09-10am_outcomes.html` is the reviewed artifact
-> and is left untouched. Never hand-edit any of them.
+> `event_data/reports/` mirrors **only** `09-10am.md`. The main report and the
+> entry page are regenerated every `run_section.py` run; the spike-measurements
+> report is rebuilt by its standalone pair (`pipelines/spike_measurements.py` →
+> `renderers/render_spike_measurements.py`) and is NOT part of `run_section.py`;
+> `09-10am_chart.html` is rebuilt by its standalone builder. Never hand-edit
+> any of them.
 
 ## Available tools in this section
 
@@ -65,31 +66,32 @@ module-level switches — changing either changes every published `/17` rate.
 
 | Script | What it does |
 |---|---|
-| `run_section.py` | **The one command.** `STAGES` = `build`, `volume_context`, `outcomes`; `OPTIONAL_STAGES` = `buffer`; `RENDERERS` = `report`, `outcomes_report`, `report_html`; `PER_SESSION_RENDERERS` = `render_event`. Flags `--all / --only / --date(read-only) / --reports-only / --check / --skip-check` |
+| `run_section.py` | **The one command.** `STAGES` = `build`, `volume_context`, `outcomes`; `OPTIONAL_STAGES` = `buffer`; `RENDERERS` = `report`, `report_html`; `PER_SESSION_RENDERERS` = `render_event`. Flags `--all / --only / --date(read-only) / --reports-only / --check / --skip-check` |
 | `pipelines/build_event_data.py` | Writes normalized per-session evidence to `event_data/normalized/<module>/<day>.json`, `normalized_15s/`, and `manifest.json` |
-| `pipelines/volume_context.py` | Volume stage, one owner for three blocks: 30-min regime ratio, 1-min contiguous spike episodes, cross-day recurrence (`context_diagnostics.json`, `normalized/spike_recurrence/0910.json`) |
+| `pipelines/volume_context.py` | Retained context only: prior-day direction/pattern associations + Spearman (`event_data/context_diagnostics.json`, exactly 5 keys: schema, prior_day_associations, association_table, association_spearman, limitations) |
 | `pipelines/outcomes.py` | Outcomes stage: consumption grade, post-09:35 resolution, give-back timing (`findings/outcomes_0910.json`, `normalized/outcomes/`) |
+| `pipelines/spike_measurements.py` | Standalone scan → `findings/spike_measurements_0910.json` |
 | `pipelines/build_context_buffer.py` | **OPTIONAL** read-only 08:45–10:15 context buffer (`context_buffer.json`). Never feeds a detector or a rate |
-| `renderers/compose_report.py` | Assembles the 8 chapters of `reports/09-10am.md` from `render_parts/report_parts_v2/`; also the `--date` print-only mode |
-| `renderers/compose_outcomes.py` | Assembles the outcomes companion `reports/09-10am_outcomes.md` (no arithmetic — every number is read from `findings/outcomes_0910.json`) |
+| `renderers/compose_report.py` | Assembles the 11 chapters of `reports/09-10am.md` from `render_parts/report_parts_v2/` (ORDER c1..c11); also the `--date` print-only mode |
+| `renderers/render_spike_measurements.py` | Renders the `findings/spike_measurements_0910.json` snapshot to `reports/09-10am_spike_measurements.md` |
 
-### `chart/` — 4 files (no longer markdown-only territory)
+### `chart/` — 5 files (4 code + README)
 
 | File | What it does |
 |---|---|
-| `chart/build_0910_chart.py` | The chart WRITER. Copies the previous page to `chart/_prev/09-10am_chart.html`, then writes `reports/09-10am_chart.html` |
+| `chart/build_0910_chart.py` | The chart WRITER. Copies the previous chart page to the backup constant `_prev/09-10am_chart.html` (the file actually on disk is `chart/_prev/09-10am.html` — a name mismatch), then writes `reports/09-10am_chart.html` |
 | `chart/build_section_chart.py` | Pure chart builder: `build(df, focus, spike_x=1.3) -> (focus, fig, checks)`. No IO, no DB |
-| `chart/report_parser.py` | The only reader of `reports/09-10am.md` — window shading and spike labels come from it, so the chart cannot drift from the report's numbers |
-| `chart/render_report_html.py` | **The entry-page renderer.** Registered as `RENDERERS["report_html"]` (LAST), reads the two markdown reports and writes `reports/09-10am.html` — 13 `<h2>` (8 chapters + 5 outcomes), including "Reading Rules" |
+| `chart/report_parser.py` | The only parser of `reports/09-10am.md` — spike labels come from it; the recurring-window table was retired 2026-11-07, so it yields 0 window rows and the page says so instead of drawing vacuous shading |
+| `chart/render_report_html.py` | **The entry-page renderer.** Registered as `RENDERERS["report_html"]` (LAST), reads `reports/09-10am.md` (11 chapters) and writes `reports/09-10am.html` — 11 `<h2>` |
 
-### `tests/` — 5 files, 31 `def test_`
+### `tests/` — 5 files, 30 `def test_`
 
 | File | Tests | Guards |
 |---|---|---|
 | `tests/test_all_available_days.py` | 6 | the canonical 17-session population, per-detector day coverage |
 | `tests/test_analyzer_regressions.py` | 10 | the fixed analyzer defects (column indices, post-09:00 peak, `NO_PEAK`, adapter field names) |
 | `tests/test_build_event_data.py` | 3 | the normalized envelope + manifest keys |
-| `tests/test_outcomes.py` | 4 | the outcomes stage's three blocks and its evidence file |
+| `tests/test_outcomes.py` | 3 | the outcomes stage's three blocks and its evidence file |
 | `tests/test_run_section_cli.py` | 8 | the flag / exit-code contract and the exact `STAGES` / `RENDERERS` / `ALL_REPORTS` sets |
 
 Reports are written to **`reports/`** at the section root; `event_data/reports/`
@@ -101,13 +103,12 @@ mirrors only `09-10am.md`. Both are regenerated every run — never hand-edit th
 - Feature classification & reuse decisions: `docs/FEATURE_MATRIX.md`
 - Data contract / normalized layout: `docs/DATA_CONTRACT.md`
 - Gap audit (what was still open at consolidation): `docs/FINAL_GAP_AUDIT.md`
-- Port comparison against `07-09am_open`: `docs/GAP_ANALYSIS_vs_07-09am.md`
-- Design rationale (8 chapters, one renderer): `docs/V2_DESIGN.md`
+- Design record (8-chapter origin, now 11): `docs/V2_DESIGN.md`
 
 ## What is NOT a tool here
 
 - `tools/nt/` exists but is **EMPTY** — no NinjaTrader-read helpers (none needed for event-level analysis).
-- `.retired/` holds timestamped v1 detectors. Nothing there is imported by live code; nothing there is on the default chain.
+- `.retired/` holds five timestamped pre-fix scanner copies whose live successors are in `tools/` (the four merged leg/length/phase sources were removed 2026-11-07). Nothing there is imported by live code; nothing there is on the default chain.
 - `render_parts/report_parts/` (v1) is **EMPTY** — the prose lives in `render_parts/report_parts_v2/`.
 - `reports/*.html` are outputs, not sources. The only HTML the section writes is
   `09-10am.html` (entry page, from `chart/render_report_html.py`) and

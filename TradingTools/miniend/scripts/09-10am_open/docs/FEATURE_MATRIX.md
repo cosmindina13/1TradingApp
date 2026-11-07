@@ -1,103 +1,72 @@
 # 09–10am Feature Matrix
 
-**Status:** Phase 1 classification  
-**Scope:** Existing 09–10am scanners and shared global features
+**Status: AS-BUILT | as-of 2026-11-07**
 
-## Classification
+This file is a live **capability × reuse** matrix, not a classification exercise. It answers
+the only two questions that matter before a detector is written: *what already exists that I
+must import rather than rebuild*, and *what belongs to this section because the window itself
+is the perspective*? 07–09am's `FEATURE_MATRIX.md` earns its keep for exactly this reason —
+it carries SHARED / SECTION-LOCKED / NOT BUILT plus a traps table. 07–09am's `INVENTORY.md`
+is the better *inventory* pattern, but that is a different file with a different job; do not
+merge the two. What must **not** be mirrored from 07–09am: its 30-minute grader, its
+start-of-hour anchor ladder, its pre-London scanner, and its
+`07_00am_opening_index.md` opening-shape report. Those are different windows and different
+event grammars — they are neighbours, not duplicates.
 
-| Class | Meaning |
+## 1. Capability matrix
+
+| Capability | Status | Location | Reuse |
+|---|---|---|---|
+| Session population rule | SHARED | `shared/population.py` (`usable_sessions`) | Import. The one population rule; never re-derive the date list. |
+| Bar coverage / half-open windows | SHARED | `shared/coverage.py` | Import for every result envelope. |
+| Segment metrics (net/range/path) | SHARED | `shared/measurements.py` (`segment_metrics`) | Import; do not copy the arithmetic. |
+| Swings & structure breaks | SHARED | `shared/smc_structure.py` (`structure_breaks`, `swings`) | Import. |
+| SMC legs / classification / analysis | SHARED | `shared/smc_events.py` (`build_legs`, `classify`, `analyse`) | Import. `MIN_LEG_BARS`, `LEG_RANGE_FRAC` are the calibrated instruments — pass, don't fork. |
+| Consumption detection & grading | SHARED | `shared/consumption.py` (`detect_event7`, `grade_wipe`) | Import. `NOTABLE_PCT=50.0`, `FULL_PCT=100.0`. |
+| Price normalisation | SHARED | `shared/price_normalizer.py` | Import. |
+| Spike recurrence | SHARED | `shared/spike_recurrence.py` (`SpikeConfig`, `episodes`) | Import. |
+| Cross-day spike builder (LOO) | SHARED | `shared/spike_builder.py` (`build_spike_events`) | Import — the cross-day leave-one-out builder both sections now use. |
+| Volume primitives | SHARED | `shared/volume.py` | Import. |
+| Leg / box detection | SHARED | `shared/structure.py` (`detect_legs`, `detect_boxes`) | Import. |
+| Causal prior-session query | SHARED | `shared/query.py` | Import for every baseline read. |
+| Event phase decomposition | SHARED **+ BLOCKER** | `shared/event_phase.py` | **Blocked.** Hardcodes the 11:00 event (`flow_hi = 660`, `event_min = 660`, 10:40–11:00 windows). Must be parameterised before any other section reuses it. |
+| 30-min market features / regime baselines | READ-ONLY GLOBAL LAYER | `market_features_30m`, `market_regime_baselines_30m` | Read-only. This section's own 30-minute regime ratio is **RETIRED 2026-11-07**. |
+| 09:00–09:10 FH/SH grammar | SECTION-LOCKED | `tools/event_0900_0910_patterns.py` | Do not lift. The window *is* the grammar. |
+| 09:15–10:00 W1–W9 / A-B-C-D grammar | SECTION-LOCKED | `tools/event_0915_1000_patterns.py` | Do not lift. |
+| 09:19 drop scanner | SECTION-LOCKED | `tools/event_0919_drop_scanner.py` | Do not lift. |
+| BOX / FLAG scanner | SECTION-LOCKED | `tools/event_box_pattern_scanner.py` | Do not lift. |
+| London opening engine | SECTION-LOCKED | `tools/event_london_opening.py` | Do not lift. |
+| Two caller-owned leg threshold sets | SECTION-LOCKED | `tools/legs.py` | Caller owns the literals. |
+| Outcomes windows | SECTION-LOCKED | `tools/consumption_0910.py` | Caller owns the windows. |
+| Section numerics (`numeric_summary`/`stats`) | SECTION-OWNED, move candidate | `render_parts/report_parts_v2/common.py` | Candidate for a shared home — **not moved in this pass**. |
+| Wick-rejection geometry | NOT BUILT | — | No 09–10am tag window exists; do not invent one. |
+| Minute-of-day volume-recurrence leaderboard | NOT BUILT | — | Cross-day recurrence **RETIRED 2026-11-07**; volume timing is the spike-measurements census, not a "hot minute" list. |
+| Prediction / trade rule | NOT BUILT | — | Deliberately absent. Descriptive measurements only. |
+| L2 / book depth | PRESENT, UNUSED | `l2_snapshots_1sec` (~940k rows) | Available, not consumed. |
+| News / causal trigger | OUT OF SCOPE BY DECISION | — | Not a data gap; a decision. |
+
+## 2. Borrow rules and traps
+
+| Rule | Why it bites |
 |---|---|
-| `GLOBAL_PRIMITIVE` | Neutral calculation with compatible units and anchors across windows |
-| `GENERAL_EVENT_MEASUREMENT` | Reusable measurement when the event supplies its boundaries and policy |
-| `EVENT_SPECIFIC` | Named event rule, threshold, or label |
-| `TIMEFRAME_SPECIFIC` | Fixed UTC window or 09–10am context |
-| `LEGACY_REPORT` | Existing output/field retained for compatibility |
+| Reuse the HOW, not the WHAT | Shared modules give you the arithmetic; the event definition stays local. |
+| Never copy a shared measurement body | Delete the copy and import the primitive — a forked body drifts silently. |
+| Caller owns window + threshold | Shared code takes them; it never decides them. |
+| `containment` is an absolute-point band | Not day-relative. Scaling it by session range produces nonsense. |
+| `REVERSAL_TURN` is the first leg's end | Not the section extreme — conflating them mislabels every reversal. |
+| A trailing baseline at a round hour manufactures false positives | 08:00/09:00 edges fabricate signals. Structural claims use the cross-day leave-one-out baseline. |
+| `--date` is a read, not a filter | Every stage is cross-session; a "date filter" breaks the baseline. |
+| A shared module takes every window as a REQUIRED keyword argument | Never default a clock — a forgotten window becomes a silent, wrong event. |
 
-## Global features available now
+## 3. What is not mirrored from 07–09am
 
-| Feature | Definition | Shared source | 09–10am use |
-|---|---|---|---|
-| 30-minute volume total/average | Sum/mean volume over the canonical 30-minute UTC window | `market_features_30m/1` | Default volume context for all scanners |
-| Same-window volume baseline | Mean/median/range/stddev of complete historical sessions for the identical clock window | `market_regime_baselines_30m/1` | Context comparison, not event labeling |
-| Prior-session feature query | Rows strictly before the evaluated session | `shared/query.py` | Causal baseline access |
-| Net points | Last close minus first open | `shared/measurements.py` / event module | Segment/event measurement |
-| Range points | Maximum high minus minimum low | `shared/measurements.py` | Resistance/flow/box evidence |
-| Path points | Sum of bar high-low ranges | `shared/measurements.py` | Movement efficiency evidence |
-| Efficiency | Absolute net divided by range | `shared/measurements.py` | Movement evidence only |
-| Coverage | Expected/observed/missing/duplicate bars and status | `shared/coverage.py` | Every scanner result |
-| UTC half-open window | Start inclusive, end exclusive | `shared/coverage.py` | New adapters and queries |
-| Normalized result envelope | Common metadata, measurements, features, labels, comparisons, warnings | `miniend.result/1.0` | Repository output |
+- **30-min grader** — grades a different event grammar at a different window; sharing it would import 07–09am's labels into 09–10am's.
+- **Start-of-hour anchor ladder** — built on 07:00/08:00 anchors; the 09:00 anchor here has its own FH/SH grammar.
+- **Pre-London scanner** — a pre-06:45 instrument; 09–10am has no pre-London phase.
+- **`07_00am_opening_index.md` opening-shape report** — a report artifact for the 07:00 open, not a measurement this section consumes.
 
-## General event measurements
+## 4. Reuse boundary for new work
 
-| Measurement | Required inputs | Current users | Boundary |
-|---|---|---|---|
-| Direction | Signed movement, flat policy | Open, chop, phase | Formula global; threshold local |
-| Segment duration | Start/end, bar count | Phase, event length, box | Global |
-| Bar/body range | OHLC bars | Opening, 09:19, box | Global calculation |
-| Opposing-bar selection | Reference direction, candidate bars, range metric | Opening resistance | General candidate; relation policy caller-owned |
-| Aligned-bar selection | Reference direction, candidate bars, range metric | Opening flow | General candidate; relation policy caller-owned |
-| Chop test | Segment net, absolute threshold | 09:15–10:00 | General candidate; threshold local |
-| Magnitude bucket | Signed/magnitude value, caller thresholds | 09:19 drop | General candidate; thresholds local |
-| Range-width bucket | Range points, caller thresholds | 09:19 | General candidate; thresholds local |
-| Recovery measurement | Anchor, recovery move, window | Box, late-hour | General calculation; anchor/sign local |
-| Local volume ratio | Candidate volume, declared baseline | Opening, 09:19, box | Prefer 30-minute feature/baseline layer |
-
-## Event-specific and timeframe-specific features
-
-| Feature | Owner | Why not global | Current status |
-|---|---|---|---|
-| FH/SH split | 09:00–09:10 scanner | Fixed 5/5 split inside a named event | Frozen |
-| `CONTINUATION` | 09:00–09:10 scanner | Depends on FH/SH classification and local flat threshold | Frozen |
-| `V_SHAPE` | 09:00–09:10 scanner | Named event grammar | Frozen |
-| `REV_V_SHAPE` | 09:00–09:10 scanner | Named event grammar | Frozen |
-| `RESISTANCE` | 09:00–09:10 scanner | Opposes FH within SH; event-specific relation | Frozen |
-| `FLOW` | 09:00–09:10 scanner | Aligns with FH within SH; event-specific relation | Frozen |
-| W1–W9 | 09:15–10:00 scanner | Fixed five-minute UTC partitions | Frozen |
-| `A_TREND_CONTINUATION` | 09:15–10:00 scanner | Depends on early direction and full-window outcome | Frozen |
-| `B_CHOP_RECOVERY_DROP` | 09:15–10:00 scanner | Named event grammar | Frozen |
-| `DROP_0919` | 09:19 scanner | Fixed target minute and local drop thresholds | Frozen |
-| `NARROW/WIDE` | 09:19 scanner | Local range threshold | Frozen |
-| 09:19 aftermath | 09:19 scanner | Fixed post-event bars | Frozen/legacy |
-| `BOX_FLAG` | Box scanner | Three-phase drop/box/recover grammar | Frozen with known defect |
-| `EVENT_1/2/MIDDLE` | Phase classifier | Fixed phase windows and labels | Frozen/legacy |
-| London-open surge/sell | London engine | Fixed London stages and thresholds | Legacy/multi-resolution |
-
-## Extraction decision
-
-### Extract now
-
-- No new global feature should be extracted before a read-only feature comparison passes.
-- Use existing `market_features_30m` and `market_regime_baselines_30m` for volume context.
-
-### Candidate later
-
-- `chop_test`
-- `opposing_bar_selector`
-- `aligned_bar_selector`
-- `magnitude_bucket`
-- `range_width_bucket`
-
-Each candidate needs:
-
-- one function contract;
-- units and flat/edge policy;
-- two compatible use cases;
-- focused tests;
-- no fixed event windows in the shared implementation.
-
-## Non-candidates
-
-Do not move these into `shared/`:
-
-- 09:00–09:10 window constants;
-- 09:15–10:00 W1–W9 partitions;
-- 09:19 target minute;
-- BOX band and three-phase labels;
-- phase labels;
-- London stage labels;
-- any threshold used to decide a named event.
-
-## Current action
-
-Phase 1: compare one complete 09–10am session's raw volume calculations with `market_features_30m` and `market_regime_baselines_30m`. No scanner threshold or label changes are allowed in this phase.
+- **Measure before you build.** Grep the section for an existing detector/measurement first; if it exists, import it. Duplication is proven line-by-line, not assumed.
+- **If the measurement is genuinely new**, lift the arithmetic to `shared/` and leave the section owning only its literals + SQL slice.
+- **Add a parity test** pinning the published totals — events 127 / BOTH 110 / VOL_ONLY 15 / PRICE_ONLY 2 / trailing 57 — so detector drift fails CI instead of quietly changing a report.
