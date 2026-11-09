@@ -20,6 +20,17 @@ QUALIFICATION (direction-blind magnitude, directional for structure):
 Purpose: capture event STRUCTURE (start / end / duration / direction / magnitude /
 peak) per window so we can build repeatable event categories and shapes.
 
+POPULATION / AUTHORITY
+  Population: `shared.population.usable_sessions` -- 17 sessions. 2026-07-31 /
+  08-05 / 08-11 are overnight-rollover days with no intraday session: excluded,
+  never "missing".
+  Authority:  `run_section.py` stage `phase`. Run it through the section runner.
+  Segmentation + bucketing: `shared/structure.py` (`detect_legs`, `_build_leg`,
+  `bucket_by_start`) since Phase 2B-1. This file owns only the window literals
+  and the 20/3/3 thresholds. Phase 2B-1 also corrected the reported range
+  (it was max(open)-min(high), i.e. sometimes negative) -- see docs/KNOWN_ISSUES.md
+  KI-1.
+
 USAGE:
     python event_phase_classifier.py --date 2026-08-12
     python event_phase_classifier.py --all-dates --aggregate --json
@@ -38,18 +49,28 @@ from collections import Counter
 # (it swapped the three September sessions for three rollover days with
 # zero bars). One query, one population, every section.
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
 from shared.population import usable_sessions  # noqa: E402
+# V3 REPLACE: the leg segmentation and the bucket rule are shared algorithms
+# (shared/structure.py), not section code. The section keeps only its window
+# literals and its thresholds. See docs/PHASE1_TOOL_VERDICTS.md §4 V3.
+from shared.structure import (  # noqa: E402
+    LegConfig,
+    bucket_by_start,
+    detect_legs as structure_detect_legs,
+)
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-OUTPUT_DIR = str(_pl.Path(__file__).resolve().parent / "findings")
+OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")
 
 TICK = 0.25                 # NQ tick size -> 4 ticks per point
 START_TICKS = 20            # a leg qualifies at >20 ticks = >5.0 points net
 START_MIN_BARS = 3          # a leg qualifies at >3 same-direction 1-min bars
 END_OPP_BARS = 3            # 3 consecutive opposite bars ends the leg
-MIN_REPORT_PTS = 15.0       # only report legs with >= this net pts (filters noise slivers)
+# MIN_REPORT_PTS = 15.0 was declared here and read by nothing (V3 verdict, §4:
+# "gates nothing today; porting it would silently change output"). Dropped, not
+# ported -- the shared LegConfig carries the field but does not apply it either.
 
 SCAN_LO, SCAN_HI = 525, 600           # scan 08:45 - 10:00 for full structure
 # The three windows (minutes-of-day, UTC)
@@ -61,6 +82,23 @@ WINDOWS = [
     ("EVENT_2",   EVENT2_LO, EVENT2_HI),
     ("MIDDLE",    MID_LO, MID_HI),
 ]
+
+#: The thresholds this section has always used, handed to the shared detector.
+#: Nothing here is a model change: start_ticks/start_min_bars/end_opp_bars keep
+#: their published values (20 / 3 / 3), and the shared qualify test is the same
+#: strict `>` comparison (`len(run) > start_min_bars and abs(net) > start_ticks*TICK`).
+LEG_CONFIG = LegConfig(
+    start_ticks=float(START_TICKS),
+    start_min_bars=START_MIN_BARS,
+    end_opp_bars=END_OPP_BARS,
+)
+
+#: EVENT_1/EVENT_2 are MUTUALLY EXCLUSIVE start-time zones; MIDDLE intersects
+#: both by design, so it is passed as an `overlap` zone and suppressed whenever
+#: an exclusive zone fired (shared/structure.bucket_by_start, :146).
+BUCKET_ZONES = [("EVENT_1", EVENT1_LO, EVENT1_HI),
+                ("EVENT_2", EVENT2_LO, EVENT2_HI)]
+OVERLAP_ZONES = [("MIDDLE", MID_LO, MID_HI)]
 
 
 def fetch_bars(conn, date_str):
@@ -75,67 +113,34 @@ def fetch_bars(conn, date_str):
         return []
 
 
-def bar_sign(b):
-    """+1 / -1 / 0 from open->close (real market direction)."""
-    d = b[4] - b[1]       # close - open
-    if d > 0:
-        return 1
-    if d < 0:
-        return -1
-    return 0
-
-
 def detect_legs(bars):
-    """Scan the FULL range, splitting into legs by genuine 3-opposite-bar reversals.
+    """Delegate the full-range scan to the shared structural segmenter.
 
-    Returns a list of qualifying event dicts (legs that clear >20 ticks AND >3
-    same-direction bars). Legs are split only where the market actually reverses
-    (3 consecutive opposite-direction bars), never at artificial window edges.
+    The algorithm used to live here as a line-by-line copy of
+    `shared/structure.detect_legs`; the copy is gone. What remains is this
+    section's parameter set (`LEG_CONFIG`) and its bar slice upstream.
+
+    The scan is over the FULL 08:45-10:00 range and splits only on genuine
+    reversals -- never at artificial window edges. NOTE the shared builder
+    measures `net` from the first bar's OPEN to the last bar's CLOSE (bar
+    contract index 4); the retired local copy read index 3 (the last bar's
+    LOW). That was an index slip in the copy, and correcting it is a measured
+    change, itemised in the Phase 2B-1 comparison.
     """
-    if not bars or len(bars) < 5:
-        return []
-    legs = []
-    n = len(bars)
-    i = 0
-    while i < n:
-        if bar_sign(bars[i]) == 0:
-            i += 1
-            continue
-        sig = bar_sign(bars[i])
-        leg_idx = [i]
-        opp_streak = 0
-        j = i + 1
-        while j < n:
-            s = bar_sign(bars[j])
-            if s == 0:
-                leg_idx.append(j)          # flat bar keeps leg alive
-            elif (s > 0) == (sig > 0):
-                leg_idx.append(j); opp_streak = 0
-            else:
-                opp_streak += 1
-                if opp_streak >= END_OPP_BARS:
-                    break                  # genuine reversal -> leg ends
-                leg_idx.append(j)          # small wick keeps leg going
-            j += 1
-        if len(leg_idx) > 1:
-            ev = build_event(bars, leg_idx)
-            if ev["qualifies"]:
-                legs.append(ev)
-        # next candidate leg starts at the first bar of the reversal
-        i = (leg_idx[-1] + 1) if leg_idx else i + 1
-    return legs
+    return structure_detect_legs(bars, LEG_CONFIG)
 
 
 def classify_start(ev):
-    """Classify a leg by its START minute -> the candidate windows."""
-    m = int(ev["start_time"][:2]) * 60 + int(ev["start_time"][3:])
-    if EVENT1_LO <= m <= EVENT1_HI:
-        return "EVENT_1"
-    if EVENT2_LO <= m <= EVENT2_HI:
-        return "EVENT_2"
-    if MID_LO <= m <= MID_HI:
-        return "MIDDLE"
-    return "OTHER"
+    """Classify a leg by its START minute, using the shared bucket rule.
+
+    `bucket_by_start` first-match-wins over the exclusive zones, and the MIDDLE
+    overlap zone only counts when no exclusive zone fired. Asking it about a
+    single leg therefore returns exactly that leg's zone, so the class is not
+    re-derived here -- there is one bucketing rule in the project, not two.
+    """
+    counts = bucket_by_start([ev], BUCKET_ZONES, overlap=OVERLAP_ZONES)
+    hit = [name for name, count in counts.items() if count]
+    return hit[0] if hit else "OTHER"
 
 
 def is_persistent(ev):
@@ -173,30 +178,6 @@ def classify_session(bars):
         "detected": tagged,
         "summary": summary,
         "primary_fired": has_primary,
-    }
-
-
-def build_event(bars, run):
-    first_open = bars[run[0]][1]
-    last_close = bars[run[-1]][3]
-    net = last_close - first_open
-    rng = max(bars[k][1] for k in run) - min(bars[k][2] for k in run)
-    start_t = bars[run[0]][0]
-    end_t = bars[run[-1]][0]
-    dur = (end_t - start_t).seconds // 60 if len(run) > 0 else len(run)
-    net_pts = round(abs(net), 2)
-    qualifies = (len(run) > START_MIN_BARS) and (abs(net) > START_TICKS * TICK)
-    return {
-        "start_time": start_t.strftime('%H:%M'),
-        "end_time": end_t.strftime('%H:%M'),
-        "duration_min": dur if dur > 0 else len(run),
-        "bars": len(run),
-        "direction": "UP" if net > 0 else "DOWN",
-        "net_pts": net_pts,
-        "net_ticks": round(net_pts / TICK, 1),
-        "range_pts": round(rng, 2),
-        "range_ticks": round(rng / TICK, 1),
-        "qualifies": qualifies,
     }
 
 

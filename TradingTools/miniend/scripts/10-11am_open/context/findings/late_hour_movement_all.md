@@ -1,6 +1,6 @@
 # NQ 10:20-11:15 UTC Late-Hour Movement
 
-Generated: 2026-10-26T23:12:41.251068Z
+Generated: 2026-11-09T15:09:08.075976Z
 Mode: all
 Discovery envelope: 10:15-11:15
 Data: E:\1TradingApp\TradingTools\data\replaydata.duckdb
@@ -23,15 +23,18 @@ Data: E:\1TradingApp\TradingTools\data\replaydata.duckdb
 | 2026-08-19 | COMPLETE | 60/60 | DOWN/STRONG | V | NO |
 | 2026-08-20 | COMPLETE | 60/60 | UP/STRONG | REVERSE_V | NO |
 | 2026-08-21 | COMPLETE | 60/60 | DOWN/WEAK | V | NO |
+| 2026-09-01 | COMPLETE | 60/60 | DOWN/STRONG | V | NO |
+| 2026-09-02 | COMPLETE | 60/60 | DOWN/MODERATE | REVERSE_V | NO |
+| 2026-09-15 | COMPLETE | 60/60 | DOWN/MODERATE | REVERSE_V | NO |
 
 ## Observed Recurrence
 
 | Measurement | Count | Denominator | Rate |
 |---|---:|---:|---:|
-| V | 6 | 14 | 42.9% |
-| REVERSE_V | 8 | 14 | 57.1% |
-| NONE | 0 | 14 | 0.0% |
-| CONTEST | 1 | 14 | 7.1% |
+| V | 7 | 17 | 41.2% |
+| REVERSE_V | 10 | 17 | 58.8% |
+| NONE | 0 | 17 | 0.0% |
+| CONTEST | 1 | 17 | 5.9% |
 
 Future likelihood: not eligible
 

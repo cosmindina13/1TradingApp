@@ -27,6 +27,13 @@ from typing import Any
 
 import duckdb
 
+# Population and the net/range/path primitives are owned by `shared/`; the
+# scanner keeps only its shape taxonomy and calibrated thresholds.
+import sys as _sys, pathlib as _pl  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+from shared.measurements import segment_metrics  # noqa: E402
+from shared.population import usable_sessions  # noqa: E402
+
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 DEFAULT_OUTPUT_DIR = Path(
@@ -170,9 +177,15 @@ def path_metrics(rows: list[tuple[Any, ...]], bar_seconds: int) -> dict[str, Any
     last_close = float(rows[-1][4])
     highs = [float(row[2]) for row in rows]
     lows = [float(row[3]) for row in rows]
-    net_ticks = (last_close - first_open) / TICK
-    path_ticks = sum((float(row[2]) - float(row[3])) / TICK for row in rows)
-    range_ticks = (max(highs) - min(lows)) / TICK
+    # net / range / path come from the shared primitive. Efficiency does NOT:
+    # segment_metrics reports |net|/range, while this scanner's thresholds are
+    # calibrated on |net|/path (docs/KNOWN_ISSUES.md "Notes that are not
+    # defects"). Substituting one for the other would move every calibrated
+    # label, so the scanner keeps its own efficiency in the return block.
+    segment = segment_metrics(rows)
+    net_ticks = float(segment["net_points"]) / TICK
+    path_ticks = float(segment["path_points"]) / TICK
+    range_ticks = float(segment["range_points"]) / TICK
     return {
         "start_utc": rows[0][0].isoformat(),
         "end_utc": rows[-1][0].isoformat(),
@@ -725,18 +738,21 @@ def effective_thresholds(base: dict[str, Any], resolution: str) -> dict[str, Any
 def load_resolution_data(conn: duckdb.DuckDBPyConnection, resolution: str) -> dict[str, Any]:
     config = RESOLUTIONS[resolution]
     table = config["table"]
-    dates = [
-        row[0].isoformat()
-        for row in conn.execute(
-            f"SELECT DISTINCT CAST(bucket AS DATE) FROM {table} WHERE instrument = ? ORDER BY 1",
-            [INSTRUMENT],
-        ).fetchall()
-    ]
+    # Population is owned by shared/population.py -- never a local DB-coverage
+    # derivation. It returns (sessions, meta); the rollover days are not
+    # missing, they are not sessions (meta["excluded_rollover"]).
+    dates, population = usable_sessions(conn, table=table)
+    rollover = set(population["excluded_rollover"])
     valid_rows: dict[str, list[tuple[Any, ...]]] = {}
     excluded: list[dict[str, Any]] = []
     expected = int(config["expected_bars"])
     step = timedelta(seconds=int(config["bar_seconds"]))
-    for date_string in dates:
+    for date_string in sorted(set(dates) | rollover):
+        if date_string in rollover:
+            # Keep the historical excluded_sessions record byte-for-byte:
+            # 3 entries, same order, same reason and observed_bars.
+            excluded.append({"date": date_string, "reason": "no bars in context window", "observed_bars": 0})
+            continue
         rows = fetch_bars(conn, resolution, date_string)
         if not rows:
             excluded.append({"date": date_string, "reason": "no bars in context window", "observed_bars": 0})
@@ -884,10 +900,6 @@ def aggregate_construct_frequencies(session_results: list[dict[str, Any]]) -> di
 def aggregate_anchor_metrics(session_results: list[dict[str, Any]]) -> dict[str, Any]:
     output: dict[str, Any] = {}
     for name, _, _ in ANCHORS:
-        metrics = [
-            (result["anchor_constructs"][index] if "anchor_constructs" in result else None)
-            for result in []
-        ]
         # Compact session results always retain the metrics needed for aggregation.
         values_by_key: defaultdict[str, list[float]] = defaultdict(list)
         direction_counts: Counter[str] = Counter()
@@ -937,6 +949,17 @@ def aggregate_report(
         name: {"sessions": count, "pct_of_sessions": round(count / total * 100.0, 1) if total else 0.0}
         for name, count in sorted(scenarios.items())
     }
+    data_block = {
+        "valid_sessions": total,
+        "valid_dates": [result["date"] for result in session_results],
+        "excluded_sessions": validity["excluded"],
+        "requested_dates": requested_dates or [],
+        "expected_bars_per_session": RESOLUTIONS[resolution]["expected_bars"],
+    }
+    if total == 0:
+        # V1/R8: an empty context window must announce itself, not ship a green
+        # artifact. Only added when empty, so a populated artifact is unchanged.
+        data_block["status"] = "INSUFFICIENT_DATA"
     report = {
         "schema_version": "1.0",
         "generated_utc": utc_now(),
@@ -948,13 +971,7 @@ def aggregate_report(
         "resolution": resolution,
         "instrument": INSTRUMENT,
         "database": DB_PATH,
-        "data": {
-            "valid_sessions": total,
-            "valid_dates": [result["date"] for result in session_results],
-            "excluded_sessions": validity["excluded"],
-            "requested_dates": requested_dates or [],
-            "expected_bars_per_session": RESOLUTIONS[resolution]["expected_bars"],
-        },
+        "data": data_block,
         "calibration": {
             "base_resolution": "1min",
             "base_thresholds": base_thresholds,

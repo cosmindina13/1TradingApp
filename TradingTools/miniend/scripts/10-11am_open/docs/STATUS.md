@@ -27,7 +27,7 @@ The updated plan recommends committing to a **measurement layer first**, not a h
 - Scanner source and generated JSON are preserved as the V1 baseline.
 
 ## Historical Scanner Plan
-The original pending items remain below in `PLAN.md` as the historical V1 record. They are preserved intentionally and are not active implementation work.
+The original pending items remain below in `docs/PLAN.md` as the historical V1 record. They are preserved intentionally and are not active implementation work.
 
 ## Confirmed Decisions
 - Core: **09:50–10:20 UTC**; context: **09:45–10:25 UTC**.
@@ -62,10 +62,10 @@ The original pending items remain below in `PLAN.md` as the historical V1 record
 ## Where Information Lives
 | What | Where |
 |---|---|
-| Plan | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/PLAN.md` |
-| New scanner target | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/event_0950_1020_shape_scanner.py` |
+| Plan | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/docs/PLAN.md` |
+| New scanner target | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/tools/shape_0950_1020.py` |
 | Data source | `E:/1TradingApp/TradingTools/data/replaydata.duckdb` |
-| Evidence notebook | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/10-11am_event_evidence.md` |
+| Evidence notebook | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/docs/10-11am_event_evidence.md` |
 | Volume baseline | `E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open/volume_filter_scanner.py` |
 
 ## Active Next Steps (late-hour only; in order)

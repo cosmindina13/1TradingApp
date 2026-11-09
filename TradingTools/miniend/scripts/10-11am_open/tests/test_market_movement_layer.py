@@ -8,7 +8,7 @@ from pathlib import Path
 import duckdb
 
 
-SCRIPT_PATH = Path(__file__).resolve().parents[1] / "market_movement_layer.py"
+SCRIPT_PATH = Path(__file__).resolve().parents[1] / "tools" / "market_movement_layer.py"
 SPEC = importlib.util.spec_from_file_location("market_movement_layer", SCRIPT_PATH)
 assert SPEC is not None and SPEC.loader is not None
 movement = importlib.util.module_from_spec(SPEC)

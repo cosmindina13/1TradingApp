@@ -15,7 +15,7 @@ import duckdb
 
 
 HERE = Path(__file__).resolve().parent
-CORE_PATH = HERE / "late_hour_core.py"
+CORE_PATH = HERE.parent / "tools" / "late_hour_windows.py"
 SPEC = importlib.util.spec_from_file_location("late_hour_core_outcome_runtime", CORE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 core = importlib.util.module_from_spec(SPEC)
@@ -23,7 +23,7 @@ sys.modules[SPEC.name] = core
 SPEC.loader.exec_module(core)
 
 DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
-FINDINGS = HERE / "findings"
+FINDINGS = HERE.parent / "context" / "findings"
 ANCHOR_TIME = time(10, 54)
 HORIZONS = (5, 10, 15)
 Row = tuple[datetime, float, float, float, float, int]

@@ -7,7 +7,7 @@ from pathlib import Path
 import duckdb
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "late_hour_core.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "late_hour_windows.py"
 SPEC = importlib.util.spec_from_file_location("late_hour_core", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 core = importlib.util.module_from_spec(SPEC)

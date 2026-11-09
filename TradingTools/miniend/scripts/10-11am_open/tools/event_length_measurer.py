@@ -5,12 +5,23 @@ An "event" = sustained directional move (>=15 ticks from baseline, >=3 consecuti
 Event 1 = first surge. Event 2 = second surge after settling near baseline.
 Capped at 10:00 UTC.
 
+The window and the baseline bar are CLI PARAMETERS (Phase 2B-1):
+`--window-start` (default 09:00), `--window-end` (default 10:00),
+`--baseline-time` (default 09:00). The defaults are the historic literals, so the
+published numbers do not move. A session with no bars in the window is recorded
+with `status: INSUFFICIENT_DATA` and the sweep continues.
+
+Population: `shared.population.usable_sessions` -- 17 sessions (07-31 / 08-05 /
+08-11 are overnight-rollover days: excluded, never "missing").
+Authority: `run_section.py` stage `length`.
+
 Saves per-session JSON to findings/ directory for filter building.
 
 USAGE:
     python event_length_measurer.py --all-dates
     python event_length_measurer.py --date 2026-08-14
     python event_length_measurer.py --all-dates --json-only  (no console output)
+    python event_length_measurer.py --all-dates --window-start 09:05 --window-end 09:55
 """
 
 import argparse
@@ -26,17 +37,34 @@ from datetime import datetime, date
 # (it swapped the three September sessions for three rollover days with
 # zero bars). One query, one population, every section.
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
 from shared.population import usable_sessions  # noqa: E402
 import duckdb
 
 DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-OUTPUT_DIR = str(_pl.Path(__file__).resolve().parent / "findings")
-WINDOW_START, WINDOW_END = "09:00:00", "10:00:00"
+OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")
+
+# The clock is a PARAMETER (Phase 2B-1, V2 verdict R2). These three are only
+# argparse defaults -- they equal the values that were buried in the SQL string
+# (`09:00:00`/`10:00:00`) and in `baseline = bars[0][3]`, so the published
+# numbers cannot move while the defaults are unchanged.
+DEFAULT_WINDOW_START = "09:00:00"
+DEFAULT_WINDOW_END = "10:00:00"
+DEFAULT_BASELINE_TIME = "09:00:00"
+
 TICK_THRESHOLD = 15      # >=15 ticks from baseline = event territory
 TICK_SETTLE = 10         # <10 ticks = back near baseline
 MIN_SURGE = 3            # min consecutive bars to count as event
-CUTOFF_HOUR, CUTOFF_MIN = 10, 0
+
+
+def clock_of(value: str) -> str:
+    """Normalise `HH:MM` / `HH:MM:SS` to a DB-comparable `HH:MM:SS`."""
+    parts = value.strip().split(":")
+    if len(parts) == 2:
+        return f"{parts[0]}:{parts[1]}:00"
+    if len(parts) == 3:
+        return value.strip()
+    raise ValueError(f"clock must be HH:MM or HH:MM:SS, got {value!r}")
 
 
 def detect_events(bars, baseline):
@@ -84,24 +112,46 @@ def get_all_dates():
         conn.close()
 
 
-def measure_session(date_str):
-    """Measure events for a single session. Returns dict with all metrics."""
+def measure_session(date_str, window_start=DEFAULT_WINDOW_START,
+                    window_end=DEFAULT_WINDOW_END,
+                    baseline_time=DEFAULT_BASELINE_TIME):
+    """Measure events for a single session. Returns dict with all metrics.
+
+    Every clock is a parameter (Phase 2B-1). The defaults reproduce the historic
+    hardcoded 09:00-10:00 window with a 09:00 baseline, so a default run emits
+    the same numbers it always did.
+    """
+    ws, we = clock_of(window_start), clock_of(window_end)
+    bt = clock_of(baseline_time)
+    end_hour, end_min = (int(x) for x in we.split(":")[:2])
     import duckdb
     conn = duckdb.connect(DB_PATH, read_only=True)
     try:
         bars = conn.execute(
             "SELECT bucket, high, low, close, volume FROM bars_1min "
             "WHERE instrument='NQ' AND bucket >= ? AND bucket <= ? ORDER BY bucket",
-            [f"{date_str} 09:00:00", f"{date_str} 10:00:00"]
+            [f"{date_str} {ws}", f"{date_str} {we}"]
         ).fetchall()
     finally:
         conn.close()
 
     if not bars:
-        return {"date": date_str, "has_data": False}
+        # Explicit absence (V2 verdict R8). A section that measured zero bars
+        # must not look like a session that simply had no event.
+        return {
+            "date": date_str,
+            "has_data": False,
+            "status": "INSUFFICIENT_DATA",
+            "window": {"start": ws, "end": we, "baseline": bt},
+            "note": "no bars in the measurement window",
+        }
 
-    baseline = bars[0][3]  # close at 09:00
-    baseline_high = bars[0][1]
+    # Baseline close: the first bar at/after --baseline-time; with the default
+    # (baseline == window start) this is bars[0], exactly as before.
+    baseline_bar = next(
+        (b for b in bars if b[0].strftime("%H:%M:%S") >= bt), bars[0])
+    baseline = baseline_bar[3]  # close of the baseline bar
+    baseline_high = baseline_bar[1]
     events = detect_events(bars, baseline)
 
     # Find absolute peak for classification
@@ -122,6 +172,8 @@ def measure_session(date_str):
     result = {
         "date": date_str,
         "has_data": True,
+        "status": "OK",
+        "window": {"start": ws, "end": we, "baseline": bt},
         "baseline": round(baseline, 2),
         "abs_peak_high": round(abs_peak_high, 2),
         "abs_peak_time": abs_peak_time,
@@ -180,8 +232,8 @@ def measure_session(date_str):
             "peak_ticks_above_baseline": round(ev2_peak[1] - baseline, 2),
             "volume_at_peak": ev2_peak[4],
         }
-        # Cap event 2 end at 10:00
-        if bars[e2][0].hour >= CUTOFF_HOUR and bars[e2][0].minute >= CUTOFF_MIN:
+        # Cap event 2 end at the window end (10:00 by default).
+        if bars[e2][0].hour >= end_hour and bars[e2][0].minute >= end_min:
             result["event2"]["capped_at_10am"] = True
 
     # No events detected
@@ -209,7 +261,12 @@ def build_aggregate(all_results):
     valid = [r for r in all_results if r.get("has_data")]
     n = len(valid)
     if n == 0:
-        return {"total_sessions": 0}
+        # Explicit absence, not a vacuous green (V2 verdict R8).
+        return {
+            "total_sessions": 0,
+            "status": "INSUFFICIENT_DATA",
+            "note": "no session in the population produced bars in the window",
+        }
 
     # Phase distribution
     phases = Counter(r["phase"] for r in valid)
@@ -267,6 +324,12 @@ def main():
     parser.add_argument("--date", help="YYYY-MM-DD (single day)")
     parser.add_argument("--all-dates", action="store_true", help="All available dates")
     parser.add_argument("--json-only", action="store_true", help="Suppress console output")
+    parser.add_argument("--window-start", default=DEFAULT_WINDOW_START,
+                        help=f"measurement window start, HH:MM[:SS] (default {DEFAULT_WINDOW_START})")
+    parser.add_argument("--window-end", default=DEFAULT_WINDOW_END,
+                        help=f"measurement window end, HH:MM[:SS] (default {DEFAULT_WINDOW_END})")
+    parser.add_argument("--baseline-time", default=DEFAULT_BASELINE_TIME,
+                        help=f"bar whose close is the baseline, HH:MM[:SS] (default {DEFAULT_BASELINE_TIME})")
     args = parser.parse_args()
 
     # Ensure output dir
@@ -281,7 +344,9 @@ def main():
 
     all_results = []
     for d in dates:
-        result = measure_session(d)
+        result = measure_session(d, window_start=args.window_start,
+                                 window_end=args.window_end,
+                                 baseline_time=args.baseline_time)
         all_results.append(result)
 
         # Per-session JSON
@@ -289,6 +354,9 @@ def main():
             json_path = os.path.join(OUTPUT_DIR, f"{d}_event_data.json")
             with open(json_path, 'w') as f:
                 json.dump(result, f, indent=2)
+        else:
+            print(f"  SKIP {d}: {result.get('status', 'NO_DATA')} "
+                  f"({result.get('note', 'no bars')})", file=sys.stderr)
 
     # Aggregate JSON
     agg = build_aggregate(all_results)

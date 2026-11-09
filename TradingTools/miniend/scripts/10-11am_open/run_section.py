@@ -8,14 +8,15 @@ wires them behind one entry point with the flags every section shares (see
 
 It does NOT reimplement a detector and does NOT touch a threshold.
 
-THE THREE TOOLS ARE NOT INTERCHANGEABLE
----------------------------------------
-    shapes    event_0950_1020_shape_scanner.py  direction-neutral SHAPE
-                                                  taxonomy, 09:50-10:20
-    length    event_length_measurer.py          event DURATION and the
-                                                  first/second surge split
-    phase     event_phase_classifier.py         multi-LEG detection bucketed
-                                                  into fixed windows
+THE STAGES ARE NOT INTERCHANGEABLE
+----------------------------------
+    shapes     tools/shape_0950_1020.py     direction-neutral SHAPE
+                                              taxonomy, 09:50-10:20
+    length     tools/event_length_measurer.py  event DURATION and the
+                                              first/second surge split
+    phase      tools/event_phase_classifier.py multi-LEG detection bucketed
+                                              into fixed windows
+    late_hour  pipelines/late_hour_cli.py   the 10:20-11:15 study
 
 `phase` is explicitly NOT superseded by `shared/start_of_hour.py`. It is a
 leg detector, not an anchor detector -- verified 2026-09-30, see
@@ -55,11 +56,11 @@ sys.path.insert(0, str(HERE.parent))
 
 #: stage key -> (module, label, argv, evidence globs it owns)
 STAGES: dict[str, tuple[str, str, list[str], list[str]]] = {
-    "length": ("event_length_measurer.py",
+    "length": ("tools/event_length_measurer.py",
                "event duration and first/second surge",
                ["--all-dates"],
                ["findings/aggregate_event_data.json"]),
-    "phase": ("event_phase_classifier.py",
+    "phase": ("tools/event_phase_classifier.py",
               "multi-leg detection, fixed-window buckets",
               ["--all-dates", "--json"],
               ["findings/aggregate_phase.json"]),
@@ -67,11 +68,19 @@ STAGES: dict[str, tuple[str, str, list[str], list[str]]] = {
     # writes shape_*_1min_all.json, leaving the paired `both_all` evidence
     # from an earlier run untouched. The check then watched a file nothing
     # updates. `both` is the paired 1min+15sec read the report quotes.
-    "shapes": ("event_0950_1020_shape_scanner.py",
+    "shapes": ("tools/shape_0950_1020.py",
                "direction-neutral shape taxonomy, 09:50-10:20 (paired)",
                ["--all-dates", "--resolution", "both",
                 "--json", "--markdown"],
                ["findings/shape_0950_1020_both_all.json"]),
+    # The late-hour study used to be reachable only through the root
+    # orchestrator calling context/late_hour_cli.py directly -- a second
+    # entrypoint with its own flag mode. It is a stage now (see
+    # docs/PHASE1_TOOL_VERDICTS.md §5.6).
+    "late_hour": ("pipelines/late_hour_cli.py",
+                  "late-hour study, 10:20-11:15",
+                  ["--all-dates"],
+                  ["context/findings/late_hour_movement_all.json"]),
 }
 
 #: report -> the evidence it is generated from
@@ -96,7 +105,7 @@ PER_SESSION_GLOB = "findings/[0-9]*_event_data.json"
 def call(rel: str, argv: list[str]) -> None:
     path = HERE / rel
     spec = importlib.util.spec_from_file_location(
-        "m_" + rel.removesuffix(".py"), path)
+        "m_" + rel.removesuffix(".py").replace("/", "_"), path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     entry: Callable[[], Any] | None = getattr(mod, "main", None)
@@ -121,6 +130,12 @@ def run_stages(only: str | None) -> None:
             continue
         call(rel, argv)
         print(f"[build] {key}: {label}")
+
+
+def render() -> None:
+    """Re-render reports/ from existing evidence. Never rescans."""
+    call("renderers/compose_report.py", [])
+    print("[render] reports/10-11am.md from existing evidence")
 
 
 def check_consistency() -> list[str]:
@@ -186,9 +201,14 @@ def main() -> int:
     ap.add_argument("--date", help="single session, passed to every stage")
     ap.add_argument("--only", choices=sorted(STAGES))
     ap.add_argument("--reports-only", action="store_true")
+    ap.add_argument("--all", action="store_true",
+                    help="explicit alias for the default full chain")
     ap.add_argument("--check", action="store_true",
                     help="verify only; writes nothing; exit 2 on drift")
     a = ap.parse_args()
+
+    if a.all and a.date:
+        ap.error("--all and --date are mutually exclusive")
 
     if a.check:
         problems = check_consistency()
@@ -212,6 +232,8 @@ def main() -> int:
             run_stages(a.only)
     else:
         print("[report] reports-only: no rescan")
+
+    render()
 
     problems = check_consistency()
     if problems:

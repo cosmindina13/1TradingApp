@@ -7,15 +7,18 @@ import json
 import os
 import sys
 import tempfile
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import duckdb
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.population import usable_sessions
+
 
 HERE = Path(__file__).resolve().parent
-CORE_PATH = HERE / "late_hour_core.py"
+CORE_PATH = HERE.parent / "tools" / "late_hour_windows.py"
 SPEC = importlib.util.spec_from_file_location("late_hour_core_runtime", CORE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 core = importlib.util.module_from_spec(SPEC)
@@ -23,9 +26,7 @@ sys.modules[SPEC.name] = core
 SPEC.loader.exec_module(core)
 
 DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
-OUTPUT_DIR = HERE / "findings"
-DATE_START = date(2026, 7, 30)
-DATE_STOP = date(2026, 8, 22)
+OUTPUT_DIR = HERE.parent / "context" / "findings"
 
 
 def utc_now() -> str:
@@ -33,13 +34,11 @@ def utc_now() -> str:
 
 
 def get_all_dates(conn: duckdb.DuckDBPyConnection) -> list[date]:
-    rows = conn.execute(
-        "SELECT DISTINCT CAST(bucket AS DATE) FROM bars_1min "
-        "WHERE instrument = ? AND bucket >= ? AND bucket < ? "
-        "AND CAST(bucket AS TIME) >= ? AND CAST(bucket AS TIME) < ? ORDER BY 1",
-        [core.INSTRUMENT, DATE_START, DATE_STOP, time(9, 50), time(11, 15)],
-    ).fetchall()
-    return [row[0] for row in rows]
+    # Population is owned by shared/population.py: 17 usable sessions of 20
+    # candidates. The rollover days (07-31 / 08-05 / 08-11) are excluded
+    # there, never re-derived as date literals in this file.
+    sessions, _meta = usable_sessions(conn)
+    return [date.fromisoformat(day) for day in sessions]
 
 
 def build_aggregate_payload(sessions: list[dict[str, Any]]) -> dict[str, Any]:

@@ -9,7 +9,7 @@ from pathlib import Path
 import duckdb
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "resistance_outcome.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "pipelines" / "resistance_outcome.py"
 SPEC = importlib.util.spec_from_file_location("resistance_outcome", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 outcome = importlib.util.module_from_spec(SPEC)

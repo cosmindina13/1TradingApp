@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "late_hour_cli.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "pipelines" / "late_hour_cli.py"
 SPEC = importlib.util.spec_from_file_location("late_hour_cli", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 cli = importlib.util.module_from_spec(SPEC)
