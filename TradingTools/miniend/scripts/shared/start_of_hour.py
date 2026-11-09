@@ -19,9 +19,13 @@ WHY A SHARED MODULE AT ALL
 -------------------------
 Four implementations of this idea already exist, one per section:
 `event_london_opening.py` (09-10am), `event_london_open_v1.py` (a stale
-10-11am copy of it), `event_phase_classifier.py` (10-11am), and
-`event_phase.py` (11-12am). They drifted. The 10-11am copy is missing two
-fixes the original got. This module is the replacement all of them feed.
+10-11am copy of it), and `event_phase.py` (11-12am). They drifted; this
+module is the replacement the start-of-hour tools feed.
+
+`event_phase_classifier.py` (10-11am) is a different measurement: a leg
+detector across three fixed windows with priority suppression. It is NOT
+superseded here — it delegates leg segmentation to `shared/structure.py`
+and keeps its own window literals and thresholds (verified 2026-09-30).
 
 CLOCK-FREE BY CONSTRUCTION
 --------------------------

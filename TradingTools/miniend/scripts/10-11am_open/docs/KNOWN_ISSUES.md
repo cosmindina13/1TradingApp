@@ -45,16 +45,17 @@ is the section's only entrypoint.
 
 ## KI-4 — stale docstring in `shared/`
 
-**Status:** OPEN
+**Status:** FIXED (2026-11-09)
 
-**Evidence:** `shared/start_of_hour.py:20-24` claims it replaces the 10-11am leg classifier;
-that contradicts `run_section.py:20-22` and `docs/EVENT_INVENTORY.md:74-76`. Verified
-2026-09-30 that the fence is correct and the docstring is stale.
+**Evidence:** `shared/start_of_hour.py:19-25` now states that `event_phase_classifier.py`
+is a *different* measurement (leg detector with priority suppression), NOT superseded,
+and delegates leg segmentation to `shared/structure.py`. The old text claimed it was one
+of four drifted implementations to be replaced here.
 
-**Owner:** `shared/start_of_hour.py:20-24`
+**Owner:** `shared/start_of_hour.py:19-25`
 
-**Decision:** `shared/` is off-limits this phase; fix the docstring when `shared/` is next
-opened. The fence stands; do not merge or delete the classifier.
+**Decision:** fixed; the fence between the start-of-hour engine and the leg classifier
+stands.
 
 ## KI-5 — resistance outcome is not a STAGES entry
 
