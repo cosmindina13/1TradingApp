@@ -70,7 +70,7 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
     "ladder": (
         "event_1100_ladder/run_pilot.py",
         "Ladder pilot",
-        ["event_1100_ladder_BASELINE.md"]),
+        ["reports/event_1100_ladder_2026-08-18.json"]),
     "ladder_ab": (
         "event_1100_ladder/run_ab.py",
         "Ladder A/B vs pivots",
@@ -82,7 +82,7 @@ EVIDENCE = sorted({f for _, _, outs in STAGES.values() for f in outs
                    if f.endswith(".json")})
 
 REPORTS = sorted({f for _, _, outs in STAGES.values() for f in outs
-                  if f.endswith(".md")})
+                  if f.endswith(".md")} | {"event_1100_ladder.md"})
 
 #: Markdown rendered by a composer rather than by the detector stage
 COMPOSED = {
@@ -170,11 +170,16 @@ def run_composers() -> list[str]:
             entry = getattr(mod, "main", None)
             if entry is None:
                 continue
+            # Same argv-strip as run_stages(): hide the parent's argv.
+            saved_argv = list(sys.argv)
             try:
+                sys.argv = [saved_argv[0]]
                 entry()
             except SystemExit as exc:
                 if exc.code not in (0, None):
                     raise
+            finally:
+                sys.argv = saved_argv
             print(f"[report] {report}")
             out.append(report)
         except Exception as exc:
@@ -204,14 +209,17 @@ def check_consistency() -> list[str]:
         #
         # What matters is that the SESSION SET is recoverable. So accept any
         # of: an explicit population stamp, a per-date key set, a sessions
-        # list, or a summary block -- and otherwise fail.
+        # list, a summary block, or a single-session `date` stamp -- and
+        # otherwise fail.
         has_pop = "population" in payload
         per_date = isinstance(payload, dict) and all(
             re.fullmatch(r"20\d\d-\d\d-\d\d", str(k)) for k in payload) and payload
         has_sessions = "sessions" in payload or "sessions_total" in payload
         has_summary = "summary" in payload or "windows" in payload \
             or "depths" in payload
-        if not (has_pop or per_date or has_sessions or has_summary):
+        has_date = isinstance(payload, dict) and "date" in payload
+        if not (has_pop or per_date or has_sessions or has_summary
+                or has_date):
             problems.append(
                 f"{name}: cannot state which sessions it measured")
 
