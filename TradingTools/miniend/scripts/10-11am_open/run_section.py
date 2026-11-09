@@ -81,6 +81,14 @@ STAGES: dict[str, tuple[str, str, list[str], list[str]]] = {
                   "late-hour study, 10:20-11:15",
                   ["--all-dates"],
                   ["context/findings/late_hour_movement_all.json"]),
+    # start_of_hour shares the 10:00 anchor declared in shared/anchors.py but
+    # measures ONE event per anchor (padding/event/coin-flip/aftermath) across a
+    # tolerance ladder 0/2/4 minutes. It is NOT the phase classifier (multi-leg,
+    # fixed windows, priority suppression) -- adjacent tool, different question.
+    "start_of_hour": ("tools/start_of_hour_cli.py",
+                      "start-of-hour measurement at the 10:00 anchor, tolerance ladder",
+                      ["--all-dates"],
+                      ["findings/start_of_hour_all.json"]),
 }
 
 #: report -> the evidence it is generated from

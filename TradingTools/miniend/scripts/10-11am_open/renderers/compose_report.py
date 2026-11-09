@@ -26,6 +26,7 @@ ARTIFACTS = {
     "shapes_1min": "findings/shape_0950_1020_1min_all.json",
     "late_hour": "context/findings/late_hour_movement_all.json",
     "market_movement": "context/findings/market_movement_all.json",
+    "start_of_hour": "findings/start_of_hour_all.json",
 }
 
 
@@ -232,6 +233,58 @@ def section_late_hour(data: dict[str, Any] | None) -> list[str]:
     return out
 
 
+def section_start_of_hour(data: dict[str, Any] | None) -> list[str]:
+    rel = ARTIFACTS["start_of_hour"]
+    out = [
+        "## start_of_hour — 10:00 anchor, padding / event / aftermath",
+        "",
+    ]
+    if data is None:
+        return out + [absent(rel), ""]
+    pop = data.get("population") or {}
+    total = pop.get("n_sessions")
+    summary = data.get("summary") or {}
+    out.append(f"- Anchor: {data.get('anchor')} UTC (anchor_minute={data.get('anchor_minute')})")
+    out.append(f"- Sessions measured: {rate(total, total)}")
+    out.append(f"- Complete: {summary.get('complete_sessions', 'n/a')}")
+    out.append(f"- No-bars sessions: {summary.get('no_bars_sessions', 'n/a')}")
+    out.append(f"- Events at tolerance 0: {summary.get('events_at_tolerance_0', 'n/a')}")
+    out.append("")
+    dsplit = summary.get("event_direction_split") or {}
+    if dsplit:
+        ev_total = sum(dsplit.values())
+        out.append("- Event direction split:")
+        out.append("")
+        for name in ("UP", "DOWN", "FLAT"):
+            out.append(f"- {name}: {rate(dsplit.get(name), ev_total)}")
+        out.append("")
+    grades = summary.get("consumption_grades") or {}
+    if grades:
+        g_total = sum(grades.values())
+        out.append("- Consumption grades (share of events):")
+        out.append("")
+        for name in ("HELD", "PARTIAL", "FULL"):
+            out.append(f"- {name}: {rate(grades.get(name), g_total)}")
+        out.append("")
+    ladder = data.get("ladder_minutes") or [0, 2, 4]
+    sessions = data.get("sessions") or {}
+    out.append(f"- Tolerance ladder: {', '.join(str(t) for t in ladder)} minutes")
+    out.append("")
+    for rung in sorted(sessions.values(), key=lambda r: r["date"]):
+        day = rung.get("date")
+        rung_data = (rung.get("ladder") or [])
+        # pick tolerance-0 rung for the per-day summary line
+        rung0 = next((x for x in rung_data if x.get("anchor_tolerance_minutes") == 0), None)
+        res = (rung0 or {}).get("result") or {}
+        ev = res.get("event") or {}
+        status = ev.get("status", "n/a")
+        direction = ev.get("direction", "-")
+        move = ev.get("move_pts", "-")
+        out.append(f"- {day}: {status}, {direction}, move {move} pts")
+    out.append("")
+    return out
+
+
 def section_market_movement(data: dict[str, Any] | None) -> list[str]:
     rel = ARTIFACTS["market_movement"]
     out = ["## market_movement — cross-day context (not a stage)", ""]
@@ -271,6 +324,7 @@ def compose() -> str:
     shapes = load(ARTIFACTS["shapes"])
     late_hour = load(ARTIFACTS["late_hour"])
     market = load(ARTIFACTS["market_movement"])
+    start_of_hour = load(ARTIFACTS["start_of_hour"])
 
     measured = (length or {}).get("total_sessions")
     population_line = (
@@ -290,7 +344,7 @@ def compose() -> str:
         "",
         f"Evidence sources: `{ARTIFACTS['length']}`, `{ARTIFACTS['phase']}`, "
         f"`{ARTIFACTS['shapes']}`, `{ARTIFACTS['late_hour']}`, "
-        f"`{ARTIFACTS['market_movement']}`.",
+        f"`{ARTIFACTS['market_movement']}`, `{ARTIFACTS['start_of_hour']}`.",
         "",
         "Every rate below is printed as numerator/denominator. A zero is a result. "
         "An absent artifact prints `n/a`, never 0.",
@@ -304,6 +358,7 @@ def compose() -> str:
     lines += section_shapes(shapes)
     lines += section_late_hour(late_hour)
     lines += section_market_movement(market)
+    lines += section_start_of_hour(start_of_hour)
     return "\n".join(lines).rstrip() + "\n"
 
 
