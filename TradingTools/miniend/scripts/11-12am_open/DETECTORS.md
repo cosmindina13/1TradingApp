@@ -57,9 +57,9 @@ Then:
 | Every event tracked | `docs/EVENT_INVENTORY.md` |
 | Ownership, thresholds, traps | `docs/11-12AM_FEATURE_MATRIX.md` |
 | The technical stack | `event_1100_ladder/HOW_IT_WORKS.md` |
-| Defects and their fixes | `KNOWN_ISSUES.md` |
-| Decisions and withdrawn numbers | `PLAN.md` |
-| The original observations | `what_i_noticed.md` — **AUTHORITATIVE** |
+| Defects and their fixes | `docs/KNOWN_ISSUES.md` |
+| Decisions and withdrawn numbers | `.retired/20261109_193420_PLAN.md` (retired 2026-11-09) |
+| The original observations | `.retired/20261109_193420_what_i_noticed.md` — AUTHORITATIVE for intent |
 
 ## The one result that was never superseded
 

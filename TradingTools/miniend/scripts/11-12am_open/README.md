@@ -22,7 +22,7 @@ scripts to find out what exists.
 
 **⚠️ NOTHING HERE IS CALIBRATED.** Every threshold is a first estimate.
 Every day measured so far is a *named* example day, which can falsify a
-detector but never calibrate one (`PLAN.md` §4). n < 30 means descriptive
+detector but never calibrate one (`.retired/20261109_193420_PLAN.md` §4). n < 30 means descriptive
 only.
 
 ### The structural decision (2026-09-29)
@@ -86,11 +86,12 @@ presentation can change without changing measurement.
 
 ```text
 11-12am_open/
-├── what_i_noticed.md          ← the user's observations, AUTHORITATIVE
+├── .retired/                  ← retired planning docs (nothing deleted)
+│   ├── 20261109_193420_what_i_noticed.md  ← the user's observations, AUTHORITATIVE
+│   └── 20261109_193420_PLAN.md            ← decisions, corrections, withdrawn numbers
 ├── README.md                  ← this file
 ├── HOW_IT_WORKS.md            → in event_1100_ladder/, the technical explanation
-├── PLAN.md                    ← decisions, corrections, withdrawn numbers
-├── KNOWN_ISSUES.md            ← symptom → root cause → fix → prevention
+├── docs/KNOWN_ISSUES.md       ← symptom → root cause → fix → prevention
 ├── DETECTORS.md               ← legacy T1-T6 index, superseded
 │
 ├── docs/

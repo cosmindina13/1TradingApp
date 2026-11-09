@@ -287,6 +287,6 @@ aftermath (consumption vs the event's own move).
 | `event_1100_ladder/HOW_IT_WORKS.md` | The technical explanation of the whole stack |
 | `event_1100_structures.md` | The structure report — BOX/V/direction, all sessions |
 | `event_1100_consumption.md` | The Event 7 report |
-| `KNOWN_ISSUES.md` | Symptom → root cause → fix → prevention |
-| `PLAN.md` | Decisions, corrections, withdrawn numbers |
-| `what_i_noticed.md` | **The user's observations — AUTHORITATIVE** |
+| `docs/KNOWN_ISSUES.md` | Symptom → root cause → fix → prevention |
+| `.retired/20261109_193420_PLAN.md` | Decisions, corrections, withdrawn numbers — **retired 2026-11-09** |
+| `.retired/20261109_193420_what_i_noticed.md` | The user's observations — **retired 2026-11-09**, AUTHORITATIVE for intent |

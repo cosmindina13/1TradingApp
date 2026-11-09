@@ -61,7 +61,7 @@ These are the section's real export. Any later section should **import** them.
 
 | Thing | Why it must not be shared |
 |---|---|
-| `SCAN_LO/HI = 640/750` | 10:40–12:30 is this section's window |
+| `SCAN_LO/HI = 640/750` | 10:40–12:30 is this section's window — **four tools only** (`detect_atoms.py:40`, `run_structures.py:51`, `run_smc.py:36`, and `run_pilot`/`run_ab` via `detect_atoms`). `run_consumption.py:39` uses its **own** scan `630/780` for Event 7; the two windows are not interchangeable |
 | `SEARCH_LO/HI = 640/720` | Event 7's search window is spec-locked to 10:40–12:00 |
 | `RES_LO/HI = 720/765` | 12:00–12:45 excludes 1pm — other events pollute it |
 | `PRE_LO/HI = 630/660` | Pre-11:00 extreme, the separate `E7_SECTION_WIPE` anchor |
@@ -107,7 +107,8 @@ single chosen value.
 | `counter_leg_frac` | `smc_events.py` | 0.40 / 0.50 / 0.60 / 0.75 | 0.60 | ❌ |
 | `LEG_RANGE_FRAC` | `smc_events.py` | 0.10 (single value) | 0.10 | ❌ |
 | `MIN_LEG_BARS` | `smc_events.py` | 2 (single value) | 2 | ❌ |
-| SMC `window_size` | `run_smc.py` / `run_structures.py` | 2 / 3 / 5 | 2 | ❌ |
+| SMC `window_size` | `run_smc.py:38` | 1 / 2 / 3 / 5 | 2 | ❌ |
+| structures `WINDOWS` | `run_structures.py:54` | 2 / 3 / 5 | 3 | ❌ |
 | `break_mode` | `smc_structure.py` | `close` only | `close` | ✅ deliberate |
 | `min_minutes` | `consumption.py` | 20 / 25 / 30 | 20 | ⚠️ graded |
 | `max_lookback` | `consumption.py` | 15 / 25 / 40 / 60 | 40 | ⚠️ graded |
@@ -169,6 +170,6 @@ test that fails if the trap is reintroduced.
 | `docs/EVENT_INVENTORY.md` | **Every event identifier, window, definition, and run command** |
 | `README.md` | Section index, status, defects, rejected approaches |
 | `event_1100_ladder/HOW_IT_WORKS.md` | Technical explanation of the whole stack |
-| `KNOWN_ISSUES.md` | Symptom → root cause → fix → prevention |
-| `PLAN.md` | Decisions, corrections, withdrawn numbers |
-| `what_i_noticed.md` | **The user's observations — AUTHORITATIVE** |
+| `docs/KNOWN_ISSUES.md` | Symptom → root cause → fix → prevention |
+| `.retired/20261109_193420_PLAN.md` | Decisions, corrections, withdrawn numbers — **retired 2026-11-09**, provenance only |
+| `.retired/20261109_193420_what_i_noticed.md` | The user's observations — **retired 2026-11-09**, provenance only; AUTHORITATIVE for intent |
