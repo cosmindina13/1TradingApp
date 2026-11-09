@@ -72,11 +72,11 @@ END_OPP_BARS = 3            # 3 consecutive opposite bars ends the leg
 # "gates nothing today; porting it would silently change output"). Dropped, not
 # ported -- the shared LegConfig carries the field but does not apply it either.
 
-SCAN_LO, SCAN_HI = 525, 600           # scan 08:45 - 10:00 for full structure
+SCAN_LO, SCAN_HI = 600, 660           # scan 10:00 - 11:00 for full structure
 # The three windows (minutes-of-day, UTC)
-EVENT1_LO, EVENT1_HI = 540, 564      # 09:00 - 09:24
-EVENT2_LO, EVENT2_HI = 565, 599      # 09:25 - 09:59
-MID_LO, MID_HI = 550, 580            # 09:10 - 09:40
+EVENT1_LO, EVENT1_HI = 600, 624      # 10:00 - 10:24
+EVENT2_LO, EVENT2_HI = 625, 659      # 10:25 - 10:59
+MID_LO, MID_HI = 610, 640            # 10:10 - 10:40
 WINDOWS = [
     ("EVENT_1",   EVENT1_LO, EVENT1_HI),
     ("EVENT_2",   EVENT2_LO, EVENT2_HI),
@@ -106,7 +106,7 @@ def fetch_bars(conn, date_str):
         return conn.execute(
             "SELECT bucket, open, high, low, close FROM bars_1min "
             "WHERE instrument = ? AND bucket >= ? AND bucket <= ? ORDER BY bucket",
-            ["NQ", f"{date_str} 08:45:00", f"{date_str} 10:00:00"],
+            ["NQ", f"{date_str} 10:00:00", f"{date_str} 11:00:00"],
         ).fetchall()
     except Exception as e:
         print(f"  WARN: {e}", file=sys.stderr)
@@ -144,10 +144,10 @@ def classify_start(ev):
 
 
 def is_persistent(ev):
-    """True if a leg essentially spans the whole 09:00-10:00 event cadence."""
+    """True if a leg essentially spans the whole 10:00-11:00 event cadence."""
     m_end = int(ev["end_time"][:2]) * 60 + int(ev["end_time"][3:])
-    # started by 09:00 and still going past 09:45 => persistent whole-window move
-    return ev["start_time"] <= "09:05" and m_end >= 585  # 09:45
+    # started by 10:05 and still going past 10:45 => persistent whole-window move
+    return ev["start_time"] <= "10:05" and m_end >= 645  # 10:45
 
 
 def classify_session(bars):
@@ -235,9 +235,9 @@ def main():
                 "qualify_start": f">{START_TICKS} ticks AND >{START_MIN_BARS} same-dir 1-min bars",
                 "event_end": f"{END_OPP_BARS} opposite 1-min bars",
                 "windows": {
-                    "EVENT_1": "09:00-09:24",
-                    "EVENT_2": "09:25-09:59",
-                    "MIDDLE": "09:10-09:40",
+                    "EVENT_1": "10:00-10:24",
+                    "EVENT_2": "10:25-10:59",
+                    "MIDDLE": "10:10-10:40",
                 },
                 "priority": "EVENT_1/EVENT_2 block MIDDLE",
             },
@@ -276,9 +276,9 @@ def main():
         print("Definition of qualification:")
         print("  A leg qualifies when >20 ticks net AND >3 same-direction 1-min bars.")
         print("  Legs split only on genuine 3-opposite-bar reversals (full-range scan).")
-        print("  Classified by START time: EVENT_1 09:00-09:24 | EVENT_2 09:25-09:59 | MIDDLE 09:10-09:40.")
+        print("  Classified by START time: EVENT_1 10:00-10:24 | EVENT_2 10:25-10:59 | MIDDLE 10:10-10:40.")
         print("  Priority: EVENT_1/EVENT_2 fires => MIDDLE ignored.")
-        print("  Persistent whole-window 09-10am legs => OTHER (not force-bucketed).")
+        print("  Persistent whole-window 10-11am legs => OTHER (not force-bucketed).")
         
     print(f"\nDone. {len(all_results)} sessions.")
 

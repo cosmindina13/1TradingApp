@@ -57,11 +57,11 @@ sys.path.insert(0, str(HERE.parent))
 #: stage key -> (module, label, argv, evidence globs it owns)
 STAGES: dict[str, tuple[str, str, list[str], list[str]]] = {
     "length": ("tools/event_length_measurer.py",
-               "event duration and first/second surge",
+               "event duration and first/second surge, 10:00-11:00",
                ["--all-dates"],
                ["findings/aggregate_event_data.json"]),
     "phase": ("tools/event_phase_classifier.py",
-              "multi-leg detection, fixed-window buckets",
+              "multi-leg detection, fixed-window buckets 10:00-11:00",
               ["--all-dates", "--json"],
               ["findings/aggregate_phase.json"]),
     # --resolution matters: without it the scanner defaults to 1min and

@@ -1,15 +1,15 @@
 """event_length_measurer.py — Measure event durations and save JSON results.
 
-Uses 1-min bars, 09:00-10:00 UTC window. Baseline = close at 09:00.
+Uses 1-min bars, 10:00-11:00 UTC window. Baseline = close at 10:00.
 An "event" = sustained directional move (>=15 ticks from baseline, >=3 consecutive bars).
 Event 1 = first surge. Event 2 = second surge after settling near baseline.
-Capped at 10:00 UTC.
+Capped at 11:00 UTC.
 
 The window and the baseline bar are CLI PARAMETERS (Phase 2B-1):
-`--window-start` (default 09:00), `--window-end` (default 10:00),
-`--baseline-time` (default 09:00). The defaults are the historic literals, so the
-published numbers do not move. A session with no bars in the window is recorded
-with `status: INSUFFICIENT_DATA` and the sweep continues.
+`--window-start` (default 10:00), `--window-end` (default 11:00),
+`--baseline-time` (default 10:00). The defaults are the section literals, so the
+published numbers reflect the 10-11am window. A session with no bars in the window
+is recorded with `status: INSUFFICIENT_DATA` and the sweep continues.
 
 Population: `shared.population.usable_sessions` -- 17 sessions (07-31 / 08-05 /
 08-11 are overnight-rollover days: excluded, never "missing").
@@ -21,7 +21,7 @@ USAGE:
     python event_length_measurer.py --all-dates
     python event_length_measurer.py --date 2026-08-14
     python event_length_measurer.py --all-dates --json-only  (no console output)
-    python event_length_measurer.py --all-dates --window-start 09:05 --window-end 09:55
+    python event_length_measurer.py --all-dates --window-start 10:05 --window-end 10:55
 """
 
 import argparse
@@ -48,9 +48,9 @@ OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")
 # argparse defaults -- they equal the values that were buried in the SQL string
 # (`09:00:00`/`10:00:00`) and in `baseline = bars[0][3]`, so the published
 # numbers cannot move while the defaults are unchanged.
-DEFAULT_WINDOW_START = "09:00:00"
-DEFAULT_WINDOW_END = "10:00:00"
-DEFAULT_BASELINE_TIME = "09:00:00"
+DEFAULT_WINDOW_START = "10:00:00"
+DEFAULT_WINDOW_END = "11:00:00"
+DEFAULT_BASELINE_TIME = "10:00:00"
 
 TICK_THRESHOLD = 15      # >=15 ticks from baseline = event territory
 TICK_SETTLE = 10         # <10 ticks = back near baseline
@@ -160,11 +160,11 @@ def measure_session(date_str, window_start=DEFAULT_WINDOW_START,
     abs_peak_high = abs_peak[1]
 
     # Classify by peak timing
-    if "09:00" <= abs_peak_time <= "09:15":
-        phase = "CLEAR_0900"
-    elif abs_peak_time > "09:35":
+    if "10:00" <= abs_peak_time <= "10:15":
+        phase = "CLEAR_1000"
+    elif abs_peak_time > "10:35":
         phase = "LATE_BUILD"
-    elif abs_peak_time < "09:00":
+    elif abs_peak_time < "10:00":
         phase = "PRE_EVENT"
     else:
         phase = "BUILDING"
@@ -232,9 +232,9 @@ def measure_session(date_str, window_start=DEFAULT_WINDOW_START,
             "peak_ticks_above_baseline": round(ev2_peak[1] - baseline, 2),
             "volume_at_peak": ev2_peak[4],
         }
-        # Cap event 2 end at the window end (10:00 by default).
+        # Cap event 2 end at the window end (11:00 by default).
         if bars[e2][0].hour >= end_hour and bars[e2][0].minute >= end_min:
-            result["event2"]["capped_at_10am"] = True
+            result["event2"]["capped_at_11am"] = True
 
     # No events detected
     if len(events) == 0:
