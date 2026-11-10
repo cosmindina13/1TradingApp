@@ -48,31 +48,36 @@ from typing import Any, Callable
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+# The ladder tools import their sibling libraries (detect_atoms,
+# pivot_separation) by bare module name. Those libraries are still in
+# event_1100_ladder/ -- Step 3 moves them to tools/ and rewrites the
+# imports; until then that folder has to stay importable.
+sys.path.insert(0, str(HERE / "event_1100_ladder"))
 
 #: stage key -> (module path, human label, outputs it owns)
 STAGES: dict[str, tuple[str, str, list[str]]] = {
     "opening": (
-        "event_1100_opening/measure_four_directions.py",
+        "pipelines/measure_four_directions.py",
         "11:00 four-phase opening (FLOW/PRIMING/SPIKE/POST)",
         ["event_1100_opening.json", "event_1100_opening.md"]),
     "consumption": (
-        "event_1100_consumption/run_consumption.py",
+        "pipelines/run_consumption.py",
         "Event 7 consumption (spec locked 2026-09-28)",
         ["event_1100_consumption.json", "event_1100_consumption.md"]),
     "structures": (
-        "event_1100_structures/run_structures.py",
+        "pipelines/run_structures.py",
         "Structure events (BOS/CHoCH, ladders)",
         ["event_1100_structures.json", "event_1100_structures.md"]),
     "smc": (
-        "event_1100_smc/run_smc.py",
+        "pipelines/run_smc.py",
         "SMC value-change map",
         ["event_1100_smc.json", "event_1100_smc.md"]),
     "ladder": (
-        "event_1100_ladder/run_pilot.py",
+        "pipelines/run_pilot.py",
         "Ladder pilot",
         ["reports/event_1100_ladder_2026-08-18.json"]),
     "ladder_ab": (
-        "event_1100_ladder/run_ab.py",
+        "pipelines/run_ab.py",
         "Ladder A/B vs pivots",
         ["event_1100_ladder_vs_pivots.md", "pivot_depth_ladder.json"]),
 }
