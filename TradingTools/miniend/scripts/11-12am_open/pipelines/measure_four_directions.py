@@ -264,8 +264,10 @@ def main() -> int:
     global EVENT_LO, EVENT_HI, FLOW_LO, FLOW_HI, SPIKE_LO, SPIKE_MAX_HI
 
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", default=str(HERE.parent / "event_1100_opening.md"))
-    ap.add_argument("--json", default=str(HERE.parent / "reports" / "event_1100_opening.json"))
+    ap.add_argument("--out", default=str(
+        HERE.parent / "reports" / "event_1100_opening.md"))
+    ap.add_argument("--json", default=str(
+        HERE.parent / "findings" / "event_1100_opening.json"))
     # Clock boundaries are parameters, not laws. Defaults are the module
     # constants, so an unflagged run reproduces every published number.
     ap.add_argument("--event-lo", type=int, default=EVENT_LO)
