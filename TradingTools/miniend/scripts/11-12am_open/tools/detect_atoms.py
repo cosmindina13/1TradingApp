@@ -17,6 +17,15 @@ Design rules this file obeys:
 4. **Prices are POINTS.** Per KNOWN_ISSUES #2, units live in the field names.
 
 Windows are half-open [lo, hi) in minute-of-day UTC. KNOWN_ISSUES #12.
+
+WINDOW: half-open minute-of-day UTC, supplied by the caller since this commit -
+this module holds no clock of its own (`census()` requires `scan_lo/scan_hi`
+and `measured_lo/measured_hi`; the caller owns the values).
+POPULATION: ONE session's scan-window bars, handed in by the caller. The section
+population is the 17 usable sessions of 20 candidate dates via
+`shared/population.usable_sessions`; the three overnight-rollover days
+(2026-07-31, 2026-08-05, 2026-08-11) are excluded, never "missing".
+AUTHORITY: `python run_section.py --only ladder` / `--only ladder_ab`.
 """
 
 from __future__ import annotations
@@ -37,33 +46,23 @@ DIRECTIONAL = (LEG_UP, LEG_DOWN)
 #: Directions that count as "the market went nowhere in a specific way".
 PASSIVE = (FLAT, CONFLICT)
 
-# --- windows (minute-of-day UTC, half-open) ---------------------------------
-SCAN_LO, SCAN_HI = 640, 750       # 10:40 - 12:30, context on both sides
-MEASURED_LO, MEASURED_HI = 660, 720   # 11:00 - 12:00, the section frame
-ZONES = (
-    ("SCAN_PRE", SCAN_LO, MEASURED_LO),
-    ("EARLY_LEG", MEASURED_LO, 690),
-    ("LATE_LEG", 690, MEASURED_HI),
-    ("SCAN_POST", MEASURED_HI, SCAN_HI),
-)
-
 
 @dataclass(frozen=True)
 class AtomConfig:
-    """Provisional thresholds. NOT calibrated - see PLAN.md section 12."""
+    """Provisional thresholds. NOT calibrated - see `.retired/20261109_193420_PLAN.md` section 12."""
 
     #: |close-open| below this fraction of the bar's own range is indecision.
-    conflict_body_frac: float = 0.30
+    conflict_body_frac: float
     #: a bar whose whole range is under this many points is doing nothing.
     #: An ABSOLUTE floor only - it catches genuine dojis. It is not what
     #: decides "flat" on a volatile day; `relative_flat_frac` does that.
-    flat_range_pts: float = 2.0
+    flat_range_pts: float
     #: A bar that travelled less than this fraction of the day's own typical
     #: bar range is FLAT. This is the day-relative yardstick: it is what makes
     #: FLAT reachable on a quiet day without making it fire on a violent one.
-    relative_flat_frac: float = 0.60
+    relative_flat_frac: float
     #: a composed pattern longer than this is reported, not named.
-    max_pattern_bars: int = 15
+    max_pattern_bars: int
     #: A DIRECTIONAL atom is not committed as a leg until it has been held this
     #: many bars. This is the anti-noise rule, and it is deliberately NOT an
     #: average: averaging a 5-min block over 1-min bars invents values that
@@ -77,8 +76,8 @@ class AtomConfig:
     #: never exceed what the measured density allows. A/B against the pivot
     #: legs (which found 3.4 bars/leg at depth 3) is the calibration story:
     #: 2 is the coarsest gate the density can actually support.
-    min_run_bars: int = 2
-    status: str = "provisional"
+    min_run_bars: int
+    status: str
 
 
 def day_scale(bars: Sequence[Sequence[Any]]) -> dict[str, float]:
@@ -103,8 +102,8 @@ def _minute_of_day(ts: Any) -> int:
     return ts.hour * 60 + ts.minute
 
 
-def _zone_for(minute: int) -> str:
-    for name, lo, hi in ZONES:
+def _zone_for(minute: int, zones: Sequence[tuple[str, int, int]]) -> str:
+    for name, lo, hi in zones:
         if lo <= minute < hi:
             return name
     return "OUT_OF_SCAN"
@@ -141,11 +140,15 @@ def classify_bar(bar: Sequence[Any], cfg: AtomConfig,
 
 
 def segment_bars(bars: Sequence[Sequence[Any]], cfg: AtomConfig,
-                 scale_pts: float = 0.0) -> list[dict[str, Any]]:
+                 scale_pts: float = 0.0, *,
+                 measured_lo: int, measured_hi: int,
+                 zones: Sequence[tuple[str, int, int]]) -> list[dict[str, Any]]:
     """Collapse the per-bar labels into maximal runs of one label.
 
     `extent_pts` is reported for reference only. It is NOT used to filter, to
     name, or to order anything - per rule 1 the census keeps every segment.
+    `measured_lo/measured_hi` and `zones` are the caller's clock, not this
+    module's: they stamp each segment's `in_frame` flag and `zone` name.
     """
     segments: list[dict[str, Any]] = []
     for bar in bars:
@@ -171,8 +174,8 @@ def segment_bars(bars: Sequence[Sequence[Any]], cfg: AtomConfig,
         seg["extent_pts"] = round(
             max(b[B_HIGH] for b in window) - min(b[B_LOW] for b in window), 2)
         seg["duration_min"] = seg["bars"]
-        seg["zone"] = _zone_for(_minute_of_day(seg["start_time"]))
-        seg["in_frame"] = MEASURED_LO <= _minute_of_day(seg["start_time"]) < MEASURED_HI
+        seg["zone"] = _zone_for(_minute_of_day(seg["start_time"]), zones)
+        seg["in_frame"] = measured_lo <= _minute_of_day(seg["start_time"]) < measured_hi
         # A directional atom counts as a leg only once it has been HELD. It is
         # still recorded and still counted either way - this gates NAMING, not
         # the census.
@@ -271,18 +274,45 @@ def verify(bars: Sequence[Sequence[Any]], segments: Sequence[dict[str, Any]],
     }
 
 
-def census(bars: Sequence[Sequence[Any]], cfg: AtomConfig | None = None) -> dict[str, Any]:
+def census(bars: Sequence[Sequence[Any]], cfg: AtomConfig, *,
+           scan_lo: int, scan_hi: int,
+           measured_lo: int, measured_hi: int,
+           zones: Sequence[tuple[str, int, int]]) -> dict[str, Any]:
     """The whole pass-1 measurement for one session, as a record.
 
     The day-relative yardstick is derived HERE, from this session's own bars,
     and recorded in the output. It is never carried over from another day: a
     scale borrowed from Aug-18 applied to Aug-14 is the same class of error as
     importing a calibrated threshold (KNOWN_ISSUES adaptation step 5).
+
+    Bars outside the half-open scan window `[scan_lo, scan_hi)` are dropped
+    first; a session with none left returns `INSUFFICIENT_DATA` rather than
+    reaching the partition assert in `verify()`.
     """
-    cfg = cfg or AtomConfig()
+    bars = [b for b in bars if scan_lo <= _minute_of_day(b[B_TIME]) < scan_hi]
+    if not bars:
+        return {
+            "status": "INSUFFICIENT_DATA",
+            "bars": 0,
+            "scan_min_of_day": [scan_lo, scan_hi],
+            "measured_min_of_day": [measured_lo, measured_hi],
+            "config": {"conflict_body_frac": cfg.conflict_body_frac,
+                       "flat_range_pts": cfg.flat_range_pts,
+                       "relative_flat_frac": cfg.relative_flat_frac,
+                       "max_pattern_bars": cfg.max_pattern_bars,
+                       "status": cfg.status},
+            "day_scale": day_scale([]),
+            "coverage": {"bars": 0, "bars_covered": 0,
+                         "partition_exact": True,
+                         "labels_present": [],
+                         "labels_unreachable": sorted(LABELS)},
+            "segments": [],
+            "patterns": [],
+        }
     scale = day_scale(bars)
     scale_pts = scale["median_range_pts"]
-    segments = segment_bars(bars, cfg, scale_pts)
+    segments = segment_bars(bars, cfg, scale_pts, measured_lo=measured_lo,
+                            measured_hi=measured_hi, zones=zones)
     return {
         "config": {"conflict_body_frac": cfg.conflict_body_frac,
                    "flat_range_pts": cfg.flat_range_pts,

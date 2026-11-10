@@ -27,13 +27,19 @@ from pathlib import Path
 import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from detect_atoms import (SCAN_LO, SCAN_HI, AtomConfig, census)  # noqa: E402
+from detect_atoms import AtomConfig, census  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from shared.population import usable_sessions  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 OUT_DIR = Path(__file__).resolve().parent.parent / "reports"
+
+#: the clock lives at the call site, not in the detector (V8).
+SCAN_LO, SCAN_HI = 640, 750
+MEASURED_LO, MEASURED_HI = 660, 720
+ZONES = (("SCAN_PRE", 640, 660), ("EARLY_LEG", 660, 690),
+         ("LATE_LEG", 690, 720), ("SCAN_POST", 720, 750))
 
 
 def fetch(date_str: str) -> list[tuple]:
@@ -78,7 +84,12 @@ def main() -> int:
                   f"-{SCAN_HI//60:02d}:{SCAN_HI%60:02d} - data gap, not a no-fire result")
             continue
 
-        result = census(bars, AtomConfig())
+        atom_cfg = AtomConfig(conflict_body_frac=0.30, flat_range_pts=2.0,
+                              relative_flat_frac=0.60, max_pattern_bars=15,
+                              min_run_bars=2, status="provisional")
+        result = census(bars, atom_cfg, scan_lo=SCAN_LO, scan_hi=SCAN_HI,
+                        measured_lo=MEASURED_LO, measured_hi=MEASURED_HI,
+                        zones=ZONES)
         result["date"] = date_str
         result["n_bars"] = len(bars)
         result["source"] = DB

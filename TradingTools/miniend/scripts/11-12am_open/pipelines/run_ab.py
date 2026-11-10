@@ -49,9 +49,7 @@ from pathlib import Path
 import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from detect_atoms import (  # noqa: E402
-    MEASURED_HI, MEASURED_LO, SCAN_HI, SCAN_LO, AtomConfig, census,
-)
+from detect_atoms import AtomConfig, census  # noqa: E402
 from pivot_separation import (  # noqa: E402
     alternating_pivots, legs_from_pivots, pivots_by_separation,
 )
@@ -64,6 +62,12 @@ SECTION = Path(__file__).resolve().parent.parent
 REPORTS = SECTION / "reports"
 OUT = SECTION / "event_1100_ladder_vs_pivots.md"
 DEPTHS = (1, 2, 3, 4, 5, 6, 8, 10)
+
+#: the clock lives at the call site, not in the detector (V8).
+SCAN_LO, SCAN_HI = 640, 750
+MEASURED_LO, MEASURED_HI = 660, 720
+ZONES = (("SCAN_PRE", 640, 660), ("EARLY_LEG", 660, 690),
+         ("LATE_LEG", 690, 720), ("SCAN_POST", 720, 750))
 
 
 def fetch(date_str: str) -> list[tuple]:
@@ -179,7 +183,12 @@ def main() -> int:
             a("")
             continue
         scale = day_scale_pts(bars)
-        c = census(bars, AtomConfig())
+        c = census(bars, AtomConfig(conflict_body_frac=0.30, flat_range_pts=2.0,
+                                    relative_flat_frac=0.60, max_pattern_bars=15,
+                                    min_run_bars=2, status="provisional"),
+                   scan_lo=SCAN_LO, scan_hi=SCAN_HI,
+                   measured_lo=MEASURED_LO, measured_hi=MEASURED_HI,
+                   zones=ZONES)
         segs, pats = c["segments"], c["patterns"]
         named = [p for p in pats if p["named"]]
         conf = sum(1 for s in segs if s.get("confirmed"))
