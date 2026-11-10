@@ -1,6 +1,8 @@
 """A/B: the atom census vs minimum-separation pivot legs.
 
+    "E:/1TradingApp/.venv/Scripts/python.exe" run_ab.py
     "E:/1TradingApp/.venv/Scripts/python.exe" run_ab.py 2026-08-18 2026-08-14
+    "E:/1TradingApp/.venv/Scripts/python.exe" run_ab.py --dates 2026-08-18 --depths 2 3 5
 
 Runs BOTH approaches on the same bars and writes a side-by-side .md so the
 two can be compared instead of argued about.
@@ -13,21 +15,49 @@ the pivot legs are USEFUL as a second view, not which one is correct.
 
 Everything here is PROVISIONAL. `depth` is swept and published as a LADDER,
 never a single chosen value (PLAN.md, zigzag threshold ladder).
+
+WINDOW: census scan 10:40-12:30 UTC half-open; the 11:00-12:00 measured frame
+is applied by the detector.
+POPULATION: default = the 17 usable sessions of 20 candidate dates via
+`shared/population.usable_sessions`; the three overnight-rollover days
+(2026-07-31, 2026-08-05, 2026-08-11) are excluded, never "missing". The old
+hardcoded default was the single literal 2026-08-18.
+AUTHORITY: `python run_section.py --only ladder_ab` (also runnable standalone).
+
+`reports/pivot_depth_ladder.json` is the MEASURED record; the Markdown prose
+is not. Per depth it carries `legs_n` (pivot legs pooled over the whole
+population), `sessions_n` (population sessions that returned bars in the scan
+window), `median_leg_bars` (median of `leg["bars"]` pooled over every leg of
+that depth - not a median of per-session medians) and `agree_with_census_n`
+(legs whose BOTH anchors sit on a census segment boundary of the SAME session).
+
+READ `agree_with_census_n` FOR WHAT IT IS: anchor coincidence only. The census
+runs at ~1.4 bars/segment, so most bars are already a segment edge and this
+count is high at every depth. It answers "do pivots land where the census
+changes label", NOT "do the two views name the same structure" - a strong
+reading would need a direction test that does not exist yet.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import statistics
 import sys
 from pathlib import Path
 
 import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from detect_atoms import SCAN_HI, SCAN_LO, AtomConfig, census  # noqa: E402
+from detect_atoms import (  # noqa: E402
+    MEASURED_HI, MEASURED_LO, SCAN_HI, SCAN_LO, AtomConfig, census,
+)
 from pivot_separation import (  # noqa: E402
     alternating_pivots, legs_from_pivots, pivots_by_separation,
 )
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from shared.population import usable_sessions  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 SECTION = Path(__file__).resolve().parent.parent
@@ -58,11 +88,9 @@ def day_scale_pts(bars) -> float:
     return r[m] if n % 2 else (r[m - 1] + r[m]) / 2
 
 
-def pivot_stats(bars, depth: int, scale: float) -> dict:
-    pivots = alternating_pivots(bars, depth)
-    legs = legs_from_pivots(bars, pivots)
+def pivot_stats(legs, n_pivots: int, scale: float) -> dict:
     if not legs:
-        return {"pivots": len(pivots), "legs": 0, "up": 0, "down": 0,
+        return {"pivots": n_pivots, "legs": 0, "up": 0, "down": 0,
                 "median_pts": 0.0, "median_bars": 0, "sub_floor": 0}
     sizes = sorted(l["net_pts"] for l in legs)
     bars_ = sorted(l["bars"] for l in legs)
@@ -70,7 +98,7 @@ def pivot_stats(bars, depth: int, scale: float) -> dict:
     # day's own bar range - the same relative yardstick the census uses.
     floor = max(2.0, 0.60 * scale)
     return {
-        "pivots": len(pivots), "legs": len(legs),
+        "pivots": n_pivots, "legs": len(legs),
         "up": sum(1 for l in legs if l["direction"] == "UP"),
         "down": sum(1 for l in legs if l["direction"] == "DOWN"),
         # FULL SPREAD, not a bare median. A median barely moves when the
@@ -86,7 +114,34 @@ def pivot_stats(bars, depth: int, scale: float) -> dict:
 
 
 def main() -> int:
-    dates = [a for a in sys.argv[1:] if not a.startswith("--")] or ["2026-08-18"]
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("dates", nargs="*",
+                    help="explicit YYYY-MM-DD sessions "
+                         "(default: the shared 17-session population)")
+    ap.add_argument("--dates", dest="dates_opt", nargs="*", default=[],
+                    help="same as the positional dates; both are concatenated")
+    ap.add_argument("--depths", nargs="*", type=int, default=list(DEPTHS),
+                    help="zigzag separation ladder "
+                         f"(default: {' '.join(str(d) for d in DEPTHS)})")
+    ns = ap.parse_args()
+    dates = list(ns.dates) + list(ns.dates_opt)
+    depths = tuple(ns.depths) or DEPTHS
+
+    if dates:
+        population: dict = {"sessions": dates, "n_sessions": len(dates)}
+    else:
+        con = duckdb.connect(DB, read_only=True)
+        try:
+            dates, population = usable_sessions(con, "bars_1min")
+        finally:
+            con.close()
+
+    #: depth -> pooled counts over the whole population (the JSON artifact)
+    ladder: dict[str, dict] = {
+        str(d): {"legs_n": 0, "sessions_n": 0, "leg_bars": [],
+                 "agree_with_census_n": 0}
+        for d in depths}
+
     lines: list[str] = []
     a = lines.append
 
@@ -128,6 +183,9 @@ def main() -> int:
         segs, pats = c["segments"], c["patterns"]
         named = [p for p in pats if p["named"]]
         conf = sum(1 for s in segs if s.get("confirmed"))
+        # one census per session, reused by every depth below
+        boundaries = ({s["start_time"] for s in segs}
+                      | {s["end_time"] for s in segs})
 
         a(f"## {date_str}")
         a("")
@@ -141,12 +199,21 @@ def main() -> int:
         a("")
         a("| depth | pivots | legs | UP | DOWN | min | p25 | med | p75 | max | med bars | sub-floor |")
         a("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
-        for d in DEPTHS:
-            s = pivot_stats(bars, d, scale)
+        for d in depths:
+            pivots_d = alternating_pivots(bars, d)
+            legs_d = legs_from_pivots(bars, pivots_d)
+            s = pivot_stats(legs_d, len(pivots_d), scale)
             a(f"| {d} | {s['pivots']} | {s['legs']} | {s['up']} | {s['down']} "
               f"| {s['min_pts']:.2f} | {s['p25_pts']:.2f} | {s['median_pts']:.2f} "
               f"| {s['p75_pts']:.2f} | {s['max_pts']:.2f} "
               f"| {s['median_bars']} | {s['sub_floor']} |")
+            pooled = ladder[str(d)]
+            pooled["sessions_n"] += 1
+            pooled["legs_n"] += len(legs_d)
+            pooled["leg_bars"].extend(l["bars"] for l in legs_d)
+            pooled["agree_with_census_n"] += sum(
+                1 for l in legs_d
+                if l["start_time"] in boundaries and l["end_time"] in boundaries)
         a("")
         a("`depth` is the scale knob: larger = coarser. Read the whole ladder —")
         a("a single chosen number would be meaningless (PLAN.md).")
@@ -195,9 +262,21 @@ def main() -> int:
     a("")
 
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (REPORTS / "pivot_depth_ladder.json").write_text(json.dumps(
-        {"depths": list(DEPTHS), "status": "provisional"}, indent=2),
-        encoding="utf-8")
+    (REPORTS / "pivot_depth_ladder.json").write_text(json.dumps({
+        "depths": list(depths),
+        "status": "provisional",
+        "window": {"scan_min_of_day": [SCAN_LO, SCAN_HI],
+                   "measured_min_of_day": [MEASURED_LO, MEASURED_HI]},
+        "population": population,
+        "sessions_n": max((v["sessions_n"] for v in ladder.values()), default=0),
+        "ladder": {
+            d: {"legs_n": v["legs_n"],
+                "sessions_n": v["sessions_n"],
+                "median_leg_bars": (statistics.median(v["leg_bars"])
+                                    if v["leg_bars"] else None),
+                "agree_with_census_n": v["agree_with_census_n"]}
+            for d, v in ladder.items()},
+    }, indent=2), encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 
