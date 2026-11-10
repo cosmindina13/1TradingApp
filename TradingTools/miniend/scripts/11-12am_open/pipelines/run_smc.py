@@ -12,10 +12,14 @@ Output shape: for every detected break, the bar it happened on, the
 direction, and the level that was broken - plus the per-session rate. Every
 rate carries its own denominator. A day with no breaks is reported as zero,
 never omitted.
+
+- POPULATION: 17 usable sessions of 20 candidate dates via `shared/population.usable_sessions`; the three overnight-rollover days (2026-07-31, 2026-08-05, 2026-08-11) are excluded, never "missing". The old default was ONE literal date (2026-08-18) - that is why the artifact had a single key.
+- AUTHORITY: `python run_section.py --only smc` (also runnable standalone).
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -28,6 +32,7 @@ _TOOL = Path(__file__).resolve().parent
 SECTION = _TOOL.parent
 SCRIPTS = _TOOL.parent.parent
 sys.path.insert(0, str(SCRIPTS))
+from shared.population import usable_sessions  # noqa: E402
 from shared.smc_structure import structure_breaks, swings  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
@@ -60,7 +65,30 @@ def in_frame(idx, bars):
 
 
 def main() -> int:
-    dates = [a for a in sys.argv[1:] if not a.startswith("--")] or ["2026-08-18"]
+    global SCAN_LO, SCAN_HI, MEASURED_LO, MEASURED_HI, WINDOWS
+    ns = argparse.ArgumentParser(description=__doc__)
+    ns.add_argument("dates", nargs="*", help="explicit YYYY-MM-DD sessions (default: shared population)")
+    ns.add_argument("--windows", default="1,2,3,5", help="fractal window ladder (default 1,2,3,5)")
+    ns.add_argument("--scan-lo", type=int, default=640)
+    ns.add_argument("--scan-hi", type=int, default=750)
+    ns.add_argument("--measured-lo", type=int, default=660)
+    ns.add_argument("--measured-hi", type=int, default=720)
+    ns = ns.parse_args()
+    SCAN_LO, SCAN_HI = ns.scan_lo, ns.scan_hi
+    MEASURED_LO, MEASURED_HI = ns.measured_lo, ns.measured_hi
+    WINDOWS = tuple(int(x) for x in ns.windows.split(","))
+    dates = list(ns.dates)
+    if not dates:
+        # Population is owned by shared/population.py, never restated as a
+        # literal here. The rollover days (07-31, 08-05, 08-11) hold no
+        # 10:40-12:30 session at all, so they are excluded rather than
+        # reported as empty. `fetch()` still opens its own connection per
+        # date; this lookup is separate and closes its own handle.
+        con = duckdb.connect(DB, read_only=True)
+        try:
+            dates, _pop = usable_sessions(con, "bars_1min")
+        finally:
+            con.close()
     lines, store = [], {}
     a = lines.append
 
