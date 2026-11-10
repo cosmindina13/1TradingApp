@@ -20,8 +20,9 @@ WINDOW: census scan 10:40-12:30 UTC half-open; the 11:00-12:00 measured frame
 is applied by the detector.
 POPULATION: default = the 17 usable sessions of 20 candidate dates via
 `shared/population.usable_sessions`; the three overnight-rollover days
-(2026-07-31, 2026-08-05, 2026-08-11) are excluded, never "missing". The old
-hardcoded default was the single literal 2026-08-18.
+(2026-07-31, 2026-08-05, 2026-08-11) are excluded, never "missing". The
+population feeds the pooled ladder in the JSON; the REPORT renders a single
+example session (`EXAMPLE_DATE`) unless the caller names dates.
 AUTHORITY: `python run_section.py --only ladder_ab` (also runnable standalone).
 
 `reports/pivot_depth_ladder.json` is the MEASURED record; the Markdown prose
@@ -62,6 +63,12 @@ SECTION = Path(__file__).resolve().parent.parent
 REPORTS = SECTION / "findings"
 OUT = SECTION / "reports" / "event_1100_ladder_vs_pivots.md"
 DEPTHS = (1, 2, 3, 4, 5, 6, 8, 10)
+
+#: The report renders ONE example session, not the whole population. The
+#: pooled ladder still covers every population session (that is the JSON
+#: record); only the Markdown blocks are limited. A caller who names dates
+#: gets exactly those blocks, so any day can be rendered on demand.
+EXAMPLE_DATE = "2026-08-18"
 
 #: the clock lives at the call site, not in the detector (V8).
 SCAN_LO, SCAN_HI = 640, 750
@@ -130,6 +137,9 @@ def main() -> int:
     ns = ap.parse_args()
     dates = list(ns.dates) + list(ns.dates_opt)
     depths = tuple(ns.depths) or DEPTHS
+    #: a caller who names dates gets exactly those blocks rendered; the
+    #: default run keeps the whole population for the JSON and prints ONE.
+    requested = bool(dates)
 
     if dates:
         population: dict = {"sessions": dates, "n_sessions": len(dates)}
@@ -150,6 +160,10 @@ def main() -> int:
     a = lines.append
 
     a("# Tool 2 — census vs minimum-separation pivots")
+    a("")
+    a("**Status: BOX-MEASUREMENT CANDIDATE — revisit after the remaining sections land.**")
+    a("Do not promote to `shared/` yet; it is the most complex of the box tools and its")
+    a("overlap with the shared spike/consumption tooling (zigzag / spike-recurrence) is unverified.")
     a("")
     a("**A/B of two ways to find structure in the same bars.**")
     a("")
@@ -176,11 +190,19 @@ def main() -> int:
     a("> *named* example day — falsification only, never calibration.")
     a("")
 
+    #: date -> its rendered Markdown block. Every population session is
+    #: analysed (the pooled ladder in the JSON needs them all) but the blocks
+    #: are printed selectively, further down.
+    blocks: dict[str, list[str]] = {}
+
     for date_str in dates:
+        block: list[str] = []
+        b = block.append
+        blocks[date_str] = block
         bars = fetch(date_str)
         if not bars:
-            a(f"## {date_str} — NO DATA in scan window")
-            a("")
+            b(f"## {date_str} — NO DATA in scan window")
+            b("")
             continue
         scale = day_scale_pts(bars)
         c = census(bars, AtomConfig(conflict_body_frac=0.30, flat_range_pts=2.0,
@@ -196,23 +218,23 @@ def main() -> int:
         boundaries = ({s["start_time"] for s in segs}
                       | {s["end_time"] for s in segs})
 
-        a(f"## {date_str}")
-        a("")
-        a(f"- {len(bars)} bars, 10:40–12:30 · day median bar range **{scale:.2f}pt**")
-        a(f"- census: {len(segs)} segments, {conf} confirmed, "
+        b(f"## {date_str}")
+        b("")
+        b(f"- {len(bars)} bars, 10:40–12:30 · day median bar range **{scale:.2f}pt**")
+        b(f"- census: {len(segs)} segments, {conf} confirmed, "
           f"{len(named)}/{len(pats)} patterns named")
-        a(f"- census density: **{len(bars)/max(len(segs),1):.2f} bars/segment**")
-        a("")
+        b(f"- census density: **{len(bars)/max(len(segs),1):.2f} bars/segment**")
+        b("")
 
-        a("### Pivot legs across the depth ladder")
-        a("")
-        a("| depth | pivots | legs | UP | DOWN | min | p25 | med | p75 | max | med bars | sub-floor |")
-        a("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        b("### Pivot legs across the depth ladder")
+        b("")
+        b("| depth | pivots | legs | UP | DOWN | min | p25 | med | p75 | max | med bars | sub-floor |")
+        b("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         for d in depths:
             pivots_d = alternating_pivots(bars, d)
             legs_d = legs_from_pivots(bars, pivots_d)
             s = pivot_stats(legs_d, len(pivots_d), scale)
-            a(f"| {d} | {s['pivots']} | {s['legs']} | {s['up']} | {s['down']} "
+            b(f"| {d} | {s['pivots']} | {s['legs']} | {s['up']} | {s['down']} "
               f"| {s['min_pts']:.2f} | {s['p25_pts']:.2f} | {s['median_pts']:.2f} "
               f"| {s['p75_pts']:.2f} | {s['max_pts']:.2f} "
               f"| {s['median_bars']} | {s['sub_floor']} |")
@@ -223,37 +245,59 @@ def main() -> int:
             pooled["agree_with_census_n"] += sum(
                 1 for l in legs_d
                 if l["start_time"] in boundaries and l["end_time"] in boundaries)
-        a("")
-        a("`depth` is the scale knob: larger = coarser. Read the whole ladder —")
-        a("a single chosen number would be meaningless (PLAN.md).")
-        a("")
+        b("")
+        b("`depth` is the scale knob: larger = coarser. Read the whole ladder —")
+        b("a single chosen number would be meaningless (PLAN.md).")
+        b("")
 
         d0 = 3
         pivots = alternating_pivots(bars, d0)
         legs = legs_from_pivots(bars, pivots)
         if legs:
-            a(f"<details><summary>Pivot legs at depth={d0}, in time order</summary>")
-            a("")
-            a("| # | start | end | bars | dir | pts |")
-            a("|---:|---|---|---:|---|---:|")
+            b(f"<details><summary>Pivot legs at depth={d0}, in time order</summary>")
+            b("")
+            b("| # | start | end | bars | dir | pts |")
+            b("|---:|---|---|---:|---|---:|")
             for i, l in enumerate(legs, 1):
-                a(f"| {i} | {str(l['start_time'])[11:16]} | {str(l['end_time'])[11:16]} "
+                b(f"| {i} | {str(l['start_time'])[11:16]} | {str(l['end_time'])[11:16]} "
                   f"| {l['bars']} | {l['direction']} | {l['net_pts']:.2f} |")
-            a("")
-            a("</details>")
-            a("")
+            b("")
+            b("</details>")
+            b("")
 
         namedc: dict[str, int] = {}
         for p in named:
             namedc[p["pattern"]] = namedc.get(p["pattern"], 0) + 1
         if namedc:
-            a("### Census structures, for comparison")
-            a("")
-            a("| structure | count |")
-            a("|---|---:|")
+            b("### Census structures, for comparison")
+            b("")
+            b("| structure | count |")
+            b("|---|---:|")
             for k, v in sorted(namedc.items(), key=lambda kv: -kv[1]):
-                a(f"| {k} | {v} |")
-            a("")
+                b(f"| {k} | {v} |")
+            b("")
+
+    #: ONE example by default; a caller-supplied date list keeps its own blocks.
+    if requested:
+        render = list(dates)
+    elif EXAMPLE_DATE in blocks:
+        render = [EXAMPLE_DATE]
+    else:  # pragma: no cover - only if the population stops containing the example
+        render = dates[:1]
+    for date_str in render:
+        lines.extend(blocks[date_str])
+
+    a("---")
+    a("")
+    a("**Full per-session comparison is retained in the JSON, not printed here.**")
+    a("`findings/pivot_depth_ladder.json` holds the pooled depth ladder over the")
+    a("whole population; `findings/event_1100_ladder_<date>.json` holds each")
+    a("session's own record. Run")
+    a("`python pipelines/run_ab.py <YYYY-MM-DD>` to have that date's block")
+    a("rendered on demand. This report deliberately shows a single example")
+    a("(`" + EXAMPLE_DATE + "`): the cross-section box-measurement comparison is")
+    a("not resolved yet, so there is no settled basis for publishing 17 blocks.")
+    a("")
 
     a("## How to read the comparison")
     a("")

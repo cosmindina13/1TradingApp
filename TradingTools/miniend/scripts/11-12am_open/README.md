@@ -106,7 +106,7 @@ presentation can change without changing measurement.
 ├── legacy_scaffold/           ← superseded T1-T6 code, kept for provenance
 │
 ├── event_1100_*.md            ← one report per tool
-├── event_1100_ladder_BASELINE.md   ← frozen pre-pivot snapshot
+├── event_1100_ladder_BASELINE.md   retired — see docs/RETIRED_REPORTS.md
 ├── event_1100_ladder_vs_pivots.md  ← census vs pivot A/B
 └── reports/                   ← JSON storage; reports rebuild from it
 ```

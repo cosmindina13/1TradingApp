@@ -44,6 +44,9 @@ WINDOWS = (1, 2, 3, 5)
 KINDS = ("bos_bullish", "bos_bearish", "choch_bullish", "choch_bearish")
 LABEL = {"bos_bullish": "BOS bull", "bos_bearish": "BOS bear",
          "choch_bullish": "CHOCH bull", "choch_bearish": "CHOCH bear"}
+#: The ONE session rendered in the report. Every other session's numbers stay
+#: in findings/event_1100_smc.json - rendering all 17 was noise (user, Phase 2).
+EXAMPLE_DATE = "2026-08-18"
 
 
 def fetch(date_str):
@@ -62,6 +65,12 @@ def in_frame(idx, bars):
     t = bars[idx][0]
     m = t.hour * 60 + t.minute
     return MEASURED_LO <= m < MEASURED_HI
+
+
+def rate(counts, key, nbars):
+    """`n events (x.x% of scanned bars)` - never events per single bar."""
+    n = counts[key]
+    return f"{n} ({100 * n / max(nbars, 1):.1f}%)"
 
 
 def main() -> int:
@@ -96,6 +105,8 @@ def main() -> int:
     a("")
     a("**Independent of the atom census. Shares no threshold with it.**")
     a("")
+    a("**Status: possible GLOBAL/SHARED tool — verify whether a shared SMC/structure implementation already exists before promoting this section-local copy.**")
+    a("")
     a("| | |")
     a("|---|---|")
     a("| Engine | `pyvsmc` 0.3.7 (MIT) via `shared/smc_structure.py` |")
@@ -119,19 +130,16 @@ def main() -> int:
     a("> day here is a *named* example day — falsification only.")
     a("")
 
-    summary_rows = []
+    # PASS 1 - measure. Rendering is a SEPARATE pass so the cross-day
+    # aggregate can sit ABOVE the example (user ruling, Phase 2). The JSON
+    # still carries all sessions; only the REPORT drops to one example.
+    daily, summary_rows = {}, []
     for date_str in dates:
         bars = fetch(date_str)
         if not bars:
-            a(f"## {date_str} — NO DATA in scan window")
-            a("")
+            daily[date_str] = None
             summary_rows.append([date_str, "0", "-", "-", "-", "-", "-", "-"])
             continue
-
-        a(f"## {date_str}")
-        a("")
-        a(f"- {len(bars)} bars, 10:40–12:30")
-        a("")
 
         per_window = {}
         for w in WINDOWS:
@@ -154,6 +162,61 @@ def main() -> int:
                 "events": events,
                 "counts": {k: len(st.get(k, [])) for k in KINDS},
             }
+
+        daily[date_str] = {"bars": len(bars), "per_window": per_window}
+        c = per_window[2]["counts"]
+        summary_rows.append([
+            date_str, str(len(bars)), str(per_window[2]["swings"]),
+            rate(c, "bos_bullish", len(bars)), rate(c, "bos_bearish", len(bars)),
+            rate(c, "choch_bullish", len(bars)),
+            rate(c, "choch_bearish", len(bars)), str(sum(c.values())),
+        ])
+        store[date_str] = {str(w): per_window[w] for w in WINDOWS}
+
+    # PASS 2 - render. Aggregate first, one example second, prose last.
+    a("## Cross-day summary (window=2)")
+    a("")
+    a("| date | bars | swings | BOS bull | BOS bear | CHOCH bull | CHOCH bear | total |")
+    a("|---|---:|---:|---|---|---|---|---:|")
+    for r in summary_rows:
+        a("| " + " | ".join(r) + " |")
+    a("")
+    a("### How to read these columns")
+    a("")
+    a("```")
+    a("swings        = swing highs + swing lows found (the turning points)")
+    a("BOS bull      = upward breaks, trend CONTINUING")
+    a("BOS bear      = downward breaks, trend CONTINUING")
+    a("CHOCH bull    = upward breaks AGAINST a downtrend -> the trend FLIPPED")
+    a("CHOCH bear    = downward breaks AGAINST an uptrend -> the trend FLIPPED")
+    a("total         = every event above combined")
+    a("```")
+    a("")
+    a("**A BOS means the trend kept going. A CHOCH means the trend turned.**")
+    a("If you only care about reversals, read the two CHOCH columns.")
+    a("")
+    a("Rates below are printed as `n events (x.x% of scanned bars)`. A rate is")
+    a("NEVER events per single bar — the percentage is of the whole scan window.")
+    a("n is far below 30, so **nothing here is a recurrence claim.**")
+    a("")
+
+    a(f"One worked example follows — `{EXAMPLE_DATE}`. Every other session's")
+    a("block is the same shape and lives in `findings/event_1100_smc.json`.")
+    a("")
+    ex = daily.get(EXAMPLE_DATE)
+    if EXAMPLE_DATE not in daily:
+        a(f"**{EXAMPLE_DATE} is not part of this run**, so no example is shown.")
+        a("")
+    elif ex is None:
+        a(f"## {EXAMPLE_DATE} — NO DATA in scan window")
+        a("")
+    else:
+        nbars, per_window = ex["bars"], ex["per_window"]
+
+        a(f"## {EXAMPLE_DATE}")
+        a("")
+        a(f"- {nbars} bars, 10:40–12:30")
+        a("")
 
         a("### Rate across the fractal window ladder")
         a("")
@@ -195,42 +258,7 @@ def main() -> int:
             a("loosen the rules to force one.")
             a("")
 
-        c = d["counts"]
-        total = sum(c.values())
-        def rate(k):
-            n = c[k]
-            return f"{n} ({100 * n / max(len(bars), 1):.1f}%)"
-        summary_rows.append([
-            date_str, str(len(bars)), str(per_window[w]["swings"]),
-            rate("bos_bullish"), rate("bos_bearish"),
-            rate("choch_bullish"), rate("choch_bearish"), str(total),
-        ])
-        store[date_str] = {str(w): per_window[w] for w in WINDOWS}
-
-    a("## Cross-day summary (window=2)")
-    a("")
-    a("| date | bars | swings | BOS bull | BOS bear | CHOCH bull | CHOCH bear | total |")
-    a("|---|---:|---:|---|---|---|---|---:|")
-    for r in summary_rows:
-        a("| " + " | ".join(r) + " |")
-    a("")
-    a("### How to read these columns")
-    a("")
-    a("```")
-    a("swings        = swing highs + swing lows found (the turning points)")
-    a("BOS bull      = upward breaks, trend CONTINUING")
-    a("BOS bear      = downward breaks, trend CONTINUING")
-    a("CHOCH bull    = upward breaks AGAINST a downtrend -> the trend FLIPPED")
-    a("CHOCH bear    = downward breaks AGAINST an uptrend -> the trend FLIPPED")
-    a("total         = every event above combined")
-    a("```")
-    a("")
-    a("**A BOS means the trend kept going. A CHOCH means the trend turned.**")
-    a("If you only care about reversals, read the two CHOCH columns.")
-    a("")
-    a("Rates below are printed as `n events (x.x% of scanned bars)`. A rate is")
-    a("NEVER events per single bar — the percentage is of the whole scan window.")
-    a("n is far below 30, so **nothing here is a recurrence claim.**")
+    a("Full per-session rates for every session are in `findings/event_1100_smc.json`; request a date to have it rendered.")
     a("")
 
     a("## What to verify against the chart")

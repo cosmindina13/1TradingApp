@@ -59,6 +59,9 @@ SCAN_LO, SCAN_HI = 640, 750   # 10:40-12:30
 WINDOWS = (2, 3, 5)
 #: The configured box threshold sits mid-ladder on purpose.
 BOX_PCT = 50.0
+#: The ONE session rendered in section 5. Every other session's detail stays
+#: in findings/event_1100_structures.json - all 17 was noise (user, Phase 2).
+EXAMPLE_DATE = "2026-08-18"
 
 
 def fetch(con, date_str):
@@ -116,6 +119,8 @@ def main() -> int:
     a("# Tool 5 — `event_1100_structures` — SMC-defined boxes / V / ladders")
     a("")
     a("**SMC decides structure. The atom census is the record, not the authority.**")
+    a("")
+    a("**Status: ANALYSIS TOOL, not a standing report — deploy for a requested day instead of reading all sessions.**")
     a("")
     a("| | |")
     a("|---|---|")
@@ -217,7 +222,11 @@ def main() -> int:
     a("")
     a("## 5. Per-session detail")
     a("")
-    for d in have:
+    example = [EXAMPLE_DATE] if EXAMPLE_DATE in have else []
+    if not example:
+        a(f"**{EXAMPLE_DATE} is not part of this run**, so no example is shown.")
+        a("")
+    for d in example:
         r = sessions[d]["2"]
         c = r["counts"]
         a(f"### {d} — **{r['direction']['direction']}**, {c['named_legs']} named "
@@ -241,6 +250,8 @@ def main() -> int:
         a("see a real give-back rather than a wick? The `lost % of leg` column is")
         a("the one to sanity-check — if it reads 90% for a 2pt wobble, the grain")
         a("is too fine and the grain is the problem, not the threshold.")
+    a("")
+    a("Full per-session detail for every session is in `findings/event_1100_structures.json`; request a date and it will be rendered on demand.")
     a("")
 
     a("## Known limits")

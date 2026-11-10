@@ -4,7 +4,10 @@
     "E:/1TradingApp/.venv/Scripts/python.exe" render_ladder_report.py --dates 2026-08-18 2026-08-14 --out event_1100_ladder.md
 
 Reads every census JSON found with glob("event_1100_ladder_*.json") unless
---dates restricts it, and writes event_1100_ladder.md next to the section root.
+--dates restricts it, and writes reports/event_1100_ladder.md. The report carries
+the cross-day summary plus ONE worked example session (EXAMPLE_DATE) - full
+per-session detail for every date stays in findings/event_1100_ladder_<date>.json
+and is rendered on request, so the report does not grow with the session count.
 It reads only the JSON records - it never touches the market, so the report can
 be regenerated from storage at any time without re-querying the database.
 
@@ -30,6 +33,10 @@ OUT = SECTION / "reports" / "event_1100_ladder.md"
 
 ATOM_ORDER = ("LEG_UP", "LEG_DOWN", "FLAT", "CONFLICT")
 
+# The single session rendered in full in the report. Every other session's detail
+# lives in findings/event_1100_ladder_<date>.json and is rendered on request.
+EXAMPLE_DATE = "2026-08-18"
+
 
 def load(date_str: str) -> dict | None:
     path = REPORTS / f"event_1100_ladder_{date_str}.json"
@@ -52,12 +59,74 @@ def table(rows: list[list[str]], header: list[str]) -> list[str]:
     return out
 
 
+def render_session(lines: list[str], d: str, r: dict) -> None:
+    """Render ONE session in full: metadata, atoms, named structures, timeline.
+
+    Appends to `lines` in place. Every number comes straight from the census
+    record - this function formats, it never measures.
+    """
+    a = lines.append
+    cov, segs, pats = r["coverage"], r["segments"], r["patterns"]
+    scale = r["day_scale"]
+    c = counts(segs, "label")
+    tot = len(segs)
+
+    a(f"## Example session — {d}")
+    a("")
+    a(f"- day median bar range: **{scale['median_range_pts']}pt** "
+      f"(p90 {scale['p90_range_pts']}pt, {scale['bars']} bars)")
+    a(f"- partition exact: **{cov['partition_exact']}** · "
+      f"unreachable labels: {cov['labels_unreachable'] or 'none'}")
+    a("")
+
+    a("### Atom distribution")
+    a("")
+    lines += table(
+        [[k, f"{c.get(k,0)}/{tot}", f"{100*c.get(k,0)/max(tot,1):.0f}%"]
+         for k in ATOM_ORDER if c.get(k)],
+        ["atom", "count", "share"])
+    a("")
+
+    a("### Named structures")
+    a("")
+    named = [p for p in pats if p["named"]]
+    if not named:
+        a("**None.** A zero is a result — do not lower thresholds to force a fire.")
+        a("")
+    else:
+        nc = counts(named, "pattern")
+        lines += table(
+            [[k, f"{v}/{len(named)}", f"{100*v/len(named):.0f}%"]
+             for k, v in sorted(nc.items(), key=lambda kv: -kv[1])],
+            ["structure", "count", "share"])
+        a("")
+        a("### Every named structure, in time order")
+        a("")
+        lines += table(
+            [[p["pattern"], str(p["start"])[11:16], str(p["end"])[11:16],
+              str(p["bars"]), str(p.get("pause_bars", "-"))]
+             for p in named],
+            ["structure", "start", "end", "bars", "pause"])
+        a("")
+
+    a("### Full atom timeline")
+    a("")
+    lines += table(
+        [[str(s["start_time"])[11:16], str(s["end_time"])[11:16],
+          s["label"], str(s["bars"]), f"{s['extent_pts']:.2f}",
+          s["zone"], "Y" if s["in_frame"] else ".",
+          "Y" if s.get("confirmed") else "n"]
+         for s in segs],
+        ["start", "end", "atom", "bars", "extent", "zone", "frame", "confirmed"])
+    a("")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dates", nargs="*", default=[],
                     help="explicit YYYY-MM-DD sessions (default: every census JSON found)")
-    ap.add_argument("--out", default="event_1100_ladder.md",
-                    help="output Markdown path (default: event_1100_ladder.md)")
+    ap.add_argument("--out", default=str(OUT),
+                    help=f"output Markdown path (default: {OUT})")
     ns = ap.parse_args()
     if ns.dates:
         dates = list(ns.dates)
@@ -132,64 +201,24 @@ def main() -> int:
     a("re-labelling nearly every candle. 2.0+ means segments are real objects.")
     a("")
 
-    for d, r in loaded:
-        cov, segs, pats = r["coverage"], r["segments"], r["patterns"]
-        scale = r["day_scale"]
-        c = counts(segs, "label")
-        tot = len(segs)
+    a("Full per-session detail for all 17 usable sessions lives in "
+      "`findings/event_1100_ladder_<YYYY-MM-DD>.json` — ask for a date and it can be "
+      "rendered. The JSON is the storage; this report is the reading layer, so it "
+      "stays the same length as the session count grows.")
+    a("")
 
-        a(f"## {d}")
+    # --- one worked example; every other session stays in findings/*.json ---
+    by_date = dict(loaded)
+    example = by_date.get(EXAMPLE_DATE)
+    if example is None:
+        msg = (f"example session {EXAMPLE_DATE} not in {REPORTS} - "
+               f"no example section rendered "
+               f"(run run_section.py --only ladder_ab to rebuild the census)")
+        print(msg, file=sys.stderr)
+        a(msg)
         a("")
-        a(f"- day median bar range: **{scale['median_range_pts']}pt** "
-          f"(p90 {scale['p90_range_pts']}pt, {scale['bars']} bars)")
-        a(f"- partition exact: **{cov['partition_exact']}** · "
-          f"unreachable labels: {cov['labels_unreachable'] or 'none'}")
-        a("")
-        a("### Atom distribution")
-        a("")
-        lines += table(
-            [[k, f"{c.get(k,0)}/{tot}", f"{100*c.get(k,0)/max(tot,1):.0f}%"]
-             for k in ATOM_ORDER if c.get(k)],
-            ["atom", "count", "share"])
-        a("")
-
-        a("### Named structures")
-        a("")
-        named = [p for p in pats if p["named"]]
-        if not named:
-            a("**None.** A zero is a result — do not lower thresholds to force a fire.")
-        else:
-            nc = counts(named, "pattern")
-            lines += table(
-                [[k, f"{v}/{len(named)}", f"{100*v/len(named):.0f}%"]
-                 for k, v in sorted(nc.items(), key=lambda kv: -kv[1])],
-                ["structure", "count", "share"])
-            a("")
-            a("<details><summary>Every named structure, in time order</summary>")
-            a("")
-            lines += table(
-                [[p["pattern"], str(p["start"])[11:16], str(p["end"])[11:16],
-                  str(p["bars"]), str(p.get("pause_bars", "-"))]
-                 for p in named],
-                ["structure", "start", "end", "bars", "pause"])
-            a("")
-            a("</details>")
-            a("")
-
-        a("### Full atom timeline")
-        a("")
-        a("<details><summary>Every segment, in time order</summary>")
-        a("")
-        lines += table(
-            [[str(s["start_time"])[11:16], str(s["end_time"])[11:16],
-              s["label"], str(s["bars"]), f"{s['extent_pts']:.2f}",
-              s["zone"], "Y" if s["in_frame"] else ".",
-              "Y" if s.get("confirmed") else "n"]
-             for s in segs],
-            ["start", "end", "atom", "bars", "extent", "zone", "frame", "confirmed"])
-        a("")
-        a("</details>")
-        a("")
+    else:
+        render_session(lines, EXAMPLE_DATE, example)
 
     a("## Known limits — do not promote past these")
     a("")
@@ -210,8 +239,9 @@ def main() -> int:
     a("- Is the FLAT/CONFLICT split matching your sense of 'going nowhere'?")
     a("")
 
-    Path(ns.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {OUT}")
+    written = Path(ns.out)
+    written.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {written.resolve()}")
     return 0
 
 

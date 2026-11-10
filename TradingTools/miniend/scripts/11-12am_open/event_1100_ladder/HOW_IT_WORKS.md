@@ -362,7 +362,7 @@ D="$S/11-12am_open/event_1100_ladder"
 
 ```text
 event_1100_ladder.md               census report
-event_1100_ladder_BASELINE.md      frozen pre-pivot snapshot
+event_1100_ladder_BASELINE.md      retired — see docs/RETIRED_REPORTS.md
 event_1100_ladder_vs_pivots.md     census vs pivot A/B
 event_1100_smc.md                  structure breaks
 reports/*.json                     the storage; reports are rebuilt from it

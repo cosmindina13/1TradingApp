@@ -24,6 +24,8 @@ exists (mtime 2026-09-28T11:16). *Fix:* declare the JSON that is actually produc
 BASELINE snapshot to `reports/` as a dated provenance file that is explicitly not rebuildable.
 *Prevention:* a declared output must appear in a `write_text`/`json.dump` call in the stage module.
 
+**RESOLVED 2026-11-10** — the file is retired (see docs/RETIRED_REPORTS.md); `run_section.py` declares `findings/event_1100_ladder_2026-08-18.json` instead.
+
 ### KI-2 — the composed report is never checked
 
 `REPORTS` is derived from `STAGES` only (`run_section.py:84-85`), so the composer's output
