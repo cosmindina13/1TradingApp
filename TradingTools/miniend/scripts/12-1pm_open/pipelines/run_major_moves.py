@@ -33,6 +33,7 @@ WINDOWS (minute-of-day UTC, half-open):
 
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 import sys
@@ -220,7 +221,10 @@ def measure(bars, window=2, size_pct=30.0, min_minutes=MIN_MINUTES,
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    ap = argparse.ArgumentParser(description="12-1pm major moves")
+    ap.add_argument("dates", nargs="*", metavar="date",
+                    help="session date(s) YYYY-MM-DD; default = every usable session")
+    args = ap.parse_args().dates
     with duckdb.connect(DB, read_only=True) as con:
         # Population is owned by shared/population.py. This query swept a
         # whole CALENDAR YEAR: 20 candidate dates = 17 real sessions plus

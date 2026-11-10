@@ -35,6 +35,7 @@ WHAT IS DELIBERATELY NOT HERE:
 
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 import sys
@@ -334,7 +335,11 @@ def _ladder(fn, dates, cache, **kw):
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    ap = argparse.ArgumentParser(
+        description="12-1pm named events: opening V, section reversal, 12:45 close")
+    ap.add_argument("dates", nargs="*", metavar="date",
+                    help="session date(s) YYYY-MM-DD; default = every usable session")
+    args = ap.parse_args().dates
     with duckdb.connect(DB, read_only=True) as con:
         # Population is owned by shared/population.py. This query swept a
         # whole CALENDAR YEAR, so the candidate list was 20 dates -- the 17
