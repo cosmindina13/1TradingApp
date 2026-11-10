@@ -37,13 +37,20 @@ sys.path.insert(0, str(HERE.parent))
 #: stage key -> (module path, human label, outputs it owns)
 STAGES: dict[str, tuple[str, str, list[str]]] = {
     "events": (
-        "event_1200_events/run_events.py",
+        "pipelines/run_events.py",
         "named events: 12:00 opening V, section reversal, 12:45 close",
         ["12-1pm_events.md", "event_1200_events.json"]),
     "moves": (
-        "event_1200_major_moves/run_major_moves.py",
+        "pipelines/run_major_moves.py",
         "12:00 major moves",
         ["12-1pm_moves.md", "event_1200_major_moves.json"]),
+}
+
+#: explicit report -> evidence pairs (replaces stem-inference, which never
+#  matched: 12-1pm_events is not a substring of event_1200_events.json)
+REPORT_EVIDENCE: dict[str, str] = {
+    "12-1pm_events.md": "event_1200_events.json",
+    "12-1pm_moves.md": "event_1200_major_moves.json",
 }
 
 EVIDENCE = sorted({f for _, _, outs in STAGES.values() for f in outs
@@ -84,19 +91,21 @@ def run_stages(only: str | None, session: str | None) -> list[str]:
             if entry is None:
                 print(f"[skip] {key}: {rel} exposes no main()")
                 continue
+            # Each stage parses its OWN argv (argparse), so it must never see
+            # the runner's flags: `--only` / `--check` belong to this process,
+            # not to the stage. The events stage also takes positional dates.
+            argv_before = sys.argv
+            sys.argv = [argv_before[0]]
             if session and key == "events":
-                # this stage takes positional dates
-                sys.argv = [sys.argv[0], session]
-                try:
-                    entry()
-                finally:
-                    sys.argv = sys.argv[:1]
-            else:
+                sys.argv.append(session)
+            try:
                 try:
                     entry()
                 except SystemExit as exc:
                     if exc.code not in (0, None):
                         raise
+            finally:
+                sys.argv = argv_before
             print(f"[build] {key}: {label}")
             done.append(key)
         except Exception as exc:
@@ -141,10 +150,14 @@ def check_consistency() -> list[str]:
         report = find_output(name)
         if report is None:
             continue
-        stem = name[:-3]
-        quoted = [q for q in (find_output(f) for f in EVIDENCE
-                              if stem in f or f.startswith(stem)) if q]
+        evidence_name = REPORT_EVIDENCE.get(name)
+        if evidence_name is None:
+            problems.append(f"{name}: no declared evidence pair")
+            continue
+        quoted = [find_output(evidence_name)]
+        quoted = [q for q in quoted if q]
         if not quoted:
+            problems.append(f"{name}: evidence {evidence_name} missing")
             continue
         newest = max(q.stat().st_mtime for q in quoted)
         if report.stat().st_mtime < newest - 2.0:
