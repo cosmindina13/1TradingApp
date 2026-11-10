@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "tools"))
 from pivot_separation import (  # noqa: E402
     PIVOT_HIGH, PIVOT_LOW, alternating_pivots, legs_from_pivots,
     pivots_by_separation,

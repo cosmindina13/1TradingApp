@@ -49,10 +49,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 # The ladder tools import their sibling libraries (detect_atoms,
-# pivot_separation) by bare module name. Those libraries are still in
-# event_1100_ladder/ -- Step 3 moves them to tools/ and rewrites the
-# imports; until then that folder has to stay importable.
-sys.path.insert(0, str(HERE / "event_1100_ladder"))
+# pivot_separation) by bare module name; both now live in tools/.
+sys.path.insert(0, str(HERE / "tools"))
 
 #: stage key -> (module path, human label, outputs it owns)
 STAGES: dict[str, tuple[str, str, list[str]]] = {
@@ -91,7 +89,7 @@ REPORTS = sorted({f for _, _, outs in STAGES.values() for f in outs
 
 #: Markdown rendered by a composer rather than by the detector stage
 COMPOSED = {
-    "event_1100_ladder.md": "event_1100_ladder/compose_report.py",
+    "event_1100_ladder.md": "renderers/render_ladder_report.py",
 }
 
 

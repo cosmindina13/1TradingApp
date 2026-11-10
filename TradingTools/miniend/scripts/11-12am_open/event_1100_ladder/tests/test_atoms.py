@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "tools"))
 from detect_atoms import (  # noqa: E402
     CONFLICT, DIRECTIONAL, FLAT, LABELS, LEG_DOWN, LEG_UP, AtomConfig,
     census, classify_bar, compose, day_scale, segment_bars, verify,
