@@ -13,10 +13,25 @@ WINDOWS (user, 2026-09-28)
 OUTPUT ORDER follows the user's staged plan: the two yes/no validations come
 FIRST, distributions second. A rate is never published before the yes/no it
 depends on.
+
+POPULATION
+    17 usable sessions of 20 candidate dates, from
+    `shared/population.usable_sessions`. The three overnight-rollover days
+    (2026-07-31, 2026-08-05, 2026-08-11) are kept as explicit NO_DATA rows,
+    never "missing" — they are not intraday sessions at all.
+
+AUTHORITY
+    `python run_section.py --only consumption` (also runnable standalone).
+
+CLOCK
+    Event 7's four windows are SECTION-LOCKED BY SPEC (2026-09-28) and are
+    flags only so a sensitivity run can move them — the defaults are the
+    locked spec.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -31,6 +46,7 @@ from shared.consumption import (  # noqa: E402
     FULL, HELD, NOT_FOUND, PARTIAL, count_secondary_attempts, detect_event7,
     window as _win,
 )
+from shared.population import usable_sessions  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 REPORTS = SECTION / "reports"
@@ -77,11 +93,40 @@ def median(xs):
 
 
 def main() -> int:
+    global SCAN_LO, SCAN_HI, SEARCH_LO, SEARCH_HI, PRE_LO, PRE_HI, RES_LO, RES_HI
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--date", help="run one session only (YYYY-MM-DD)")
+    ap.add_argument("--all-dates", action="store_true", default=True,
+                    help="run the whole shared population (default)")
+    ap.add_argument("--scan-lo", type=int, default=630,
+                    help="scan window start, minutes after midnight (default 630)")
+    ap.add_argument("--scan-hi", type=int, default=780,
+                    help="scan window end, minutes after midnight (default 780)")
+    ap.add_argument("--search-lo", type=int, default=640,
+                    help="search window start (default 640)")
+    ap.add_argument("--search-hi", type=int, default=720,
+                    help="search window end (default 720)")
+    ap.add_argument("--pre-lo", type=int, default=630,
+                    help="pre-origin window start (default 630)")
+    ap.add_argument("--pre-hi", type=int, default=660,
+                    help="pre-origin window end (default 660)")
+    ap.add_argument("--res-lo", type=int, default=720,
+                    help="resolution window start (default 720)")
+    ap.add_argument("--res-hi", type=int, default=765,
+                    help="resolution window end (default 765)")
+    args = ap.parse_args()
+    SCAN_LO, SCAN_HI = args.scan_lo, args.scan_hi
+    SEARCH_LO, SEARCH_HI = args.search_lo, args.search_hi
+    PRE_LO, PRE_HI = args.pre_lo, args.pre_hi
+    RES_LO, RES_HI = args.res_lo, args.res_hi
+
     with duckdb.connect(DB, read_only=True) as con:
-        ds = [str(r[0]) for r in con.execute(
-            "SELECT DISTINCT CAST(bucket AS DATE) d FROM bars_1min "
-            "WHERE instrument='NQ' AND bucket >= '2026-01-01 10:30' "
-            "AND bucket < '2026-12-31 13:00' ORDER BY 1").fetchall()]
+        ds, pop = usable_sessions(con, "bars_1min")
+        # keep the three overnight-rollover days as explicit NO_DATA rows so the
+        # published 20-candidate / 17-usable table survives
+        ds = sorted(ds + list(pop["excluded_rollover"]))
+        if args.date:
+            ds = [args.date]
 
         rows, store, cache = [], {}, {}
         for d in ds:
