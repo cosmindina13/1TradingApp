@@ -73,7 +73,7 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
     "ladder": (
         "pipelines/run_pilot.py",
         "Ladder pilot",
-        ["reports/event_1100_ladder_2026-08-18.json"]),
+        ["findings/event_1100_ladder_2026-08-18.json"]),
     "ladder_ab": (
         "pipelines/run_ab.py",
         "Ladder A/B vs pivots",
