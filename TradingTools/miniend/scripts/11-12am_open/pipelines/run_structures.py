@@ -4,6 +4,10 @@
 
 Writes event_1100_structures.md + reports/event_1100_structures.json.
 
+- WINDOW: 10:40-12:30 UTC scan; the 11:00-12:00 section is the measured frame.
+- POPULATION: 17 usable sessions of 20 candidate dates via `shared/population.usable_sessions`; the three overnight-rollover days (2026-07-31, 2026-08-05, 2026-08-11) are excluded, never "missing".
+- AUTHORITY: `python run_section.py --only structures` (also runnable standalone).
+
 THE USER'S RULING (2026-09-29). Two filters worked and disagreed, so
 structure is decided by SMC, not by the atom census:
 
@@ -25,6 +29,7 @@ numerator and denominator.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -67,10 +72,21 @@ def fetch(con, date_str):
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    global SCAN_LO, SCAN_HI, WINDOWS, BOX_PCT
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("dates", nargs="*", help="explicit YYYY-MM-DD sessions (default: shared population)")
+    ap.add_argument("--date", action="append", default=[], help="session (repeatable); same as positional")
+    ap.add_argument("--scans", default="640,750", help="scan window LO,HI in minutes after midnight (default 640,750)")
+    ap.add_argument("--windows", default="2,3,5", help="fractal window ladder, comma list (default 2,3,5)")
+    ap.add_argument("--box-pct", type=float, default=50.0, help="box threshold (default 50.0)")
+    a = ap.parse_args()
+    SCAN_LO, SCAN_HI = (int(x) for x in a.scans.split(","))
+    WINDOWS = tuple(int(x) for x in a.windows.split(","))
+    BOX_PCT = a.box_pct
+    dates = list(a.dates) + list(a.date)
     with duckdb.connect(DB, read_only=True) as con:
-        if args:
-            ds = args
+        if dates:
+            ds = dates
         else:
             # Population is owned by shared/population.py. The old query
             # swept a whole CALENDAR YEAR, which pulled in the three
@@ -80,8 +96,16 @@ def main() -> int:
             # small one: the count looks complete.
             ds, _pop_prov = usable_sessions(con, "bars_1min")
         cache = {d: fetch(con, d) for d in ds}
-        sessions = {d: {str(w): analyse(cache[d], window=w, box_pct=BOX_PCT)
-                        for w in WINDOWS} for d in ds}
+        sessions = {}
+        for d in ds:
+            row = {}
+            for w in WINDOWS:
+                rec = analyse(cache[d], window=w, box_pct=BOX_PCT)
+                if rec.get("status") == "NO_LEGS":
+                    rec["status"] = "INSUFFICIENT_DATA"
+                    rec["reason"] = "no qualifying legs"
+                row[str(w)] = rec
+            sessions[d] = row
 
     n = len(ds)
     have = [d for d in ds if sessions[d]["2"]["status"] == "OK"]
