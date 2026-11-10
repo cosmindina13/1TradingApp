@@ -1,14 +1,25 @@
-"""Compose a human-readable .md report from a census JSON.
+"""Compose a human-readable .md report from census JSONs.
 
-    "E:/1TradingApp/.venv/Scripts/python.exe" compose_report.py 2026-08-18 2026-08-14
+    "E:/1TradingApp/.venv/Scripts/python.exe" render_ladder_report.py
+    "E:/1TradingApp/.venv/Scripts/python.exe" render_ladder_report.py --dates 2026-08-18 2026-08-14 --out event_1100_ladder.md
 
-Writes event_1100_ladder.md next to the section root. It reads only the JSON
-records - it never touches the market, so the report can be regenerated from
-storage at any time without re-querying the database.
+Reads every census JSON found with glob("event_1100_ladder_*.json") unless
+--dates restricts it, and writes event_1100_ladder.md next to the section root.
+It reads only the JSON records - it never touches the market, so the report can
+be regenerated from storage at any time without re-querying the database.
+
+WINDOW: half-open minute-of-day UTC, supplied by the caller via run_section.py
+(10:40–12:30 scan; 11:00–12:00 measured frame). This module holds no clock.
+POPULATION: every session that has a census JSON (the 17 usable sessions of 20
+candidate dates via shared/population.usable_sessions; the three overnight-
+rollover days 2026-07-31, 2026-08-05, 2026-08-11 are excluded, never "missing").
+AUTHORITY: python run_section.py --only ladder_ab (also runnable standalone).
 """
 
 from __future__ import annotations
 
+import argparse
+import glob
 import json
 import sys
 from pathlib import Path
@@ -42,7 +53,18 @@ def table(rows: list[list[str]], header: list[str]) -> list[str]:
 
 
 def main() -> int:
-    dates = [a for a in sys.argv[1:] if not a.startswith("--")] or ["2026-08-18"]
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--dates", nargs="*", default=[],
+                    help="explicit YYYY-MM-DD sessions (default: every census JSON found)")
+    ap.add_argument("--out", default="event_1100_ladder.md",
+                    help="output Markdown path (default: event_1100_ladder.md)")
+    ns = ap.parse_args()
+    if ns.dates:
+        dates = list(ns.dates)
+    else:
+        dates = sorted(
+            Path(p).name[len("event_1100_ladder_"):-len(".json")]
+            for p in glob.glob(str(REPORTS / "event_1100_ladder_*.json")))
     loaded = [(d, load(d)) for d in dates]
     loaded = [(d, r) for d, r in loaded if r]
     if not loaded:
@@ -188,7 +210,7 @@ def main() -> int:
     a("- Is the FLAT/CONFLICT split matching your sense of 'going nowhere'?")
     a("")
 
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    Path(ns.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 
