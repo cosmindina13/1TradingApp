@@ -31,6 +31,24 @@ Averaging happens on the magnitude. Direction is counted separately and never
 mixed into a mean, because averaging UP and DOWN signs to "0.1" is meaningless.
 
     python measure_four_directions.py
+
+WINDOW
+------
+Event frame 10:40-11:27 UTC, inside section 11:00-12:00 UTC.
+
+POPULATION
+----------
+17 usable sessions of 20 candidate dates (2026-07-30 ... 2026-09-15), resolved
+by `shared/population.usable_sessions`. The three overnight-rollover days
+(07-31, 08-05, 08-11) are EXCLUDED, never "missing": they hold no intraday NQ
+session at all.
+
+AUTHORITY
+---------
+    python run_section.py --only opening
+
+is the authoritative run. The script also runs standalone; clock boundaries are
+parameters (defaults are the module constants, so nothing moves unflagged).
 """
 from __future__ import annotations
 
@@ -44,8 +62,10 @@ from typing import Any, Sequence
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent.parent))
 
 import duckdb  # noqa: E402
+from shared.population import usable_sessions, stamp_population  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 
@@ -241,15 +261,30 @@ def fetch(con, date: str) -> list[tuple]:
 
 
 def main() -> int:
+    global EVENT_LO, EVENT_HI, FLOW_LO, FLOW_HI, SPIKE_LO, SPIKE_MAX_HI
+
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default=str(HERE.parent / "event_1100_opening.md"))
     ap.add_argument("--json", default=str(HERE.parent / "reports" / "event_1100_opening.json"))
+    # Clock boundaries are parameters, not laws. Defaults are the module
+    # constants, so an unflagged run reproduces every published number.
+    ap.add_argument("--event-lo", type=int, default=EVENT_LO)
+    ap.add_argument("--event-hi", type=int, default=EVENT_HI)
+    ap.add_argument("--flow-lo", type=int, default=FLOW_LO)
+    ap.add_argument("--flow-hi", type=int, default=FLOW_HI)
+    ap.add_argument("--spike-lo", type=int, default=SPIKE_LO)
+    ap.add_argument("--spike-max-hi", type=int, default=SPIKE_MAX_HI)
     args = ap.parse_args()
 
+    EVENT_LO = args.event_lo
+    EVENT_HI = args.event_hi
+    FLOW_LO = args.flow_lo
+    FLOW_HI = args.flow_hi
+    SPIKE_LO = args.spike_lo
+    SPIKE_MAX_HI = args.spike_max_hi
+
     con = duckdb.connect(DB, read_only=True)
-    days = [str(r[0]) for r in con.execute(
-        """SELECT DISTINCT CAST(bucket AS DATE) FROM bars_1min
-           WHERE instrument='NQ' AND EXTRACT(hour FROM bucket)=11 ORDER BY 1""").fetchall()]
+    days, pop = usable_sessions(con, "bars_1min")
     rows = []
     for d in days:
         bars = fetch(con, d)
@@ -439,7 +474,7 @@ def main() -> int:
     }
     jp = Path(args.json)
     jp.parent.mkdir(exist_ok=True)
-    jp.write_text(json.dumps(store, indent=2), encoding="utf-8")
+    jp.write_text(json.dumps(stamp_population(store, pop), indent=2), encoding="utf-8")
     print(f"storage: {jp}")
     print(f"sessions: {n}/{len(rows)}")
     for r in ok:
