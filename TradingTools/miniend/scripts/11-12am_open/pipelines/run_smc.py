@@ -36,8 +36,8 @@ from shared.population import usable_sessions  # noqa: E402
 from shared.smc_structure import structure_breaks, swings  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-REPORTS = SECTION / "reports"
-OUT = SECTION / "event_1100_smc.md"
+REPORTS = SECTION / "findings"
+OUT = SECTION / "reports" / "event_1100_smc.md"
 SCAN_LO, SCAN_HI = 640, 750          # 10:40 - 12:30 UTC
 MEASURED_LO, MEASURED_HI = 660, 720  # 11:00 - 12:00
 WINDOWS = (1, 2, 3, 5)

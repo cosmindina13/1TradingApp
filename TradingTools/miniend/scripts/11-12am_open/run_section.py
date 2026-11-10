@@ -115,7 +115,7 @@ def find_output(name: str) -> Path | None:
     artifact was sitting in reports/ the whole time.
     """
     seen: set[Path] = set()
-    candidates: list[Path] = [HERE / name, HERE / "reports" / name]
+    candidates: list[Path] = [HERE / name, HERE / "reports" / name, HERE / "findings" / name]
     candidates += [HERE / rel.split("/")[0] / name for rel, _, _ in STAGES.values()]
     for cand in candidates:
         key = cand.resolve() if cand.exists() else cand

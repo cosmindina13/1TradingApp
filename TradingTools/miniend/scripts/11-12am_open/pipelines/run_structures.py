@@ -50,8 +50,8 @@ from shared.smc_events import (  # noqa: E402
 )
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-REPORTS = SECTION / "reports"
-OUT = SECTION / "event_1100_structures.md"
+REPORTS = SECTION / "findings"
+OUT = SECTION / "reports" / "event_1100_structures.md"
 
 SCAN_LO, SCAN_HI = 640, 750   # 10:40-12:30
 #: Fractal windows. Published as a ladder; the whole ladder is read, never

@@ -25,8 +25,8 @@ import sys
 from pathlib import Path
 
 SECTION = Path(__file__).resolve().parent.parent
-REPORTS = SECTION / "reports"
-OUT = SECTION / "event_1100_ladder.md"
+REPORTS = SECTION / "findings"
+OUT = SECTION / "reports" / "event_1100_ladder.md"
 
 ATOM_ORDER = ("LEG_UP", "LEG_DOWN", "FLAT", "CONFLICT")
 

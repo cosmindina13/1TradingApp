@@ -59,8 +59,8 @@ from shared.population import usable_sessions  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 SECTION = Path(__file__).resolve().parent.parent
-REPORTS = SECTION / "reports"
-OUT = SECTION / "event_1100_ladder_vs_pivots.md"
+REPORTS = SECTION / "findings"
+OUT = SECTION / "reports" / "event_1100_ladder_vs_pivots.md"
 DEPTHS = (1, 2, 3, 4, 5, 6, 8, 10)
 
 #: the clock lives at the call site, not in the detector (V8).

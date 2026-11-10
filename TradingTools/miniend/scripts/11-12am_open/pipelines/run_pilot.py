@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from shared.population import usable_sessions  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-OUT_DIR = Path(__file__).resolve().parent.parent / "reports"
+OUT_DIR = Path(__file__).resolve().parent.parent / "findings"
 
 #: the clock lives at the call site, not in the detector (V8).
 SCAN_LO, SCAN_HI = 640, 750
