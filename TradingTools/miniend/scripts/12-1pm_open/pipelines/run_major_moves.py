@@ -235,15 +235,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="12-1pm major moves")
     ap.add_argument("dates", nargs="*", metavar="date",
                     help="session date(s) YYYY-MM-DD; default = every usable session")
-    ap.add_argument("--window", type=int, default=2,
-                    help="fractal window in minutes (default 2)")
     ap.add_argument("--db", default=DB,
                     help="DuckDB path (default %r)" % DB)
     ap.add_argument("--out", default=None,
                     help="output base path; default writes section-root/reports (dated run writes dated path)")
     args = ap.parse_args()
     dates = args.dates
-    WINDOW = args.window
     db_path = args.db
     out_base = args.out
 
@@ -257,8 +254,8 @@ def main() -> int:
                for d in ds}
 
     n = len(ds)
-    have = [d for d in ds if res[d][str(WINDOW)]["status"] == "OK"]
-    w = WINDOW
+    have = [d for d in ds if res[d]["2"]["status"] == "OK"]
+    w = 2
 
     L = []
     a = L.append
