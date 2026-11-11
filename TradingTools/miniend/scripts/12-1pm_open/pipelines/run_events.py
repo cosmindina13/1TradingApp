@@ -74,6 +74,19 @@ TOL_LADDER = (0.5, 1.0, 2.0, 3.0)
 #: The user set this one: the reversal "should be considered a success" if
 #: it holds at least 15 minutes. A user decision, not our estimate.
 HOLD_MIN = 15
+
+
+# Clock windows for the 12-1pm section, all minute-of-day UTC, half-open.
+# Defaults match the module-level constants so an unflagged run reproduces
+# every published number.
+SCAN_LO, SCAN_HI = 710, 790      # 11:50 - 13:10
+OPEN_LO, OPEN_HI = 720, 750      # 12:00 - 12:30
+MID_LO, MID_HI = 720, 780        # 12:00 - 13:00
+CLOSE_LO, CLOSE_HI = 765, 790    # 12:45 - 13:10
+DIR_LO, DIR_HI = 735, 765        # 12:15 - 12:45  the "last 30 min" direction
+BOX_PCT_LADDER = (33.0, 50.0, 67.0, 80.0)
+TOL_LADDER = (0.5, 1.0, 2.0, 3.0)
+HOLD_MIN = 15
 #: 12:30 is the turn the user reports seeing. It is NOT a gate.
 #: Ruling 2026-09-29: the +/-5min test was DROPPED. Both attempts to define
 #: "the turn" as a derived leg end failed in OPPOSITE directions, because
@@ -339,19 +352,24 @@ def main() -> int:
         description="12-1pm named events: opening V, section reversal, 12:45 close")
     ap.add_argument("dates", nargs="*", metavar="date",
                     help="session date(s) YYYY-MM-DD; default = every usable session")
-    args = ap.parse_args().dates
-    with duckdb.connect(DB, read_only=True) as con:
-        # Population is owned by shared/population.py. This query swept a
-        # whole CALENDAR YEAR, so the candidate list was 20 dates -- the 17
-        # real sessions plus the three overnight-rollover days that hold no
-        # 12:00 session. The stage then filtered them out on bar count and
-        # printed 'sessions: 17/20', which at least made the gap visible,
-        # but the denominator in any rate was the candidate list.
-        ds = args or usable_sessions(con, "bars_1min")[0]
+    ap.add_argument("--window", type=int, default=2,
+                    help="fractal window in minutes (default 2)")
+    ap.add_argument("--db", default=DB,
+                    help="DuckDB path (default %r)" % DB)
+    ap.add_argument("--out", default=None,
+                    help="output base path; default writes section-root/reports (dated run writes dated path)")
+    args = ap.parse_args()
+    dates = args.dates
+    WINDOW = args.window
+    db_path = args.db
+    out_base = args.out
+
+    with duckdb.connect(db_path, read_only=True) as con:
+        ds = dates or usable_sessions(con, "bars_1min")[0]
         cache = {d: fetch(con, d) for d in ds}
 
     have = [d for d in ds if len(cache[d]) >= 60]
-    W = 2
+    W = WINDOW
     res = {
         d: {
             "opening": opening(cache[d], window=W),
@@ -432,8 +450,11 @@ def main() -> int:
         a(f"- Median bars from the turn to the return: "
           f"**{statistics.median(bt):g}** (n={len(bt)})")
     sw = [r["extra_swings"] for r in revs]
-    a(f"- Extra swings beyond the simple V: median **{statistics.median(sw):g}**, "
-      f"max **{max(sw)}**")
+    if sw:
+        a(f"- Extra swings beyond the simple V: median **{statistics.median(sw):g}**, "
+          f"max **{max(sw)}**")
+    else:
+        a(f"- Extra swings beyond the simple V: median **n/a** (no reversals)")
     a("")
     a("### Where the turn actually is — two definitions, no verdict")
     a("")
@@ -598,7 +619,7 @@ def main() -> int:
         cells = []
         for tl in TOL_LADDER:
             n = sum(1 for d in have
-                    if reversal(cache[d], window=W, tol=tl)["held"])
+                    if reversal(cache[d], window=W, tol=tl).get("held", False))
             cells.append(f"{n}/{len(have)}")
         a(f"| {bp:g}% | " + " | ".join(cells) + " |")
     a("")
@@ -681,15 +702,23 @@ def main() -> int:
     a("5. **Containment is not yet day-relative.** Stated above, not hidden.")
     a("")
 
-    OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
+    # Dated run: write to dated output path, never overwrite the 17-session artifact
+    if dates:
+        stamp = dates[0] if len(dates) == 1 else f"{dates[0]}..{dates[-1]}"
+        out_md = SECTION / f"12-1pm_events_{stamp}.md"
+        out_json = REPORTS / f"event_1200_events_{stamp}.json"
+    else:
+        out_md = OUT
+        out_json = REPORTS / "event_1200_events.json"
+    out_md.write_text("\n".join(L) + "\n", encoding="utf-8")
     REPORTS.mkdir(parents=True, exist_ok=True)
     payload = dict(res)
     for d in have:
         payload[d]["census"] = minute_census(cache[d], _mins(cache[d], MID_LO, MID_HI))
-    (REPORTS / "event_1200_events.json").write_text(
+    out_json.write_text(
         json.dumps(payload, indent=2, default=str), encoding="utf-8")
-    print(f"wrote {OUT}")
-    print(f"wrote {REPORTS / 'event_1200_events.json'}")
+    print(f"wrote {out_md}")
+    print(f"wrote {out_json}")
     print(f"sessions: {len(have)}/{len(ds)}")
     return 0
 

@@ -92,12 +92,14 @@ def run_stages(only: str | None, session: str | None) -> list[str]:
                 print(f"[skip] {key}: {rel} exposes no main()")
                 continue
             # Each stage parses its OWN argv (argparse), so it must never see
-            # the runner's flags: `--only` / `--check` belong to this process,
-            # not to the stage. The events stage also takes positional dates.
+            # the runner's flags: `--only` / `--check` belong to this process.
+            # A dated run passes --date to BOTH stages; each stage writes to
+            # its own dated output path and never overwrites the 17-session
+            # artifact.
             argv_before = sys.argv
             sys.argv = [argv_before[0]]
-            if session and key == "events":
-                sys.argv.append(session)
+            if session:
+                sys.argv.extend(["--date", session])
             try:
                 try:
                     entry()

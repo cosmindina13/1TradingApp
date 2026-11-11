@@ -87,6 +87,17 @@ CONSUMED_LADDER = (40.0, 50.0, 60.0, 67.0, 80.0)
 CONSUMED_PCT = 60.0
 
 
+# Clock windows for the 12-1pm section, all minute-of-day UTC, half-open.
+# Defaults match the module-level constants so an unflagged run reproduces
+# every published number.
+SCAN_LO, SCAN_HI = 700, 780     # 11:40 - 13:00
+MAJOR_LO, MAJOR_HI = 720, 780   # 12:00 - 13:00
+SIZE_LADDER = (20.0, 30.0, 40.0, 50.0)
+MIN_MINUTES = 5
+MINUTES_LADDER = (3, 5, 10, 15)
+WINDOWS = (2, 3, 5)
+
+
 def fetch(con, date_str):
     def t(m):
         return f"{date_str} {m//60:02d}:{m%60:02d}:00"
@@ -224,13 +235,21 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="12-1pm major moves")
     ap.add_argument("dates", nargs="*", metavar="date",
                     help="session date(s) YYYY-MM-DD; default = every usable session")
-    args = ap.parse_args().dates
-    with duckdb.connect(DB, read_only=True) as con:
-        # Population is owned by shared/population.py. This query swept a
-        # whole CALENDAR YEAR: 20 candidate dates = 17 real sessions plus
-        # the three overnight-rollover days that hold no 12:00 session.
-        if args:
-            ds = args
+    ap.add_argument("--window", type=int, default=2,
+                    help="fractal window in minutes (default 2)")
+    ap.add_argument("--db", default=DB,
+                    help="DuckDB path (default %r)" % DB)
+    ap.add_argument("--out", default=None,
+                    help="output base path; default writes section-root/reports (dated run writes dated path)")
+    args = ap.parse_args()
+    dates = args.dates
+    WINDOW = args.window
+    db_path = args.db
+    out_base = args.out
+
+    with duckdb.connect(db_path, read_only=True) as con:
+        if dates:
+            ds = dates
         else:
             ds, _pop_prov = usable_sessions(con, "bars_1min")
         cache = {d: fetch(con, d) for d in ds}
@@ -238,8 +257,8 @@ def main() -> int:
                for d in ds}
 
     n = len(ds)
-    have = [d for d in ds if res[d]["2"]["status"] == "OK"]
-    w = 2
+    have = [d for d in ds if res[d][str(WINDOW)]["status"] == "OK"]
+    w = WINDOW
 
     L = []
     a = L.append
@@ -477,11 +496,20 @@ def main() -> int:
     a("5. **Not a strategy.** It labels bars. It has no opinion about edges.")
     a("")
 
-    OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
+    # Dated run: write to dated output path, never overwrite the 17-session artifact
+    if dates:
+        stamp = dates[0] if len(dates) == 1 else f"{dates[0]}..{dates[-1]}"
+        out_md = SECTION / f"12-1pm_moves_{stamp}.md"
+        out_json = REPORTS / f"event_1200_major_moves_{stamp}.json"
+    else:
+        out_md = OUT
+        out_json = REPORTS / "event_1200_major_moves.json"
+    out_md.write_text("\n".join(L) + "\n", encoding="utf-8")
     REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "event_1200_major_moves.json").write_text(
+    out_json.write_text(
         json.dumps(res, indent=2, default=str), encoding="utf-8")
-    print(f"wrote {OUT}")
+    print(f"wrote {out_md}")
+    print(f"wrote {out_json}")
     return 0
 
 
