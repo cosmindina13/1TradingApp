@@ -62,6 +62,81 @@ All six are fixed. What each actually was:
   `.retired` is excluded, a directory seed is a **scope** (containment), and ranking is
   tier → hot-path code (`pipelines/`, `tools/`) → suffix → depth → path.
 
+
+## Coverage map — the whole `TradingTools/miniend/scripts` area (measured 2026-11-16)
+
+### What to call it
+
+Three different things keep getting called "metadata". Use the precise word:
+
+| Thing | Correct name | State |
+|---|---|---|
+| the shape of each artifact (fields, types, required) | **schema registry / data contract** | 8 schemas, `architecture/contracts/schemas/` |
+| who produced it, when, with which config hash | **provenance / lineage** | 4 fields, in files + `section_findings` |
+| which code files exist, who owns them, how big | **inventory / catalog** | `focus_map.py` on demand + `INSTRUCTIONS.md` |
+
+So: "metadata" is a fair umbrella for the first two (data about data), but **mapping the scripts tree itself
+is an inventory, not metadata** — and we should not build one (see "Do not map" below).
+
+### Size of the area
+
+| Area | py files | py lines | JSON |
+|---|---:|---:|---:|
+| `07-09am_open` | 42 | 9,023 | 11 |
+| `09-10am_open` | 44 | 9,477 | 182 |
+| `10-11am_open` | 20 | 7,064 | 68 |
+| `11-12am_open` | 12 | 3,560 | 22 |
+| `12-1pm_open` | 9 | 2,692 | 3 |
+| `1-230pm_open` | 19 | 3,968 | 104 |
+| `shared` (27) · `core` (3) · `orchestrator` (4) · `tools` (4) · `charttools` (7) · `tests` (7) | 52 | 10,536 | 4 |
+| `30min_map_prototype` (11 py) + `Restructure 2.0` (2 py) | 13 | 3,195 | 4 |
+| **total** | **212** | **49,150** | **404** |
+
+Dead weight, excluded from all cataloguing: **`.retired/` 8 py / 3,124 lines** (6.4 % of the tree),
+**prototype + restructure 2,874+321 lines**. Any inventory that counts those as live code is lying.
+
+### Artifact coverage today
+
+| | files |
+|---|---:|
+| JSON artifacts (excl. `.retired`) | 404 |
+| covered by a section glob | **210 (52 %)** |
+| uncovered | 194 (48 %) |
+| └ **already match a REGISTERED schema, just not in any glob** | **109** |
+| └ genuinely need a new schema | 85, spread over ~40 keysets |
+
+The 109 are almost entirely the `miniend.result/1.0` envelope under `event_data/normalized*/` — the schema
+already exists and validates them; only the section map is missing a glob. **That is a config change, not
+shape work**, and it is the cheapest coverage in the entire backlog.
+
+### Phases (effort ordered by return, not by directory)
+
+| # | Work | Files | New schemas | Effort |
+|---|---|---:|---:|---|
+| **A** | add globs for the 109 already-described envelope artifacts (`1-230pm/event_data/`, both `normalized_15s/`, `09-10am/normalized_15s/`) | +109 → 79 % | 0 | ~1 h |
+| **B** | `2026-*_phase.json` (17) + `start_of_hour_*.json` (17) in `10-11am` | +34 → 88 % | 2 | ~3 h |
+| **C** | `07-09am` findings (11 files, ~5 shapes) + `11-12am`'s 5 siblings | +16 → 92 % | 5-6 | ~4 h |
+| **D** | the ~35 singletons: aggregates, comparisons, chart payloads, `30min_map_prototype`, `charttools/templates` | +35 → 100 % | ~30 | ~6 h **and probably not worth it** |
+
+### Do not map
+
+1. **The Python tree.** 49,150 lines will change faster than a catalog can be regenerated; `focus_map.py`
+   already answers "what is near this file" on demand, and `INSTRUCTIONS.md` is the durable index.
+2. **`.retired/` and the prototype** (≈6,600 lines). Dead code is not a contract surface — `focus_map`
+   already refuses to expand it.
+3. **Singleton analysis outputs** (phase D) unless something consumes them. One schema per one-off JSON is
+   how a registry turns into documentation nobody reads. Adopt them only if a report or an agent starts
+   depending on one.
+4. **Four sections' remaining shapes were already done this way** — one family at a time, `note`/optional
+   fields measured, never swept. Keep that rule: **a shape is adopted when it is consumed, not when it exists.**
+
+### Verify
+
+```bash
+python architecture/tools/contract_status.py        # the coverage numbers above, live
+python architecture/tools/validate_artifact.py --list
+```
+
 ## Decisions (closed — do not re-open without a new measurement)
 
 | Decision | Reason |
