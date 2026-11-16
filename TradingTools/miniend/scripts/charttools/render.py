@@ -544,24 +544,22 @@ try {
   window.addEventListener('resize', fitAll);
 
   // MEASURED (CDP, 68 charts, 1378 px canvases): a page loaded while the document is
-  // hidden/occluded leaves every chart on LWC's EMPTY-chart default logical range
+  // hidden/occluded leaves charts on LWC's EMPTY-chart default logical range
   // {from:0,to:1} with barSpacing 689 px/bar, because range work is applied inside a
-  // rAF chain and rAF does not tick for a hidden document. A manual fitContent() in a
-  // visible frame takes the same chart from {0,1} to {0,60} at barSpacing 22.59. So the
-  // fit is explicit, retried on visibilitychange, and only then flagged ready.
-  let rangesInitialized = false;
-  function initializeRanges() {
+  // rAF chain and rAF does not tick for a hidden document. Manual fitContent() in a
+  // visible frame takes the same chart to a full view (barSpacing ~22 px on 1378 px).
+  // CRITICAL: fitting a chart that sits in a display:none block RESETS it to the
+  // {0,1}/689 default and throws, so only charts in the visible page block may be fit.
+  let rangesInitialized = true;      // LWC's own auto-fit is correct when visible
+  function refitVisible() {
     for (const rec of charts) {
+      if (rec.el.offsetParent === null) continue;   // hidden block: leave it alone
       try { rec.chart.timeScale().fitContent(); } catch (err) { console.warn('fit failed: ' + err); }
     }
-    applyRange(FULL);
-    rangesInitialized = true;
     window.__rangeReady = true;
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !rangesInitialized) {
-      requestAnimationFrame(initializeRanges);
-    }
+    if (document.visibilityState === 'visible') requestAnimationFrame(refitVisible);
   });
 
   for (const rec of charts) {
