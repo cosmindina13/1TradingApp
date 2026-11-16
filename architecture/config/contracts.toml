@@ -47,8 +47,11 @@ note = "NOT YET ADOPTED - 10 shapes; its producer also omits the trailing newlin
 [sections."10-11am".ids]
 
 [sections."11-12am"]
-evidence_dir = ""  # empty means unadopted: --section exits 2 with "not adopted yet"
-glob = ""
-note = "NOT YET ADOPTED - 5 shapes, none currently versioned"
+evidence_dir = "TradingTools/miniend/scripts/11-12am_open/findings"
+glob = "event_1100_ladder_*.json"
+# ADOPTED for the ladder family only (17 files). NOT covered yet: event_1100_consumption.json,
+# event_1100_opening.json, event_1100_smc.json, event_1100_structures.json, pivot_depth_ladder.json
+note = "ADOPTED (ladder family, 17 files); 5 sibling shapes uncovered"
+schema_id = "miniend.ladder_1100/1"  # these files carry no schema key of their own
 
 [sections."11-12am".ids]

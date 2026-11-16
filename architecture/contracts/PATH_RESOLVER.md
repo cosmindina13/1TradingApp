@@ -37,7 +37,7 @@ background process or daemon is required.
 |---|---|
 | `miniend` | `query_entrypoint`, `replay_database`, `historical_database`, `performance_database` |
 | `db-data-pipeline` | `replay_pipeline`, `replay_database`, `historical_database`, `replay_source_root` |
-| `daily-events` | `event_measurer`, `london_open_0900`, `replay_database`, `historical_database` |
+| `daily-events` | `london_open_0900`, `replay_database`, `historical_database` |
 | `raccoon-coach` | `locked_query_entrypoint`, `session_startup`, `performance_database`, `replay_database` |
 
 An alias can be shared by sections but may only be requested through a section

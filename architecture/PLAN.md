@@ -11,10 +11,8 @@ sections. Nothing here needs a new tool — only per-section work.
 One shape at a time, on touch, never swept.
 
 **2. ~~The 6 navigation test failures~~** ✅ all fixed 2026-11-16 — `pytest architecture/tests` is **120 passed,
-0 failed**. Two follow-ups, neither blocking: `event_measurer` is marked `required: false` because it is
-retired (its own docs: "RETIRED 2026-09-30") — delete the alias entirely if daily-events should not have a
-measurement engine pointer at all; and `.clinerules/project-structure.md` is now a versioned compatibility
-pointer, so keep it in sync when the architecture layer moves.
+0 failed**. One follow-up, non-blocking: `.clinerules/project-structure.md` is now a versioned compatibility pointer, so
+keep it in sync when the architecture layer moves.
 
 Nothing else is open. The tool layer is complete and all contract gates are green.
 
@@ -56,7 +54,7 @@ All six are fixed. What each actually was:
 
 - `.clinerules/project-structure.md` did not exist → created as a **compatibility pointer** (not a copy).
 - `event_measurer` pointed at a file that exists **nowhere** (grep + find, zero hits; "RETIRED 2026-09-30")
-  → `required: false`. Also repointed `london_open_0900` (`event_london_open_v1.py` → `tools/event_london_opening.py`)
+  → **alias deleted outright** from `data-sources.json` (resource list + definition) and from `PATH_RESOLVER.md`. Also repointed `london_open_0900` (`event_london_open_v1.py` → `tools/event_london_opening.py`)
   and the two `seed_hints` that named dead paths.
 - `test_focus_map` failures were **stale fixtures**, not ordering. Fixing them exposed two real
   `focus_map.py` defects: a directory seed expanded `.retired/` code, and `enumerate(seeds)` promoted the

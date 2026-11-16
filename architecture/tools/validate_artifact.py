@@ -36,6 +36,7 @@ REGISTRY = {
     # no `schema` key on these: the id is read from their `contract` key instead
     "miniend.result/": "result_envelope.schema.json",
     "miniend.outcomes_0910/": "outcomes_0910.schema.json",
+    "miniend.ladder_1100/": "ladder_1100.schema.json",
 }
 
 
@@ -120,8 +121,9 @@ def contracts_label() -> str:
 def section_files(name: str) -> list[tuple[Path, str | None]]:
     """Resolve one section name to its evidence files and any explicit artifact ids.
 
-    Returns `(path, schema_id)` pairs; `schema_id` is None when the artifact is
-    auto-detected from its own payload `schema` key. Raises `SectionError` with a
+    Returns `(path, schema_id)` pairs. Resolution order: the section's per-file `ids`
+    entry, then the section-wide `schema_id` default, else None → auto-detect from the
+    payload's own `schema` key. Raises `SectionError` with a
     human-readable reason for every way the request can fail.
     """
     sections = load_sections()
@@ -158,8 +160,11 @@ def section_files(name: str) -> list[tuple[Path, str | None]]:
             f"section {name!r}: no files match {pattern!r} in {evidence_dir}"
         )
 
+    # Per-file ids win; then a section-wide default (`schema_id`), for sections whose
+    # artifacts carry no identifier of their own (the 11-12am ladder is one).
     ids = spec.get("ids") or {}
-    return [(path, ids.get(path.name)) for path in files]
+    default_id = spec.get("schema_id") or None
+    return [(path, ids.get(path.name) or default_id) for path in files]
 
 
 def semantic_errors(payload: dict) -> list[str]:

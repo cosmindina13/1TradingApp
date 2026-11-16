@@ -56,6 +56,26 @@ Daily event artifact: a dict keyed by session date (YYYY-MM-DD) plus a 'populati
 
 ---
 
+## `https://1tradingapp.local/schemas/miniend.ladder_1100/1.0`
+
+**File:** `architecture/contracts/schemas/ladder_1100.schema.json`  
+**Title:** 11-12am pivot-depth ladder, one session
+
+Per-session ladder evidence: every bar of the 11:00-12:00 UTC window is partitioned into labelled segments (LEG_UP/LEG_DOWN/FLAT/CONFLICT) and the segments are grouped into patterns. Derived from the 17 real files; required lists are the intersection of all of them. Absent keys mean 'the detector had nothing to say for this session'; null would mean the same and is not currently emitted.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `date` | string | **yes** | Session date (UTC, zero-padded). Always equals the date in the filename. |
+| `n_bars` | integer | **yes** | Bars in the measured window. 110 for every current file (11:00-12:00 at 1-min). |
+| `source` | string | **yes** | Database the bars came from. An absolute machine path, so it is NOT pinned as a const — a repo move must not invalidate 17 artifacts. |
+| `config` | object | **yes** | The ladder's own thresholds. Copied into the artifact so the numbers stay reproducible without reading code. |
+| `day_scale` | object | **yes** | The session's own scale, used to make thresholds relative rather than absolute. |
+| `coverage` | object | **yes** | Proof that the partition actually covered the window. This is a completeness block, not a status/expected/observed triple — do not add a status field to it. |
+| `segments` | array | **yes** | The window partitioned into labelled segments, in time order. 1,287 items across the 17 sessions; every field present on every item. |
+| `patterns` | array | **yes** | Segments grouped into patterns. 1,226 items across the 17 sessions. `unconfirmed` is absent on 72 items and `pause_bars` on 1,210 — they are optional, not nullable. |
+
+---
+
 ## `https://1tradingapp.local/schemas/miniend.manifest/1.0`
 
 **File:** `architecture/contracts/schemas/manifest.schema.json`  

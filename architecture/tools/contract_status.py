@@ -188,7 +188,8 @@ def schema_id_for(spec: dict[str, Any], path: Path) -> str | None:
                 path.stem, str(pattern)
             ):
                 return _as_schema_id(value)
-        return None
+    # No per-file match (or `ids` is an empty table): fall back to the section-wide
+    # default. Needed for artifacts that carry no identifier of their own (11-12am ladder).
     for key in ("schema_id", "schema"):
         found = _as_schema_id(spec.get(key))
         if found:

@@ -22,7 +22,6 @@
     },
     "daily-events": {
       "resources": [
-        "event_measurer",
         "london_open_0900",
         "replay_database",
         "historical_database"
@@ -49,12 +48,6 @@
       "kind": "file",
       "fingerprint": "sha256",
       "required": true
-    },
-    "event_measurer": {
-      "path": "TradingTools/miniend/scripts/event_measurer.py",
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": false
     },
     "london_open_0900": {
       "path": "TradingTools/miniend/scripts/09-10am_open/tools/event_london_opening.py",

@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.ladder_1100/1.0",
+  "title": "11-12am pivot-depth ladder, one session",
+  "description": "Per-session ladder evidence: every bar of the 11:00-12:00 UTC window is partitioned into labelled segments (LEG_UP/LEG_DOWN/FLAT/CONFLICT) and the segments are grouped into patterns. Derived from the 17 real files; required lists are the intersection of all of them. Absent keys mean 'the detector had nothing to say for this session'; null would mean the same and is not currently emitted.",
+  "type": "object",
+  "required": [
+    "config",
+    "day_scale",
+    "coverage",
+    "segments",
+    "patterns",
+    "date",
+    "n_bars",
+    "source"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Session date (UTC, zero-padded). Always equals the date in the filename."
+    },
+    "n_bars": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Bars in the measured window. 110 for every current file (11:00-12:00 at 1-min)."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Database the bars came from. An absolute machine path, so it is NOT pinned as a const \u2014 a repo move must not invalidate 17 artifacts."
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflict_body_frac",
+        "flat_range_pts",
+        "relative_flat_frac",
+        "max_pattern_bars",
+        "status"
+      ],
+      "description": "The ladder's own thresholds. Copied into the artifact so the numbers stay reproducible without reading code.",
+      "properties": {
+        "conflict_body_frac": {
+          "type": "number",
+          "description": "Body/total-range fraction above which a bar is CONFLICT."
+        },
+        "flat_range_pts": {
+          "type": "number",
+          "description": "Absolute points below which a bar is FLAT."
+        },
+        "relative_flat_frac": {
+          "type": "number",
+          "description": "Day-relative range fraction below which a bar is FLAT."
+        },
+        "max_pattern_bars": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Longest pattern (in bars) the grouper emits."
+        },
+        "status": {
+          "type": "string",
+          "description": "Calibration status of these thresholds, e.g. 'provisional'."
+        }
+      }
+    },
+    "day_scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "median_range_pts",
+        "p90_range_pts",
+        "bars"
+      ],
+      "description": "The session's own scale, used to make thresholds relative rather than absolute.",
+      "properties": {
+        "median_range_pts": {
+          "type": "number",
+          "description": "Median 1-min bar range for the session, points."
+        },
+        "p90_range_pts": {
+          "type": "number",
+          "description": "90th percentile 1-min bar range, points."
+        },
+        "bars": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Bars the scale was computed over."
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bars",
+        "bars_covered",
+        "partition_exact",
+        "labels_present",
+        "labels_unreachable"
+      ],
+      "description": "Proof that the partition actually covered the window. This is a completeness block, not a status/expected/observed triple \u2014 do not add a status field to it.",
+      "properties": {
+        "bars": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Bars in the window."
+        },
+        "bars_covered": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bars assigned to exactly one segment."
+        },
+        "partition_exact": {
+          "type": "boolean",
+          "description": "True when every bar belongs to exactly one segment."
+        },
+        "labels_present": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "CONFLICT",
+              "FLAT",
+              "LEG_DOWN",
+              "LEG_UP"
+            ]
+          },
+          "description": "Labels observed in this session."
+        },
+        "labels_unreachable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels the ladder supports but this session never produced."
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 0,
+      "description": "The window partitioned into labelled segments, in time order. 1,287 items across the 17 sessions; every field present on every item.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "start_time",
+          "end_time",
+          "bars",
+          "start_price",
+          "end_price",
+          "first_idx",
+          "extent_pts",
+          "duration_min",
+          "zone",
+          "in_frame",
+          "confirmed"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Segment class: LEG_UP, LEG_DOWN, FLAT or CONFLICT."
+          },
+          "start_time": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+            "description": "Segment start, UTC 'YYYY-MM-DD HH:MM:SS'."
+          },
+          "end_time": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+            "description": "Segment end, UTC (inclusive of the last bar)."
+          },
+          "bars": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Bars in the segment."
+          },
+          "start_price": {
+            "type": "number",
+            "description": "Open of the first bar, points."
+          },
+          "end_price": {
+            "type": "number",
+            "description": "Close of the last bar, points."
+          },
+          "first_idx": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Index of the first bar within the window (0-based)."
+          },
+          "extent_pts": {
+            "type": "number",
+            "minimum": 0,
+            "description": "High-low extent of the segment, points."
+          },
+          "duration_min": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Segment duration in minutes."
+          },
+          "zone": {
+            "type": "string",
+            "description": "Position in the scan frame: SCAN_PRE, EARLY_LEG, LATE_LEG or SCAN_POST."
+          },
+          "in_frame": {
+            "type": "boolean",
+            "description": "Whether the segment sits inside the frame the ladder was scanning for."
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "Whether the segment survived confirmation (a provisional tail is not confirmed)."
+          }
+        }
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "minItems": 0,
+      "description": "Segments grouped into patterns. 1,226 items across the 17 sessions. `unconfirmed` is absent on 72 items and `pause_bars` on 1,210 \u2014 they are optional, not nullable.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pattern",
+          "start",
+          "end",
+          "bars",
+          "atoms",
+          "named"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Pattern name, or UNNAMED when the grouper did not match a named shape."
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+            "description": "Pattern start, UTC."
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+            "description": "Pattern end, UTC."
+          },
+          "bars": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Bars spanned by the pattern."
+          },
+          "atoms": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of segments (atoms) the pattern is built from."
+          },
+          "named": {
+            "type": "boolean",
+            "description": "Whether the pattern matched a named shape."
+          },
+          "unconfirmed": {
+            "type": "boolean",
+            "description": "Optional: present only when the grouper recorded a confirmation state (1,154 of 1,226)."
+          },
+          "pause_bars": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Optional: pause length inside the pattern (16 of 1,226)."
+          }
+        }
+      }
+    }
+  }
+}
