@@ -669,7 +669,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not _assert_db_path().exists():
         print(f"STATUS: {_assert_db_path()} does not exist (run --init)")
         return 1
-    counts = row_counts()
+    try:
+        counts = row_counts()
+    except Exception as exc:  # noqa: BLE001 - a locked DB is an expected condition
+        # Measured 2026-11-16: DuckDB refuses even read_only=True while a writer holds
+        # the file, which turned a read-only status check into a traceback mid-audit.
+        print(f"STATUS UNAVAILABLE: {_assert_db_path()} is locked ({type(exc).__name__}).")
+        print("  Another process is writing it (a migration or a section gate). Retry")
+        print("  after it finishes, or copy the .duckdb file and inspect the copy.")
+        return 3
     print(f"STATUS {_assert_db_path()}")
     for table, n in counts.items():
         print(f"  {table}: {n}")

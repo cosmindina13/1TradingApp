@@ -15,7 +15,7 @@ its content is either implemented, superseded, or deliberately dropped. Retiring
 | `ROADMAP.md` | the master order of Phases 1–4. **Partially built** — see §3 |
 | `PLAN5_VARIANT1_ALL_SECTIONS.md` | **the next build task.** All 6 sections in one window |
 | `PHASE1_IMPLEMENTATION_PLAN.md` | Phase 1 DB layer. `core/store.py` + `core/parity.py` **exist**; `core/flatten.py` does **not** |
-| `PHASE1b_FLATTEN_FIRST_PLAN.md` | the 285→43 flattener. **Not built.** Blocking Phase 1 completion |
+| `PHASE1b_FLATTEN_FIRST_PLAN.md` | the flatten round-trip. **BUILT** — `python -m core.flatten --audit` → `394 files -> 97 family shapes, 0 unpaired` (exit 0). Shape count is 97, not 43 (measured 2026-11-16) |
 | `FINAL_PLAN_1-230pm_SECTION.md` | Phase 3 detail. The section **is built** — kept for the port contract |
 | `SECTION_BLUEPRINT.md` | the port contract for `10-11am` / `11-12am`. **Still needed** — those two have no `chart/` at all |
 | `SECTION_1230_PLANNING_INPUTS.md` | disagreements + evidence behind the 1-230pm choices. Reference only |
@@ -47,7 +47,7 @@ Not all built — this is the honest picture, measured 2026-11-16.
 
 | phase | what it needs | measured state |
 |---|---|---|
-| **1** — DB layer | `core/store.py`, `core/flatten.py`, `core/parity.py` | ⚠️ **PARTIAL.** `store.py` + `parity.py` exist; `store.py --selftest` **passes** (11 tables, no duplicate rows, round-trip OK). `core/flatten.py` is **ABSENT** — the 285→43 flattener was never built. `global_processed.duckdb` has all 11 tables but **10 are empty** (only `section_findings` has 34 rows) |
+| **1** — DB layer | `core/store.py`, `core/flatten.py`, `core/parity.py` | ⚠️ **PARTIAL.** `store.py` + `parity.py` exist; `store.py --selftest` **passes** (11 tables, no duplicate rows, round-trip OK). `core/flatten.py` **EXISTS** (17,856 B; `--audit` green on 394 files → 97 shapes). `global_processed.duckdb` row counts measured 2026-11-16: `bars` 19,161 · `sessions` 20 · `window_catalog` 6 · `section_findings` 161 · `trend` 320 · `structure` 820; still empty: `spike_events`, `spike_recurrence`, `consumption`, `returns`, `volume_baseline` (reasons in `tools/migrate_derived.py:NO_ADAPTER`) |
 | **2** — shared tools | `shared/spike_measurement.py`, registry, adapter | ⚠️ **PARTIAL.** `shared/spike_builder.py` exists and is used by 07-09/09-10/10-11. There is no `shared/spike_measurement.py` and no `core/tool_registry.py` |
 | **3** — 1-230pm section | built per the blueprint | ✅ **DONE.** `run_section.py --check` exits **0**; `tests/` present |
 | **4** — analysis tool | Variant 1 then 2 | ⚠️ **PROTOTYPE DONE.** 2 of 6 sections wired (1-230pm, 12-1pm). Variant 1 not started |
@@ -73,7 +73,7 @@ this is unbuilt. Its acceptance is in that plan:
 
 ```
 python -m core.flatten --shape 0900_0910        # ROUNDTRIP OK 20/20
-python -m core.parity --all                     # PARITY OK 294/294
+python -m core.parity --all                     # PARITY OK 156/156
 ```
 
 `core/parity.py` already exists and handles the 12-1pm date-keyed bundle correctly
