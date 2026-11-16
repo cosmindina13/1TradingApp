@@ -40,9 +40,13 @@ note = "ADOPTED - envelope shape (miniend.result/1.0); the 2 findings JSON files
 [sections."09-10am".ids]
 
 [sections."10-11am"]
-evidence_dir = ""  # empty means unadopted: --section exits 2 with "not adopted yet"
-glob = ""
-note = "NOT YET ADOPTED - 10 shapes; its producer also omits the trailing newline"
+evidence_dir = "TradingTools/miniend/scripts/10-11am_open/findings"
+glob = "2026-*_event_data.json"
+# ADOPTED for the per-date event_data family (17 files). The `note` key is optional (10 of 17).
+# NOT covered: 2026-*_phase.json (17), start_of_hour_*.json (17), shape_0950_1020_* (5),
+# aggregate_event_data.json, aggregate_phase.json, spike_measurements_1011.json, start_of_hour_all.json
+note = "ADOPTED (event_data family, 17 of 60 files); 9 sibling shapes uncovered"
+schema_id = "miniend.event_data_1011/1"  # these files carry no schema key of their own
 
 [sections."10-11am".ids]
 

@@ -6,8 +6,8 @@ sections. Nothing here needs a new tool — only per-section work.
 
 ## Next session — two open items, agreed 2026-11-16
 
-**1. Section adoption.** ~~`09-10am`~~ ✅ done 2026-11-16 (157/157 valid). Remaining, in this order:
-`11-12am` (5 shapes), `10-11am` (10 shapes — fix its missing trailing newline first), `07-09am` (9 shapes).
+**1. Section adoption.** ~~`09-10am`~~ ✅ · ~~`11-12am`~~ ✅ (ladder family) · ~~`10-11am`~~ ✅ (event_data family,
+and its producer's trailing-newline defect is fixed). **Only `07-09am` remains** (9 shapes, 9,023 lines).
 One shape at a time, on touch, never swept.
 
 **2. ~~The 6 navigation test failures~~** ✅ all fixed 2026-11-16 — `pytest architecture/tests` is **120 passed,
@@ -22,7 +22,7 @@ Nothing else is open. The tool layer is complete and all contract gates are gree
 |---|---|---|
 | ~~`09-10am`~~ | ~~7~~ | ✅ **DONE** — census corrected to **157 files / 2 shapes**: 140 `miniend.result/1.0` envelope + 17 `miniend.outcomes_0910/1` records (a resolved-move record, not a bar window). Both schemas registered; `--section 09-10am` = 157/157. The 2 `findings/*.json` files remain uncovered by decision |
 | `11-12am` | 5 | none versioned today; schemas from scratch, `findings/` layout differs (per-event folders) |
-| `10-11am` | 10 | **fix the producer first**: it omits the trailing `"\n"`, so 18 files differ from the writer by 1 byte |
+| ~~`10-11am`~~ | ~~10~~ | ✅ **DONE** — adopted the per-date `event_data` family (**17 of 60 files**); `note` is optional (10 of 17). The producer's missing trailing newline is **fixed** (`tools/event_length_measurer.write_json` now writes through the contract writer, proven: output == previous bytes + one newline, interior identical) |
 | `07-09am` | 9 | largest (9,023 lines); migrate on touch only |
 
 **Never sweep.** 24 of the 33 shapes live in these four sections; adopt one shape at a time, when the
@@ -33,7 +33,7 @@ section is already being changed for another reason.
 1. ✅ **FIXED 2026-11-16** — `event_data/manifest.json` now carries `miniend.manifest/1` with its own
    `manifest.schema.json` (4 required keys, `additionalProperties: false`), the producer validates on
    write, and `run_section.py --check` calls `validate_manifest()` so it can never drift again.
-2. `10-11am`'s producer omits the trailing newline (see above).
+2. ✅ **FIXED 2026-11-16** — the trailing newline. Measured scope is wider than first recorded: **56 of 60** files in `10-11am` lacked it (only the 5 `shape_0950_1020_*` files had one), not 18. The adopted family's producer now writes through `contract_writer.dumps`, pinned by `test_producer_writes_the_same_bytes_as_the_contract_writer`.
 3. `12-1pm` rows all share one `config_hash` (`44136fa355b3678a`, an empty config) — that section passes
    no config to the store, so `config_hash` cannot discriminate its changes. `row_hash` still does.
 4. `.hermes.md` (`.gitignore:62`) and `.hermes/skills/**` (`.gitignore:76`) are **git-ignored**: two of

@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.event_data_1011/1.0",
+  "title": "10-11am event-length measurement, one session",
+  "description": "Per-session output of TradingTools/miniend/scripts/10-11am_open/tools/event_length_measurer.py: the 10:00-11:00 window measured for sustained directional surges (event1 = first surge, event2 = a second surge after settling back near the baseline). Drafted from the 17 real files findings/2026-*_event_data.json; `required` is the INTERSECTION of all 17, so no field here is guessed. The one key that is not universal is `note` (7 of 17 files omit it). Null is meaningful in this shape: event1/event2 are null when the detector measured no such surge for that session. No threshold is encoded here - the tick/settle/min-surge constants live in the producer and are config, not contract.",
+  "type": "object",
+  "required": [
+    "abs_peak_high",
+    "abs_peak_time",
+    "avg_volume",
+    "baseline",
+    "date",
+    "event1",
+    "event2",
+    "has_data",
+    "max_volume",
+    "phase",
+    "status",
+    "total_bars",
+    "volume_ratio_peak_to_avg",
+    "window"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Session date (UTC, zero-padded YYYY-MM-DD). Always equals the date in the filename; the aggregate file for this family is a different shape and is not covered by this schema."
+    },
+    "has_data": {
+      "type": "boolean",
+      "description": "True when the session had bars inside the measured window. Files are only written for sessions where this is true (the producer skips the rest with a stderr note), so it is true in all 17 files."
+    },
+    "status": {
+      "type": "string",
+      "description": "Producer status string for the session. 'OK' in all 17 current files; other values exist in the producer for sessions it refuses to measure (INSUFFICIENT_DATA), which are never written to this family."
+    },
+    "window": {
+      "type": "object",
+      "description": "The measurement window and the baseline bar, echoed from the producer's CLI parameters so the numbers stay reproducible without reading code.",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "baseline"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+          "description": "Window start, 'HH:MM:SS'. '10:00:00' in all 17 current files."
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+          "description": "Window end (exclusive of the next hour), 'HH:MM:SS'. '11:00:00' in all 17 current files."
+        },
+        "baseline": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+          "description": "Bar whose close is used as the baseline price, 'HH:MM:SS'. '10:00:00' in all 17 current files."
+        }
+      }
+    },
+    "baseline": {
+      "type": "number",
+      "description": "Baseline price in points: the close of the baseline bar. Every excursion field in this artifact is measured against it."
+    },
+    "abs_peak_high": {
+      "type": "number",
+      "description": "Highest high anywhere in the window, points (absolute, not relative to the baseline)."
+    },
+    "abs_peak_time": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "Time 'HH:MM' of abs_peak_high. Minute resolution, so it can tie the event peak_time."
+    },
+    "phase": {
+      "type": "string",
+      "description": "Phase label the producer assigned to the session's volume/price profile. Observed values: BUILDING, CLEAR_1000, LATE_BUILD. Deliberately not an enum - a new session may legitimately produce a phase this 17-file sample never showed."
+    },
+    "total_bars": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Bars measured in the window (1-min bars, so 61 for a full 10:00-11:00 window including both endpoints)."
+    },
+    "event1": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The first sustained surge. null means the detector measured nothing for this session - no surge cleared the producer's thresholds (2 of 17 files). When present, every field below is always present (15 of 17 files).",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "drop_from_peak_ticks",
+        "end_index",
+        "end_time",
+        "length_bars",
+        "length_minutes",
+        "peak_high",
+        "peak_ticks_above_baseline",
+        "peak_time",
+        "start_index",
+        "start_time",
+        "trough_after_high",
+        "trough_time",
+        "volume_at_peak"
+      ],
+      "properties": {
+        "start_time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "First bar of the surge, 'HH:MM'."
+        },
+        "end_time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Last bar of the surge, 'HH:MM'. Capped at the window end."
+        },
+        "start_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based index of the surge's first bar inside the window."
+        },
+        "end_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based index of the surge's last bar inside the window."
+        },
+        "length_bars": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Surge length in bars (end_index - start_index + 1)."
+        },
+        "length_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Surge length in minutes; equals length_bars on 1-min data."
+        },
+        "direction": {
+          "type": "string",
+          "description": "Surge direction as the producer labels it: 'UP' or 'DOWN'. Not an enum - the vocabulary is the producer's."
+        },
+        "peak_high": {
+          "type": "number",
+          "description": "Extreme price reached by the surge, points (the high for an UP surge)."
+        },
+        "peak_time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Time 'HH:MM' at which peak_high was printed."
+        },
+        "peak_ticks_above_baseline": {
+          "type": "number",
+          "description": "Signed-toward-direction excursion of the peak from the baseline, in ticks/points as the producer computes it."
+        },
+        "trough_after_high": {
+          "type": "number",
+          "description": "Lowest price after the peak, points - the retrace the surge gave back inside the window."
+        },
+        "trough_time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Time 'HH:MM' of trough_after_high."
+        },
+        "drop_from_peak_ticks": {
+          "type": "number",
+          "description": "How far the surge retraced from its peak to trough_after_high, in ticks. A measurement, not a pass/fail grade."
+        },
+        "volume_at_peak": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Volume of the bar that printed the peak."
+        }
+      }
+    },
+    "event2": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "A second surge after price settled back near the baseline. null means the detector measured nothing for this session - no qualifying second surge (10 of 17 files). Present in 7 of 17 files.",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "end_index",
+        "end_time",
+        "length_bars",
+        "length_minutes",
+        "peak_high",
+        "peak_ticks_above_baseline",
+        "peak_time",
+        "start_index",
+        "start_time",
+        "volume_at_peak"
+      ],
+      "properties": {
+        "start_time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "First bar of the second surge, 'HH:MM'."
+        },
+        "end_time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Last bar of the second surge, 'HH:MM'. Capped at the window end."
+        },
+        "start_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based index of the second surge's first bar inside the window."
+        },
+        "end_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based index of the second surge's last bar inside the window."
+        },
+        "length_bars": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Second surge length in bars."
+        },
+        "length_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Second surge length in minutes; equals length_bars on 1-min data."
+        },
+        "direction": {
+          "type": "string",
+          "description": "Second surge direction as the producer labels it: 'UP' or 'DOWN'."
+        },
+        "peak_high": {
+          "type": "number",
+          "description": "Extreme price reached by the second surge, points."
+        },
+        "peak_time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Time 'HH:MM' at which the second surge's peak printed."
+        },
+        "peak_ticks_above_baseline": {
+          "type": "number",
+          "description": "Excursion of the second surge's peak from the baseline, in ticks."
+        },
+        "volume_at_peak": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Volume of the bar that printed the second surge's peak."
+        },
+        "capped_at_11am": {
+          "type": "boolean",
+          "description": "Optional: present only when the producer flags that the second surge was still running at the window end and was truncated there (4 of the 7 event2 objects). Absent means the flag was not raised, not that the value is unknown."
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "description": "Optional free-text explanation the producer attaches when a session had no event or only one event. Omitted by 7 of the 17 files - absence means the producer wrote no note for that session, and is NOT the same as null."
+    },
+    "avg_volume": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Mean volume per bar across the window."
+    },
+    "max_volume": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Largest single-bar volume in the window."
+    },
+    "volume_ratio_peak_to_avg": {
+      "type": "number",
+      "description": "max_volume / avg_volume, rounded by the producer to 2 decimals. Descriptive only - a ratio computed from this session, not a calibrated threshold."
+    }
+  }
+}

@@ -34,6 +34,33 @@ One session's measured evidence. Every rate carries count + denominator. Times a
 
 ---
 
+## `https://1tradingapp.local/schemas/miniend.event_data_1011/1.0`
+
+**File:** `architecture/contracts/schemas/event_data_1011.schema.json`  
+**Title:** 10-11am event-length measurement, one session
+
+Per-session output of TradingTools/miniend/scripts/10-11am_open/tools/event_length_measurer.py: the 10:00-11:00 window measured for sustained directional surges (event1 = first surge, event2 = a second surge after settling back near the baseline). Drafted from the 17 real files findings/2026-*_event_data.json; `required` is the INTERSECTION of all 17, so no field here is guessed. The one key that is not universal is `note` (7 of 17 files omit it). Null is meaningful in this shape: event1/event2 are null when the detector measured no such surge for that session. No threshold is encoded here - the tick/settle/min-surge constants live in the producer and are config, not contract.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `date` | string | **yes** | Session date (UTC, zero-padded YYYY-MM-DD). Always equals the date in the filename; the aggregate file for this family is a different shape and is not covered by this schema. |
+| `has_data` | boolean | **yes** | True when the session had bars inside the measured window. Files are only written for sessions where this is true (the producer skips the rest with a stderr note), so it is true in all 17 files. |
+| `status` | string | **yes** | Producer status string for the session. 'OK' in all 17 current files; other values exist in the producer for sessions it refuses to measure (INSUFFICIENT_DATA), which are never written to this family. |
+| `window` | object | **yes** | The measurement window and the baseline bar, echoed from the producer's CLI parameters so the numbers stay reproducible without reading code. |
+| `baseline` | number | **yes** | Baseline price in points: the close of the baseline bar. Every excursion field in this artifact is measured against it. |
+| `abs_peak_high` | number | **yes** | Highest high anywhere in the window, points (absolute, not relative to the baseline). |
+| `abs_peak_time` | string | **yes** | Time 'HH:MM' of abs_peak_high. Minute resolution, so it can tie the event peak_time. |
+| `phase` | string | **yes** | Phase label the producer assigned to the session's volume/price profile. Observed values: BUILDING, CLEAR_1000, LATE_BUILD. Deliberately not an enum - a new session may legitimately produce a phase this 17-file sample never showed. |
+| `total_bars` | integer | **yes** | Bars measured in the window (1-min bars, so 61 for a full 10:00-11:00 window including both endpoints). |
+| `event1` | object | null | **yes** | The first sustained surge. null means the detector measured nothing for this session - no surge cleared the producer's thresholds (2 of 17 files). When present, every field below is always present (15 of 17 files). |
+| `event2` | object | null | **yes** | A second surge after price settled back near the baseline. null means the detector measured nothing for this session - no qualifying second surge (10 of 17 files). Present in 7 of 17 files. |
+| `note` | string | no | Optional free-text explanation the producer attaches when a session had no event or only one event. Omitted by 7 of the 17 files - absence means the producer wrote no note for that session, and is NOT the same as null. |
+| `avg_volume` | integer | **yes** | Mean volume per bar across the window. |
+| `max_volume` | integer | **yes** | Largest single-bar volume in the window. |
+| `volume_ratio_peak_to_avg` | number | **yes** | max_volume / avg_volume, rounded by the producer to 2 decimals. Descriptive only - a ratio computed from this session, not a calibrated threshold. |
+
+---
+
 ## `https://1tradingapp.local/schemas/miniend.events/1.0`
 
 **File:** `architecture/contracts/schemas/events.schema.json`  

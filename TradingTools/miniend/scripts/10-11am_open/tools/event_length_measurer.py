@@ -319,6 +319,34 @@ def build_aggregate(all_results):
     return agg
 
 
+def _contract_writer():
+    """Import the shared contract writer without assuming `architecture/` is on sys.path."""
+    for parent in _pl.Path(__file__).resolve().parents:
+        tools = parent / "architecture" / "tools"
+        if (tools / "contract_writer.py").is_file():
+            if str(tools) not in sys.path:
+                sys.path.insert(0, str(tools))
+            import contract_writer  # noqa: PLC0415
+            return contract_writer
+    raise ImportError(f"architecture/tools/contract_writer.py not found above {_pl.Path(__file__)}")
+
+
+def write_json(path, payload):
+    """Write exactly the bytes `architecture/tools/contract_writer.py` writes.
+
+    `contract_writer.dumps` is `json.dumps(clean(payload), indent=2, allow_nan=False,
+    ensure_ascii=True) + "\\n"`, and `Path.write_text` performs the same newline
+    translation as the writer's temp file, so a rebuild through this helper reproduces
+    the shared writer byte for byte. It is deliberately NOT `write_artifact`, which
+    injects `generated_at_utc` - a key this family does not carry.
+
+    Before this helper existed the writes were `json.dump(result, f, indent=2)`, which
+    omitted the trailing newline (the evidence on disk predates the fix and is left as
+    is; only the next build changes).
+    """
+    _pl.Path(path).write_text(_contract_writer().dumps(payload), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Measure event durations, save JSON")
     parser.add_argument("--date", help="YYYY-MM-DD (single day)")
@@ -352,8 +380,7 @@ def main():
         # Per-session JSON
         if result["has_data"]:
             json_path = os.path.join(OUTPUT_DIR, f"{d}_event_data.json")
-            with open(json_path, 'w') as f:
-                json.dump(result, f, indent=2)
+            write_json(json_path, result)
         else:
             print(f"  SKIP {d}: {result.get('status', 'NO_DATA')} "
                   f"({result.get('note', 'no bars')})", file=sys.stderr)
@@ -361,8 +388,7 @@ def main():
     # Aggregate JSON
     agg = build_aggregate(all_results)
     agg_path = os.path.join(OUTPUT_DIR, "aggregate_event_data.json")
-    with open(agg_path, 'w') as f:
-        json.dump(agg, f, indent=2)
+    write_json(agg_path, agg)
 
     if not args.json_only:
         # Console summary
