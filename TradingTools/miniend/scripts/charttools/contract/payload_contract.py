@@ -32,6 +32,17 @@ TOP_KEYS = (
     "schema", "section", "instrument", "window", "spike_rule",
     "sessions", "focus", "minutes", "dropped", "series",
 )
+
+#: Optional top-level keys. Their PRESENCE is a measurement; their ABSENCE is not a
+#: zero — the figure must report MISSING rather than draw nothing and call it empty.
+#: `bands`  -> measured clock windows {start,end,kind,label[,note]} in "HH:MM"
+#: `events` -> measured markers {date,minute,family,kind,in_frame}
+OPTIONAL_TOP_KEYS = (
+    "bands", "events",
+    # 11-12am publishes its five detector families explicitly: what was measured,
+    # how many rows each produced, and which sources were missing (never a silent 0).
+    "families", "family_counts", "family_summary", "sources_missing",
+)
 SERIES_KEYS = ("date", "bars", "close", "volume", "spike_minutes")
 
 
@@ -58,7 +69,7 @@ def validate(payload: Any) -> list[str]:
     missing = [k for k in TOP_KEYS if k not in payload]
     if missing:
         problems.append(f"missing top-level keys: {missing}")
-    extra = sorted(set(payload) - set(TOP_KEYS))
+    extra = sorted(set(payload) - set(TOP_KEYS) - set(OPTIONAL_TOP_KEYS))
     if extra:
         problems.append(f"unexpected top-level keys: {extra}")
 
@@ -76,6 +87,55 @@ def validate(payload: Any) -> list[str]:
         problems.append("minutes is not strictly increasing")
 
     minute_set = set(minutes)
+
+    # 2b. optional measurement layers. Present == measured; absent == MISSING, which is
+    # a legitimate state the figure renders as text. An empty list here would be a
+    # fabricated "we looked and found none", so it is allowed but never defaulted to.
+    def _as_minute(value: Any):
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+        parts = str(value if value is not None else "").split(":")
+        if len(parts) < 2:
+            return None
+        try:
+            return int(parts[0]) * 60 + int(parts[1])
+        except ValueError:
+            return None
+
+    bands = payload.get("bands")
+    if bands is not None:
+        if not isinstance(bands, list):
+            problems.append("bands is not a list")
+            bands = []
+        for i, band in enumerate(bands):
+            if not isinstance(band, dict):
+                problems.append(f"bands[{i}] is not a dict")
+                continue
+            for k in ("start", "end", "kind", "label"):
+                if k not in band:
+                    problems.append(f"bands[{i}] missing {k!r}")
+            for k in ("start", "end"):
+                if k in band and _as_minute(band[k]) is None:
+                    problems.append("bands[%d].%s is not HH:MM: %r"
+                                    % (i, k, band.get(k)))
+
+    events = payload.get("events")
+    if events is not None:
+        if not isinstance(events, list):
+            problems.append("events is not a list")
+            events = []
+        for i, ev in enumerate(events):
+            if not isinstance(ev, dict):
+                problems.append(f"events[{i}] is not a dict")
+                continue
+            for k in ("date", "minute", "family"):
+                if k not in ev:
+                    problems.append(f"events[{i}] missing {k!r}")
+            minute = ev.get("minute")
+            if not isinstance(minute, int) or isinstance(minute, bool):
+                problems.append(f"events[{i}].minute is not an int: {minute!r}")
+            elif minute_set and minute not in minute_set:
+                problems.append(f"events[{i}].minute {minute} is outside the axis")
 
     # 3. minute axis width == expected_bars + 1 (both window ends are present)
     window = payload.get("window")
