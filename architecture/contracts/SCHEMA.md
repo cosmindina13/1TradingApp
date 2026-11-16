@@ -86,3 +86,56 @@ Major-moves artifact for the 12:00-13:00 section: a dict keyed by session date (
 ### Keys matching `^\d{4}-\d{2}-\d{2}$`
 
 ---
+
+## `https://1tradingapp.local/schemas/miniend.outcomes_0910/1.0`
+
+**File:** `architecture/contracts/schemas/outcomes_0910.schema.json`  
+**Title:** 09-10am outcomes record (miniend.outcomes_0910)
+
+The graded-outcome shape written by 09-10am_open/pipelines/outcomes.py, one file per session date at event_data/normalized/outcomes/<date>.json. Derived from the 17 real files (measured 2026-11-16): `required` is the intersection of their top-level keys. It is NOT the miniend.result envelope — it carries `schema` (self-identifying), no `contract`, and `resolution` is a resolved-move record rather than a bar size — which is why it needs its own schema instead of being forced into result_envelope.schema.json. Nullable fields: null means the detector had no measurement for that session (it is a result, not a gap); every field that is ever null in the real data admits null here.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `schema` | enum: `"miniend.outcomes_0910/1"`, `"miniend.outcomes_0910/1.0"` | **yes** | Artifact schema id. These files are the only ones in the section that identify themselves, so validate_artifact.pick_schema resolves them without a `contract` fallback. |
+| `module` | `"outcomes"` | **yes** | Producing stage. Fixed: this shape exists only for the outcomes module. |
+| `session_date` | string | **yes** | Trading session the outcome belongs to, UTC. Never null here, unlike the envelope: a session with no wide event still produces a record (consumption.status = NO_WIDE_EVENT). |
+| `instrument` | `"NQ"` | **yes** | Instrument the outcome was graded on. |
+| `time_basis` | `"UTC"` | **yes** | Hard rule: never ET. Every clock key in this file (start_time, peak_time, extreme_time, clock_utc) is read against it. |
+| `consumption` | object | **yes** | How much of the 09:00-09:45 wide move survived to the 10:30 cutoff. Grade thresholds live in shared/consumption.py, deliberately not restated here. |
+| `resolution` | object | **yes** | How the searched leg resolved after the 09:45-10:30 search window. Note this is NOT the envelope's `resolution`: here it is a record, there it is a bar size. |
+| `giveback` | object | **yes** | What the move gave back after its extreme, measured to 10:30. |
+| `coverage` | object | **yes** | Bar coverage for the 10:30 cutoff window. Only three keys here — this shape predates the envelope's missing_bars/duplicate_bars, so they are not required. |
+
+---
+
+## `https://1tradingapp.local/schemas/miniend.result/1.0`
+
+**File:** `architecture/contracts/schemas/result_envelope.schema.json`  
+**Title:** miniend.result envelope (per-session normalized result)
+
+The common result envelope written by a section's normalizer: one file per module per session date at <section>/event_data/normalized/<module>/<date>.json. Derived from the 140 real envelope files under 09-10am_open/event_data/normalized/*/ that carry contract='miniend.result/1.0' (measured 2026-11-16), never from prose; `required` is exactly the intersection of their top-level keys. They carry no `schema` key, so validate_artifact.pick_schema falls back to `contract` to select this schema. NOT covered here: the 17 files in normalized/outcomes/ (they declare miniend.outcomes_0910/1 -> outcomes_0910.schema.json) and the 2 findings/*.json files in this section, whose shapes are different and unadopted.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `contract` | `"miniend.result/1.0"` | **yes** | Envelope contract id. Also the auto-detection fallback: validate_artifact.pick_schema probes `schema`, then `schema_version`, then this key, because these files carry no `schema` key. |
+| `result_type` | `"event_measurement"` | **yes** | What the file is: a measured event result for one module over one session, not a cross-session aggregate study. An aggregate would need a second id. |
+| `module` | string | **yes** | Producing module. Observed: event_0900_0910_patterns, event_0915_1000_patterns, event_0919_drop_scanner, event_box_pattern_scanner, event_london_opening, legs. Deliberately not an enum: a new module is a new value, not a schema change. |
+| `module_version` | string | **yes** | Version of the mapping that produced the file. All 140 today carry 'legacy-source/1' (an adapter over a frozen scanner); a producer rewritten natively should bump this rather than keep claiming legacy. |
+| `generated_at_utc` | string | **yes** | When the artifact was written, ISO-8601 UTC ending in Z. |
+| `instrument` | `"NQ"` | **yes** | Instrument the measurements belong to. A second instrument needs its own envelope decision, not a silent value. |
+| `time_basis` | `"UTC"` | **yes** | Hard rule: never ET. A non-UTC value is an error, not a preference — every downstream join and window edge assumes UTC. |
+| `session_date` | string | null | **yes** | Trading session the measurements belong to. Null in 9 of 140 files: when the scanner returned no usable result the producer keeps the file and writes null instead of dropping it, so the hole stays visible rather than vanishing (see coverage.status = MISSING and the MISSING_RESULT warning). |
+| `resolution` | string | **yes** | Bar size the module measured on. Observed: 1min (120 files) and 15sec (20 files). Free-form bar size on purpose; RESULT_CONTRACT.md allows any explicit value. |
+| `aggregation_period` | enum: `"1d"`, `"3d"`, `"7d"`, `"all_available"` | **yes** | Study period the file aggregates over. Only '1d' is observed today; the other three are the RESULT_CONTRACT.md vocabulary, listed so a later multi-session adapter does not need a schema edit. Independent of `resolution`: 15-second bars are not a 15-day period. |
+| `coverage` | object | **yes** | Bar coverage for the module's window. Every file carries it, including the ones with no result, so coverage is auditable without opening the scanner. Closed object: a new coverage field is a schema change, not a stray key. |
+| `windows` | object | **yes** | Named measurement windows, half-open UTC [start, end). Empty {} in all 140 files today: the windows currently live in the module code, not the artifact. Left an open object so a producer that starts publishing them needs no schema change. |
+| `events` | array | **yes** | Detected events, empty in 84 of 140 files. The 56 non-empty ones carry module-specific fields (a BOX_FLAG event has drop_start/drop_end/body_start/box_height_pt, another module differs), so items stay unconstrained rather than pretending one event shape fits all modules. |
+| `measurements` | object | **yes** | The numbers: points, ticks, volumes, ratios. Distances are points; a `_ticks` field exists only where tick evidence is kept deliberately. Empty in 29 files (the ones with no result). |
+| `features` | object | **yes** | Derived indicators built from measurements (e.g. a resistance block with time/range_ticks/net_ticks/volume). Empty in 106 files. |
+| `labels` | object | **yes** | Interpretations of the measurements (e.g. pattern = V_SHAPE). A label must be traceable to features or measurements; unknown values are null or UNKNOWN, never silently inferred. |
+| `comparisons` | object | **yes** | Relationships to other sessions, windows or resolutions. Empty in all 140 files today; a rate here must carry count + denominator. |
+| `warnings` | array | **yes** | Why a value is missing or suspect. An empty array means nothing was flagged; 21 of 140 files carry at least one. |
+| `source` | object | **yes** | Provenance of the numbers: observed keys module (the .py file), database (absolute source path) and source_schema. Present in all 140 files. |
+| `legacy` | object | **yes** | The original source record, preserved verbatim by the adapter so a lossless re-derivation is possible when a mapping is doubtful. |
+
+---

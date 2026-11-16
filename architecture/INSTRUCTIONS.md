@@ -48,6 +48,8 @@ contracts, but the owning skill is the canonical architecture authority.
 | `architecture/contracts/schemas/` | ✅ **ARTIFACT SCHEMA REGISTRY** — one JSON Schema per artifact *shape*; validated inside each section's `--check` |
 | `architecture/contracts/schemas/event_data.schema.json` | ✅ Registered per-session shape (`miniend.event_data/*`) — 2020-12 dialect; field rules live here, never in a skill |
 | `architecture/contracts/schemas/events.schema.json` | ✅ Registered daily-events shape (`miniend.events/*`) — dict keyed by session date + `population`; carries no `schema` key, so validate with `--schema miniend.events/1` |
+| `architecture/contracts/schemas/result_envelope.schema.json` | ✅ The `miniend.result/1.0` envelope (09-10am `event_data/normalized/**`, 140 files) — coverage status enum, UTC const |
+| `architecture/contracts/schemas/outcomes_0910.schema.json` | ✅ 09-10am outcomes records (`miniend.outcomes_0910/1`, 17 files) — a *resolved-move* record, not a bar window |
 | `architecture/contracts/schemas/manifest.schema.json` | ✅ The evidence-repository index shape (`miniend.manifest/1`) — 4 fixed keys; deliberately NOT the `event_data` id |
 | `architecture/contracts/schemas/moves.schema.json` | ✅ Registered major-moves shape (`miniend.moves/*`) — dict keyed by session date + `population`, each date mapping window selectors to a graded-window record with `moves`/`conclusions`; carries no `schema` key, so validate with `--schema miniend.moves/1` |
 | `architecture/contracts/CONTRACT_TOOLS.md` | ✅ **TOOL MANUAL** — the four tools, their CLI + exit codes, recipes, the add-a-shape workflow, and the pitfalls (pytest-in-a-section is a write; `import run_section` collides) |

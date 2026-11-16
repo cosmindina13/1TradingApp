@@ -32,9 +32,10 @@ note = "NOT YET ADOPTED - 9 shapes, migrate on touch"
 [sections."07-09am".ids]
 
 [sections."09-10am"]
-evidence_dir = ""  # empty means unadopted: --section exits 2 with "not adopted yet"
-glob = ""
-note = "NOT YET ADOPTED - 7 shapes; its event_data family is the one to adopt first"
+evidence_dir = "TradingTools/miniend/scripts/09-10am_open/event_data"
+glob = "normalized/*/*.json"
+# envelope files carry NO `schema` key: the id is auto-detected from `contract`
+note = "ADOPTED - envelope shape (miniend.result/1.0); the 2 findings JSON files are NOT covered yet"
 
 [sections."09-10am".ids]
 

@@ -127,7 +127,7 @@ def test_keyword_seed_can_match_file_contents() -> None:
 
     assert result.returncode == 0, result.stderr
     text = (ROOT / "runtime/ai/focus/content-keyword-scenario.md").read_text(encoding="utf-8")
-    assert "event_london_open_v1.py" in text
+    assert "event_london_opening.py" in text
     returned_paths = [
         line.split("`", 2)[1] for line in text.splitlines() if line.startswith("| ") and "`" in line
     ]
@@ -140,9 +140,9 @@ def test_focus_map_includes_local_caller_and_test_relationships() -> None:
         "--section",
         "daily-events",
         "--seed",
-        "TradingTools/miniend/scripts/09-10am_open/event_length_measurer.py",
+        "TradingTools/miniend/scripts/10-11am_open/tools/event_length_measurer.py",
         "--max-files",
-        "12",
+        "16",
         "--output",
         "architecture/runtime/ai/focus/event-length-scenario.md",
     )
@@ -150,7 +150,8 @@ def test_focus_map_includes_local_caller_and_test_relationships() -> None:
     assert result.returncode == 0, result.stderr
     text = (ROOT / "runtime/ai/focus/event-length-scenario.md").read_text(encoding="utf-8")
     assert "event_length_measurer.py" in text
-    assert "event_london_open_v1.py" in text
+    assert "10-11am_open/run_section.py" in text
+    assert "shared/tests/test_population.py" in text
     assert "run_all_open.py" not in text
 
 
@@ -190,8 +191,7 @@ def test_directory_seed_stays_inside_contract_root() -> None:
 
     assert result.returncode == 0, result.stderr
     text = (ROOT / "runtime/ai/focus/directory-scenario.md").read_text(encoding="utf-8")
-    assert "event_length_measurer.py" in text
-    assert "event_london_open_v1.py" in text
+    assert "event_london_opening.py" in text
     assert "run_all_open.py" not in text
 
     returned_paths = [

@@ -32,8 +32,8 @@ contract: .hermes/skills/daily-events/SKILL.md
 focus_roots:
   - TradingTools/miniend/scripts
 seed_hints:
-  - TradingTools/miniend/scripts/event_measurer.py
-  - TradingTools/miniend/scripts/09-10am_open/event_london_open_v1.py
+  - TradingTools/miniend/scripts/10-11am_open/tools/event_length_measurer.py
+  - TradingTools/miniend/scripts/09-10am_open/tools/event_london_opening.py
 seed_protocol: architecture/contracts/SEED_PROTOCOL.md
 ---
 
@@ -48,8 +48,8 @@ not make live trading decisions.
 ## Navigation
 
 - This section's entry points:
-  `TradingTools/miniend/scripts/event_measurer.py` (measurement),
-  `TradingTools/miniend/scripts/09-10am_open/event_london_open_v1.py` (event spec).
+  `TradingTools/miniend/scripts/10-11am_open/tools/event_length_measurer.py` (measurement),
+  `TradingTools/miniend/scripts/09-10am_open/tools/event_london_opening.py` (event spec).
 - For any path or data-source route, use the `project-structure` skill and
   `architecture/tools/nav.py`. Authority: `architecture/ARCHITECTURE.md`; the embedded
   **Contract** below is this section's authority. Load `references/operational.md`

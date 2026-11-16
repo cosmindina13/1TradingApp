@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.outcomes_0910/1.0",
+  "title": "09-10am outcomes record (miniend.outcomes_0910)",
+  "description": "The graded-outcome shape written by 09-10am_open/pipelines/outcomes.py, one file per session date at event_data/normalized/outcomes/<date>.json. Derived from the 17 real files (measured 2026-11-16): `required` is the intersection of their top-level keys. It is NOT the miniend.result envelope \u2014 it carries `schema` (self-identifying), no `contract`, and `resolution` is a resolved-move record rather than a bar size \u2014 which is why it needs its own schema instead of being forced into result_envelope.schema.json. Nullable fields: null means the detector had no measurement for that session (it is a result, not a gap); every field that is ever null in the real data admits null here.",
+  "type": "object",
+  "required": [
+    "schema",
+    "module",
+    "session_date",
+    "instrument",
+    "time_basis",
+    "consumption",
+    "resolution",
+    "giveback",
+    "coverage"
+  ],
+  "properties": {
+    "schema": {
+      "enum": [
+        "miniend.outcomes_0910/1",
+        "miniend.outcomes_0910/1.0"
+      ],
+      "description": "Artifact schema id. These files are the only ones in the section that identify themselves, so validate_artifact.pick_schema resolves them without a `contract` fallback."
+    },
+    "module": {
+      "const": "outcomes",
+      "description": "Producing stage. Fixed: this shape exists only for the outcomes module."
+    },
+    "session_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Trading session the outcome belongs to, UTC. Never null here, unlike the envelope: a session with no wide event still produces a record (consumption.status = NO_WIDE_EVENT)."
+    },
+    "instrument": {
+      "const": "NQ",
+      "description": "Instrument the outcome was graded on."
+    },
+    "time_basis": {
+      "const": "UTC",
+      "description": "Hard rule: never ET. Every clock key in this file (start_time, peak_time, extreme_time, clock_utc) is read against it."
+    },
+    "consumption": {
+      "type": "object",
+      "required": [
+        "status",
+        "graded",
+        "wipe_pct",
+        "consumed_at_time",
+        "move_pts",
+        "direction",
+        "start_time",
+        "peak_time",
+        "pre_level_reached",
+        "date"
+      ],
+      "description": "How much of the 09:00-09:45 wide move survived to the 10:30 cutoff. Grade thresholds live in shared/consumption.py, deliberately not restated here.",
+      "properties": {
+        "status": {
+          "enum": [
+            "HELD",
+            "PARTIAL",
+            "FULL",
+            "NO_WIDE_EVENT"
+          ],
+          "description": "Outcome grade. Observed across the 17 files: HELD 5, FULL 5, PARTIAL 5, NO_WIDE_EVENT 2."
+        },
+        "graded": {
+          "type": "boolean",
+          "description": "Whether a wide move existed to grade at all. False for the NO_WIDE_EVENT sessions."
+        },
+        "wipe_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Percent of the wide move given back. Null-safe reader: value is present even when graded is false."
+        },
+        "consumed_at_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Clock time (UTC) the move was consumed, or null when it never was."
+        },
+        "move_pts": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Size of the wide move in points."
+        },
+        "direction": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Direction of the wide move (UP / DOWN)."
+        },
+        "start_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Clock time (UTC) the wide move began."
+        },
+        "peak_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Clock time (UTC) of the move's extreme."
+        },
+        "pre_level_reached": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether price returned to the pre-move level inside the scan window."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Session date repeated inside the block, so the block is readable on its own once detached from the file."
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "required": [
+        "label",
+        "leg_direction",
+        "origin_price",
+        "extreme_price",
+        "extreme_time",
+        "resolved_time",
+        "time_to_resolve_min"
+      ],
+      "description": "How the searched leg resolved after the 09:45-10:30 search window. Note this is NOT the envelope's `resolution`: here it is a record, there it is a bar size.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Resolution label, e.g. RESOLVED_UP."
+        },
+        "leg_direction": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Direction of the leg being resolved (UP / DOWN)."
+        },
+        "origin_price": {
+          "type": "number",
+          "description": "Price the leg started from."
+        },
+        "extreme_price": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Price of the leg's extreme."
+        },
+        "extreme_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Clock time (UTC) of the extreme."
+        },
+        "resolved_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Clock time (UTC) the leg was declared resolved."
+        },
+        "time_to_resolve_min": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Minutes from the extreme to resolution."
+        }
+      }
+    },
+    "giveback": {
+      "type": "object",
+      "required": [
+        "clock_utc",
+        "lag_from_extreme_min",
+        "giveback_pts",
+        "giveback_pct_of_leg"
+      ],
+      "description": "What the move gave back after its extreme, measured to 10:30.",
+      "properties": {
+        "clock_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Clock time (UTC) the giveback was measured at."
+        },
+        "lag_from_extreme_min": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Minutes between the extreme and that measurement."
+        },
+        "giveback_pts": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Points given back from the extreme."
+        },
+        "giveback_pct_of_leg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Giveback as a percent of the leg's size."
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "observed_bars",
+        "expected_bars"
+      ],
+      "description": "Bar coverage for the 10:30 cutoff window. Only three keys here \u2014 this shape predates the envelope's missing_bars/duplicate_bars, so they are not required.",
+      "properties": {
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "MISSING"
+          ],
+          "description": "COMPLETE = every expected bar present (all 17 files today). PARTIAL and MISSING are emitted by pipelines/outcomes.py for thin or absent sessions; they are listed so the enum does not need editing the first time one occurs."
+        },
+        "observed_bars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bars found for the window."
+        },
+        "expected_bars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bars the window should contain."
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

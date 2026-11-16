@@ -6,11 +6,15 @@ sections. Nothing here needs a new tool — only per-section work.
 
 ## Next session — two open items, agreed 2026-11-16
 
-**1. Section adoption.** `09-10am` first, then `11-12am`, `10-11am`, `07-09am`. One shape at a time, on
-touch, never swept. Details below.
+**1. Section adoption.** ~~`09-10am`~~ ✅ done 2026-11-16 (157/157 valid). Remaining, in this order:
+`11-12am` (5 shapes), `10-11am` (10 shapes — fix its missing trailing newline first), `07-09am` (9 shapes).
+One shape at a time, on touch, never swept.
 
-**2. The 6 pre-existing navigation test failures.** Not caused by the contract layer; diagnosed below and
-blocking a green `pytest -q`. One of them needs a fact only you have (`event_measurer`: retired or moved?).
+**2. ~~The 6 navigation test failures~~** ✅ all fixed 2026-11-16 — `pytest architecture/tests` is **120 passed,
+0 failed**. Two follow-ups, neither blocking: `event_measurer` is marked `required: false` because it is
+retired (its own docs: "RETIRED 2026-09-30") — delete the alias entirely if daily-events should not have a
+measurement engine pointer at all; and `.clinerules/project-structure.md` is now a versioned compatibility
+pointer, so keep it in sync when the architecture layer moves.
 
 Nothing else is open. The tool layer is complete and all contract gates are green.
 
@@ -18,7 +22,7 @@ Nothing else is open. The tool layer is complete and all contract gates are gree
 
 | Section | Shapes | What it needs |
 |---|---|---|
-| `09-10am` | 7 | **start here.** One schema for its `event_data/normalized/**` family, then a `contracts.toml` entry; mark the other 6 shapes `unvalidated` explicitly in the schema `description` |
+| ~~`09-10am`~~ | ~~7~~ | ✅ **DONE** — census corrected to **157 files / 2 shapes**: 140 `miniend.result/1.0` envelope + 17 `miniend.outcomes_0910/1` records (a resolved-move record, not a bar window). Both schemas registered; `--section 09-10am` = 157/157. The 2 `findings/*.json` files remain uncovered by decision |
 | `11-12am` | 5 | none versioned today; schemas from scratch, `findings/` layout differs (per-event folders) |
 | `10-11am` | 10 | **fix the producer first**: it omits the trailing `"\n"`, so 18 files differ from the writer by 1 byte |
 | `07-09am` | 9 | largest (9,023 lines); migrate on touch only |
@@ -37,7 +41,7 @@ section is already being changed for another reason.
 4. `.hermes.md` (`.gitignore:62`) and `.hermes/skills/**` (`.gitignore:76`) are **git-ignored**: two of
    the four agent-pointer surfaces do not survive a fresh clone. Decide whether to un-ignore them.
 
-## Pre-existing failures NOT caused by this work (diagnosed, not fixed)
+## Formerly-failing navigation tests — ✅ FIXED 2026-11-16
 
 `pytest architecture/tests` is red on **6** navigation-layer tests. They predate the contract layer and
 are **not** to be fixed by inventing paths:
@@ -48,7 +52,17 @@ are **not** to be fixed by inventing paths:
 | `test_navigation_defaults` (1) | `nav.py --section daily-events` exits 2: `event_measurer` resource points at `TradingTools/miniend/scripts/event_measurer.py`, which does not exist | is `event_measurer` retired, or was it moved? Update `architecture/config/data-sources.json` accordingly — do not guess |
 | `test_focus_map` (3) | they read `architecture/runtime/ai/focus/*.md`, which the test expects to have been generated first | test-ordering/state; generate in-fixture or seed the file |
 
-These block a green `pytest -q`, not the contract layer. Contract gates are separate and green.
+All six are fixed. What each actually was:
+
+- `.clinerules/project-structure.md` did not exist → created as a **compatibility pointer** (not a copy).
+- `event_measurer` pointed at a file that exists **nowhere** (grep + find, zero hits; "RETIRED 2026-09-30")
+  → `required: false`. Also repointed `london_open_0900` (`event_london_open_v1.py` → `tools/event_london_opening.py`)
+  and the two `seed_hints` that named dead paths.
+- `test_focus_map` failures were **stale fixtures**, not ordering. Fixing them exposed two real
+  `focus_map.py` defects: a directory seed expanded `.retired/` code, and `enumerate(seeds)` promoted the
+  alphabetical file order into the ranking (so a 12-slot cap listed docs/ and never a detector). Fixed:
+  `.retired` is excluded, a directory seed is a **scope** (containment), and ranking is
+  tier → hot-path code (`pipelines/`, `tools/`) → suffix → depth → path.
 
 ## Decisions (closed — do not re-open without a new measurement)
 

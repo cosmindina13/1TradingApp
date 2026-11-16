@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.result/1.0",
+  "title": "miniend.result envelope (per-session normalized result)",
+  "description": "The common result envelope written by a section's normalizer: one file per module per session date at <section>/event_data/normalized/<module>/<date>.json. Derived from the 140 real envelope files under 09-10am_open/event_data/normalized/*/ that carry contract='miniend.result/1.0' (measured 2026-11-16), never from prose; `required` is exactly the intersection of their top-level keys. They carry no `schema` key, so validate_artifact.pick_schema falls back to `contract` to select this schema. NOT covered here: the 17 files in normalized/outcomes/ (they declare miniend.outcomes_0910/1 -> outcomes_0910.schema.json) and the 2 findings/*.json files in this section, whose shapes are different and unadopted.",
+  "type": "object",
+  "required": [
+    "contract",
+    "result_type",
+    "module",
+    "module_version",
+    "generated_at_utc",
+    "instrument",
+    "time_basis",
+    "session_date",
+    "resolution",
+    "aggregation_period",
+    "coverage",
+    "windows",
+    "events",
+    "measurements",
+    "features",
+    "labels",
+    "comparisons",
+    "warnings",
+    "source",
+    "legacy"
+  ],
+  "properties": {
+    "contract": {
+      "const": "miniend.result/1.0",
+      "description": "Envelope contract id. Also the auto-detection fallback: validate_artifact.pick_schema probes `schema`, then `schema_version`, then this key, because these files carry no `schema` key."
+    },
+    "result_type": {
+      "const": "event_measurement",
+      "description": "What the file is: a measured event result for one module over one session, not a cross-session aggregate study. An aggregate would need a second id."
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Producing module. Observed: event_0900_0910_patterns, event_0915_1000_patterns, event_0919_drop_scanner, event_box_pattern_scanner, event_london_opening, legs. Deliberately not an enum: a new module is a new value, not a schema change."
+    },
+    "module_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version of the mapping that produced the file. All 140 today carry 'legacy-source/1' (an adapter over a frozen scanner); a producer rewritten natively should bump this rather than keep claiming legacy."
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "description": "When the artifact was written, ISO-8601 UTC ending in Z."
+    },
+    "instrument": {
+      "const": "NQ",
+      "description": "Instrument the measurements belong to. A second instrument needs its own envelope decision, not a silent value."
+    },
+    "time_basis": {
+      "const": "UTC",
+      "description": "Hard rule: never ET. A non-UTC value is an error, not a preference — every downstream join and window edge assumes UTC."
+    },
+    "session_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Trading session the measurements belong to. Null in 9 of 140 files: when the scanner returned no usable result the producer keeps the file and writes null instead of dropping it, so the hole stays visible rather than vanishing (see coverage.status = MISSING and the MISSING_RESULT warning)."
+    },
+    "resolution": {
+      "type": "string",
+      "pattern": "^\\d+(sec|min)$",
+      "description": "Bar size the module measured on. Observed: 1min (120 files) and 15sec (20 files). Free-form bar size on purpose; RESULT_CONTRACT.md allows any explicit value."
+    },
+    "aggregation_period": {
+      "enum": [
+        "1d",
+        "3d",
+        "7d",
+        "all_available"
+      ],
+      "description": "Study period the file aggregates over. Only '1d' is observed today; the other three are the RESULT_CONTRACT.md vocabulary, listed so a later multi-session adapter does not need a schema edit. Independent of `resolution`: 15-second bars are not a 15-day period."
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "expected_bars",
+        "observed_bars"
+      ],
+      "description": "Bar coverage for the module's window. Every file carries it, including the ones with no result, so coverage is auditable without opening the scanner. Closed object: a new coverage field is a schema change, not a stray key.",
+      "properties": {
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "MISSING"
+          ],
+          "description": "COMPLETE = expected bars present exactly once (136 of 140 files); PARTIAL = some expected bars absent (emitted by pipelines/build_event_data.py, absent from today's files); MISSING = no usable rows for the declared window (21 files with a null-free count, 9 of them also null session_date). RESULT_CONTRACT.md also defines AMBIGUOUS (data exists but cannot support the declared interpretation) and NOT_APPLICABLE (no bar-based coverage requirement); no producer in this section emits either, so they stay out of the enum until one does."
+        },
+        "expected_bars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bars the module's window should contain. Window-specific (7, 10, 45, 120 ...); no threshold is encoded here on purpose."
+        },
+        "observed_bars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bars actually found in the source for that window. Never exceeds expected_bars in the real files."
+        },
+        "missing_bars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "expected_bars - observed_bars as the producer computed it. Optional: the outcomes shape carries coverage without it."
+        },
+        "duplicate_bars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bars seen more than once in the source. Optional for the same reason as missing_bars."
+        }
+      }
+    },
+    "windows": {
+      "type": "object",
+      "description": "Named measurement windows, half-open UTC [start, end). Empty {} in all 140 files today: the windows currently live in the module code, not the artifact. Left an open object so a producer that starts publishing them needs no schema change."
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Detected events, empty in 84 of 140 files. The 56 non-empty ones carry module-specific fields (a BOX_FLAG event has drop_start/drop_end/body_start/box_height_pt, another module differs), so items stay unconstrained rather than pretending one event shape fits all modules."
+    },
+    "measurements": {
+      "type": "object",
+      "description": "The numbers: points, ticks, volumes, ratios. Distances are points; a `_ticks` field exists only where tick evidence is kept deliberately. Empty in 29 files (the ones with no result)."
+    },
+    "features": {
+      "type": "object",
+      "description": "Derived indicators built from measurements (e.g. a resistance block with time/range_ticks/net_ticks/volume). Empty in 106 files."
+    },
+    "labels": {
+      "type": "object",
+      "description": "Interpretations of the measurements (e.g. pattern = V_SHAPE). A label must be traceable to features or measurements; unknown values are null or UNKNOWN, never silently inferred."
+    },
+    "comparisons": {
+      "type": "object",
+      "description": "Relationships to other sessions, windows or resolutions. Empty in all 140 files today; a rate here must carry count + denominator."
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Machine-readable reason, e.g. MISSING_RESULT or MISSING_DATA."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation of the same reason."
+          },
+          "path": {
+            "type": "string",
+            "description": "JSON field the warning points at (source, coverage). Present on every warning in the real files."
+          }
+        },
+        "description": "One warning record. Extra keys stay allowed so a producer can add context without a schema edit."
+      },
+      "description": "Why a value is missing or suspect. An empty array means nothing was flagged; 21 of 140 files carry at least one."
+    },
+    "source": {
+      "type": "object",
+      "description": "Provenance of the numbers: observed keys module (the .py file), database (absolute source path) and source_schema. Present in all 140 files."
+    },
+    "legacy": {
+      "type": "object",
+      "description": "The original source record, preserved verbatim by the adapter so a lossless re-derivation is possible when a mapping is doubtful."
+    }
+  },
+  "additionalProperties": true
+}

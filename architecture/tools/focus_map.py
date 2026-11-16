@@ -48,6 +48,7 @@ IGNORED_PARTS = {
     "findings",
     "vision",
     "TradingTools v2",
+    ".retired",
 }
 
 
@@ -141,7 +142,8 @@ def resolve_seed(value: str, roots: list[str]) -> list[Path]:
         if candidate.is_file() and candidate.suffix.casefold() in SUFFIXES:
             return [candidate]
         if candidate.is_dir():
-            return files([relative(candidate)], include_ignored=True)
+            # A directory seed is a SCOPE: retired copies are not navigation targets.
+            return files([relative(candidate)], include_ignored=False)
     if looks_like_path:
         return []
     terms = [
@@ -164,7 +166,9 @@ def resolve_seed(value: str, roots: list[str]) -> list[Path]:
     return sorted(set(matches), key=relative)[:20]
 
 
-def expand(seeds: list[Path], roots: list[str], limit: int) -> list[Path]:
+def expand(
+    seeds: list[Path], roots: list[str], limit: int, scope_dirs: list[Path] | None = None
+) -> list[Path]:
     candidates = files(roots)
     indexed = index_sources(candidates)
     root_paths = [(PROJECT_ROOT / root).resolve() for root in roots]
@@ -177,8 +181,26 @@ def expand(seeds: list[Path], roots: list[str], limit: int) -> list[Path]:
             seen.add(path)
             ranked.append((rank, path))
 
+    def in_scope(path: Path) -> bool:
+        return bool(scope_dirs) and any(
+            path == directory or directory in path.parents for directory in scope_dirs or []
+        )
+
     for rank, seed in enumerate(seeds):
-        add(seed, rank)
+        # Files that came from a DIRECTORY seed all share one tier. Giving each its
+        # enumerate index promoted the alphabetical expansion order into the ranking,
+        # which is why a 12-slot cap was filled by docs/ and chart/ before tools/.
+        add(seed, 0 if in_scope(seed) else rank)
+    # A file that names the seed explicitly is a real relationship (caller, test,
+    # doc). Rank it above the broad word matches, which otherwise flood a wide
+    # focus root and push the actual callers out of the cap.
+    for seed in seeds:
+        if not seed.is_file():
+            continue  # a directory seed already ranks its own contents
+        stem = seed.stem.casefold()
+        for path, info in indexed.items():
+            if path != seed and stem and stem in str(info["text"]).casefold():
+                add(path, 5)
     for seed in seeds:
         for path in direct_dependencies(seed, indexed, root_paths):
             add(path, 10)
@@ -188,8 +210,35 @@ def expand(seeds: list[Path], roots: list[str], limit: int) -> list[Path]:
             add(path, 30)
         for path in fallback_matches(seed, indexed, root_paths):
             add(path, 100)
-    ranked.sort(key=lambda item: (item[0], relative(item[1])))
-    return [path for _, path in ranked[:limit]]
+    def rank_key(item: tuple[int, Path]) -> tuple:
+        """Tier first, then code-before-prose, then the project's own hot paths.
+
+        A directory seed gives every file the same tier, so without this the cap is
+        filled alphabetically by docs/ before a single detector is listed. `pipelines/`
+        and `tools/` hold the stages and detectors (the section's contract-bearing
+        code); `chart/` and `docs/` are projections and reference.
+        """
+        rank, path = item
+        rel = relative(path)
+        parts = rel.split("/")
+        hot = bool(set(parts) & {"pipelines", "tools"}) and path.suffix == ".py"
+        class_ = 0 if hot else 1 if path.suffix == ".py" else 2
+        return (rank, class_, len(parts), rel)
+
+    ranked.sort(key=rank_key)
+    ordered = [path for _, path in ranked]
+
+    # A directory seed declares a SCOPE, not a keyword. Keyword/adjacency tiers can
+    # otherwise pull sibling sections in (07-09am docs mention 09-10am), which makes
+    # "focus on this section" return other sections. `scope_dirs` comes from the seed
+    # ARGUMENT because a directory resolves to its file list, not to itself.
+    if scope_dirs:
+        ordered = [
+            path
+            for path in ordered
+            if any(path == directory or directory in path.parents for directory in scope_dirs)
+        ]
+    return ordered[:limit]
 
 
 def describe(path: Path) -> str:
@@ -253,7 +302,14 @@ def main(argv: list[str] | None = None) -> int:
     if not seeds:
         parser.error("no resolvable seed; do not broaden into a full-project scan")
 
-    paths = expand(seeds, roots, args.max_files)
+    scope_dirs: list[Path] = []
+    for value in values:
+        raw = Path(value)
+        candidate = raw.resolve() if raw.is_absolute() else (PROJECT_ROOT / value).resolve()
+        if candidate.is_dir():
+            scope_dirs.append(candidate)
+
+    paths = expand(seeds, roots, args.max_files, scope_dirs)
     output = args.output or PROJECT_ROOT / "architecture/runtime/ai/focus" / f"{args.section}.md"
     if not output.is_absolute():
         output = PROJECT_ROOT / output

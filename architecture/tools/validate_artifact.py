@@ -3,8 +3,13 @@
 JSON Schema cannot compare two properties (count <= denominator), so the one rule that
 matters most for this project is enforced here as a semantic pass. Exit 1 on any error.
 
+Auto-detection probes three keys in order — `schema`, `schema_version`, then `contract` —
+so an artifact that identifies itself only through the `miniend.result/1.0` envelope
+(09-10am's event_data/normalized/**) is validated without a pinned id.
+
     python architecture/tools/validate_artifact.py <artifact.json> [...]
     python architecture/tools/validate_artifact.py --section 1-230pm
+    python architecture/tools/validate_artifact.py --section 09-10am
     python architecture/tools/validate_artifact.py --schema miniend.events/1 <artifact.json>
 """
 from __future__ import annotations
@@ -28,6 +33,9 @@ REGISTRY = {
     "miniend.events/": "events.schema.json",
     "miniend.moves/": "moves.schema.json",
     "miniend.manifest/": "manifest.schema.json",
+    # no `schema` key on these: the id is read from their `contract` key instead
+    "miniend.result/": "result_envelope.schema.json",
+    "miniend.outcomes_0910/": "outcomes_0910.schema.json",
 }
 
 
@@ -42,14 +50,23 @@ def resolve_schema(schema_id: str) -> Path | None:
 def pick_schema(payload: dict, schema_id: str | None = None) -> Path | None:
     """Resolve the schema for a payload.
 
-    Auto-detection from the payload's `schema`/`schema_version` key is the default.
     When `schema_id` is given it wins outright — needed for artifacts that carry no
     schema key at all (e.g. the date-keyed daily events artifact).
+
+    Otherwise the payload is probed in a fixed order: `schema`, then `schema_version`,
+    then `contract`. The first two are the original behaviour and are still the first
+    two probes (the first *present and truthy* one wins, even when it resolves to no
+    schema). `contract` is a new fallback only: the miniend.result envelope files carry
+    `contract: "miniend.result/1.0"` and no `schema` key, so without this probe they
+    would report "no schema registered for identifier None".
     """
     if schema_id is not None:
         return resolve_schema(schema_id)
-    ident = payload.get("schema") or payload.get("schema_version") or ""
-    return resolve_schema(str(ident)) if ident else None
+    for key in ("schema", "schema_version", "contract"):
+        ident = payload.get(key)
+        if ident:
+            return resolve_schema(str(ident))
+    return None
 
 
 
@@ -187,7 +204,12 @@ def validate_file(path: Path, schema_id: str | None = None) -> list[str]:
     else:
         schema_path = pick_schema(payload)
         if schema_path is None or not schema_path.exists():
-            return [f"no schema registered for identifier {payload.get('schema')!r}"]
+            ident = (
+                payload.get("schema")
+                or payload.get("schema_version")
+                or payload.get("contract")
+            )
+            return [f"no schema registered for identifier {ident!r}"]
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     errs = []
     for err in sorted(Draft202012Validator(schema).iter_errors(payload), key=lambda e: list(e.path)):

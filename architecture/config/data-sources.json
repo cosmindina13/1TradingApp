@@ -54,10 +54,10 @@
       "path": "TradingTools/miniend/scripts/event_measurer.py",
       "kind": "file",
       "fingerprint": "sha256",
-      "required": true
+      "required": false
     },
     "london_open_0900": {
-      "path": "TradingTools/miniend/scripts/09-10am_open/event_london_open_v1.py",
+      "path": "TradingTools/miniend/scripts/09-10am_open/tools/event_london_opening.py",
       "kind": "file",
       "fingerprint": "sha256",
       "required": true
