@@ -51,11 +51,11 @@ JSON scatter.
 **Deliverables**
 1. `TradingTools/data/global_processed.duckdb` — new file. **`replaydata.duckdb` is never written to.**
 3. `core/store.py` — the **only** writer. Sections get read-only handles.
-4. `core/flatten.py` — the 285 → 43-shape flattener, with round-trip proof.
+4. `core/flatten.py` — the flatten round-trip tool, with proof (measured 2026-11-16: 394 files → 97 family shapes).
 5. `core/parity.py` — every numeric field in existing JSON must match its global row.
 
 **Measured basis**
-- 285 JSON files collapse into **43 distinct shapes**; 249 of them are per-date repeats.
+- 394 JSON files collapse into **97 family shapes** (149 distinct structural signatures); 34-file date runs collapse to one shape each. Verified 2026-11-16 by `python -m core.flatten --audit` → exit 0.
 - 7 shapes account for 249 files. Biggest: `09-10am/event_data/normalized/*` = **177 files → 8 tables**.
 - At 50 dates: **~56,355 rows** — trivial for DuckDB. *Size was never the problem; shape is.*
 
@@ -70,7 +70,7 @@ JSON scatter.
 ```
 python -m core.store --selftest                 # exit 0
 python -m core.flatten --shape 0900_0910        # ROUNDTRIP OK 20/20
-python -m core.parity --all                     # PARITY OK 294/294
+python -m core.parity --all                     # PARITY OK 34/34
 ```
 
 **Kill test first:** fingerprint the 09-10am families (177 files). If the round-trip fails, the
@@ -267,7 +267,7 @@ Modular by design (user's rule) — each is added when its phase is reached:
 | `proposals/PROPOSAL_A…E` | the 5 model proposals (deepseek, glm, big-pickle, iceman, ernie) |
 | `proposals/SECTION_BLUEPRINT.md` | **the port contract for 1-230pm** |
 | `plans/ROADMAP.md` | **this file — read first** |
-| `plans/PHASE1b_FLATTEN_FIRST_PLAN.md` | Phase 1 — flatten 285→43 |
+| `plans/PHASE1b_FLATTEN_FIRST_PLAN.md` | Phase 1 — flatten round-trip (394→97) |
 | `plans/PHASE1_IMPLEMENTATION_PLAN.md` | Phase 1 — the DB + adapter template |
 | `plans/FINAL_PLAN_1-230pm_SECTION.md` | Phase 3 — build the section |
 | `plans/SECTION_1230_PLANNING_INPUTS.md` | Phase 3 — disagreements + evidence |
