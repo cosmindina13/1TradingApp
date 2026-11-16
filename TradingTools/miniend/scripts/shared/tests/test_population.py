@@ -34,6 +34,9 @@ DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 SEPTEMBER = ("2026-09-01", "2026-09-02", "2026-09-15")
 
 #: tools that must source their population from shared/population.py
+#: NOTE: 10-11am_open/event_length_measurer.py and event_phase_classifier.py
+#: were removed when 10-11am_open was restructured (pre-2026-11-09).
+#: They are no longer consumers, so they are not tested here.
 CONSUMERS = (
     "09-10am_open/tools/legs.py",   # C2: merged leg owner (both threshold sets)
     "09-10am_open/tools/event_0900_0910_patterns.py",
@@ -41,8 +44,6 @@ CONSUMERS = (
     "09-10am_open/tools/event_0919_drop_scanner.py",
     "09-10am_open/tools/event_box_pattern_scanner.py",
     "09-10am_open/tools/event_london_opening.py",
-    "10-11am_open/event_length_measurer.py",
-    "10-11am_open/event_phase_classifier.py",
 )
 
 

@@ -43,7 +43,7 @@ OUT_HTML_NAME = "09-10am.html"
 OUT_HTML = SECTION / "reports" / OUT_HTML_NAME
 
 TITLE = "09-10am Open - review report (11 chapters)"
-BANNER = "REVIEW BUILD - not the entry point yet"
+BANNER = "CHART SECTION UNDER REDESIGN — tables below are current; chart moves to a standalone uniform file (see docs/WIP_CHART_REDESIGN.md)"
 EXPECTED_H2 = 11
 
 #: plotly.js delivery for `render()`. The runner path always uses the default
@@ -265,10 +265,11 @@ def render_blocks(lines: list[str], *, h1_kind: str = "h1") -> str:
 CSS = """
 :root{--fg:#1a1d21;--mut:#6b7280;--bd:#e5e7eb;--bg:#fff;--acc:#2563eb;
       --up:#059669;--dn:#dc2626;--chip:#f3f4f6;--warnbg:#fffbeb;--warn:#b45309;
-      --badbg:#fef2f2;--bad:#b91c1c}
+      --badbg:#fef2f2;--bad:#b91c1c;--table-bg:#08090a;--table-fg:#e5e7eb}
 @media(prefers-color-scheme:dark){:root{--fg:#e5e7eb;--mut:#9ca3af;
       --bd:#374151;--bg:#0f1115;--acc:#60a5fa;--chip:#1f2937;
-      --warnbg:#2a1f08;--warn:#fbbf24;--badbg:#2a1215;--bad:#f87171}}
+      --warnbg:#2a1f08;--warn:#fbbf24;--badbg:#2a1215;--bad:#f87171;
+      --table-bg:#08090a;--table-fg:#e5e7eb}}
 *{box-sizing:border-box}
 body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
      color:var(--fg);background:var(--bg);max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem}
@@ -318,6 +319,14 @@ ul ul{margin:.2rem 0}
         border-left:5px solid var(--warn);background:var(--warnbg);color:var(--fg);
         font-size:1.35rem;font-weight:650;letter-spacing:-.01em}
 .chart-wrap{border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:#08090a}
+.table-section{background:var(--table-bg);color:var(--table-fg);border-radius:8px;padding:1.2rem;margin-top:1.6rem;overflow-x:auto}
+.table-section h2,.table-section h3,.table-section p,.table-section ul,.table-section li{color:var(--table-fg)}
+.table-section a{color:var(--acc)}
+.table-section table{border-color:var(--bd)}
+.table-section th, .table-section td{border-bottom-color:var(--bd)}
+.table-section tbody tr:nth-child(even){background:color-mix(in srgb,var(--table-fg) 8%,transparent)}
+.table-section tbody tr:hover{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.table-section code{background:rgba(255,255,255,0.08);color:var(--table-fg)}
 .toolbar{margin:3rem 0 1rem;padding-top:1.4rem;border-top:1px solid var(--bd)}
 #filter{width:100%;max-width:340px;padding:.5rem .7rem;margin:.5rem 0 1rem;
         border:1px solid var(--bd);border-radius:7px;background:var(--bg);
@@ -416,10 +425,11 @@ def plotly_tag(mode: str) -> str:
 
 def build_page(main_md: str, fragment: str, plotly_js: str,
                *, banner: str | None = BANNER) -> str:
+    tables = render_blocks(main_md.splitlines(), h1_kind="h1")
     body = [
-        render_blocks(main_md.splitlines(), h1_kind="h1"),
         "<h3>Chart</h3>",
         '<div class="chart-wrap">%s</div>' % fragment,
+        '<div class="table-section">%s</div>' % tables,
         TOOLBAR,
     ]
     if banner:                       # the entry page is not a review build

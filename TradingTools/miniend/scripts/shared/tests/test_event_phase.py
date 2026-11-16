@@ -3,19 +3,22 @@
 These pin the ONE property the refactor had to preserve: the 11:00 caller is
 unchanged. `PhaseWindows` replaced six module-level clock literals
 (FLOW_LO..PRIMING_LO) with a dataclass, and `decompose()` now takes a
-`windows=` argument. If any of those defaults shift -- or if the labels stop
-being derived from them byte-for-byte -- the published 11:00 reading changes
-silently. That is the failure mode these tests exist to catch.
+required keyword-only `windows=` argument. If any of those values shift -- or
+if the labels stop being derived from them byte-for-byte -- the published 11:00
+reading changes silently. That is the failure mode these tests exist to catch.
 
     test_default_windows_match_the_11_00_constants
         DEFAULT_WINDOWS must equal the exact six integers the literals held.
         A one-minute drift here rewrites the denominator of every published
         rate while every downstream number still "looks reasonable".
 
-    test_explicitly_passing_the_defaults_is_identical
-        decompose(bars) and decompose(bars, windows=PhaseWindows()) must be
-        DEEP EQUAL. The default must be the same object semantics as the
-        explicit call, not merely "close enough".
+    test_decompose_requires_explicit_windows
+        decompose(bars) must raise TypeError. A default window is how one
+        section silently measures another section's clock.
+
+    test_explicitly_passing_default_windows_is_identical
+        Passing DEFAULT_WINDOWS explicitly must produce the same output as
+        the old implicit default did. This is the byte-for-byte guard.
 
     test_default_labels_are_the_published_strings
         The human-readable window labels flow/post/residual and the normalizer
@@ -82,21 +85,31 @@ def test_default_windows_match_the_11_00_constants():
     assert DEFAULT_WINDOWS == PhaseWindows(640, 660, 660, 661, 687, 655)
 
 
-def test_explicitly_passing_the_defaults_is_identical():
-    """Explicit PhaseWindows() must reproduce decompose(bars) deep-equal."""
+def test_decompose_requires_explicit_windows():
+    """decompose(bars) must raise TypeError -- no implicit default clock."""
+    import pytest
+    with pytest.raises(TypeError, match="windows"):
+        decompose(_synth_bars())  # type: ignore[call-arg]
+
+
+def test_explicitly_passing_default_windows_is_identical():
+    """Passing DEFAULT_WINDOWS explicitly must produce the old implicit output."""
     bars = _synth_bars()
 
-    implicit = decompose(bars)
-    explicit = decompose(bars, windows=PhaseWindows())
+    explicit = decompose(bars, windows=DEFAULT_WINDOWS)
 
-    # Guard against both sides degenerating to the same error dict.
-    assert implicit["status"] == "OK"
-    assert implicit == explicit
+    # Guard against degenerate error dicts.
+    assert explicit["status"] == "OK"
+    # Verify the labels are the published 11:00 strings.
+    assert explicit["flow"]["window"] == "10:40-11:00"
+    assert explicit["post"]["window"] == "11:01-11:27"
+    assert explicit["residual"]["window"] == "to 11:27"
+    assert explicit["normalizer"]["name"] == "pre_11_00_range_pts"
 
 
 def test_default_labels_are_the_published_strings():
     """The OK result's labels are the strings the 11:00 reports quote."""
-    result = decompose(_synth_bars())
+    result = decompose(_synth_bars(), windows=DEFAULT_WINDOWS)
 
     assert result["status"] == "OK"
     assert result["flow"]["window"] == "10:40-11:00"

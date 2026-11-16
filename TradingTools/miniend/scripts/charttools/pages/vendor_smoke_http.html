@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>W1 gate — vendored LWC + vertical-line plugin</title>
+<!-- The import map is the whole trick: bare specifiers resolve to the vendored
+     files, so no node_modules, no build step, and the page runs from file://.
+     dependency graph is acyclic:
+       lightweight-charts.production.mjs -> fancy-canvas
+       vertical-line.js                -> lightweight-charts (bare)
+       fancy-canvas.mjs                -> size/device-pixel-ratio/... (relative) -->
+<script type="importmap">
+{
+  "imports": {
+    "lightweight-charts": "/charttools/vendor/lightweight-charts.production.mjs",
+    "fancy-canvas": "/charttools/vendor/fancy-canvas.mjs"
+  }
+}
+</script>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 13px/1.5 ui-sans-serif, system-ui, sans-serif; margin: 0; padding: 12px;
+         color: var(--foreground, #111); background: transparent; }
+  #log { font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap;
+         border: 1px solid var(--border, #ccc); border-radius: 6px; padding: 8px;
+         height: 190px; overflow: auto; background: var(--card, #fff); }
+  .ok { color: #0a7d28; } .bad { color: #c62828; } .warn { color: #b26a00; }
+  #chart { height: 260px; border: 1px solid var(--border, #ccc); border-radius: 6px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div id="chart"></div>
+<div id="log"></div>
+
+<script type="module">
+const logEl = document.getElementById('log');
+const errors = [];
+function log(msg, cls) {
+  const s = document.createElement('span');
+  if (cls) s.className = cls;
+  s.textContent = msg + '\n';
+  logEl.appendChild(s);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+window.addEventListener('error', e => errors.push(String(e.message || e)));
+window.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+
+// every draw throws once so we can catch per-pane failures
+window.addEventListener('error', e => log('window.onerror: ' + e.message, 'bad'));
+
+try {
+  const LWC = await import('lightweight-charts');
+  log('import lightweight-charts  : OK  version=' + LWC.version(), 'ok');
+
+  const plugin = await import('/charttools/vendor/vertical-line.js');
+  const VertLine = plugin.VerticalLine || plugin.VertLine || plugin.default;
+  log('import vertical-line.js     : OK  exports=[' + Object.keys(plugin).join(', ') + ']', 'ok');
+
+  const chart = LWC.createChart(document.getElementById('chart'), {
+    height: 260,
+    layout: { background: { color: 'transparent' }, textColor: '#888' },
+    grid: { vertLines: { visible: false }, horzLines: { visible: false } },
+    rightPriceScale: { visible: true },
+    timeScale: { timeVisible: true, secondsVisible: false, borderColor: '#ccc' },
+  });
+  log('createChart()               : OK', 'ok');
+
+  const bar = (t, o, h, l, c) => ({ time: t, open: o, high: h, low: l, close: c });
+  const series = chart.addSeries(LWC.CandlestickSeries, {
+    upColor: '#26a69a', downColor: '#ef5350', borderVisible: false,
+    wickVisible: true, priceFormat: { type: 'price', precision: 2, minMove: 0.25 },
+  });
+  // Real NQ bars from the 1-230pm payload (session 2026-09-15), not a synthetic
+  // zigzag. The first version used `p + (i%3===0 ? 25 : -25)`, which drew 20
+  // identical candles in a flat band and looked like a broken chart -- the API was
+  // fine, the fixture was insulting. Real closes, real wicks, real volume.
+  // Real data: session 2026-09-15, first 20 bars of the 13:00-14:30 window.
+  const NQ_CLOSE = [29425.25, 29420.75, 29408.5, 29408.5, 29421.5, 29415.25, 29419.25, 29421.75, 29417.75, 29421.0, 29428.5, 29438.5, 29434.5, 29429.5, 29435.0, 29426.0, 29431.25, 29437.75, 29429.25, 29432.25];
+  const NQ_VOLUME = [12811, 9671, 9758, 8005, 8888, 9088, 7404, 6915, 6622, 6540, 8891, 9258, 3732, 5583, 4527, 6435, 7381, 7366, 9050, 7046];
+  const TICKS = [1, 18, 40, 1, 40, 25, 16, 10, 16, 13, 30, 40, 16, 20, 22, 36, 21, 26, 34, 12];
+  const base = Date.UTC(2026, 8, 15, 13, 0, 0) / 1000;
+  const data = NQ_CLOSE.map((c, i) => {
+    const o = i === 0 ? c : NQ_CLOSE[i - 1];
+    const hi = Math.max(o, c) + TICKS[i % TICKS.length];
+    const lo = Math.min(o, c) - TICKS[(i + 3) % TICKS.length];
+    return { time: base + i * 60, open: o, high: hi, low: lo, close: c };
+  });
+  series.setData(data);
+  log('series.setData()            : OK  bars=' + data.length +
+      '  last=' + data[data.length - 1].close.toFixed(2), 'ok');
+
+  // --- the plugin under test ------------------------------------------------
+  const linePlugin = new VertLine(series, {
+    time: base + 5 * 60,
+    color: '#2962ff',
+    width: 2,
+    lineStyle: 0,
+    lineVisible: true,
+    showLabel: true,
+    labelText: '13:05',
+    snap: 'exact',
+    draggable: true,
+  });
+  log('new VerticalLine(series)    : OK', 'ok');
+
+  // timeChanged() is the whole state channel: drag -> event -> every pane follows.
+  // It returns a Delegate, NOT a timestamp and NOT a subscribe helper: call
+  // .subscribe(fn) on it. JSON.stringify(linePlugin.timeChanged()) throws
+  // "Converting circular structure to JSON" because a Delegate wraps the plugin
+  // graph -- do not try to serialize it, subscribe to it.
+  let time = null;
+  linePlugin.timeChanged().subscribe(t => { time = t; });
+  linePlugin.setTime(base + 8 * 60);
+  log('timeChanged() returns       : ' + (typeof linePlugin.timeChanged === 'function' ? 'Delegate' : 'MISSING'),
+      typeof linePlugin.timeChanged === 'function' ? 'ok' : 'bad');
+  log('setTime(+3m) -> event time  : ' + (time === base + 8 * 60 ? 'MOVED' : 'NO CHANGE') +
+      '  (' + time + ' vs ' + (base + 8 * 60) + ')',
+      time === base + 8 * 60 ? 'ok' : 'bad');
+  log('event is 1-minute aligned   : ' + ((time - base) % 60 === 0 ? 'YES' : 'NO'),
+      (time - base) % 60 === 0 ? 'ok' : 'warn');
+  log('options().draggable         : ' + (linePlugin.options().draggable ? 'YES' : 'NO'), 'ok');
+  log('');
+  log('ERRORS: ' + (errors.length ? errors.length + ' -> ' + errors.join(' | ') : 'NONE'),
+      errors.length ? 'bad' : 'ok');
+} catch (e) {
+  log('FAILED: ' + (e && e.stack || e), 'bad');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>File-Write Test — Hermes preview</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font: 14px/1.5 ui-sans-serif, system-ui, sans-serif;
+    margin: 0; padding: 16px;
+    color: var(--foreground, #111);
+    background: transparent;
+  }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  .sub { color: var(--muted-foreground, #666); margin: 0 0 14px; font-size: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  button {
+    font: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border, #ccc);
+    background: var(--card, #fff); color: var(--foreground, #111);
+  }
+  button:hover { border-color: var(--accent, #06c); }
+  #log {
+    font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    border: 1px solid var(--border, #ccc); border-radius: 6px;
+    padding: 8px; height: 150px; overflow: auto; white-space: pre-wrap;
+    background: var(--card, #fff); color: var(--foreground, #111);
+  }
+  .ok { color: #0a7d28; }
+  .bad { color: #c62828; }
+  .warn { color: #b26a00; }
+</style>
+</head>
+<body>
+<h1>File-Write Test — Hermes preview</h1>
+<p class="sub">Proves whether a page can hand a file back to the agent. This decides architecture, not library.</p>
+
+<div class="row">
+  <button id="btn-blob">1. Blob + a[download]</button>
+  <button id="btn-fs">2. showSaveFilePicker</button>
+  <button id="btn-post">3. POST to server</button>
+  <button id="btn-clear">clear log</button>
+</div>
+
+<div class="row">
+  <span class="sub" id="env"></span>
+</div>
+
+<div id="log"></div>
+
+<script>
+const logEl = document.getElementById('log');
+const envEl = document.getElementById('env');
+
+function log(msg, cls) {
+  const line = document.createElement('span');
+  if (cls) line.className = cls;
+  line.textContent = msg + '\n';
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ---- environment probe -------------------------------------------------
+envEl.textContent =
+  'location.protocol=' + location.protocol +
+  '  |  isSecureContext=' + window.isSecureContext +
+  '  |  showSaveFilePicker=' + (typeof window.showSaveFilePicker);
+
+log('--- environment ---');
+log('protocol            : ' + location.protocol);
+log('isSecureContext     : ' + window.isSecureContext);
+log('showSaveFilePicker  : ' + typeof window.showSaveFilePicker);
+log('');
+
+// ---- test 1: Blob + a[download] ---------------------------------------
+// The mechanism every chart exporter uses. If this is blocked, the
+// server becomes day one.
+document.getElementById('btn-blob').addEventListener('click', () => {
+  log('--- TEST 1: Blob + a[download] ---');
+  const state = {
+    schema: 'miniend.state/1',
+    section: '1-230pm',
+    days: ['2026-07-30', '2026-08-03'],
+    lines: [
+      { id: 'L1', t: '13:20', role: 'delimiter' },
+      { id: 'L2', t: '13:40', role: 'delimiter' },
+      { id: 'L3', t: '13:30', role: 'marker' },
+    ],
+    measure: { between: ['L1', 'L2'], peak: 'L3', unit: 'ticks' },
+  };
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'state_test.json';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  let clicked = false;
+  try {
+    a.click();
+    clicked = true;
+  } catch (e) {
+    log('click() threw: ' + e.message, 'bad');
+  }
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  }, 1000);
+  log('a.click() returned ' + (clicked ? 'without throwing' : 'with an error') +
+      ' — but that does NOT prove a file was written.', clicked ? 'warn' : 'bad');
+  log('CHECK: did state_test.json appear in your Downloads folder?', 'warn');
+  log('');
+});
+
+// ---- test 2: showSaveFilePicker ---------------------------------------
+// The modern File System Access API. Gives the browser a real file handle.
+document.getElementById('btn-fs').addEventListener('click', async () => {
+  log('--- TEST 2: showSaveFilePicker ---');
+  if (typeof window.showSaveFilePicker !== 'function') {
+    log('UNAVAILABLE: showSaveFilePicker is not a function in this context.', 'bad');
+    log('(Expected on file:// — it requires a secure context and a user gesture.)');
+    log('');
+    return;
+  }
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: 'state_test.json',
+      types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
+    });
+    const w = await handle.createWritable();
+    await w.write(JSON.stringify({ schema: 'miniend.state/1', test: 2 }, null, 2));
+    await w.close();
+    log('WROTE via showSaveFilePicker — file handle acquired and closed.', 'ok');
+    log('This is the cleanest path if the preview allows it.', 'ok');
+  } catch (e) {
+    log('BLOCKED: ' + e.name + ' — ' + e.message, 'bad');
+  }
+  log('');
+});
+
+// ---- test 3: POST to a local server -----------------------------------
+// The fallback architecture. Proves the server path works.
+document.getElementById('btn-post').addEventListener('click', async () => {
+  log('--- TEST 3: POST to 127.0.0.1:8765 ---');
+  const payload = {
+    schema: 'miniend.state/1',
+    section: '1-230pm',
+    days: ['2026-07-30', '2026-08-03'],
+    lines: [{ id: 'L1', t: '13:20', role: 'delimiter' }],
+  };
+  try {
+    const res = await fetch('http://127.0.0.1:8765/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    log('HTTP ' + res.status + ' ' + res.statusText, res.ok ? 'ok' : 'bad');
+    const text = await res.text();
+    log('body: ' + text.slice(0, 200));
+  } catch (e) {
+    log('FETCH FAILED: ' + e.message, 'bad');
+    log('(Expected if no server is running — start miniend serve first.)');
+  }
+  log('');
+});
+
+document.getElementById('btn-clear').addEventListener('click', () => {
+  logEl.textContent = '';
+});
+
+log('Ready. Click test 1 first — it is the one that decides the architecture.');
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 **Status:** Section inventory — read this before asking "are we tracking that?"
 **Scope:** every event identifier measured in the 12:00–13:00 section
 **Time basis:** UTC · Instrument NQ · 1-minute bars
-**Source of the user's observations:** `Events_i_see.md` — **AUTHORITATIVE**
+**Source of the user's observations:** `../Events_i_see.md` — **AUTHORITATIVE**
 
 > If you are trading and want to know whether something is already measured,
 > this is the one file. If an identifier is not here, **it is not tracked**,
@@ -29,7 +29,7 @@ Half-open `[lo, hi)`, everywhere. Reports read only `reports/*.json`.
 
 | Identifier | Owner | Window | Definition | Measurements | Live? | Calibration |
 |---|---|---|---|---|---|---|
-| `OPENING_SHAPE` | `event_1200_events/` | 12:00–12:30 | First structure of the window, BOX or V at the 50% gate | shape, first leg dir/start/end, minutes, pts, % of window | ✅ yes | box gate ladder |
+| `OPENING_SHAPE` | `pipelines/run_events.py` | 12:00–12:30 | First structure of the window, BOX or V at the 50% gate | shape, first leg dir/start/end, minutes, pts, % of window | ✅ yes | box gate ladder |
 | `OPENING_SCALE` | ↑ same | ↑ same | Was the opening **one decisive bar** or a drift? One bar = ≥50% of the window's own range | biggest bar hm/pts/share, `one_bar` bool | ✅ yes | 50% single value |
 | `REVERSAL_TURN` | ↑ same | 12:00–13:00 | **The first leg's end.** Not the section extreme — see §4 | turn hm, offset from 12:30 | ✅ yes | none |
 | `REVERSAL_HALF_RANGE` | ↑ same | ↑ same | First bar covering **half the section's own range** from the origin. Clock-free | hm, offset from 12:30, agree-with-leg-end | ✅ yes | none |
@@ -42,7 +42,7 @@ Half-open `[lo, hi)`, everywhere. Reports read only `reports/*.json`.
 | `CLOSE_WITH_MARKET` | ↑ same | 12:45–13:10 | Did the first bar go **with** or **against** that direction | both bools | ✅ yes | none |
 | `CLOSE_LEG` | ↑ same | ↑ same | The direction-free movement itself: first leg, duration | dir, start hm, minutes | ✅ yes | none |
 | `CLOSE_RECOVERY` | ↑ same | ↑ same | Bars until the market tries to recover the leg's own origin | reached, bars_to_recover | ✅ yes | tolerance ladder |
-| `CLOSE_DELAY` | ↑ same | ↑ same | Bars from the first **structural break** in the leg's direction | delay in bars | ✅ yes | none |
+| `structural_break_delay_bars` | ↑ same | ↑ same | Bars from the first **structural break** in the leg's direction | delay in bars | ✅ yes | none |
 | `CENSUS` | `shared/returns.py` | 12:00–13:00 | One row per minute. **Labels nothing.** | range, range÷day-median, body, volume, volume÷day-median, delta, trade_count | ✅ yes | none |
 | `CONTAINMENT` | ↑ same | 12:00–13:00 | Fraction of bars inside a band around the window's own median close, and the first escape | inside_pct, band÷range, escaped, escape_at | ✅ yes | ⚠️ **not yet day-relative** |
 
@@ -153,7 +153,7 @@ S="E:/1TradingApp/TradingTools/miniend/scripts"
 D="$S/12-1pm_open"
 
 # tests — 104 passing (93 shared + 11 section)
-"$V" -m pytest "$S/shared/tests" "$D/event_1200_events/tests" -q
+"$V" -m pytest "$S/shared/tests" "$D/tests" -q
 
 # the named events (opening / reversal / close / census / containment)
 cd "$D/event_1200_events" && "$V" run_events.py
@@ -192,7 +192,7 @@ without changing the spec.
 | Module | Provides |
 |---|---|
 | `shared/smc_events.py` | `build_legs`, `analyse`, `classify` (BOX/V/LADDER), `retrace`, `market_direction` |
-| `shared/smc_structure.py` | the only **causal** signal — BOS/CHOCH, used for `CLOSE_DELAY` |
+| `shared/smc_structure.py` | the only **causal** signal — BOS/CHOCH, used for `structural_break_delay_bars` |
 | `shared/returns.py` | **new to this section** — `return_to_origin`, `containment`, `minute_census` |
 | `shared/consumption.py` | Event 7 engine — the home of the 40% rule, not yet wired |
 
@@ -221,8 +221,8 @@ where it started" as a *price-level* question rather than a ratio.
 
 | File | What it holds |
 |---|---|
-| `Events_i_see.md` | **The user's observations — AUTHORITATIVE** |
-| `README.md` | Section index and status |
-| `12-1pm_events.md` | This section's generated report |
-| `12-1pm_moves.md` | tool 1 — major moves |
-| `../11-12am_open/docs/EVENT_INVENTORY.md` | The format this file copies |
+| `../Events_i_see.md` | **The user's observations — AUTHORITATIVE** |
+| `../README.md` | Section index and status |
+| `../12-1pm_events.md` | This section's generated report |
+| `../12-1pm_moves.md` | tool 1 — major moves |
+| `../../11-12am_open/docs/EVENT_INVENTORY.md` | The format this file copies |

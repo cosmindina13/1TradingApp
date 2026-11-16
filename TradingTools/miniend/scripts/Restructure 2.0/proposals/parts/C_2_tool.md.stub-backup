@@ -1,0 +1,29 @@
+## 3. Analysis tool technology + architecture
+
+### Stack
+
+- placeholder
+
+### (a) Vertical lines shared across per-day stacked charts
+
+- placeholder
+
+### (b) Measuring an interval between lines (avg tick spike 09:50-10:10, peak marked at 10:00)
+
+- placeholder
+
+### (c) The front end knowing which days are ACTUALLY on screen
+
+- placeholder
+
+### (d) Persisting and reloading line templates from disk
+
+- placeholder
+
+### (e) Front end -> file -> agent read-back with no screenshots
+
+- placeholder
+
+### (f) Scaling to many future tools without one giant file
+
+- placeholder

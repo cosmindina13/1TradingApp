@@ -48,6 +48,11 @@ is too short or the bar too coarse to contain a structural break.
 biggest bar to make it look answered.
 
 ### 2.2 Containment is not yet day-relative ⚠️
+>
+> **Resolved 2026-11-11.** `renderers/render_events.py` §6 now publishes a second table
+> (±10/20/30% of each session's own 12:00–13:00 range) beside the absolute ±2/5/10pt one. The
+> absolute table is kept, not replaced — rule 5. `reports/*.json` is unchanged: this is a
+> presentation of the same measurement, not a new one.
 
 `CONTAINMENT` uses an **absolute** band (±2/5/10 pt). A 5pt band is loose on
 a 30pt afternoon and tight on a 250pt one, so the escape counts are not
@@ -97,6 +102,12 @@ so it lands exactly where a counter-leg is still a *pause*.
 Working default is **60%** (41/56 adverse, 15/56 still being given back at
 13:00). The ladder is published; the choice is yours and is not settled.
 
+> **Chosen 2026-11-11:** the working default is **60%** (`CONSUMED_PCT = 60.0`
+> in `pipelines/run_major_moves.py`). The ladder 40/50/60/67/80 is still published in
+> full — rule 5 — with 40% labelled as the user's original value, not the default.
+> At 60%: **41/56** concluded by any adverse move, **7/56** by an actual opposing major
+> move, **15/56** still being given back at 13:00. The 40% reading (49/56) stays in the
+> report for comparison; it is no longer the working rule.
 **Settle it by:** live sessions, watching whether a "concluded" move at 40%
 actually reversed.
 
@@ -118,8 +129,8 @@ cross-section question, and it belongs to the report template work.
 | # | Item | Why it is open | Cost to fix |
 |---|---|---|---|
 | 4.1 | **Report template** | The user's stated main remaining work: accurate *and* readable, for live use | high — a design pass, not a bug |
-| 4.2 | 09–10am, 10–11am have no `EVENT_INVENTORY.md` | 11–12am and 12–1pm have one; earlier sections predate the format | low — docs only |
-| 4.3 | 12–1pm has no `FEATURE_MATRIX.md` | 11–12am has one; this section was built later | low — copy the 11–12am format |
+| 4.2 | **09–10am names its inventory `docs/INVENTORY.md`, not `EVENT_INVENTORY.md`** | The file holds the same kind of content (150 lines, as-of 2026-11-07) under the older name; `10-11am`, `11–12am` and `12–1pm` now all use `EVENT_INVENTORY.md`. **Settle it by** a `git mv` **inside 09–10am** plus its inbound links — not this section's to do, and not a reason to duplicate the file here | low — one rename + one link, in another section |
+| 4.3 | ~~12–1pm has no `FEATURE_MATRIX.md`~~ | **Resolved 2026-11-11** — `docs/FEATURE_MATRIX.md` exists (capability matrix, borrow list, borrowed-filter traps, Related). The row is kept only so 4.4–4.7 keep their numbers; the outcome is recorded in **Resolved** | — |
 | 4.4 | Section runners lack a shared result contract | `scripts/docs/RESULT_CONTRACT.md` exists; the new section runners predate enforcement | medium |
 | 4.5 | `PENDING` list in `run_reports.py` is hardcoded | Grows with every new section; should read a manifest | low |
 | 4.6 | `analyse()` early-returns without `structures` | Guarded in every caller, but the shared API is inconsistent | low — add the key on the early-return path |
@@ -183,3 +194,7 @@ Not build work — the order of operations for the first live sessions.
 | 2026-09-29 | Recovery side from the touch bar | **Fixed.** A rally through 99.5 was counted backwards. Now derived from the leg |
 | 2026-09-29 | 40% conclusion rule | **Wired**, published as a ladder 40/50/60/67/80, with two readings (adverse vs by-a-major-move) never mixed |
 | 2026-09-29 | Section orchestrator | **Built** — `orchestrator/run_reports.py`, `--list` / `--section` / `--all` |
+| 2026-11-11 | 4.2 (10–11am half) | **Resolved.** `10-11am_open/docs/EVENT_INVENTORY.md` exists; the entry was narrowed to the 09–10am filename mismatch, which is that section's rename to make |
+| 2026-11-11 | 4.3 12–1pm `FEATURE_MATRIX.md` | **Built.** `docs/FEATURE_MATRIX.md` — capability matrix, borrow list, borrowed-filter traps, Related |
+| 2026-11-11 | `KNOWN_ISSUES.md` at the section root | **Moved** to `docs/KNOWN_ISSUES.md` (sibling parity with 10–11am / 11–12am). Every relative path inside it rebased one level; the 11–12am archive path is now `../../11-12am_open/reports/archive/…` |
+| 2026-11-11 | 3.2 40% vs 60% conclusion rule | **Chosen: 60%.** `CONSUMED_PCT = 60.0`; ladder still published 40/50/60/67/80 with 40% kept as the user's original value for comparison |

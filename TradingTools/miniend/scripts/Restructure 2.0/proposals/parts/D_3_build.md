@@ -1,0 +1,45 @@
+## 4. Build order
+
+Phases are ordered to kill data-shape uncertainty before UI work. Each phase has one acceptance command and one smallest shippable artifact (SSA).
+
+| Phase | Goal | Key tasks | Acceptance command (exact) | SSA |
+|---|---|---|---|---|
+| P0 — Baseline lock | Freeze known-good inputs before restructure | Record row counts, window coverage, and existing artifact inventory; no code moves yet. | `python -c "import duckdb; c=duckdb.connect(r'TradingTools/data/replaydata.duckdb', read_only=True); r=c.execute(\"select count(*), max(bucket) from bars_1min where instrument='NQ'\").fetchone(); print(r)"` prints `(19161, datetime(...2026-09-15 23:59...))` (or equivalent) and manual note confirms 17 usable dates exclude 07-31,08-05,08-11. | `proposals/parts/baseline_snapshot.txt` with counts + excluded dates. |
+| P1 — Canonical section export | Produce one machine-readable per-session bundle for 1-2:30pm so consumers stop scraping 294 scattered JSONs | Read `bars_1min` 13:00-14:30 UTC (780-870 min-of-day) for 17 usable dates; emit normalized JSON/NDJSON with `session_date,bars,legs,events,spikes,source_window`. | `python -c "import json,glob; p=glob.glob(r'TradingTools/miniend/scripts/1-2pm_open/event_data/normalized/*_1200-1430.json'); assert len(p)==17; d=json.load(open(p[0])); assert {'session_date','bars','window'}<=set(d)" && echo OK` | `1-2pm_open/event_data/normalized/<date>_1200-1430.json` for 17 dates. |
+| P2 — Contract + validation gate | Make exports trustworthy and comparable | Add adapter/validator enforcing `miniend.result/1.0` envelope fields needed by analysis (date, window, resolution, bars schema). | `python -m pytest TradingTools/miniend/scripts/tests -q -k "contract and 1200"` exits 0 with >=1 adapter validation test passing. | `shared`/section adapter + passing validator test for 1-2:30pm exports. |
+| P3 — Variant 1 static overview | Deliver low-risk cross-section visibility from existing reports/exports | Build one static `reports/multi_section_overview.html` stacking available section summaries (no interactivity beyond scroll). | `python TradingTools/miniend/scripts/chart/build_multi_section_chart.py --check` exits 0 and `python -c "import pathlib; p=pathlib.Path(r'TradingTools/miniend/scripts/reports/multi_section_overview.html'); assert p.exists() and p.stat().st_size>0"` prints nothing / exits 0. | `reports/multi_section_overview.html` loadable via `file://`. |
+| P4 — Variant 2 MVP (read-only analysis) | One section × N days stacked with vertical lines + range measurement | Pure HTML/JS reading precomputed per-session JSON; day checkboxes, minute-of-day line inputs, average excursion between two lines. No DuckDB in browser. | `python -m http.server 8787 --directory TradingTools/miniend/scripts` serves and `python -c "import pathlib; assert pathlib.Path(r'TradingTools/miniend/scripts/1-2pm_open/analysis/variant2.html').exists()"` exits 0; manual smoke: open page, select >=3 days, add lines at 810 and 830, "Measure" returns numeric pts. | `1-2pm_open/analysis/variant2.html` + `variant2.js` reading normalized exports. |
+| P5 — Shared-scale + ergonomics | Improve cross-day comparability only after correctness proven | Add shared Y-scale toggle, max-days warning (8), gap reporting in measurement. | `python -m pytest TradingTools/miniend/scripts/1-2pm_open/tests -q -k measurement` exits 0 (pure-Python measurement helper parity) and manual toggle changes all graph scales consistently. | Measurement helper module + shared-scale toggle in Variant 2. |
+
+**Build discipline:** smallest shippable artifact per phase must land before next phase starts. If P1 export shape is wrong, stop; do not “fix in JS”.
+
+## 5. Where I disagree with prior art
+
+Citing `RESTRUCTURE_2_0_PLAN.md` and `VARIANT2_PLAN.md` by name (one line per agreement/disagreement point):
+
+- **Agreement (RESTRUCTURE_2_0_PLAN.md, Track 1):** Build 1-2:30pm as a concrete, blueprint-driven section first — correct sequencing.
+- **Disagreement (RESTRUCTURE_2_0_PLAN.md, Track 2):** “Already the design / mostly already built” is overstated; 294 scattered JSONs (9.6MB, 09-10am has 182) and limited `market_features_30m` columns mean cross-tool consumption is not solved until a canonical per-session export exists.
+- **Agreement (RESTRUCTURE_2_0_PLAN.md, Track 2):** `usable_sessions`/dynamic date discovery scales; do not hardcode dates.
+- **Disagreement (RESTRUCTURE_2_0_PLAN.md, Track 3 ordering):** Do not ship Variant 1 by scraping heterogeneous `reports/*.md`; require P1 normalized exports first so both Variant 1 and Variant 2 read the same shape.
+- **Agreement (VARIANT2_PLAN.md, §1):** Single-file/no-build HTML+JS over precomputed files is the right runtime for `file://`-friendly analysis.
+- **Disagreement (VARIANT2_PLAN.md, §2/§4):** Browser should not fetch many per-day legacy JSONs ad hoc; use one consolidated per-day normalized export (or one index+chunk) to avoid path/schema drift and `file://` fetch fragility.
+- **Agreement (VARIANT2_PLAN.md, §5-§6):** Vertical-line synchronization and between-line measurement are the real complexity; phased MVP → lines → measurement is correct.
+- **Disagreement (VARIANT2_PLAN.md, §3/§7):** Checkbox-only dedupe is necessary but insufficient; enforce max-days (8) and explicit gap reporting in measurement, or users will overplot 17 noisy days and misread averages.
+- **Agreement (both RESTRUCTURE_2_0_PLAN.md and VARIANT2_PLAN.md):** Keep `shared/` stable unless a proven extraction is needed; prefer adapters/exports over invasive refactors during restructure.
+
+## 6. Risks, open questions, what I would verify first
+
+Blunt list. Each unverifiable assumption paired with the cheapest falsifying experiment.
+
+| Risk / unverifiable assumption | Why it matters | Cheapest experiment to falsify (concrete) |
+|---|---|---|
+| **Assumption:** `bars_1min` has complete 1-min coverage for 13:00-14:30 UTC on all 17 usable dates (90/90 bars each). | Missing bars corrupt legs/spikes/measurements silently. | `python -c "import duckdb; c=duckdb.connect(r'TradingTools/data/replaydata.duckdb',read_only=True); q=\"select session_date,count(*) n from (select cast(bucket as date) session_date from bars_1min where instrument='NQ' and strftime(bucket,'%H:%M')>='13:00' and strftime(bucket,'%H:%M')<'14:30') group by 1 having n<>90\"; print(c.execute(q).fetchall())"` — any non-empty result falsifies. |
+| **Assumption:** Legacy 294 JSONs share enough semantics to map into one normalized schema without losing needed fields. | Adapter may drop the only field Variant 2 needs (e.g., spike minute/type). | Sample 5 files from 09-10am and 5 from target section: `python - <<'PY'\nimport json,glob,random\nfs=glob.glob(r'TradingTools/miniend/scripts/**/reports/*.json',recursive=True); random.seed(0)\nfor f in random.sample(fs,min(10,len(fs))): print(f, sorted(json.load(open(f)).keys())[:12])\nPY` — if key sets diverge wildly, falsifies “easy unification”. |
+| **Assumption:** `file://` + `fetch()` works for local JSON in target browser/environment. | Variant 2 MVP may not load data at all. | Create `tmp_test.html` + `tmp.json` in same folder and open via `file://`; if console shows CORS/fetch failure, falsified → require `python -m http.server 8787 --directory TradingTools/miniend/scripts`. |
+| **Assumption:** Rendering 17 stacked SVG charts client-side is fast enough. | Overplotting/slow UI kills analysis value. | Generate a dummy 17-day JSON bundle and open a minimal page rendering 17 line charts: time-to-interactive > ~2s or janky scroll falsifies; enforce 8-day cap. |
+| **Assumption:** “Average tick spike between lines” has one agreed definition (range high-low? max 1-min body? close-to-close excursion?). | Measurement output can be numerically “correct” but analytically wrong. | Before P4: run one-day hand calc on 2026-08-18 in DuckDB, e.g. `python -c "import duckdb; c=duckdb.connect(r'TradingTools/data/replaydata.duckdb',read_only=True); print(c.execute(\"select (max(high)-min(low))/0.25 ticks from bars_1min where instrument='NQ' and bucket>='2026-08-18 13:10' and bucket<'2026-08-18 13:30'\").fetchone())"` and compare to proposed metric; mismatch falsifies definition. |
+| **Open question:** Where should canonical normalized exports live long-term (`event_data/normalized/` vs processed DuckDB tables)? | Wrong choice creates another migration. | Verify cheapest: prototype P1 as files only; if Variant 1/2 need cross-section joins, falsify file-only and promote to DuckDB materialized view. |
+| **Risk:** Scope creep into `shared/` refactors during restructure. | Breaks measured/green sections (09-10am reference). | Gate: `git diff --name-only` must show no `TradingTools/miniend/scripts/shared/*` changes in P1-P4 unless separately approved; non-empty diff falsifies discipline. |
+
+**What I would verify first (in order):** (1) 90-bar coverage query above, (2) `file://` fetch smoke, (3) sample legacy JSON key audit. These three are cheap and invalidate the largest parts of the plan if false.
+

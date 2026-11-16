@@ -40,7 +40,7 @@ PY = sys.executable
 #: section key -> (label, runner path relative to SCRIPTS, how it takes a date)
 #:
 #: `noargs`   runs every session by itself; a --date is optional
-#: `allflag`  needs --all-dates to run every session (10-11am's CLI)
+#: `allflag`  needs --all-dates to run every session (legacy; no section uses it now)
 #: `onedate`  needs --date and cannot run "all"
 #: `noargs_nodate` takes no arguments at all; a --date is DROPPED because the
 #:              tool measures the whole population and cannot scope to a day
@@ -63,10 +63,17 @@ RUNNERS: dict[str, tuple[str, Path, str]] = {
     # this section?" problem the template exists to remove. Mode `section`
     # speaks the canonical CLI: `--all`, or `--date <d>` (a READ, no rebuild).
     "09-10am": ("09–10am", SCRIPTS / "09-10am_open" / "run_section.py", "section"),
-    "10-11am": ("10–11am", SCRIPTS / "10-11am_open" / "context" / "late_hour_cli.py", "allflag"),
+    # The 10-11am section's single command is `run_section.py` (canonical
+    # STAGES/RENDERERS contract). Its `context/late_hour_cli.py` dispatch was
+    # retired 2026-11-09: it bypassed the section contract (the orchestrator
+    # called one stage directly with a different flag set) and made a second
+    # entrypoint, exactly the "which shape is this section?" problem the
+    # template exists to remove. Mode `section` runs the canonical CLI:
+    # `--all` (full chain), or `--date <d>` (that session, passed to every stage).
+    "10-11am": ("10–11am", SCRIPTS / "10-11am_open" / "run_section.py", "section"),
     "11-12am": ("11–12am", SCRIPTS / "11-12am_open" / "event_1100_consumption" / "run_consumption.py", "noargs"),
-    "12-1pm": ("12–1pm", SCRIPTS / "12-1pm_open" / "event_1200_events" / "run_events.py", "noargs"),
-    "12-1pm-moves": ("12–1pm moves", SCRIPTS / "12-1pm_open" / "event_1200_major_moves" / "run_major_moves.py", "noargs"),
+    "12-1pm": ("12–1pm", SCRIPTS / "12-1pm_open" / "pipelines" / "run_events.py", "noargs"),
+    "12-1pm-moves": ("12–1pm moves", SCRIPTS / "12-1pm_open" / "pipelines" / "run_major_moves.py", "noargs"),
     # The renderer turns the raw snapshot into the human report, so it is a
     # runner in its own right. Sorting keeps 07-09am-scan before 07-09am
     # report, which is the order the report depends on.
@@ -88,11 +95,11 @@ def build_cmd(path: Path, mode: str, date: str | None) -> list[str]:
     THREE contracts exist in the wild and none of them is the orchestrator's
     fault. Each was read from the runner itself, not guessed:
       * 12-1pm / 11-12am   a bare positional date, or nothing for "all"
-      * 10-11am            `--all-dates`, or `--date <d>`
+      * 10-11am (legacy)   `--all-dates`, or `--date <d>`; now mode `section`
       * 09-10am            `--date=<d>`, or `--reports-only` for "all"
     """
     cmd = [PY, str(path)]
-    if mode == "allflag":                      # 10-11am
+    if mode == "allflag":                      # legacy (no section uses it now)
         return cmd + (["--date", date] if date else ["--all-dates"])
     if mode == "eqflag":                       # 09-10am
         # `--date 2026-09-15` is rejected by this parser; it wants `--date=...`

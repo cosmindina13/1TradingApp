@@ -57,7 +57,9 @@ class PhaseWindows:
     priming_lo: int = 655    # 10:55 - priming is the tail of the flow
 
 
-#: The 11:00 event windows -- the published reading's clock.
+#: The 11:00 event windows -- kept for external callers that import this name.
+#: `decompose()` itself no longer defaults to this -- it requires an explicit
+#: `windows=` argument. Sections that need the 11:00 clock pass this explicitly.
 DEFAULT_WINDOWS = PhaseWindows()
 
 # Back-compat aliases: external imports of these names keep working.
@@ -104,12 +106,13 @@ def _hhmm(minute: int) -> str:
     return f"{hh:02d}:{mm:02d}"
 
 
-def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig(),
-              windows: PhaseWindows = DEFAULT_WINDOWS) -> dict[str, Any]:
-    """Read the 11:00 event as a phase sequence, normalized by the pre-range.
+def decompose(bars: Sequence[Sequence[Any]], *, windows: PhaseWindows,
+              cfg: PhaseConfig = PhaseConfig()) -> dict[str, Any]:
+    """Read the event at `windows` as a phase sequence, normalized by the pre-range.
 
-    `windows` defaults to the published 11:00 clock; pass a shifted
-    `PhaseWindows` to read the same grammar at another anchor.
+    `windows` is REQUIRED and keyword-only (no default). A default window is how
+    one section silently measures another section's clock. Pass a `PhaseWindows`
+    explicitly -- 09-10am_open/tools/phase_decompose.py passes a shifted window.
     """
     flow = _win(bars, windows.flow_lo, windows.flow_hi)
     post = _win(bars, windows.post_lo, windows.post_hi)
@@ -189,8 +192,7 @@ def decompose(bars: Sequence[Sequence[Any]], cfg: PhaseConfig = PhaseConfig(),
     resid_dir = _dir(resid_net)
     resid_frac = norm(resid_net)
 
-    # Human-readable labels derived from `windows`. With DEFAULT_WINDOWS these
-    # reproduce the published strings byte-for-byte ("10:40-11:00", ...).
+    # human-readable labels derived from `windows` -- the section's own clock.
     flow_label = f"{_hhmm(windows.flow_lo)}-{_hhmm(windows.flow_hi)}"
     post_label = f"{_hhmm(windows.post_lo)}-{_hhmm(windows.post_hi)}"
     resid_label = f"to {_hhmm(windows.post_hi)}"

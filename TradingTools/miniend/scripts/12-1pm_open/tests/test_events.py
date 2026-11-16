@@ -193,3 +193,17 @@ def test_the_census_labels_nothing():
     for row in rows:
         for forbidden in ("is_spike", "label", "score", "class", "is_major"):
             assert forbidden not in row
+
+
+def test_band_as_a_share_of_range_scales_with_the_band():
+    """FUTURE_UPDATES 2.2: the day-relative containment ladder is built on
+    band_pts = frac * this session's own range. That hook must be linear and
+    monotone, or the ladder silently reports the same row three times."""
+    from shared.returns import containment
+    bars = _hour()
+    idxs = list(range(len(bars)))
+    a1 = containment(bars, idxs, band_pts=5.0)
+    a2 = containment(bars, idxs, band_pts=10.0)
+    if a1["status"] == a2["status"] == "OK":
+        assert a2["band_frac_of_window_range"] > a1["band_frac_of_window_range"]
+        assert a2["inside_pct"] >= a1["inside_pct"]

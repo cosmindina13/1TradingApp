@@ -17,10 +17,10 @@ scripts to find out what exists.
 
 | # | Tool | Status | Answers | Code | Report |
 |---|---|---|---|---|---|
-| 1 | **event_1200_major_moves** | ✅ built | LARGE 12:00–13:00 moves, which way, and **when one is concluded** (the 40% rule) | `event_1200_major_moves/` | `12-1pm_moves.md` |
-| 2 | **event_1200_events** | ✅ built | The named events: opening V, the section reversal, the 12:45 close, the direction-free census, containment | `event_1200_events/` | `12-1pm_events.md` |
+| 1 | **event_1200_major_moves** | ✅ built | LARGE 12:00–13:00 moves, which way, and **when one is concluded** (the 40% rule) | `pipelines/run_major_moves.py` | `12-1pm_moves.md` |
+| 2 | **event_1200_events** | ✅ built | The named events: opening V, the section reversal, the 12:45 close, the direction-free census, containment | `pipelines/run_events.py` | `12-1pm_events.md` |
 
-**Tests: 104 passing** — 93 shared, 11 section.
+**Tests: 11 section tests passing** (measured: `pytest tests` — 11 collected, exit 0). Shared suite count is **unmeasured**: `pytest ../shared/tests` exits non-zero with 2 failures in `test_population.py` (missing `10-11am_open` files, outside this section), so no shared number is claimed here.
 
 ### Run both, or any one, with one command
 
@@ -37,7 +37,7 @@ S="E:/1TradingApp/TradingTools/miniend/scripts"
 A section that fails is **reported, not fatal** — the others still run.
 
 **⚠️ PROVISIONAL.** Every day measured so far is a *named* example day, which
-can falsify a detector but never calibrate one (`11-12am_open/PLAN.md` §4).
+can falsify a detector but never calibrate one (`docs/EVENT_INVENTORY.md` §11 rule 4).
 n = 17, so **no cross-session claim is made yet.**
 
 ---
@@ -64,7 +64,7 @@ trusted.
 | **Start coarse.** Two filters worked and disagreed, so the verdict filter (SMC) became the authority and the census became the record. | 11–12am, 2026-09-29 |
 | **Name only major events.** Micro-movements never repeat at the same place and time, so there is nothing to validate. | 11–12am, 2026-09-29 |
 | **Day-relative yardsticks.** An absolute point threshold fires on a violent afternoon and stays silent on a quiet one. | 11–12am throughout |
-| **Percent of the event's own size, never percent of price.** | `11-12am_open/KNOWN_ISSUES.md` #2 |
+| **Percent of the event's own size, never percent of price.** | `../11-12am_open/docs/KNOWN_ISSUES.md` #2 |
 | **Publish the ladder, never one chosen value.** | 11–12am rule 5 |
 | **A zero is a result.** Never lower a threshold to force a fire. | 11–12am rule 1 |
 
@@ -138,6 +138,11 @@ cd "$D/event_1200_major_moves" && "$V" run_major_moves.py
 Reports read **only** `reports/*.json`. They never re-query the market, so
 presentation can change without changing measurement.
 
+**Storage contract.** Normalized per-session JSON is the authority. Markdown
+is generated output and must never be hand-edited. If a number looks wrong,
+fix the measurement that wrote the JSON, then regenerate — never patch the
+report by hand.
+
 ---
 
 ## Layout
@@ -145,14 +150,18 @@ presentation can change without changing measurement.
 ```text
 12-1pm_open/
 ├── README.md                    ← this file
+├── run_section.py               ← THE one command (--check / --date / --only)
 ├── FUTURE_UPDATES.md            ← **open items, the checkpoint register**
 ├── Events_i_see.md              ← the user's observations — AUTHORITATIVE
 ├── 12-1pm_moves.md              ← tool 1 report (incl. the 40% rule, §6)
 ├── 12-1pm_events.md             ← tool 2 report
 ├── docs/EVENT_INVENTORY.md      ← every identifier, window, definition
-├── event_1200_major_moves/      tool 1 code
+├── docs/FEATURE_MATRIX.md       ← what exists, what to borrow
+├── docs/SECTION_HANDOFF.md      ← what a new maintainer must not break
+├── docs/KNOWN_ISSUES.md        ← known defects, family-wide log (sibling of the other docs)
+├── renderers/                    markdown half of each tool
 │   └── run_major_moves.py
-├── event_1200_events/           tool 2 code
+├── archive/.retired/            the pre-split copies (moved, not deleted)
 │   ├── run_events.py
 │   └── tests/test_events.py
 └── reports/                     ← JSON storage; reports rebuild from it
@@ -186,8 +195,8 @@ Stated plainly so it is never mistaken for a gap in reporting.
 |---|---|---|
 | **Cross-session recurrence** | Deliberate: the all-days scan is the LAST step | after the fundamentals are trusted |
 | ~~Outcome grading — is a major move given back?~~ | ✅ **now built** — the 40% conclusion rule, ladder 40/50/60/67/80, two readings | done |
-| ~~Causal triggers — BOS/CHOCH verdicts~~ | ✅ **now used** — `CLOSE_DELAY` measures from the first structural break | done |
-| **Day-relative containment** | ⚠️ the band is absolute points, so violent and quiet days are not comparable | `FUTURE_UPDATES.md` §2.2 |
+| ~~Causal triggers — BOS/CHOCH verdicts~~ | ✅ **now used** — `structural_break_delay_bars` measures from the first structural break | done |
+| ~~Day-relative containment~~ | ✅ **now built** — a ±10/20/30% of own-range ladder sits beside the absolute ±2/5/10pt one | done (§2.2) |
 | **1–2:30pm** | **Deliberately last.** Test the existing sections live first | `FUTURE_UPDATES.md` §5 |
 | **12:00 volume event** | **The legacy 11–12am T4 was never implemented.** Do not assume a volume event exists. | only if you ask for it |
 | **L2 / book depth** | Data present (1020/1020 rows), user-deferred | only if you lift the deferral |

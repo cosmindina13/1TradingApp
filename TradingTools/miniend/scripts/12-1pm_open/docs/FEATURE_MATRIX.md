@@ -34,10 +34,10 @@ Instrument NQ. Source `E:/1TradingApp/TradingTools/data/replaydata.duckdb`.
 | 9 | **Volume spikes / recurrence** | ✅ BUILT | `shared/spike_recurrence.py` | ⭐ **SHARED** | `mark_spike_bars()`, `session_spikes()`, `find_recurring_windows()` (complete-linkage) |
 | 10 | **Coverage + missing bars** | ✅ BUILT | `shared/coverage.py` | ⭐ **SHARED** | `expected_timestamps()`, `coverage()` |
 | 11 | **30-min features + baselines** | ✅ BUILT | `market_features_30m` (DB) | ⭐ **SHARED** | 06:00–13:30 UTC, 17 sessions. Built and verified by the 09–10am section — **do not extend** |
-| 12 | **12:00 opening V + counter-leg** | ✅ BUILT | `event_1200_events/run_events.py` | 🔒 section | The user: *"rarely happens not to have this kind of structure"*. Scale and speed vary; labels are shape-based |
+| 12 | **12:00 opening V + counter-leg** | ✅ BUILT | `pipelines/run_events.py` | 🔒 section | The user: *"rarely happens not to have this kind of structure"*. Scale and speed vary; labels are shape-based |
 | 13 | **Section reversal (12:30 middle)** | ✅ BUILT | ↑ same | 🔒 section | Success = return to origin **held ≥15 min**. ⚠️ the SIDE must hold, never the LEVEL |
 | 14 | **The 12:45 close event** | ✅ BUILT | ↑ same | 🔒 section | Five user questions, answered in report §4 |
-| 15 | **12:00 major moves** | ✅ BUILT | `event_1200_major_moves/run_major_moves.py` | 🔒 section | Separate move study |
+| 15 | **12:00 major moves** | ✅ BUILT | `pipelines/run_major_moves.py` | 🔒 section | Separate move study |
 | 16 | **Start-of-hour parity harness** | ✅ BUILT | *(pattern retired — the harness was deleted 2026-10-10; build against `shared/start_of_hour.py` instead)* | ⭐ **SHARED** (method) | Run new core vs a legacy tool, classify each difference as *disagreement* / *definitional* / *defect* |
 | 17 | **Section runner** | ✅ BUILT | `12-1pm_open/run_section.py` | 🔒 section | One command: rebuild → reports → `--check` exits 2 on drift |
 | 18 | **12:30 ±5min "turn" gate** | ❌ **DROPPED** | — | — | Two definitions both read 0/17 in **opposite** directions — a structural artifact. Keep the first-leg reading as the better *measurement*; never judge the turn |
@@ -126,7 +126,7 @@ fixed windows, thresholds and labels → the owning section.**
 
 | File | Holds |
 |---|---|
-| `docs/EVENT_INVENTORY.md` | every identifier, window, definition, run command |
-| `README.md` | how to run it |
-| `KNOWN_ISSUES.md` | known defects, stated not hidden |
-| `../docs/SECTION_TEMPLATE.md` | the documentation standard every section follows |
+| `EVENT_INVENTORY.md` | every identifier, window, definition, run command |
+| `../README.md` | how to run it |
+| `KNOWN_ISSUES.md` | known defects, stated not hidden (sibling doc in `docs/`) |
+| `../../docs/SECTION_TEMPLATE.md` | the documentation standard every section follows |

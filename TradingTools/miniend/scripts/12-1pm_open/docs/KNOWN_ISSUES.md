@@ -201,7 +201,7 @@ climbed. The three phases must be **contiguous and mutually consistent**.
 
 ## 9. Manifest grouped every module under the drive letter (FIXED 2026-09-25)
 
-**Symptom.** `docs/MANIFEST.json` listed `"section": "E:\\"` for all 42 modules.
+**Symptom.** `../../docs/MANIFEST.json` listed `"section": "E:\\"` for all 42 modules.
 
 **Root cause.** `build_manifest.py` used `p.parts[0]` on an **absolute** path.
 On Windows that is the drive, not the folder.
@@ -309,7 +309,8 @@ what stops a flat shelf from extending the event backwards.
 **Result.** ≥50% consumed went **11/17 (65%) → 13/16 (81%)**. `HELD` fell
 6 → 3. All 8 of the user's named days now read `PARTIAL` or `FULL`. The
 pre-fix report is archived at
-`reports/archive/event_1100_consumption_PRE_ANCHOR_FIX.md`.
+`../../11-12am_open/reports/archive/event_1100_consumption_PRE_ANCHOR_FIX.md` (an 11–12am artifact;
+this section has no `reports/archive/`).
 
 **Prevention.** A percentage whose denominator is a *window* rather than a
 *structure* is always suspect. When a measure feels too small, check the
@@ -457,12 +458,12 @@ NN-MMam_open/
 
 9. **Do not promote at n<30.** Under 30 valid sessions, everything is
    descriptive. A 70% rate on 17 sessions is not a recurrence claim.
-10. **Register the new section in `tools/build_manifest.py::SECTION_ROOTS`**
-    and update `docs/INVENTORY.md` + `docs/FEATURE_MATRIX.md`, then regenerate
-    `docs/MANIFEST.json`.
+10. **Register the new section in `../../tools/build_manifest.py::SECTION_ROOTS`**
+    and update `../../docs/INVENTORY.md` + `../../docs/FEATURE_MATRIX.md`, then regenerate
+    `../../docs/MANIFEST.json`.
 11. **Run all four test suites**, not just the new section's:
-    `scripts/tests`, `09-10am_open/tests`, `11-12am_open/tests`,
-    `10-11am_open/context/tests`.
+    `../../tests`, `../../09-10am_open/tests`, `../../11-12am_open/event_1100_ladder/tests`,
+    `../../10-11am_open/context/tests`.
 
 ## A zero is a legitimate result
 

@@ -17,7 +17,7 @@ section of the report and can be read alone.
                           swings still counts as a success if the return to
                           the origin happens and holds >= 15 min.
   3. THE CLOSE (12:45+)   the 12:45-13:10 event. Five user questions, all
-                          answered in section 4 of the report.
+                          answered in section 3 of the report.
 
 WINDOW (minute-of-day UTC, half-open):
   scan   11:50-13:10   context on both sides, as the user specified
@@ -37,13 +37,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import statistics
 import sys
 from pathlib import Path
 
 import sys as _sys, pathlib as _pl  # noqa: E402
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
-from shared.population import usable_sessions  # noqa: E402
+from shared.population import stamp_population, usable_sessions  # noqa: E402
 
 import duckdb
 
@@ -52,9 +51,16 @@ SECTION = _TOOL.parent
 SCRIPTS = _TOOL.parent.parent
 sys.path.insert(0, str(SCRIPTS))
 from shared.returns import (  # noqa: E402
-    containment, minute_census, return_to_origin,
+    minute_census, return_to_origin,
 )
 from shared.smc_events import analyse, build_legs, market_direction  # noqa: E402
+sys.path.insert(0, str(SECTION))
+from renderers.render_events import render_markdown  # noqa: E402
+
+try:  # loaded by run_section.py: the section dir is on sys.path
+    from pipelines import store_adapter  # noqa: E402
+except ImportError:  # run directly: `python pipelines/run_events.py`
+    import store_adapter  # noqa: E402,F401
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 REPORTS = SECTION / "reports"
@@ -76,32 +82,8 @@ TOL_LADDER = (0.5, 1.0, 2.0, 3.0)
 HOLD_MIN = 15
 
 
-# Clock windows for the 12-1pm section, all minute-of-day UTC, half-open.
-# Defaults match the module-level constants so an unflagged run reproduces
-# every published number.
-SCAN_LO, SCAN_HI = 710, 790      # 11:50 - 13:10
-OPEN_LO, OPEN_HI = 720, 750      # 12:00 - 12:30
-MID_LO, MID_HI = 720, 780        # 12:00 - 13:00
-CLOSE_LO, CLOSE_HI = 765, 790    # 12:45 - 13:10
-DIR_LO, DIR_HI = 735, 765        # 12:15 - 12:45  the "last 30 min" direction
-BOX_PCT_LADDER = (33.0, 50.0, 67.0, 80.0)
-TOL_LADDER = (0.5, 1.0, 2.0, 3.0)
-HOLD_MIN = 15
-#: 12:30 is the turn the user reports seeing. It is NOT a gate.
-#: Ruling 2026-09-29: the +/-5min test was DROPPED. Both attempts to define
-#: "the turn" as a derived leg end failed in OPPOSITE directions, because
-#: a window's extreme is late in it and a window's first leg starts at its
-#: edge. A test that reads 0/17 by construction is a structural artifact
-#: (the same class as the 10-minute anchor grid), not a finding. So the
-#: turn is REPORTED, never judged, and the clock distribution stands on
-#: its own.
-TURN_REPORT_MIN = 720      # 12:00
-TURN_REPORT_MAX = 780      # 13:00
 #: Fractal window for legs. Same ladder as 11-12am tool 5.
 WINDOWS = (2, 3, 5)
-#: The close event: how many minutes before the event a "resistance" flag
-#: may be raised. The user asked for "up to 5 min before".
-RESIST_LEAD = 5
 
 
 def fetch(con, date_str):
@@ -352,21 +334,31 @@ def main() -> int:
         description="12-1pm named events: opening V, section reversal, 12:45 close")
     ap.add_argument("dates", nargs="*", metavar="date",
                     help="session date(s) YYYY-MM-DD; default = every usable session")
+    ap.add_argument("--date", action="append", dest="date_opt", metavar="date",
+                    help="same as a positional date; run_section.py passes this")
+    ap.add_argument("--window", type=int, default=2,
+                    help="fractal window for leg detection (default 2)")
     ap.add_argument("--db", default=DB,
                     help="DuckDB path (default %r)" % DB)
     ap.add_argument("--out", default=None,
                     help="output base path; default writes section-root/reports (dated run writes dated path)")
     args = ap.parse_args()
-    dates = args.dates
+    dates = (args.date_opt or []) + list(args.dates)
     db_path = args.db
     out_base = args.out
+    W = args.window
 
     with duckdb.connect(db_path, read_only=True) as con:
-        ds = dates or usable_sessions(con, "bars_1min")[0]
+        if dates:
+            ds = dates
+            pop_prov = {"requested": list(ds), "n_sessions": len(ds)}
+        else:
+            ds, pop_prov = usable_sessions(con, "bars_1min")
         cache = {d: fetch(con, d) for d in ds}
 
+    excluded = [(d, f"only {len(cache[d])} bars (<60)", "PARTIAL") for d in ds
+                if len(cache[d]) < 60]
     have = [d for d in ds if len(cache[d]) >= 60]
-    W = 2
     res = {
         d: {
             "opening": opening(cache[d], window=W),
@@ -375,329 +367,39 @@ def main() -> int:
         } for d in have
     }
 
-    L = []
-    a = L.append
-    a("# 12–1pm — the named events")
-    a("")
-    a("| | |")
-    a("|---|---|")
-    a("| Engine | `shared/smc_events.py` + `shared/returns.py` |")
-    a("| Data | `replaydata.duckdb`, `bars_1min`, NQ |")
-    a(f"| Scan | 11:50–13:10 · section **12:00–13:00** |")
-    a(f"| Coverage | **{len(have)}/{len(ds)}** sessions |")
-    a(f"| Box gate | {BOX_PCT_LADDER} % of the opening leg |")
-    a(f"| Return tolerance | {TOL_LADDER} pt |")
-    a(f"| Hold required | **{HOLD_MIN} min** (user-set) |")
-    a("")
-    a("> **PROVISIONAL.** Every day is a *named* day — falsification only.")
-    a("> **No cross-session claim.** The all-days scan is the last step.")
+    md = render_markdown(
+        res=res, cache=cache, have=have, excluded=excluded,
+        ds=ds, dates=dates, window=W,
+        measures={"opening": opening, "reversal": reversal,
+                  "close_event": close_event, "mins": _mins},
+        clock={"box_pct_ladder": BOX_PCT_LADDER, "tol_ladder": TOL_LADDER,
+               "hold_min": HOLD_MIN, "windows": WINDOWS,
+               "mid_lo": MID_LO, "mid_hi": MID_HI},
+    )
 
-    # --- 1. opening ----------------------------------------------------
-    ops = [r["opening"] for r in res.values() if r["opening"]["status"] == "OK"]
-    shapes = {}
-    for o in ops:
-        shapes[o["shape"]] = shapes.get(o["shape"], 0) + 1
-    one = sum(1 for o in ops if o["one_bar"])
-    a("")
-    a("## 1. The opening, 12:00")
-    a("")
-    a("The user's ruling: this shape is not optional. The variation between")
-    a("one opening and another is mostly **scale and speed** — one decisive")
-    a("bar, or a drift over 5–8 minutes. Both are reported.")
-    a("")
-    a("| opening shape | sessions |")
-    a("|---|---:|")
-    for k, v in sorted(shapes.items(), key=lambda x: -x[1]):
-        a(f"| `{k}` | {v}/{len(ops)} |")
-    a("")
-    a(f"**One-bar openings** (a single bar ≥50% of the window's range): "
-      f"**{one}/{len(ops)}**. The rest drifted.")
-    a("")
-    a("| date | shape | first leg | min | pts | % of window | biggest bar |")
-    a("|---|---|---|---:|---:|---:|---|")
-    for d in have:
-        o = res[d]["opening"]
-        if o["status"] != "OK":
-            a(f"| {d} | _no structure_ | | | | | |")
-            continue
-        f = o["first_leg"]
-        a(f"| {d} | `{o['shape']}` | {f['direction']} {f['start_hm']}–{f['end_hm']} "
-          f"| {f['minutes']} | {f['pts']} | {f['pct_of_window']} "
-          f"| {o['biggest_bar_hm']} ({o['biggest_bar_share']}%) |")
+    # An unmeasurable population still emits both artifacts, never silence.
+    if not have:
+        if dates:
+            stamp = dates[0] if len(dates) == 1 else f"{dates[0]}..{dates[-1]}"
+            out_md = SECTION / f"12-1pm_events_{stamp}.md"
+            out_json = REPORTS / f"event_1200_events_{stamp}.json"
+        else:
+            out_md = SECTION / "12-1pm_events_INSUFFICIENT.md"
+            out_json = REPORTS / "event_1200_events_INSUFFICIENT.json"
+        out_md.write_text(md, encoding="utf-8")
+        REPORTS.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(
+            {"coverage": {"requested": len(ds), "n_sessions": 0},
+             "excluded": [{"date": d, "status": st, "reason": why}
+                          for d, why, st in excluded],
+             "status": "INSUFFICIENT_DATA",
+             "population_provenance": pop_prov},
+            indent=2, default=str), encoding="utf-8")
+        print(f"wrote {out_md}")
+        print(f"wrote {out_json}")
+        print("INSUFFICIENT_DATA: no session had >=60 bars")
+        return 0
 
-    # --- 2. reversal ---------------------------------------------------
-    revs = [r["reversal"] for r in res.values() if r["reversal"]["status"] == "OK"]
-    reached = [r for r in revs if r["reached"]]
-    held = [r for r in revs if r["held"]]
-    a("")
-    a("## 2. The section reversal, 12:30")
-    a("")
-    a("**The definition is a price-level return, not a retracement ratio.**")
-    a("`smc_events` asks *how much of the move was given back*; this asks")
-    a("*did price come back to the level it left from*. A V that gives back")
-    a("99% passes one and fails the other — that is the user's distinction.")
-    a("")
-    a(f"- Turned within 12:30 ±5 min: **gate dropped** — see the two turn")
-    a(f"  definitions below. No pass/fail is published, because both")
-    a(f"  definitions were window-edge artifacts in opposite directions.")
-    a(f"- Returned to the origin: **{len(reached)}/{len(revs)}**")
-    a(f"- Returned AND held ≥{HOLD_MIN} min (**success**): **{len(held)}/{len(revs)}**")
-    if reached:
-        bt = [r["bars_to_reach"] for r in reached if r["bars_to_reach"] is not None]
-        a(f"- Median bars from the turn to the return: "
-          f"**{statistics.median(bt):g}** (n={len(bt)})")
-    sw = [r["extra_swings"] for r in revs]
-    if sw:
-        a(f"- Extra swings beyond the simple V: median **{statistics.median(sw):g}**, "
-          f"max **{max(sw)}**")
-    else:
-        a(f"- Extra swings beyond the simple V: median **n/a** (no reversals)")
-    a("")
-    a("### Where the turn actually is — two definitions, no verdict")
-    a("")
-    a("**Why no gate.** Two definitions were tried and both failed as")
-    a("*tests*, in opposite directions:")
-    a("")
-    a("| definition | where the turn lands | why it cannot be a gate |")
-    a("|---|---|---|")
-    a("| the section's extreme | 12:41–12:59 | the biggest excursion of a whole hour is nearly always late in it |")
-    a("| the first leg's end *(kept)* | 12:04–12:20 | the first leg of an hour begins at the window edge by construction |")
-    a("")
-    a("A test that reads 0/17 by construction is a **structural artifact** —")
-    a("the same class as the 10-minute anchor grid in 11–12am. So the")
-    a("±5-minute gate is dropped, and the turn is reported instead.")
-    a("")
-    a("The second definition is kept because it is the better *measurement**")
-    a("(it raised returns 6/17 → 9/17 and shortened median turn→return from")
-    a("10.5 to 7 bars), not because it lands near 12:30. It does not.")
-    a("")
-    a("**A third, clock-free definition** is reported alongside it: the first")
-    a("bar at which price has covered **half the section's own range** from")
-    a("the origin. It depends on how far price travelled, not on where the")
-    a("window starts or ends, so it has no edge bias by construction.")
-    a("")
-    offs_leg = [r["turn_offset_from_1230"] for r in revs
-                if r["turn_offset_from_1230"] is not None]
-    offs_half = [r["half_range_offset_from_1230"] for r in revs
-                 if r["half_range_offset_from_1230"] is not None]
-    agree = [r for r in revs if r["turn_definitions_agree"]]
-    a("| definition | median offset from 12:30 | range |")
-    a("|---|---:|---|")
-    if offs_leg:
-        a(f"| first leg's end | **{statistics.median(offs_leg):+g} min** "
-          f"| {min(offs_leg):+d} to {max(offs_leg):+d} |")
-    if offs_half:
-        a(f"| half-range covered | **{statistics.median(offs_half):+g} min** "
-          f"| {min(offs_half):+d} to {max(offs_half):+d} |")
-    a("")
-    a(f"The two definitions land on the same bar in **{len(agree)}/{len(revs)}**")
-    a("sessions. Where they disagree, the disagreement is the signal: the")
-    a("leg ended early, or the range was covered early.")
-    a("")
-    a("| date | leg | turn (leg end) | offset | half-range | offset | agree |")
-    a("|---|---|---|---:|---|---:|:--:|")
-    for d in have:
-        r = res[d]["reversal"]
-        if r["status"] != "OK":
-            a(f"| {d} | _no data_ | | | | | |")
-            continue
-        off_h = r["half_range_offset_from_1230"]
-        row = (f"| {d} | {r['leg_direction']} {r['leg_pts']}pt "
-               f"({r['leg_pct_of_section']}%) | {r['turn_at']} "
-               f"| {r['turn_offset_from_1230']:+d} | {r['half_range_at'] or '—'} | "
-               f"{off_h:+d} " if off_h is not None else
-               f"| {d} | {r['leg_direction']} {r['leg_pts']}pt "
-               f"({r['leg_pct_of_section']}%) | {r['turn_at']} "
-               f"| {r['turn_offset_from_1230']:+d} | — | — ")
-        a(row)
-        a(f"| {'yes' if r['turn_definitions_agree'] else 'no'} |")
-    a("")
-    a("### Return and hold")
-    a("")
-    a("A day with extra swings still counts as a success if it returns and")
-    a("holds — extra legs are reported, never used to disqualify it.")
-    a("")
-    a("`level hold` = bars within 1pt of the origin. `side hold` = bars on")
-    a("the recovered side of it. The 15-minute rule thresholds the **side**")
-    a("hold: it asks whether the reversal held, not whether price parked.")
-    a("")
-    a("| date | returned | at | bars | level hold | side hold | SUCCESS | extra swings |")
-    a("|---|:--:|---|---:|---:|---:|:--:|---:|")
-    for d in have:
-        r = res[d]["reversal"]
-        if r["status"] != "OK":
-            a(f"| {d} | _no data_ | | | | | | |")
-            continue
-        a(f"| {d} | {'yes' if r['reached'] else 'no'} "
-          f"| {r['reached_at_hm'] or '—'} "
-          f"| {r['bars_to_reach'] if r['bars_to_reach'] is not None else '—'} "
-          f"| {r['hold_minutes']} | {r['side_hold_minutes']} "
-          f"| {'**YES**' if r['held'] else 'no'} | {r['extra_swings']} |")
-
-    # --- 3. close ------------------------------------------------------
-    cls = [r["close"] for r in res.values() if r["close"]["status"] == "OK"]
-    a("")
-    a("## 3. The 12:45–13:10 close event")
-    a("")
-    a("Direction is an **output** here, never a gate. The user's ruling:")
-    a("*detect movement first, direction is irrelevant* — so every question")
-    a("below is phrased about the movement, and direction is what we compare")
-    a("it against afterwards.")
-    a("")
-    up = sum(1 for c in cls if c["first_bar_dir"] == "UP")
-    dn = sum(1 for c in cls if c["first_bar_dir"] == "DOWN")
-    fl = sum(1 for c in cls if c["first_bar_dir"] == "FLAT")
-    a("### Q4 — the first-bar coin flip")
-    a("")
-    a("| first bar | sessions |")
-    a("|---|---:|")
-    a(f"| UP | {up}/{len(cls)} |")
-    a(f"| DOWN | {dn}/{len(cls)} |")
-    a(f"| FLAT | {fl}/{len(cls)} |")
-    a("")
-    a(f"A coin flip on {len(cls)} sessions is expected to read near "
-      f"{len(cls)/2:g}/{len(cls)}. It is reported with its denominator and "
-      f"**no inference is drawn from it** — see rule 3.")
-    a("")
-    a("### Q1 / Q5 — against the last-30-min market direction")
-    a("")
-    agree = [c for c in cls if c["with_market"] is True]
-    against = [c for c in cls if c["against_market"] is True]
-    a(f"- First bar **with** the 12:15–12:45 direction: **{len(agree)}/{len(cls)}**")
-    a(f"- First bar **against** it: **{len(against)}/{len(cls)}**")
-    a("")
-    a("| date | market dir (12:15–12:45) | first bar | with? | leg | min | biggest bar |")
-    a("|---|---|---|:--:|---|---:|---|")
-    for d in have:
-        c = res[d]["close"]
-        if c["status"] != "OK":
-            a(f"| {d} | _no data_ | | | | | |")
-            continue
-        a(f"| {d} | {c['market_dir_last30']} | {c['first_bar_dir']} "
-          f"| {'yes' if c['with_market'] else ('no' if c['against_market'] else '—')} "
-          f"| {c['leg_direction'] or '—'} {c['leg_start_hm'] or ''} "
-          f"| {c['leg_minutes'] if c['leg_minutes'] is not None else '—'} "
-          f"| {c['biggest_bar_hm']} ({c['biggest_bar_share_of_window']}%) |")
-    a("")
-    a("### Q2 — how long before the market tries to recover")
-    a("")
-    rec = [c["recovery"] for c in cls if c["recovery"]]
-    ok = [r for r in rec if r["reached"]]
-    a(f"- Recovered to the leg's own origin: **{len(ok)}/{len(rec)}**")
-    if ok:
-        br = [r["bars_to_recover"] for r in ok if r["bars_to_recover"] is not None]
-        a(f"- Median bars to recovery: **{statistics.median(br):g}** (n={len(br)})")
-    a("")
-    a("### Q3 — the 1–2 minute delay")
-    a("")
-    dly = [c["structural_break_delay_bars"] for c in cls
-           if c["structural_break_delay_bars"] is not None]
-    a(f"Delay measured from the first **structural break** in the leg's own")
-    a(f"direction: **{len(dly)}/{len(cls)}** sessions have one; median "
-      f"**{statistics.median(dly) if dly else 'n/a'}** bars.")
-    a("")
-    a("**Why not from the biggest bar.** If the delay were measured from the")
-    a("largest bar of the move, it would find a delay on *every* day — the")
-    a("biggest bar of a move is always a few bars after the move began.")
-    a("That is a tautology, not a finding. Measured from a structural break")
-    a("instead, the question is falsifiable and the answer is the one above.")
-    a("")
-
-    # --- ladders -------------------------------------------------------
-    a("## 4. Ladders — every result above, re-run at each setting")
-    a("")
-    a("A result that holds at one setting only is a threshold artefact.")
-    a("")
-    a("### Box gate (opening) × return tolerance (reversal)")
-    a("")
-    a("| box_pct \\ tol | " + " | ".join(f"{t:g}pt" for t in TOL_LADDER) + " |")
-    a("|---|" + "---:|" * len(TOL_LADDER))
-    for bp in BOX_PCT_LADDER:
-        cells = []
-        for tl in TOL_LADDER:
-            n = sum(1 for d in have
-                    if reversal(cache[d], window=W, tol=tl).get("held", False))
-            cells.append(f"{n}/{len(have)}")
-        a(f"| {bp:g}% | " + " | ".join(cells) + " |")
-    a("")
-    a("Hold ≥15 min counted, per cell. The hold does not depend on `box_pct`,")
-    a("so the row repeats by construction — that is a **structural artifact**,")
-    a("not evidence, and it is the same class as the 10-minute anchor grid in")
-    a("11–12am. The tolerance column is the live one.")
-    a("")
-    a("### Fractal window")
-    a("")
-    a("| window | openings OK | reversals OK | reversals successful | close OK |")
-    a("|---:|---:|---:|---:|---:|")
-    for ww in WINDOWS:
-        o_ok = sum(1 for d in have if opening(cache[d], window=ww)["status"] == "OK")
-        r_ok = sum(1 for d in have if reversal(cache[d], window=ww)["status"] == "OK")
-        r_h = sum(1 for d in have if reversal(cache[d], window=ww)["held"])
-        c_ok = sum(1 for d in have if close_event(cache[d], window=ww)["status"] == "OK")
-        a(f"| {ww} | {o_ok}/{len(have)} | {r_ok}/{len(have)} | {r_h}/{len(have)} | {c_ok}/{len(have)} |")
-    a("")
-
-    # --- 5. the census -------------------------------------------------
-    a("## 5. The minute census — the direction-free table")
-    a("")
-    a("The user asked for movement detection first, with direction left to")
-    a("be read off the chart afterwards. A detector cannot answer that")
-    a("without assuming the answer, so this table does not: it emits one")
-    a("row per minute and **labels nothing**. `range_vs_day_median` and")
-    a("`volume_vs_day_median` are the columns to read — a moment of")
-    a("movement is a row where they spike.")
-    a("")
-    a("Full census for every session is in `reports/event_1200_events.json`")
-    a("under `<date>.census`. One session shown in full:")
-    a("")
-    if have:
-        d0 = have[0]
-        rows = minute_census(cache[d0], _mins(cache[d0], MID_LO, MID_HI))
-        a(f"### {d0} — 12:00–13:00")
-        a("")
-        a("| time | range pt | vs day median | body pt | volume | vs median | delta |")
-        a("|---|---:|---:|---:|---:|---:|---:|")
-        for r in rows:
-            a(f"| {r['hm']} | {r['range_pts']} | {r['range_vs_day_median']} "
-              f"| {r['body_pts']} | {r['volume']} "
-              f"| {r['volume_vs_day_median']} | {r['delta']} |")
-    a("")
-
-    # --- 6. containment ------------------------------------------------
-    a("## 6. Undecided / flux — containment")
-    a("")
-    a("A quiet window is contained **by construction**, so this never")
-    a("returns a bare `contained: yes`. It returns the fraction of bars")
-    a("inside the band, the band as a share of the window's own range, and")
-    a("the first escape — three numbers that can disagree.")
-    a("")
-    a("| band | sessions with an escape | median inside % |")
-    a("|---:|---:|---:|")
-    for band in (2.0, 5.0, 10.0):
-        rows = [containment(cache[d], _mins(cache[d], MID_LO, MID_HI), band_pts=band)
-                for d in have]
-        rows = [r for r in rows if r["status"] == "OK"]
-        esc = sum(1 for r in rows if r["escaped"])
-        med = statistics.median([r["inside_pct"] for r in rows]) if rows else 0
-        a(f"| ±{band:g}pt | {esc}/{len(rows)} | {med:g}% |")
-    a("")
-    a("**Not a finding.** A band of absolute points is not day-relative, so")
-    a("a violent afternoon and a quiet one are not comparable here. The next")
-    a("step is to express the band as a share of each session's own range,")
-    a("which is what `band_frac_of_window_range` reports. Do not read the")
-    a("escape counts as flux until that is done.")
-    a("")
-
-    a("## Known limits")
-    a("")
-    a("1. **No cross-session claim.** n is small and every day is named.")
-    a("2. **Legs are retrospective.** Only the structural break is causal.")
-    a("3. **The 40% consumption rule is not implemented here** — it belongs")
-    a("   to the major-moves tool, which already exists. Not rebuilt.")
-    a("4. **The census labels nothing by design.** It cannot be wrong, and")
-    a("   it cannot answer a question until a human reads it.")
-    a("5. **Containment is not yet day-relative.** Stated above, not hidden.")
-    a("")
 
     # Dated run: write to dated output path, never overwrite the 17-session artifact
     if dates:
@@ -707,16 +409,28 @@ def main() -> int:
     else:
         out_md = OUT
         out_json = REPORTS / "event_1200_events.json"
-    out_md.write_text("\n".join(L) + "\n", encoding="utf-8")
+    out_md.write_text(md, encoding="utf-8")
     REPORTS.mkdir(parents=True, exist_ok=True)
     payload = dict(res)
     for d in have:
         payload[d]["census"] = minute_census(cache[d], _mins(cache[d], MID_LO, MID_HI))
+    payload = stamp_population(payload, pop_prov)
     out_json.write_text(
         json.dumps(payload, indent=2, default=str), encoding="utf-8")
+
+    # --- Restructure 2.0 / Phase 1: the same reading, mirrored into the DB ---
+    # Only the WRITE is redirected to global_processed.duckdb; every measurement
+    # above is untouched, and the JSON write stays (core.parity compares against
+    # it, and deleting it is a later, separate step). `payload[d]` is exactly the
+    # per-date sub-document parity extracts from this bundle.
+    if store_adapter.USE_DB:
+        for d in have:
+            store_adapter.persist(d, "events", payload[d])
+
     print(f"wrote {out_md}")
     print(f"wrote {out_json}")
-    print(f"sessions: {len(have)}/{len(ds)}")
+    print(f"sessions: {pop_prov.get('n_sessions', len(ds))}/{len(ds)} "
+          f"({len(pop_prov.get('excluded_rollover', []))} rollover days excluded)")
     return 0
 
 

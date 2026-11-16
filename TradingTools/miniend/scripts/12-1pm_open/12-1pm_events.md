@@ -13,6 +13,17 @@
 > **PROVISIONAL.** Every day is a *named* day — falsification only.
 > **No cross-session claim.** The all-days scan is the last step.
 
+## AT A GLANCE
+
+| read this | value |
+|---|---|
+| openings OK | **17/17** sessions |
+| reversal reached the origin | **9/17** reversals |
+| reversal held ≥15 min (**success**) | **1/17** reversals |
+| close event readable | **17/17** sessions |
+
+**Read first:** section 2 (the reversal) — it is the only place the section returns to its own origin.
+
 ## 1. The opening, 12:00
 
 The user's ruling: this shape is not optional. The variation between
@@ -333,11 +344,24 @@ the first escape — three numbers that can disagree.
 | ±5pt | 17/17 | 25% |
 | ±10pt | 17/17 | 46.7% |
 
-**Not a finding.** A band of absolute points is not day-relative, so
-a violent afternoon and a quiet one are not comparable here. The next
-step is to express the band as a share of each session's own range,
-which is what `band_frac_of_window_range` reports. Do not read the
-escape counts as flux until that is done.
+### Day-relative bands — the comparable ladder
+
+`FUTURE_UPDATES.md` §2.2: express the band as a share of **each
+session's own** 12:00–13:00 range. A fixed point band is not
+comparable across a quiet and a violent afternoon; a fraction of
+the session's own range is.
+
+| band | sessions with an escape | median inside % |
+|---:|---:|---:|
+| ±10% of own range | 17/17 | 38.3% |
+| ±20% of own range | 17/17 | 65% |
+| ±30% of own range | 17/17 | 85% |
+
+**The absolute table is not day-relative** — a 5pt band is loose on
+a 30pt afternoon and tight on a 250pt one, so those escape counts are
+not comparable across sessions. The **share-of-own-range** table above
+is the comparable one; read it before calling any session "flux".
+Both are published so the disagreement stays visible (rule 5).
 
 ## Known limits
 

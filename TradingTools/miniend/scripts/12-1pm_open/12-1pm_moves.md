@@ -6,6 +6,7 @@
 |---|---|
 | Engine | `shared/smc_events.py` (same legs as 11–12am tool 5) |
 | Data | `replaydata.duckdb`, `bars_1min`, NQ |
+| Population | **17/20** (3 rollover days excluded) |
 | Scan | 11:40–13:00 · section **12:00–13:00** |
 | Windows | 11:40–12:00 is lead-in context, kept but not measured |
 | Size gate | share of the session's own 12–1pm range (ladder) |
@@ -15,6 +16,17 @@
 > **PROVISIONAL.** Every day below is a *named* day — falsification
 > only, never calibration. **No cross-session claim is made yet**; the
 > all-days scan is deliberately the LAST step, not the first.
+
+## AT A GLANCE
+
+| read this | value |
+|---|---|
+| legs clearing both gates | **56/184** legs |
+| sessions with ≥1 major move | **17/17** sessions |
+| concluded at the working default 60% | **41/56** major moves |
+| concluded at 40% (user's original) | **49/56** major moves |
+
+**Read first:** the ladder — a conclusion at 40% is a pause, at 60%+ it is a turn.
 
 ## What counts as a major move
 
@@ -28,7 +40,7 @@ a leg is major or it is not, and **a zero is a result.**
 
 The denominator is **never** an absolute point value and **never** a
 percentage of price. Mixing those two anchors is the error recorded in
-`11-12am_open/KNOWN_ISSUES.md` #2.
+`../11-12am_open/docs/KNOWN_ISSUES.md` #2.
 
 Micro-movements are never named. They do not repeat at the same place
 at the same time, so there is nothing to validate — the ruling from
@@ -243,7 +255,7 @@ Size fixed at 30%.
 | 5 | 12:40–12:47 | UP | 7 | 29.0 | 73.4 |
 
 
-## 6. The conclusion rule — when is a major move over?
+## 7. The conclusion rule — when is a major move over?
 
 > **The user's rule:** *"if at least 40% of the first movement is**
 > **consumed, it can be considered the reset and conclusion of that**
@@ -278,9 +290,9 @@ At window=2, size ≥30%, ≥5 min. **17** sessions.
 
 | consumed ≥ | concluded (adverse) | concluded (by a major move) | still being given back at 13:00 |
 |---:|---:|---:|---:|
-| 40%  ← user's 40% | 49/56 | 7/56 | 7/56 |
+| 40%  ← user's original 40% | 49/56 | 7/56 | 7/56 |
 | 50% | 45/56 | 7/56 | 11/56 |
-| 60%  ← ladder default | 41/56 | 7/56 | 15/56 |
+| 60%  ← **working default** | 41/56 | 7/56 | 15/56 |
 | 67% | 36/56 | 4/56 | 20/56 |
 | 80% | 32/56 | 4/56 | 24/56 |
 
@@ -389,9 +401,12 @@ denominator, stated once and used throughout.
 1. **No cross-session result yet.** By design — the scan is last.
 2. **Legs are retrospective.** SMC BOS/CHOCH adds a causal verdict
    (`shared/smc_structure.py`); that is the next tool, not this one.
-3. **No outcome grading.** Whether a major move is later given back is
-   Event 7's question, and `shared/consumption.py` already answers it —
-   reuse, do not rebuild.
+3. **No outcome grading beyond give-back.** Whether a major move is
+   later given back is Event 7's question, and `shared/consumption.py`
+   does **not** answer it: that module grades ONE wide 10:40–12:00
+   event capped at 100% consumption, while this study grades per-leg
+   12:00–13:00 major moves with no cap. Different question, different
+   unit — reuse is not available, and this section must not claim it.
 4. **Pure price geometry.** No volume, no news, no session context.
 5. **Not a strategy.** It labels bars. It has no opinion about edges.
 
