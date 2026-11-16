@@ -145,13 +145,60 @@ def _resolve_dir(spec: dict[str, Any]) -> Path | None:
     return base if base.is_absolute() else ROOT / base
 
 
+def _resolve_override(entry: dict[str, Any]) -> dict[str, Any]:
+    """Per-location `ids` / `schema_id` overrides an `evidence` entry carries."""
+    return {key: entry[key] for key in ("ids", "schema_id", "schema") if entry.get(key)}
+
+
+def section_locations(spec: dict[str, Any]) -> list[tuple[Path | None, str, dict[str, Any]]]:
+    """Every evidence location a section names, as ``(base_dir, glob, overrides)``.
+
+    The top-level ``evidence_dir`` (+ ``glob``) is the FIRST location and keeps exactly
+    the meaning it always had; a section with no ``evidence`` list therefore resolves to
+    one location and reports the same files it always did. Each ``evidence`` entry adds a
+    location with its own ``dir`` + ``glob`` and may override ``ids`` / ``schema_id`` for
+    that directory only.
+    """
+    out: list[tuple[Path | None, str, dict[str, Any]]] = []
+    legacy = _resolve_dir(spec)
+    if legacy is not None:
+        out.append((legacy, str(spec.get("glob") or "*"), {}))
+
+    extra = spec.get("evidence")
+    if isinstance(extra, dict):  # one inline table instead of a list
+        extra = [extra]
+    if isinstance(extra, list):
+        for entry in extra:
+            if not isinstance(entry, dict):
+                continue
+            raw = entry.get("dir") or entry.get("evidence_dir") or entry.get("path")
+            if not raw:
+                continue
+            base = Path(str(raw))
+            out.append(
+                (
+                    base if base.is_absolute() else ROOT / base,
+                    str(entry.get("glob") or "*"),
+                    _resolve_override(entry),
+                )
+            )
+    return out
+
+
 def section_files(spec: dict[str, Any]) -> list[Path]:
-    """Artifacts a section's config points at, sorted for a stable report."""
-    base = _resolve_dir(spec)
-    if base is None or not base.is_dir():
-        return []
-    pattern = str(spec.get("glob") or "*")
-    return sorted(path for path in base.glob(pattern) if path.is_file())
+    """Artifacts a section's config points at, sorted, de-duplicated by path.
+
+    A file matched by two locations counts once — an overlapping glob must never inflate
+    a section's reported count.
+    """
+    found: dict[Path, None] = {}
+    for base, pattern, _ in section_locations(spec):
+        if base is None or not base.is_dir():
+            continue
+        for path in sorted(base.glob(pattern)):
+            if path.is_file():
+                found.setdefault(path, None)
+    return sorted(found)
 
 
 def _as_schema_id(value: Any) -> str | None:
@@ -165,14 +212,29 @@ def _as_schema_id(value: Any) -> str | None:
     return None
 
 
-def schema_id_for(spec: dict[str, Any], path: Path) -> str | None:
+def schema_id_for(
+    spec: dict[str, Any], path: Path, location: dict[str, Any] | None = None
+) -> str | None:
     """Explicit schema id for one artifact, or None to auto-detect from the payload.
 
     ``ids`` is a mapping of artifact name (exact, glob, or bare stem) to a
     registry id — needed for sections whose artifacts carry no `schema` key at
     all (12-1pm: a bare date-keyed dict whose keys must stay the session dates).
+
+    ``location`` is one `evidence` entry's own overrides: they win for that
+    directory, then the section-wide ``ids`` / ``schema_id`` apply, so a section
+    can pin different ids per evidence location.
     """
-    ids = spec.get("ids")
+    if location:
+        found = _schema_id_in(location, path)
+        if found:
+            return found
+    return _schema_id_in(spec, path)
+
+
+def _schema_id_in(container: dict[str, Any], path: Path) -> str | None:
+    """`ids` / `schema_id` lookup inside one config table (section or location)."""
+    ids = container.get("ids")
     if isinstance(ids, str):
         return _as_schema_id(ids)
     if isinstance(ids, list):
@@ -191,7 +253,7 @@ def schema_id_for(spec: dict[str, Any], path: Path) -> str | None:
     # No per-file match (or `ids` is an empty table): fall back to the section-wide
     # default. Needed for artifacts that carry no identifier of their own (11-12am ladder).
     for key in ("schema_id", "schema"):
-        found = _as_schema_id(spec.get(key))
+        found = _as_schema_id(container.get(key))
         if found:
             return found
     return None
@@ -210,22 +272,40 @@ def is_adopted(spec: dict[str, Any]) -> bool:
     status = str(spec.get("status") or "").strip().lower()
     if status in UNADOPTED_STATUS:
         return False
-    return _resolve_dir(spec) is not None
+    return bool(section_locations(spec))
+
+
+def section_targets(spec: dict[str, Any]) -> list[tuple[Path, str | None]]:
+    """Every ``(artifact, schema id)`` a section's config points at.
+
+    Walks each evidence location in turn so a location's own ``ids`` / ``schema_id``
+    overrides apply to exactly the files it matched; the first location that matches a
+    path owns it, so an overlapping glob still counts the file once.
+    """
+    targets: dict[Path, str | None] = {}
+    for base, pattern, location in section_locations(spec):
+        if base is None or not base.is_dir():
+            continue
+        for path in sorted(base.glob(pattern)):
+            if path.is_file() and path not in targets:
+                targets[path] = schema_id_for(spec, path, location)
+    return sorted(targets.items())
 
 
 def audit_section(name: str, spec: dict[str, Any]) -> dict[str, Any]:
     """Validate every artifact one section's config points at."""
-    files = section_files(spec)
+    targets = section_targets(spec)
     invalid: list[dict[str, str]] = []
-    for path in files:
+    for path, schema_id in targets:
         try:
-            errors = validate_file(path, schema_id=schema_id_for(spec, path))
+            errors = validate_file(path, schema_id=schema_id)
         except Exception as exc:  # noqa: BLE001 - one bad artifact must not stop the report
             errors = [f"validation raised: {exc}"]
         if errors:
             invalid.append(
                 {"path": _rel(path), "error": errors[0], "errors": len(errors)}
             )
+    files = targets
     return {
         "name": name,
         "files": len(files),

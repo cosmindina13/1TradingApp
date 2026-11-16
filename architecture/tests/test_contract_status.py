@@ -35,7 +35,9 @@ REQUIRED_LABELS = (
 )
 
 #: The two sections the contract layer has actually adopted (Phase 2 + Phase 3).
-ADOPTED_COUNTS = {"1-230pm": 17, "12-1pm": 2}
+#: 1-230pm now covers three evidence locations: findings (17) + normalized (68) +
+#: normalized_15s (17) = 102.
+ADOPTED_COUNTS = {"1-230pm": 102, "12-1pm": 2}
 
 
 def value_of(text: str, label: str) -> str:

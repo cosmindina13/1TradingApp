@@ -2,11 +2,23 @@
 # TOML because it allows comments: a JSON file needed a "note" field to say why.
 schema_version = 1
 
+# A section names ONE evidence location with `evidence_dir` + `glob` (the original shape,
+# still exactly what it always meant) and any number of ADDITIONAL locations with the
+# `evidence` list below — one { dir, glob } table per location, each optionally carrying
+# its own `ids` / `schema_id` override. A file matched by two locations is counted once,
+# so an overlapping glob can never inflate a section's count. With no `evidence` list a
+# section behaves byte-for-byte as it did before the list existed.
 [sections."1-230pm"]
 evidence_dir = "TradingTools/miniend/scripts/1-230pm_open/findings"
 glob = "*_event_data.json"
 # carries its own `schema` key, so ids are auto-detected
-note = "ADOPTED - artifacts carry a schema key; ids auto-detected"
+note = "ADOPTED - 3 locations (findings 17 + normalized 68 + normalized_15s 17 = 102); ids auto-detected"
+evidence = [
+  # per-module normalized envelope (contract='miniend.result/1.0', result_type=event_measurement)
+  { dir = "TradingTools/miniend/scripts/1-230pm_open/event_data/normalized", glob = "*/*.json" },
+  # 15-second variant of the same envelope (result_type=normalized_measurement, no excluded_* keys)
+  { dir = "TradingTools/miniend/scripts/1-230pm_open/event_data/normalized_15s", glob = "*.json" },
+]
 
 [sections."1-230pm".ids]
 
@@ -35,7 +47,11 @@ note = "NOT YET ADOPTED - 9 shapes, migrate on touch"
 evidence_dir = "TradingTools/miniend/scripts/09-10am_open/event_data"
 glob = "normalized/*/*.json"
 # envelope files carry NO `schema` key: the id is auto-detected from `contract`
-note = "ADOPTED - envelope shape (miniend.result/1.0); the 2 findings JSON files are NOT covered yet"
+note = "ADOPTED - 2 locations (normalized 157 + normalized_15s 20 = 177); the 2 findings JSON files are NOT covered yet"
+evidence = [
+  # 15-second variant of the same envelope (result_type=normalized_measurement, no excluded_* keys)
+  { dir = "TradingTools/miniend/scripts/09-10am_open/event_data/normalized_15s", glob = "*.json" },
+]
 
 [sections."09-10am".ids]
 

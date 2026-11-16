@@ -1,0 +1,47 @@
+Task: extend artifact coverage of the miniend scripts area by 105 artifacts. Repo E:/1TradingApp.
+
+START every shell call with: cd "E:/1TradingApp"  (your shell does not start in the repo).
+Use E:/1TradingApp/.venv/Scripts/python.exe, never bare python.
+
+MEASURED FACTS (verified today, trust them):
+- TradingTools/miniend/scripts/1-230pm_open/event_data/normalized/*/*.json  = 68 files, ALL already valid
+  under the registered id miniend.result/1.0.
+- TradingTools/miniend/scripts/1-230pm_open/event_data/normalized_15s/*.json = 17 files, INVALID today:
+  "$.result_type: 'event_measurement' was expected".
+- TradingTools/miniend/scripts/09-10am_open/event_data/normalized_15s/*.json = 20 files, same failure.
+- The 37 failing files use result_type "normalized_measurement" and lack two keys the 68 have
+  (excluded_minutes, excluded_note). They are the same envelope with a subtype, not identical bytes.
+- Today the section map (architecture/config/contracts.toml) allows exactly ONE evidence_dir + glob per
+  section. 1-230pm currently covers only findings/*_event_data.json (17). 09-10am covers
+  event_data/normalized/*/*.json (157).
+
+WHAT TO BUILD:
+1. Make the section map support MULTIPLE evidence locations per section, each with its own directory and
+   glob (for example an "evidence" list of {dir, glob} tables). It must stay BACKWARDS COMPATIBLE: today's
+   single evidence_dir + glob entries must keep working exactly as they do now, and existing tests must
+   pass unchanged. Update BOTH readers: architecture/tools/validate_artifact.py and
+   architecture/tools/contract_status.py.
+2. Decide how to describe the 15s variant: either a new schema file with its own id, or widen the existing
+   envelope (result_type as an enum, the two missing keys optional). State your choice and one-line reason
+   in the report. HARD CONSTRAINT: whichever you choose, the 140 artifacts that already validate under
+   miniend.result/1.0 must STILL validate (verify this explicitly).
+3. Add the new globs so that:
+   - --section 1-230pm covers findings/*_event_data.json + event_data/normalized/*/*.json +
+     event_data/normalized_15s/*.json  (expected 17 + 68 + 17 = 102 files)
+   - --section 09-10am covers its current normalized/*/*.json + event_data/normalized_15s/*.json
+     (expected 157 + 20 = 177 files)
+4. Keep every other section's count unchanged: 12-1pm 2, 11-12am 17, 10-11am 17.
+
+GATES to run and paste verbatim:
+  E:/1TradingApp/.venv/Scripts/python.exe architecture/tools/validate_artifact.py --section 1-230pm
+  E:/1TradingApp/.venv/Scripts/python.exe architecture/tools/validate_artifact.py --section 09-10am
+  E:/1TradingApp/.venv/Scripts/python.exe architecture/tools/contract_status.py
+  E:/1TradingApp/.venv/Scripts/python.exe architecture/tools/schema_docs.py --check
+  E:/1TradingApp/.venv/Scripts/python.exe -m pytest architecture/tests -q
+
+ACCEPTANCE: 1-230pm = 102/102 valid; 09-10am = 177/177 valid; 12-1pm 2/2; 11-12am 17/17; 10-11am 17/17;
+contract_status exit 0 with TOTAL 315/315; all tests pass.
+
+RULES: do not modify any file under TradingTools/ (evidence keeps its bytes). Do not weaken a test or a
+schema constraint to make a gate pass - if something genuinely cannot validate, report the exact failure
+and stop. Report measured numbers, never assumed ones.

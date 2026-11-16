@@ -19,6 +19,10 @@ adoption is deliberately partial — see `architecture/PLAN.md` §B8.
 | `architecture/tools/contract_writer.py` | the ONE write path: atomic, validates before publishing | Python API only |
 | `architecture/tools/contract_status.py` | one-screen health: what exists, what is invalid | `[--json]` |
 
+A section may point at **more than one evidence location** (`evidence = [ {dir, glob}, ... ]`), so
+`--section 1-230pm` covers `findings/`, `event_data/normalized/` and `event_data/normalized_15s/` in one
+command. `evidence_dir` + `glob` remain the first location and behave exactly as before.
+
 Plus two configuration files: `architecture/config/contracts.toml` (section → evidence dir, glob, and
 pinned ids) and `architecture/contracts/schemas/*.schema.json` (the registry itself).
 
@@ -38,8 +42,8 @@ Reading `1` vs `2` matters: **2 is an integration bug, not a data bug.**
 
 ### Validate a whole section
 ```bash
-python architecture/tools/validate_artifact.py --section 1-230pm     # 17/17 valid  (auto-detected ids)
-python architecture/tools/validate_artifact.py --section 12-1pm      # 2/2 valid    (ids pinned in contracts.toml)
+python architecture/tools/validate_artifact.py --section 1-230pm     # 102/102 valid (3 evidence locations)
+python architecture/tools/validate_artifact.py --section 12-1pm      # 2/2 valid   (ids pinned in contracts.toml)
 python architecture/tools/validate_artifact.py --section 07-09am     # exit 2: "not adopted yet"
 ```
 

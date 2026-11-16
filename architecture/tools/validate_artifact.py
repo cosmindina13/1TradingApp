@@ -119,13 +119,51 @@ def contracts_label() -> str:
         return str(CONTRACTS)
 
 
+def evidence_locations(spec: dict) -> list[tuple[str, str, dict]]:
+    """Every evidence location a section entry names, as `(dir, glob, overrides)`.
+
+    The top-level `evidence_dir` + `glob` pair is the FIRST location and keeps exactly
+    the meaning it always had, so a section without an `evidence` list resolves to one
+    location and behaves byte-for-byte as before.
+
+    Each `evidence` entry is an ADDITIONAL location with its own `dir` + `glob`; an entry
+    may also carry its own `ids` / `schema_id` to override the section-wide values for
+    just that directory (its `overrides` dict, empty when it inherits them).
+    """
+    out: list[tuple[str, str, dict]] = []
+    legacy_dir = spec.get("evidence_dir")
+    if legacy_dir:
+        out.append((str(legacy_dir), str(spec.get("glob") or "*"), {}))
+
+    extra = spec.get("evidence")
+    if isinstance(extra, dict):  # a single inline table instead of a list
+        extra = [extra]
+    if isinstance(extra, list):
+        for entry in extra:
+            if not isinstance(entry, dict):
+                continue
+            raw_dir = entry.get("dir") or entry.get("evidence_dir")
+            if not raw_dir:
+                continue
+            overrides = {
+                key: entry[key] for key in ("ids", "schema_id", "schema") if entry.get(key)
+            }
+            out.append((str(raw_dir), str(entry.get("glob") or "*"), overrides))
+    return out
+
+
 def section_files(name: str) -> list[tuple[Path, str | None]]:
     """Resolve one section name to its evidence files and any explicit artifact ids.
 
-    Returns `(path, schema_id)` pairs. Resolution order: the section's per-file `ids`
-    entry, then the section-wide `schema_id` default, else None → auto-detect from the
-    payload's own `schema` key. Raises `SectionError` with a
-    human-readable reason for every way the request can fail.
+    Returns `(path, schema_id)` pairs, sorted by path. Resolution order: the per-file
+    `ids` entry (location-level first, then the section's), then a location-level
+    `schema_id`, then the section-wide `schema_id` default, else None → auto-detect from
+    the payload's own identifier. Raises `SectionError` with a human-readable reason for
+    every way the request can fail.
+
+    A section may name several locations (see `evidence_locations`); files are collected
+    from all of them and de-duplicated by path, so an overlapping glob cannot make a
+    section count the same artifact twice.
     """
     sections = load_sections()
     if not sections:
@@ -140,32 +178,38 @@ def section_files(name: str) -> list[tuple[Path, str | None]]:
     if not isinstance(spec, dict):
         raise SectionError(f"section {name!r} has a malformed entry in {CONTRACTS}")
 
-    evidence_dir = spec.get("evidence_dir")
-    if not evidence_dir:
+    locations = evidence_locations(spec)
+    if not locations:
         raise SectionError(
             f"section {name!r} is not adopted yet — its evidence_dir is null in "
             f"{contracts_label()}; fill in evidence_dir and glob there "
             "before validating it with --section"
         )
-    base = ROOT / evidence_dir
-    if not base.is_dir():
-        raise SectionError(
-            f"section {name!r} evidence_dir does not exist: {evidence_dir} "
-            f"(configured in {contracts_label()})"
-        )
-
-    pattern = spec.get("glob") or "*"
-    files = sorted(p for p in base.glob(pattern) if p.is_file())
-    if not files:
-        raise SectionError(
-            f"section {name!r}: no files match {pattern!r} in {evidence_dir}"
-        )
 
     # Per-file ids win; then a section-wide default (`schema_id`), for sections whose
     # artifacts carry no identifier of their own (the 11-12am ladder is one).
-    ids = spec.get("ids") or {}
-    default_id = spec.get("schema_id") or None
-    return [(path, ids.get(path.name) or default_id) for path in files]
+    section_ids = spec.get("ids") or {}
+    section_default_id = spec.get("schema_id") or None
+    resolved: dict[Path, str | None] = {}
+    for evidence_dir, pattern, overrides in locations:
+        base = ROOT / evidence_dir
+        if not base.is_dir():
+            raise SectionError(
+                f"section {name!r} evidence_dir does not exist: {evidence_dir} "
+                f"(configured in {contracts_label()})"
+            )
+        files = sorted(p for p in base.glob(pattern) if p.is_file())
+        if not files:
+            raise SectionError(
+                f"section {name!r}: no files match {pattern!r} in {evidence_dir}"
+            )
+        ids = overrides.get("ids") or section_ids
+        default_id = overrides.get("schema_id") or overrides.get("schema") or section_default_id
+        for path in files:
+            if path not in resolved:  # first location that matches a path owns it
+                resolved[path] = ids.get(path.name) or default_id
+
+    return sorted(resolved.items())
 
 
 def semantic_errors(payload: dict) -> list[str]:
@@ -238,7 +282,7 @@ def list_registry() -> int:
 
 
 def list_sections() -> None:
-    """Print the configured sections and the evidence glob each one resolves to."""
+    """Print the configured sections and every evidence glob each one resolves to."""
     sections = load_sections()
     print(f"\nSections ({contracts_label()}):")
     if not sections:
@@ -246,14 +290,16 @@ def list_sections() -> None:
         return
     for name in sorted(sections):
         spec = sections[name] if isinstance(sections[name], dict) else {}
-        evidence_dir = spec.get("evidence_dir")
-        pattern = spec.get("glob") or "*"
+        locations = evidence_locations(spec)
         ids = spec.get("ids") or {}
-        if not evidence_dir:
+        if not locations:
             print(f"  {name:<10} (not adopted yet — evidence_dir is null)")
             continue
         suffix = f"  [{', '.join(sorted(ids))} pinned by id]" if ids else ""
+        evidence_dir, pattern, _ = locations[0]
         print(f"  {name:<10} {evidence_dir}/{pattern}{suffix}")
+        for evidence_dir, pattern, _ in locations[1:]:
+            print(f"  {'':<10} {evidence_dir}/{pattern}")
 
 
 

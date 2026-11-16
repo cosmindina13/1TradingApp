@@ -38,11 +38,15 @@ def configured_sections() -> dict[str, dict]:
     return tomllib.loads(CONTRACTS.read_text(encoding="utf-8"))["sections"]
 
 
-def test_section_1_230pm_validates_all_17_files(monkeypatch, capsys) -> None:
-    """The one section the old hardcoded glob happened to fit still validates fully."""
+def test_section_1_230pm_validates_all_102_files(monkeypatch, capsys) -> None:
+    """The one section the old hardcoded glob happened to fit now covers three locations.
+
+    findings/*_event_data.json (17) + event_data/normalized/*/*.json (68) +
+    event_data/normalized_15s/*.json (17) = 102 files, all valid.
+    """
     code, out = run_cli(monkeypatch, capsys, "--section", "1-230pm")
     assert code == 0, out
-    assert "17/17 valid" in out, out
+    assert "102/102 valid" in out, out
     assert "INVALID" not in out, out
 
 

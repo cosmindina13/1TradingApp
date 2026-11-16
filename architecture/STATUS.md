@@ -4,11 +4,11 @@
 
 | Gate | Result |
 |---|---|
-| `contract_status.py` | **exit 0** · 8 ids · 8 schemas · 0 orphans · 0 unregistered · **210/210 valid** |
+| `contract_status.py` | **exit 0** · 8 ids · 8 schemas · 0 orphans · 0 unregistered · **315/315 valid** |
 | `--section 10-11am` | 17/17 (event_data family of 60 files) |
 | `--section 11-12am` | 17/17 (ladder family of 22) |
-| `--section 09-10am` | 157/157 (envelope + outcomes) |
-| `--section 1-230pm` | 17/17 |
+| `--section 09-10am` | 177/177 (envelope + outcomes + 15s overlay) |
+| `--section 1-230pm` | 102/102 (findings + normalized + 15s overlay) |
 | `--section 12-1pm` | 2/2 |
 | `orchestrator/run_all.py --check` | 6/6 sections OK |
 | `pytest architecture/tests` | all pass, 0 failed |
