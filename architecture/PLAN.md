@@ -4,17 +4,17 @@
 docs, health check, and the `contracts.toml` section map all exist and are tested. Adoption is **2 of 6**
 sections. Nothing here needs a new tool — only per-section work.
 
-## Next session — two open items, agreed 2026-11-16
+## Next session — ONE item left, agreed 2026-11-16
 
-**1. Section adoption.** ~~`09-10am`~~ ✅ · ~~`11-12am`~~ ✅ (ladder family) · ~~`10-11am`~~ ✅ (event_data family,
-and its producer's trailing-newline defect is fixed). **Only `07-09am` remains** (9 shapes, 9,023 lines).
-One shape at a time, on touch, never swept.
+**`07-09am` adoption.** Phases A and B are **done** (349/349 valid, 86 % of all artifacts). The only
+unadopted section is `07-09am`: 11 JSON artifacts across roughly 5 shapes, in the largest code base
+(42 py / 9,023 lines).
 
-**2. ~~The 6 navigation test failures~~** ✅ all fixed 2026-11-16 — `pytest architecture/tests` is **120 passed,
-0 failed**. One follow-up, non-blocking: `.clinerules/project-structure.md` is now a versioned compatibility pointer, so
-keep it in sync when the architecture layer moves.
+**Read `07-09am_open/INVENTORY.md` and `FEATURE_MATRIX.md` BEFORE dispatching.** That section is genuinely
+quiet — only 07:02-07:05 at 13/17 survives scrutiny — so it may have fewer real shapes than its files
+suggest. Adopt one shape at a time; do not sweep.
 
-Nothing else is open. The tool layer is complete and all contract gates are green.
+Then Phase D (~35 singletons) stays **skipped by design** unless something starts consuming one.
 
 ## Remaining work
 
@@ -23,10 +23,9 @@ Nothing else is open. The tool layer is complete and all contract gates are gree
 | ~~`09-10am`~~ | ~~7~~ | ✅ **DONE** — census corrected to **157 files / 2 shapes**: 140 `miniend.result/1.0` envelope + 17 `miniend.outcomes_0910/1` records (a resolved-move record, not a bar window). Both schemas registered; `--section 09-10am` = 157/157. The 2 `findings/*.json` files remain uncovered by decision |
 | `11-12am` | 5 | none versioned today; schemas from scratch, `findings/` layout differs (per-event folders) |
 | ~~`10-11am`~~ | ~~10~~ | ✅ **DONE** — adopted the per-date `event_data` family (**17 of 60 files**); `note` is optional (10 of 17). The producer's missing trailing newline is **fixed** (`tools/event_length_measurer.write_json` now writes through the contract writer, proven: output == previous bytes + one newline, interior identical) |
-| `07-09am` | 9 | largest (9,023 lines); migrate on touch only |
+| **`07-09am`** ⏭ **NEXT** | 5-6 | **the only section left.** 11 JSON artifacts, 42 py / 9,023 lines. Read `INVENTORY.md` + `FEATURE_MATRIX.md` first; adopt one shape at a time |
 
-**Never sweep.** 24 of the 33 shapes live in these four sections; adopt one shape at a time, when the
-section is already being changed for another reason.
+**Never sweep.** `07-09am` is the only section left; adopt one shape at a time.
 
 ## Known defects (measured, not fixed)
 
@@ -100,10 +99,10 @@ Dead weight, excluded from all cataloguing: **`.retired/` 8 py / 3,124 lines** (
 | | files |
 |---|---:|
 | JSON artifacts (excl. `.retired`) | 404 |
-| covered by a section glob | **210 (52 %)** |
-| uncovered | 194 (48 %) |
-| └ **already match a REGISTERED schema, just not in any glob** | **109** |
-| └ genuinely need a new schema | 85, spread over ~40 keysets |
+| covered by a section glob | **349 (86 %)** |
+| uncovered | 55 (14 %) |
+| └ already match a registered schema, just not in any glob | 0 — all envelope artifacts are now wired |
+| └ genuinely need a new schema | ~35 singletons (Phase D) + `07-09am` (11 files) |
 
 The 109 are almost entirely the `miniend.result/1.0` envelope under `event_data/normalized*/` — the schema
 already exists and validates them; only the section map is missing a glob. **That is a config change, not
@@ -113,10 +112,10 @@ shape work**, and it is the cheapest coverage in the entire backlog.
 
 | # | Work | Files | New schemas | Effort |
 |---|---|---:|---:|---|
-| **A** | add globs for the 109 already-described envelope artifacts (`1-230pm/event_data/`, both `normalized_15s/`, `09-10am/normalized_15s/`) | +109 → 79 % | 0 | ~1 h |
-| **B** | `2026-*_phase.json` (17) + `start_of_hour_*.json` (17) in `10-11am` | +34 → 88 % | 2 | ~3 h |
-| **C** | `07-09am` findings (11 files, ~5 shapes) + `11-12am`'s 5 siblings | +16 → 92 % | 5-6 | ~4 h |
-| **D** | the ~35 singletons: aggregates, comparisons, chart payloads, `30min_map_prototype`, `charttools/templates` | +35 → 100 % | ~30 | ~6 h **and probably not worth it** |
+| **A** ✅ | envelope artifacts wired via multi-location sections (`1-230pm/event_data/`, both `normalized_15s/`, `09-10am/normalized_15s/`) + `result_type` widened to an enum | +105 → **315/315** | 0 | done |
+| **B** ✅ | `phase_1011` (17) + `start_of_hour_1011` (17 files x 3 rungs = 51) in `10-11am`, via per-location `schema_id` overrides | +34 → **349/349** | 2 | done |
+| **C** ⏭ **NEXT** | `07-09am` findings (11 files, ~5 shapes) + `11-12am`'s 5 siblings | +16 → 94 % | 5-6 | ~4 h |
+| **D** ⏸ **SKIPPED** | the ~35 singletons: aggregates, comparisons, chart payloads, `30min_map_prototype`, `charttools/templates` | +35 → 100 % | ~30 | **not worth it** — adopt only if something consumes one |
 
 ### Do not map
 
