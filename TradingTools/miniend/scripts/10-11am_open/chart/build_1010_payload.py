@@ -306,6 +306,69 @@ def build_payload(all_bars, focus: str, built, bands: list[dict]) -> dict:
     }
 
 
+# ---------------------------------------------------------------- measured events
+# This section's own evidence, under findings/: `<date>_event_data.json` carries the
+# surge (`event1`/`event2`: start_time + direction + length_minutes) and
+# `abs_peak_time` with `volume_ratio_peak_to_avg`. TRAP: `phase` in that file is a
+# STATUS STRING ("BUILDING"), not a detector block — reading it as a dict raises
+# AttributeError (unlike 1-230pm, where `phase` IS a nested result).
+FINDINGS = SECTION / "findings"
+
+
+def _hm(value):
+    """'HH:MM[:SS]' -> minute of day, or None. Never guesses a missing time."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        return value
+    parts = str(value).strip().split(":")
+    if len(parts) < 2:
+        return None
+    try:
+        return int(parts[0]) * 60 + int(parts[1])
+    except ValueError:
+        return None
+
+
+def measured_events() -> list[dict]:
+    """Surge + peak markers from this section's findings/ files.
+
+    No evidence -> no events: the caller omits the key entirely so the figure prints
+    MISSING instead of a fabricated 0.
+    """
+    if not FINDINGS.is_dir():
+        return []
+    out: list[dict] = []
+    for path in sorted(FINDINGS.glob("*_event_data.json")):
+        rec = _load_json(path)
+        if not isinstance(rec, dict) or rec.get("status") != "OK":
+            continue
+        date = str(rec.get("date") or path.name[:10])
+        for slot in ("event1", "event2"):
+            ev = rec.get(slot)
+            if not isinstance(ev, dict):
+                continue
+            minute = _hm(ev.get("start_time"))
+            if minute is None:
+                continue
+            out.append({
+                "date": date, "minute": minute, "family": "surge",
+                "kind": "SURGE_%s_%smin" % (str(ev.get("direction") or "?"),
+                                            ev.get("length_minutes") or "?"),
+                "in_frame": True,
+            })
+        peak = _hm(rec.get("abs_peak_time"))
+        if peak is not None:
+            out.append({
+                "date": date, "minute": peak, "family": "peak",
+                "kind": "PEAK_%sx" % (rec.get("volume_ratio_peak_to_avg") or "?"),
+                "in_frame": True,
+            })
+    out = [e for e in out if X0_MIN <= int(e["minute"]) <= X1_MIN]
+    out.sort(key=lambda e: (e["date"], e["minute"], e["family"]))
+    return out
+
+
 def payload_kb(payload) -> float:
     """Size on disk exactly as written (compact separators, UTF-8)."""
     blob = json.dumps(payload, separators=(",", ":"), allow_nan=False)
@@ -374,6 +437,9 @@ def main(argv=None):
     built = build_spike_events(sessions, lo=LO, hi=HI, pre_roll=PRE_ROLL)
 
     payload = build_payload(all_bars, focus, built, bands)
+    _events = measured_events()
+    if _events:                                # absent key = MISSING, never a fake []
+        payload["events"] = _events
     # --spike-x is a RECORD of the multiple in use; the mask above is the
     # shared builder's, so a mismatch is surfaced rather than silently drawn.
     if args.spike_x is not None and float(args.spike_x) != float(SPIKE_X):
