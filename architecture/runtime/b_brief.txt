@@ -1,0 +1,52 @@
+Task: Phase B — adopt two more artifact families in the 10-11am section of E:/1TradingApp.
+
+START every shell call with: cd "E:/1TradingApp"  (your shell does not start in the repo).
+Use E:/1TradingApp/.venv/Scripts/python.exe, never bare python.
+
+MEASURED FACTS (verified today, trust them; verify again if cheap):
+- TradingTools/miniend/scripts/10-11am_open/findings/2026-*_phase.json = 17 files, ONE keyset:
+  detected, primary_fired, summary.
+- TradingTools/miniend/scripts/10-11am_open/findings/start_of_hour_2026-*.json = 17 files, ONE keyset:
+  anchor, cfg, date, has_data, ladder, status.
+- TradingTools/miniend/scripts/10-11am_open/findings/start_of_hour_all.json = 1 file with a DIFFERENT
+  aggregate shape (anchor, anchor_minute, generated_utc, ladder_minutes, population, schema_version,
+  sessions, summary, window). EXCLUDE it. Report it as deliberately uncovered.
+
+CURRENT STATE: 10-11am is already adopted for its event_data family only — 17/17 under
+schema_id "miniend.event_data_1011/1". The section map now supports MULTIPLE evidence locations:
+architecture/config/contracts.toml accepts an `evidence = [ { dir, glob, ... }, ... ]` list, and the
+readers (architecture/tools/validate_artifact.py, architecture/tools/contract_status.py) are
+location-aware and support per-location ids/schema_id overrides. Verify that support really works
+before you rely on it.
+
+WHAT TO BUILD:
+1. Two new schemas, derived from the real files (parse all 17 of each; required = the INTERSECTION):
+   - architecture/contracts/schemas/phase_1011.schema.json, registry prefix miniend.phase_1011/
+   - architecture/contracts/schemas/start_of_hour_1011.schema.json, registry prefix
+     miniend.start_of_hour_1011/
+   Draft 2020-12 ($schema must contain draft/2020-12), a description on every property, additionalProperties
+   false only on small stable nested objects and true at top level. Where a field is null in any file,
+   admit null and say in the description that null means the detector measured nothing. Where a field is
+   absent in some files, make it optional and state how many omit it. Do NOT encode thresholds.
+2. Register both prefixes in architecture/tools/validate_artifact.py REGISTRY.
+3. In architecture/config/contracts.toml, extend the 10-11am section with an `evidence` list holding the two
+   new locations, each with its own `schema_id` (the section-wide default stays event_data_1011 so the
+   first family is untouched). This is the first real use of per-location overrides — if the readers do not
+   support it, implement it rather than working around it, and say so in your report.
+4. Tests in architecture/tests/test_phase_1011.py and .../test_start_of_hour_1011.py (or one combined file):
+   each family validates; a temp copy missing a required key is INVALID naming that key; --section 10-11am
+   exits 0 with 51/51; --list shows both new prefixes.
+5. Run architecture/tools/schema_docs.py. Add index rows for both schemas to architecture/INSTRUCTIONS.md.
+6. Update the counts in architecture/STATUS.md and, only if it now states a wrong number,
+   architecture/contracts/CONTRACT_TOOLS.md.
+
+ACCEPTANCE:
+  --section 10-11am  = 51/51 valid  (17 event_data + 17 phase + 17 start_of_hour)
+  --section 1-230pm  = 102/102, 09-10am = 177/177, 12-1pm = 2/2, 11-12am = 17/17 (unchanged)
+  contract_status.py exit 0 with TOTAL 349/349
+  schema_docs.py --check OK
+  pytest architecture/tests -q all pass
+
+RULES: do not touch anything under TradingTools/ except nothing at all — evidence keeps its bytes. Do not
+weaken a test or a schema constraint to pass a gate; report the exact failure and stop. Report measured
+numbers, never assumed ones. If you run out of budget, state clearly which gates you did NOT run.

@@ -1,0 +1,533 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.start_of_hour_1011/1.0",
+  "title": "10-11am start-of-hour event ladder, one session",
+  "description": "Per-session start-of-hour ladder: the same 10:00 UTC anchor event is measured three times, at anchor tolerances 0, 2 and 4 minutes, and each rung reports the event, the pre-window padding, the first-bar coin-flip statistics and the aftermath. Drafted from the 17 real files findings/start_of_hour_2026-*.json; every `required` list is the INTERSECTION of the real objects it describes (17 files x 3 rungs = 51 results), so no field here is guessed and no field is optional in the current evidence. Null is meaningful in exactly one place: aftermath.consumed_at_time is null when the event was never consumed. DELIBERATELY NOT COVERED: findings/start_of_hour_all.json is a different aggregate shape (anchor, anchor_minute, generated_utc, ladder_minutes, population, schema_version, sessions, summary, window) and must not be validated against this schema. No threshold is encoded here - the rung constants are config values echoed into cfg, not contract rules.",
+  "type": "object",
+  "required": [
+    "anchor",
+    "cfg",
+    "date",
+    "has_data",
+    "ladder",
+    "status"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Session date (UTC, zero-padded YYYY-MM-DD). Always equals the date in the filename."
+    },
+    "anchor": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "Anchor time of day the ladder is built around, 'HH:MM' UTC. '10:00' in all 17 files; the anchor_minute in cfg is the same value in minute-of-day form."
+    },
+    "has_data": {
+      "type": "boolean",
+      "description": "True when the session had bars covering the anchor window. True in all 17 files (the producer writes a session file only when it has data)."
+    },
+    "status": {
+      "type": "string",
+      "description": "Top-level producer status for the session, e.g. 'OK'. Distinct from the per-rung result.status and from cfg.status (which is a calibration marker)."
+    },
+    "cfg": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The detector's own parameters, copied into the artifact so the numbers stay reproducible without reading code. Identical key set at the top level and inside every ladder result; the values differ per rung (search_window and anchor_tolerance_minutes move together with the rung).",
+      "required": [
+        "anchor_minute",
+        "anchor_tolerance_minutes",
+        "baseline_minutes",
+        "event_min_minutes",
+        "min_leg_pts",
+        "pre_load_min_frac",
+        "pre_window",
+        "resolution_hi",
+        "reversal_pts",
+        "search_window",
+        "section",
+        "spike_ratio",
+        "status",
+        "wipe_cap_pct"
+      ],
+      "properties": {
+        "anchor_minute": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Anchor as minute-of-day (600 = 10:00 UTC). A parameter value, not a contract constant."
+        },
+        "anchor_tolerance_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Anchor slippage the rung allows, minutes. 0 at the top level; the ladder sweeps 0/2/4."
+        },
+        "pre_window": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{4}$",
+          "description": "Pre-event baseline window as 'HHMM-HHMM' of day (e.g. '0585-0600' = 09:45-10:00 UTC)."
+        },
+        "search_window": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{4}$",
+          "description": "Window searched for the event, 'HHMM-HHMM' of day."
+        },
+        "resolution_hi": {
+          "type": "string",
+          "pattern": "^\\d{4}$",
+          "description": "Time after which the rung must have resolved, 'HHMM' of day."
+        },
+        "event_min_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Minimum event length the rung accepts, minutes."
+        },
+        "pre_load_min_frac": {
+          "type": "number",
+          "description": "Pre-window net move, as a fraction of its range, above which the pre-window counts as loaded."
+        },
+        "reversal_pts": {
+          "type": "number",
+          "description": "Retracement in points the rung treats as a reversal."
+        },
+        "min_leg_pts": {
+          "type": "number",
+          "description": "Minimum leg size in points for a leg to count."
+        },
+        "spike_ratio": {
+          "type": "number",
+          "description": "Volume ratio above which a bar counts as a spike."
+        },
+        "baseline_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Minutes of baseline the rung averages over."
+        },
+        "wipe_cap_pct": {
+          "type": "number",
+          "description": "Cap applied when expressing a wipe as a percentage of the event."
+        },
+        "section": {
+          "type": "string",
+          "description": "Owning section id, e.g. '10-11am_open'. Ties the artifact to the scanner that wrote it."
+        },
+        "status": {
+          "type": "string",
+          "description": "Calibration status of these parameters, e.g. 'ported-unvalidated'. A provenance marker, not a pass/fail grade."
+        }
+      }
+    },
+    "ladder": {
+      "type": "array",
+      "description": "One entry per anchor tolerance, in ascending order and always three long in the current evidence (tolerances 0, 2, 4). An empty or shorter ladder means the producer swept fewer rungs, not that evidence is missing.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "anchor_tolerance_minutes",
+          "result"
+        ],
+        "properties": {
+          "anchor_tolerance_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "This rung's anchor tolerance in minutes (0, 2 or 4). Duplicated inside result.cfg so a rung stays self-describing."
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "aftermath",
+              "cfg",
+              "coin_flip",
+              "event",
+              "padding",
+              "status"
+            ],
+            "description": "Everything measured at this rung. All six blocks are present on all 51 results.",
+            "properties": {
+              "status": {
+                "type": "string",
+                "description": "Rung-level status: 'COMPLETE' in all 51 results. A non-COMPLETE status would mean a block below is partial."
+              },
+              "cfg": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The detector's own parameters, copied into the artifact so the numbers stay reproducible without reading code. Identical key set at the top level and inside every ladder result; the values differ per rung (search_window and anchor_tolerance_minutes move together with the rung).",
+                "required": [
+                  "anchor_minute",
+                  "anchor_tolerance_minutes",
+                  "baseline_minutes",
+                  "event_min_minutes",
+                  "min_leg_pts",
+                  "pre_load_min_frac",
+                  "pre_window",
+                  "resolution_hi",
+                  "reversal_pts",
+                  "search_window",
+                  "section",
+                  "spike_ratio",
+                  "status",
+                  "wipe_cap_pct"
+                ],
+                "properties": {
+                  "anchor_minute": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Anchor as minute-of-day (600 = 10:00 UTC). A parameter value, not a contract constant."
+                  },
+                  "anchor_tolerance_minutes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Anchor slippage the rung allows, minutes. 0 at the top level; the ladder sweeps 0/2/4."
+                  },
+                  "pre_window": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{4}$",
+                    "description": "Pre-event baseline window as 'HHMM-HHMM' of day (e.g. '0585-0600' = 09:45-10:00 UTC)."
+                  },
+                  "search_window": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{4}$",
+                    "description": "Window searched for the event, 'HHMM-HHMM' of day."
+                  },
+                  "resolution_hi": {
+                    "type": "string",
+                    "pattern": "^\\d{4}$",
+                    "description": "Time after which the rung must have resolved, 'HHMM' of day."
+                  },
+                  "event_min_minutes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Minimum event length the rung accepts, minutes."
+                  },
+                  "pre_load_min_frac": {
+                    "type": "number",
+                    "description": "Pre-window net move, as a fraction of its range, above which the pre-window counts as loaded."
+                  },
+                  "reversal_pts": {
+                    "type": "number",
+                    "description": "Retracement in points the rung treats as a reversal."
+                  },
+                  "min_leg_pts": {
+                    "type": "number",
+                    "description": "Minimum leg size in points for a leg to count."
+                  },
+                  "spike_ratio": {
+                    "type": "number",
+                    "description": "Volume ratio above which a bar counts as a spike."
+                  },
+                  "baseline_minutes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Minutes of baseline the rung averages over."
+                  },
+                  "wipe_cap_pct": {
+                    "type": "number",
+                    "description": "Cap applied when expressing a wipe as a percentage of the event."
+                  },
+                  "section": {
+                    "type": "string",
+                    "description": "Owning section id, e.g. '10-11am_open'. Ties the artifact to the scanner that wrote it."
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Calibration status of these parameters, e.g. 'ported-unvalidated'. A provenance marker, not a pass/fail grade."
+                  }
+                }
+              },
+              "event": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The measured event itself: the leg from the origin price to its peak.",
+                "required": [
+                  "direction",
+                  "end_idx",
+                  "minutes",
+                  "move_pts",
+                  "origin_price",
+                  "peak_price",
+                  "peak_time",
+                  "search_bars",
+                  "start_idx",
+                  "start_time",
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "Block status, 'COMPLETE' in all 51 results."
+                  },
+                  "start_idx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "0-based bar index of the event's first bar inside the fetched span."
+                  },
+                  "end_idx": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "0-based bar index of the event's last bar; never smaller than start_idx."
+                  },
+                  "start_time": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+                    "description": "Event start, UTC 'YYYY-MM-DD HH:MM:SS'."
+                  },
+                  "peak_time": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+                    "description": "Time of the event's extreme price, UTC."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "description": "Event direction as the rung labels it: 'UP' or 'DOWN'."
+                  },
+                  "move_pts": {
+                    "type": "number",
+                    "description": "Move from origin_price to peak_price, points."
+                  },
+                  "origin_price": {
+                    "type": "number",
+                    "description": "Price at the start of the event, points."
+                  },
+                  "peak_price": {
+                    "type": "number",
+                    "description": "Extreme price reached by the event, points."
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Event length in minutes (3 to 19 across the 51 current results)."
+                  },
+                  "search_bars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Bars the rung searched for the event; equals the rung's search window length (15, 17 or 19 for tolerances 0, 2, 4)."
+                  }
+                }
+              },
+              "padding": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The pre-window (the bars before the event) measured as pressure: size, direction, and whether it was 'loaded' against the event.",
+                "required": [
+                  "pre_bars",
+                  "pre_direction",
+                  "pre_direction_agrees_with_event",
+                  "pre_ended_high",
+                  "pre_ended_low",
+                  "pre_loaded",
+                  "pre_net_frac_of_range",
+                  "pre_net_pts",
+                  "pre_range_pts",
+                  "pre_volume_max",
+                  "pre_volume_mean",
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "Block status, 'COMPLETE' in all 51 results."
+                  },
+                  "pre_bars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Bars in the pre-window (15 on every current result)."
+                  },
+                  "pre_range_pts": {
+                    "type": "number",
+                    "description": "High-low range of the pre-window, points."
+                  },
+                  "pre_net_pts": {
+                    "type": "number",
+                    "description": "Signed net move across the pre-window, points."
+                  },
+                  "pre_net_frac_of_range": {
+                    "type": "number",
+                    "description": "pre_net_pts as a fraction of pre_range_pts; the normalised form the detector grades."
+                  },
+                  "pre_direction": {
+                    "type": "string",
+                    "description": "Direction of the pre-window: 'UP' or 'DOWN'."
+                  },
+                  "pre_direction_agrees_with_event": {
+                    "type": "boolean",
+                    "description": "True when padding ran the same way as the event (a continuation, not a reversal setup)."
+                  },
+                  "pre_loaded": {
+                    "type": "boolean",
+                    "description": "True when the pre-window carried enough net pressure to count as loaded."
+                  },
+                  "pre_volume_mean": {
+                    "type": "number",
+                    "description": "Mean per-bar volume in the pre-window."
+                  },
+                  "pre_volume_max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Largest single-bar volume in the pre-window."
+                  },
+                  "pre_ended_high": {
+                    "type": "boolean",
+                    "description": "True when the pre-window's last bar closed at its high."
+                  },
+                  "pre_ended_low": {
+                    "type": "boolean",
+                    "description": "True when the pre-window's last bar closed at its low."
+                  }
+                }
+              },
+              "coin_flip": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "First-bar statistics: was the event's opening bar informative (body size, volume tercile) or a coin flip.",
+                "required": [
+                  "event_bar_body_frac_of_range",
+                  "event_bar_body_pts",
+                  "event_bar_sign",
+                  "event_bar_time",
+                  "pre_volume_ratio",
+                  "pre_volume_ratio_basis",
+                  "status",
+                  "volume_tercile",
+                  "volume_tercile_basis",
+                  "volume_tercile_count",
+                  "volume_tercile_high_cut",
+                  "volume_tercile_low_cut"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "Block status, 'COMPLETE' in all 51 results."
+                  },
+                  "event_bar_time": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+                    "description": "Timestamp of the event's first bar, UTC."
+                  },
+                  "event_bar_sign": {
+                    "type": "string",
+                    "description": "Sign of the first bar: 'UP', 'DOWN' or 'FLAT'. FLAT occurs once in the 51 results, so it is a real value, not a placeholder."
+                  },
+                  "event_bar_body_pts": {
+                    "type": "number",
+                    "description": "Body size of the first bar, points."
+                  },
+                  "event_bar_body_frac_of_range": {
+                    "type": "number",
+                    "description": "First-bar body as a fraction of its total range - the coin-flip measure."
+                  },
+                  "pre_volume_ratio": {
+                    "type": "number",
+                    "description": "First-bar volume divided by the mean pre-window volume."
+                  },
+                  "pre_volume_ratio_basis": {
+                    "type": "string",
+                    "description": "Free text stating exactly what pre_volume_ratio divides by, e.g. 'event bar vol / mean of 15 pre-window bars'. Kept verbatim so the ratio is never ambiguous."
+                  },
+                  "volume_tercile": {
+                    "type": "string",
+                    "description": "Volume tercile the first bar fell in: 'LOW', 'MID' or 'HIGH'."
+                  },
+                  "volume_tercile_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Bars the terciles were computed over (116 on every current result)."
+                  },
+                  "volume_tercile_basis": {
+                    "type": "string",
+                    "description": "Free text naming the population the terciles came from, e.g. 'whole fetched session span'."
+                  },
+                  "volume_tercile_low_cut": {
+                    "type": "integer",
+                    "description": "Volume value at the LOW/MID boundary. Positive because volume is never negative."
+                  },
+                  "volume_tercile_high_cut": {
+                    "type": "integer",
+                    "description": "Volume value at the MID/HIGH boundary; never smaller than volume_tercile_low_cut."
+                  }
+                }
+              },
+              "aftermath": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "What happened to the move after the peak: how much was given back, whether it was consumed in frame, and what followed.",
+                "required": [
+                  "consumed_at_time",
+                  "consumed_in_frame",
+                  "consumption_grade",
+                  "consumption_graded",
+                  "post_consumption_drift_pct",
+                  "post_leg_count",
+                  "post_leg_count_status",
+                  "resolution_bars",
+                  "resume_pct_of_event",
+                  "status",
+                  "wipe_pct",
+                  "wipe_pts"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "Block status, 'COMPLETE' in all 51 results."
+                  },
+                  "wipe_pct": {
+                    "type": "number",
+                    "description": "Percentage of the event's move given back after the peak."
+                  },
+                  "wipe_pts": {
+                    "type": "number",
+                    "description": "Same give-back in points."
+                  },
+                  "consumption_grade": {
+                    "type": "string",
+                    "description": "Grade for how the move was consumed: HELD, PARTIAL or FULL in the current evidence. Not an enum - the vocabulary is the producer's."
+                  },
+                  "consumption_graded": {
+                    "type": "boolean",
+                    "description": "Whether a consumption grade was assigned. True in all 51 results; false would mean grading was skipped."
+                  },
+                  "consumed_in_frame": {
+                    "type": "boolean",
+                    "description": "True when the move was consumed inside the rung's frame."
+                  },
+                  "consumed_at_time": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+                    "description": "Timestamp (UTC) at which the move was consumed, or null when it never was. Null in 38 of the 51 results and a timestamp in the other 13 - null means the detector measured no consumption, NOT that the field is missing."
+                  },
+                  "post_consumption_drift_pct": {
+                    "type": "number",
+                    "description": "Drift after consumption as a percentage of the event."
+                  },
+                  "post_leg_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Legs counted after consumption (1 to 3 in the current evidence)."
+                  },
+                  "post_leg_count_status": {
+                    "type": "string",
+                    "description": "Status of the post-consumption leg count, 'OK' in all 51 results."
+                  },
+                  "resume_pct_of_event": {
+                    "type": "number",
+                    "description": "How far price resumed, as a percentage of the original event."
+                  },
+                  "resolution_bars": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Bars of aftermath measured before the rung resolved (20 on every current result)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

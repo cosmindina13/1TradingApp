@@ -58,11 +58,22 @@ evidence = [
 [sections."10-11am"]
 evidence_dir = "TradingTools/miniend/scripts/10-11am_open/findings"
 glob = "2026-*_event_data.json"
-# ADOPTED for the per-date event_data family (17 files). The `note` key is optional (10 of 17).
-# NOT covered: 2026-*_phase.json (17), start_of_hour_*.json (17), shape_0950_1020_* (5),
-# aggregate_event_data.json, aggregate_phase.json, spike_measurements_1011.json, start_of_hour_all.json
-note = "ADOPTED (event_data family, 17 of 60 files); 9 sibling shapes uncovered"
+# ADOPTED for three per-date families (17 + 17 + 17 = 51 of 60 files). The event_data family's
+# `note` key is optional (10 of 17). Each extra location carries its OWN schema_id because the
+# section-wide default below is event_data_1011 and these files carry no `schema` key of their own.
+# STILL NOT covered: shape_0950_1020_* (5), aggregate_event_data.json, aggregate_phase.json,
+# spike_measurements_1011.json, and start_of_hour_all.json — that last one is DELIBERATELY excluded:
+# it is a cross-session aggregate (anchor, anchor_minute, generated_utc, ladder_minutes, population,
+# schema_version, sessions, summary, window), not a per-session ladder, so the per-session schema
+# must not be stretched over it.
+note = "ADOPTED - 3 locations (event_data 17 + phase 17 + start_of_hour 17 = 51 of 60 files); 6 sibling shapes uncovered, start_of_hour_all.json excluded on purpose"
 schema_id = "miniend.event_data_1011/1"  # these files carry no schema key of their own
+evidence = [
+  # per-session event detection (detected / primary_fired / summary)
+  { dir = "TradingTools/miniend/scripts/10-11am_open/findings", glob = "2026-*_phase.json", schema_id = "miniend.phase_1011/1" },
+  # per-session start-of-hour ladder, 3 anchor tolerances per file
+  { dir = "TradingTools/miniend/scripts/10-11am_open/findings", glob = "start_of_hour_2026-*.json", schema_id = "miniend.start_of_hour_1011/1" },
+]
 
 [sections."10-11am".ids]
 

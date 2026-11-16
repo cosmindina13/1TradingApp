@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.phase_1011/1.0",
+  "title": "10-11am phase/event detection, one session",
+  "description": "Per-session output of the 10-11am phase detector: the 10:00-11:00 UTC window segmented into sustained-move events, each graded EVENT_1 (first/primary event), EVENT_2 (a later event) or OTHER (excluded, with a reason). Drafted from the 17 real files findings/2026-*_phase.json; `required` is the INTERSECTION of all 17, so no field here is guessed. The one detected-item key that is not universal is `reason` (1 of 49 detected items carries it). Nothing in this shape is null in the current 17 files, but `detected` may be empty and `primary_fired` false - both mean the detector measured nothing that qualified. No threshold is encoded here: the minimum-duration / minimum-range constants live in the producer and are config, not contract.",
+  "type": "object",
+  "required": [
+    "detected",
+    "primary_fired",
+    "summary"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "detected": {
+      "type": "array",
+      "description": "Every sustained-move event the detector kept for this session, in time order. 49 items across the 17 sessions; the array is empty when nothing qualified.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bars",
+          "class",
+          "direction",
+          "duration_min",
+          "end_time",
+          "net_pts",
+          "net_ticks",
+          "qualifies",
+          "range_pts",
+          "range_ticks",
+          "start_time"
+        ],
+        "properties": {
+          "start_time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "First bar of the event, 'HH:MM' UTC."
+          },
+          "end_time": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "Last bar of the event, 'HH:MM' UTC."
+          },
+          "duration_min": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Event length in minutes as the detector counts it."
+          },
+          "bars": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Bars spanned by the event; measured as duration_min + 1 on every current item (both endpoints inclusive)."
+          },
+          "direction": {
+            "type": "string",
+            "description": "Event direction as the detector labels it: 'UP' or 'DOWN'. Deliberately not an enum - the vocabulary belongs to the producer."
+          },
+          "net_pts": {
+            "type": "number",
+            "description": "Net move over the event, points (signed by direction)."
+          },
+          "net_ticks": {
+            "type": "number",
+            "description": "Same move expressed in ticks (4 ticks per point on NQ); a float because the producer rounds, not because the grid is fractional."
+          },
+          "range_pts": {
+            "type": "number",
+            "description": "High-low range covered by the event, points."
+          },
+          "range_ticks": {
+            "type": "number",
+            "description": "Same range in ticks."
+          },
+          "qualifies": {
+            "type": "boolean",
+            "description": "Whether the event passed the detector's grading. True on all 49 current items; false would mean the event was recorded but not counted."
+          },
+          "class": {
+            "type": "string",
+            "description": "Event label assigned by the producer: EVENT_1, EVENT_2 or OTHER. OTHER is the residual bucket and is the only class observed with a `reason`. Not an enum - a future session may add a label."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Optional: why the detector kept but did not count this event (e.g. 'persistent_whole_window'). Present on 1 of the 49 detected items; absence means no reason was recorded, which is NOT the same as null."
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "One class label per summary line, e.g. 'EVENT_1'."
+      },
+      "description": "Compact class labels for the counted events (48 labels across the 17 sessions). Shorter than `detected` in exactly one file, where the OTHER-class item is excluded from the summary - so this is a roll-up, not a 1:1 echo."
+    },
+    "primary_fired": {
+      "type": "boolean",
+      "description": "True when the primary (EVENT_1) event fired for the session. False in 1 of 17 files, which means the detector measured nothing primary that day - not that the file is missing data."
+    }
+  }
+}

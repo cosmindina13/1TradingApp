@@ -50,6 +50,8 @@ contracts, but the owning skill is the canonical architecture authority.
 | `architecture/contracts/schemas/events.schema.json` | ✅ Registered daily-events shape (`miniend.events/*`) — dict keyed by session date + `population`; carries no `schema` key, so validate with `--schema miniend.events/1` |
 | `architecture/contracts/schemas/event_data_1011.schema.json` | ✅ 10-11am per-date event evidence (17 files) — `note` optional (10 of 17); null means the detector measured nothing |
 | `architecture/contracts/schemas/ladder_1100.schema.json` | ✅ 11-12am pivot-depth ladder, one session (17 files) — id pinned per section because these files carry no `schema` key |
+| `architecture/contracts/schemas/phase_1011.schema.json` | ✅ 10-11am per-session phase detection (17 files, `miniend.phase_1011/*`) — `detected`/`primary_fired`/`summary`; `reason` optional on 1 of 49 items |
+| `architecture/contracts/schemas/start_of_hour_1011.schema.json` | ✅ 10-11am per-session start-of-hour ladder (17 files, 3 rungs each, `miniend.start_of_hour_1011/*`) — `consumed_at_time` nullable; `start_of_hour_all.json` is a different aggregate shape and is not covered |
 | `architecture/contracts/schemas/result_envelope.schema.json` | ✅ The `miniend.result/1.0` envelope (09-10am `event_data/normalized/**`, 140 files) — coverage status enum, UTC const |
 | `architecture/contracts/schemas/outcomes_0910.schema.json` | ✅ 09-10am outcomes records (`miniend.outcomes_0910/1`, 17 files) — a *resolved-move* record, not a bar window |
 | `architecture/contracts/schemas/manifest.schema.json` | ✅ The evidence-repository index shape (`miniend.manifest/1`) — 4 fixed keys; deliberately NOT the `event_data` id |

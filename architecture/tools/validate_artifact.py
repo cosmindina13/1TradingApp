@@ -38,6 +38,8 @@ REGISTRY = {
     "miniend.outcomes_0910/": "outcomes_0910.schema.json",
     "miniend.ladder_1100/": "ladder_1100.schema.json",
     "miniend.event_data_1011/": "event_data_1011.schema.json",
+    "miniend.phase_1011/": "phase_1011.schema.json",
+    "miniend.start_of_hour_1011/": "start_of_hour_1011.schema.json",
 }
 
 

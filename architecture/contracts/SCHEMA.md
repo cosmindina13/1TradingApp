@@ -155,6 +155,21 @@ The graded-outcome shape written by 09-10am_open/pipelines/outcomes.py, one file
 
 ---
 
+## `https://1tradingapp.local/schemas/miniend.phase_1011/1.0`
+
+**File:** `architecture/contracts/schemas/phase_1011.schema.json`  
+**Title:** 10-11am phase/event detection, one session
+
+Per-session output of the 10-11am phase detector: the 10:00-11:00 UTC window segmented into sustained-move events, each graded EVENT_1 (first/primary event), EVENT_2 (a later event) or OTHER (excluded, with a reason). Drafted from the 17 real files findings/2026-*_phase.json; `required` is the INTERSECTION of all 17, so no field here is guessed. The one detected-item key that is not universal is `reason` (1 of 49 detected items carries it). Nothing in this shape is null in the current 17 files, but `detected` may be empty and `primary_fired` false - both mean the detector measured nothing that qualified. No threshold is encoded here: the minimum-duration / minimum-range constants live in the producer and are config, not contract.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `detected` | array | **yes** | Every sustained-move event the detector kept for this session, in time order. 49 items across the 17 sessions; the array is empty when nothing qualified. |
+| `summary` | array | **yes** | Compact class labels for the counted events (48 labels across the 17 sessions). Shorter than `detected` in exactly one file, where the OTHER-class item is excluded from the summary - so this is a roll-up, not a 1:1 echo. |
+| `primary_fired` | boolean | **yes** | True when the primary (EVENT_1) event fired for the session. False in 1 of 17 files, which means the detector measured nothing primary that day - not that the file is missing data. |
+
+---
+
 ## `https://1tradingapp.local/schemas/miniend.result/1.0`
 
 **File:** `architecture/contracts/schemas/result_envelope.schema.json`  
@@ -186,5 +201,23 @@ The common result envelope written by a section's normalizer: one file per modul
 | `warnings` | array | **yes** | Why a value is missing or suspect. An empty array means nothing was flagged; 21 of 140 files carry at least one. |
 | `source` | object | **yes** | Provenance of the numbers: observed keys module (the .py file), database (absolute source path) and source_schema. Present in all 140 files. |
 | `legacy` | object | **yes** | The original source record, preserved verbatim by the adapter so a lossless re-derivation is possible when a mapping is doubtful. |
+
+---
+
+## `https://1tradingapp.local/schemas/miniend.start_of_hour_1011/1.0`
+
+**File:** `architecture/contracts/schemas/start_of_hour_1011.schema.json`  
+**Title:** 10-11am start-of-hour event ladder, one session
+
+Per-session start-of-hour ladder: the same 10:00 UTC anchor event is measured three times, at anchor tolerances 0, 2 and 4 minutes, and each rung reports the event, the pre-window padding, the first-bar coin-flip statistics and the aftermath. Drafted from the 17 real files findings/start_of_hour_2026-*.json; every `required` list is the INTERSECTION of the real objects it describes (17 files x 3 rungs = 51 results), so no field here is guessed and no field is optional in the current evidence. Null is meaningful in exactly one place: aftermath.consumed_at_time is null when the event was never consumed. DELIBERATELY NOT COVERED: findings/start_of_hour_all.json is a different aggregate shape (anchor, anchor_minute, generated_utc, ladder_minutes, population, schema_version, sessions, summary, window) and must not be validated against this schema. No threshold is encoded here - the rung constants are config values echoed into cfg, not contract rules.
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `date` | string | **yes** | Session date (UTC, zero-padded YYYY-MM-DD). Always equals the date in the filename. |
+| `anchor` | string | **yes** | Anchor time of day the ladder is built around, 'HH:MM' UTC. '10:00' in all 17 files; the anchor_minute in cfg is the same value in minute-of-day form. |
+| `has_data` | boolean | **yes** | True when the session had bars covering the anchor window. True in all 17 files (the producer writes a session file only when it has data). |
+| `status` | string | **yes** | Top-level producer status for the session, e.g. 'OK'. Distinct from the per-rung result.status and from cfg.status (which is a calibration marker). |
+| `cfg` | object | **yes** | The detector's own parameters, copied into the artifact so the numbers stay reproducible without reading code. Identical key set at the top level and inside every ladder result; the values differ per rung (search_window and anchor_tolerance_minutes move together with the rung). |
+| `ladder` | array | **yes** | One entry per anchor tolerance, in ascending order and always three long in the current evidence (tolerances 0, 2, 4). An empty or shorter ladder means the producer swept fewer rungs, not that evidence is missing. |
 
 ---

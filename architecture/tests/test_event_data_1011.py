@@ -17,6 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = 17
+SECTION_TOTAL = 51
 FINDINGS = ROOT / "TradingTools/miniend/scripts/10-11am_open/findings"
 
 sys.path.insert(0, str(ROOT / "architecture/tools"))
@@ -66,7 +67,9 @@ def test_section_cli_and_registry() -> None:
     tool = str(ROOT / "architecture/tools/validate_artifact.py")
     run = subprocess.run([python, tool, "--section", "10-11am"], cwd=ROOT, capture_output=True, text=True)
     assert run.returncode == 0, run.stdout + run.stderr
-    assert f"{EXPECTED}/{EXPECTED} valid" in run.stdout, run.stdout
+    # The section now covers three families (17 event_data + 17 phase + 17 start_of_hour);
+    # EXPECTED above is still the event_data family size.
+    assert f"{SECTION_TOTAL}/{SECTION_TOTAL} valid" in run.stdout, run.stdout
     listed = subprocess.run([python, tool, "--list"], cwd=ROOT, capture_output=True, text=True)
     assert "miniend.event_data_1011/" in listed.stdout
 

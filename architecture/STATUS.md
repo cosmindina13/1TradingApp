@@ -4,8 +4,8 @@
 
 | Gate | Result |
 |---|---|
-| `contract_status.py` | **exit 0** · 8 ids · 8 schemas · 0 orphans · 0 unregistered · **315/315 valid** |
-| `--section 10-11am` | 17/17 (event_data family of 60 files) |
+| `contract_status.py` | **exit 0** · 10 ids · 10 schemas · 0 orphans · 0 unregistered · **349/349 valid** |
+| `--section 10-11am` | 51/51 (event_data 17 + phase 17 + start_of_hour 17, of 60 files; `start_of_hour_all.json` deliberately uncovered) |
 | `--section 11-12am` | 17/17 (ladder family of 22) |
 | `--section 09-10am` | 177/177 (envelope + outcomes + 15s overlay) |
 | `--section 1-230pm` | 102/102 (findings + normalized + 15s overlay) |
