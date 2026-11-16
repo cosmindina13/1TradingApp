@@ -16,7 +16,7 @@ import struct
 import sys
 import urllib.request
 
-PORT = 9333
+PORT = int(os.environ.get("CDP_PORT", "9333"))
 
 
 def page_ws() -> str:
