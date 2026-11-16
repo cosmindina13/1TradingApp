@@ -1,7 +1,7 @@
 # 🗺️ 1TradingApp — Instruction & Doc Map
 
 > **Master index** of every file in this app that carries instructions, rules, schemas, or playbooks.
-> Last audited: **2026-09-20 UTC**. When you add/remove an instruction-bearing file, update this list.
+> Last audited: **2026-11-16 UTC**. When you add/remove an instruction-bearing file, update this list.
 > Purpose: the agent should NEVER have to re-explore the app to find where instructions live.
 >
 > **Root architecture:** `architecture/ARCHITECTURE.md` is the stable component map and agent-navigation contract.
@@ -44,6 +44,21 @@ contracts, but the owning skill is the canonical architecture authority.
 | `architecture/contracts/AI_NAVIGATION.md` | ✅ Three-step AI routing and automation boundary |
 | `architecture/contracts/PATH_RESOLVER.md` | ✅ Canonical section-scoped path/data resolver, cache rules, CLI, and Python usage |
 | `architecture/contracts/SEED_PROTOCOL.md` | ✅ Shared seed/focus-map contract and command surface |
+| `architecture/contracts/CATALOG_POLICY.md` | ✅ Catalog policy — the script catalog is generated from source + tests, never hand-maintained |
+| `architecture/contracts/schemas/` | ✅ **ARTIFACT SCHEMA REGISTRY** — one JSON Schema per artifact *shape*; validated inside each section's `--check` |
+| `architecture/contracts/schemas/event_data.schema.json` | ✅ Registered per-session shape (`miniend.event_data/*`) — 2020-12 dialect; field rules live here, never in a skill |
+| `architecture/contracts/schemas/events.schema.json` | ✅ Registered daily-events shape (`miniend.events/*`) — dict keyed by session date + `population`; carries no `schema` key, so validate with `--schema miniend.events/1` |
+| `architecture/contracts/schemas/manifest.schema.json` | ✅ The evidence-repository index shape (`miniend.manifest/1`) — 4 fixed keys; deliberately NOT the `event_data` id |
+| `architecture/contracts/schemas/moves.schema.json` | ✅ Registered major-moves shape (`miniend.moves/*`) — dict keyed by session date + `population`, each date mapping window selectors to a graded-window record with `moves`/`conclusions`; carries no `schema` key, so validate with `--schema miniend.moves/1` |
+| `architecture/contracts/CONTRACT_TOOLS.md` | ✅ **TOOL MANUAL** — the four tools, their CLI + exit codes, recipes, the add-a-shape workflow, and the pitfalls (pytest-in-a-section is a write; `import run_section` collides) |
+| `architecture/contracts/SECTION_INTEGRATION.md` | ✅ One-section-at-a-time integration procedure + definition of done |
+| `architecture/config/contracts.toml` | ✅ **SECTION → ARTIFACT MAP** (TOML, schema_version 1) — per section: `evidence_dir`, `glob`, `ids` (artifact id per filename when the artifact carries no `schema` key), `note`; human-written, read-only for tools. Unadopted sections carry `evidence_dir: null` so `--section` exits 2 'not adopted yet' instead of guessing |
+| `architecture/tools/schema_docs.py` | ✅ **DOC GENERATOR** — renders `architecture/contracts/SCHEMA.md` from the schemas; `--check` fails when the committed doc is stale |
+| `architecture/tools/contract_status.py` | ✅ **HEALTH CHECK** — one screen: registered ids, schemas vs registry, per-section file/valid/invalid counts, `section_findings` rows, `row_hash persisted`. `--json` for scripting. Exit 1 = real inconsistency |
+| `architecture/tools/contract_version.py` | ✅ Contract version read/detect + in-memory migration (`CONTRACT_VERSION`, `MIGRATIONS`); never rewrites the source artifact |
+| `architecture/tools/validate_artifact.py` | ✅ Validator CLI (`--section <name>`, `--schema <id>`), exits 1 naming the JSON-pointer field; also runs rules JSON Schema cannot express |
+| `architecture/tools/contract_writer.py` | ✅ Single write choke point — `clean`/`write_artifact` validate a `.tmp` sibling before `os.replace`, so no invalid artifact lands |
+| `architecture/PLAN.md` | ✅ Active architecture plan — artifact contract layer (schema · version · provenance) |
 
 The architecture document is the floor plan. Owning skill contracts contain the
 active room labels and data maps. Shared protocols live under
@@ -91,12 +106,18 @@ Cross-section runner: `TradingTools/miniend/scripts/orchestrator/run_all.py` /
 | Section | Entry docs | Orchestrator |
 |---|---|---|
 | `07-09am_open` | `README.md`, `docs/DATA_CONTRACT.md`, `docs/INVENTORY.md`, `docs/FEATURE_MATRIX.md`, `docs/GRADER_BASELINE.md`, `reports/List of info for trading.md` | `run_section.py` (registered in orchestrator) |
-| `09-10am_open` | `README.md`, `docs/LIST_OF_TOOLS.md`, `docs/INVENTORY.md`, `docs/DATA_CONTRACT.md`, `docs/FEATURE_MATRIX.md`, `docs/retired_2026-10-26/SECTION_HANDOFF.md`, `plan.md`, `IMPLEMENTATION_PLAN.md` | `run_section.py` (**the** entrypoint: `STAGES`/`RENDERERS`, `--all/--only/--reports-only/--check/--date`; shared orchestrator mode `section`); stages→`pipelines/`, render→`renderers/`, detectors→`tools/`, reports→`reports/` |
+| `09-10am_open` | `README.md`, `docs/LIST_OF_TOOLS.md`, `docs/INVENTORY.md`, `docs/DATA_CONTRACT.md`, `docs/FEATURE_MATRIX.md`, `docs/BOX_FLAG_VARIANTS.md`, `docs/PLAN_report_restructure_2026-11-07.md` | `run_section.py` (**the** entrypoint: `STAGES`/`RENDERERS`, `--all/--only/--reports-only/--check/--date`; shared orchestrator mode `section`); stages→`pipelines/`, render→`renderers/`, detectors→`tools/`, reports→`reports/` |
+| `10-11am_open` | `docs/EVENT_INVENTORY.md`, `docs/PHASE0_LOCAL_TOOL_AUDIT.md`, `docs/PHASE1_TOOL_VERDICTS.md`, `SHAPE_SCANNER_OVERVIEW.md`, `PLAN.md`, `STATUS.md` (root docs migrate to `docs/` in blueprint phase 5) | `run_section.py` — 3 stages (`length`, `phase`, `shapes`). **Legacy second entrypoint:** `orchestrator/run_reports.py:66` still dispatches `context/late_hour_cli.py` (mode `allflag`), bypassing the runner — fixed in blueprint phase 5 |
 
-Order: 07-09am, 09-10am, 10-11am, 11-12am, 12-1pm. The 09-10am section is the
-current clarity target: docs added plus a per-section orchestrator (verified
-`--check` green), still converging toward the 07-09am folder shape (reports/,
-renderers/, pipelines/).
+Order: 07-09am, 09-10am, 10-11am, 11-12am, 12-1pm.
+
+**Adoption blueprint (canonical, live):** `SECTION_ORG_ASSESSMENT.md` Part II — the five phases,
+their mechanical gates, the R1–R9 production-readiness scorecard, the seven-verdict taxonomy, the
+`fp()` parity fingerprint, and the pre-answered questions. **Read it before restructuring any
+section.** It also records the measured current state of each section's docs (2026-11-09: the
+09-10am entry list above no longer includes `SECTION_HANDOFF.md`, `plan.md`,
+`IMPLEMENTATION_PLAN.md` or `docs/retired_2026-10-26/` — those paths are absent from disk and the
+09-10am README still points at them; that README is the section's known doc regression).
 
 ## D. Trading Workflow Playbooks (`TradingTools\\miniend\\TradingWorkflow\\`)
 

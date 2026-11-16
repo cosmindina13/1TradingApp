@@ -34,6 +34,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 
+#: Each stage MEASURES only. The Markdown for its `.md` output is built by
+#: `renderers/render_*.py`, which the stage calls; the split changed no path,
+#: so this table is unchanged by it.
 #: stage key -> (module path, human label, outputs it owns)
 STAGES: dict[str, tuple[str, str, list[str]]] = {
     "events": (
@@ -58,7 +61,6 @@ EVIDENCE = sorted({f for _, _, outs in STAGES.values() for f in outs
 REPORTS = sorted({f for _, _, outs in STAGES.values() for f in outs
                   if f.endswith(".md")})
 
-
 def load_stage(rel: str) -> Any:
     path = HERE / rel
     spec = importlib.util.spec_from_file_location(
@@ -68,16 +70,22 @@ def load_stage(rel: str) -> Any:
     return mod
 
 
+#: Where a stage may legitimately drop a file: the section root, `reports/`, and
+#: beside its own code in `pipelines/`. The retired code folders that now sit in
+#: `archive/.retired/` are deliberately NOT searched — after the Step-5 move a
+#: stale copy there must never satisfy a check for a file the live stage failed
+#: to write.
+OUTPUT_DIRS = (HERE, HERE / "reports", HERE / "pipelines")
+
+
 def find_output(name: str) -> Path | None:
-    """Root, reports/, or the stage subfolder. A first version searched only
-    two of those and reported healthy evidence as missing."""
-    candidates = [HERE / name, HERE / "reports" / name]
-    candidates += [HERE / rel.split("/")[0] / name
-                   for rel, _, _ in STAGES.values()]
-    for cand in candidates:
+    """Root, reports/, or pipelines/. A first version searched only two of those
+    and reported healthy evidence as missing."""
+    for cand in (d / name for d in OUTPUT_DIRS):
         if cand.exists():
             return cand
     return None
+
 
 
 def run_stages(only: str | None, session: str | None) -> list[str]:
@@ -117,6 +125,157 @@ def run_stages(only: str | None, session: str | None) -> list[str]:
     return done
 
 
+#: 17 of the 20 dates in replaydata.duckdb carry an intraday session;
+#  07-31 / 08-05 / 08-11 are overnight-rollover days with no session.
+SESSIONS = 17
+
+DATE_RE = re.compile(r"20\d\d-\d\d-\d\d")
+
+#: keys that only annotate usability — on their own they measure nothing
+STATUS_KEYS = ("status", "coverage", "state", "result_status")
+
+#: statuses meaning "we looked and measured nothing"
+NO_MEASUREMENT = {"COVERAGE", "NO_DATA", "NODATA", "MISSING",
+                  "INSUFFICIENT_DATA", "EMPTY"}
+
+
+def _status_token(record: dict) -> str | None:
+    """First status-ish value in a record, upper-cased; None when absent."""
+    for key in STATUS_KEYS:
+        if key not in record:
+            continue
+        value = record[key]
+        if isinstance(value, dict):
+            value = value.get("status", value.get("state"))
+        if isinstance(value, str):
+            token = re.split(r"[^A-Za-z0-9]+", value.strip().upper())[0]
+            if token:
+                return token
+    return None
+
+
+def _has_measurement(record: dict) -> bool:
+    """True when any non-status key carries a value that is not empty/null."""
+    for key, value in record.items():
+        if key in STATUS_KEYS:
+            continue
+        if value is None:
+            continue
+        if isinstance(value, (str, list, tuple, dict)) and len(value) == 0:
+            continue
+        return True
+    return False
+
+
+def _check_evidence(name: str, payload: Any) -> list[str]:
+    """One evidence file must say WHICH sessions it measured, keep a
+    measurement for each of them, and not be a bare coverage roll-up."""
+    out: list[str] = []
+    if not isinstance(payload, dict) or not payload:
+        kind = ("empty object" if isinstance(payload, dict)
+                else type(payload).__name__)
+        out.append(f"{name}: cannot state which sessions it measured "
+                   f"(payload is {kind}, not a session map)")
+        return out
+
+    date_keys = [k for k in payload if DATE_RE.fullmatch(str(k))]
+    date_keyed = bool(date_keys) and len(date_keys) == len(payload)
+    declared = "population" in payload or any(
+        k in payload for k in ("sessions", "sessions_total", "rows", "dates"))
+
+    if not (declared or date_keyed):
+        keys = ", ".join(sorted(map(str, payload))[:6])
+        out.append(f"{name}: cannot state which sessions it measured "
+                   f"(no population/session-count field and not a date-keyed "
+                   f"object; keys: {keys})")
+        return out
+
+    if date_keyed and len(date_keys) != SESSIONS:
+        out.append(f"{name}: measured only {len(date_keys)} of {SESSIONS} "
+                   f"sessions (expected one record per date)")
+    for key in ("sessions", "sessions_total"):
+        value = payload.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) \
+                and value != SESSIONS:
+            out.append(f"{name}: {key}={value}, expected {SESSIONS}")
+
+    if not date_keyed:
+        token = _status_token(payload)
+        if token in NO_MEASUREMENT:
+            out.append(f"{name}: coverage-only payload (status {token}, "
+                       f"no measured sessions)")
+        return out
+
+    # Every date must carry an actual record, and the payload must not be a
+    # status roll-up dressed as 17 sessions.
+    bare: list[str] = []
+    for key in sorted(date_keys):
+        record = payload[key]
+        if not isinstance(record, dict) or not record:
+            kind = ("null" if record is None else
+                    type(record).__name__ if not isinstance(record, dict)
+                    else "empty object")
+            out.append(f"{name}: {key} has no record ({kind})")
+            continue
+        if _status_token(record) in NO_MEASUREMENT \
+                and not _has_measurement(record):
+            bare.append(key)
+    if bare and len(bare) == len(date_keys):
+        out.append(f"{name}: coverage-only payload — all {len(bare)} date "
+                   f"records publish a status ({_status_token(payload[bare[0]])}) "
+                   f"and no measurement: {' '.join(bare[:3])}"
+                   f"{' ...' if len(bare) > 3 else ''}")
+    return out
+
+
+#: Evidence artifact -> the contract id that describes it. These two carry NO
+#: `schema` key, and adding one is not allowed: `_check_evidence` asserts the
+#: payload's keys are exactly the session dates, so an extra key would break the
+#: gate it is supposed to strengthen. The id is therefore supplied explicitly.
+CONTRACT_ARTIFACTS: dict[str, str] = {
+    "event_1200_events.json": "miniend.events/1",
+    "event_1200_major_moves.json": "miniend.moves/1",
+}
+
+
+def _load_validate_file():
+    """Import the shared validator without assuming `architecture/` is on sys.path."""
+    import sys
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        tools = parent / "architecture" / "tools"
+        if (tools / "validate_artifact.py").is_file():
+            if str(tools) not in sys.path:
+                sys.path.insert(0, str(tools))
+            import validate_artifact  # noqa: PLC0415
+
+            return validate_artifact.validate_file
+    raise ImportError(f"architecture/tools/validate_artifact.py not found above {here}")
+
+
+def validate_contract_artifacts(paths: dict[str, Path] | None = None) -> list[str]:
+    """Schema errors for the section's declared artifacts; [] when clean.
+
+    `paths` exists for tests: pass temp copies so a broken artifact is proven
+    broken without ever touching the real evidence.
+    """
+    out: list[str] = []
+    try:
+        validate_file = _load_validate_file()
+    except Exception as exc:  # noqa: BLE001 - a missing gate is a problem, not a crash
+        return [f"contract validator unavailable ({type(exc).__name__}: {exc})"]
+    for name, schema_id in CONTRACT_ARTIFACTS.items():
+        path = (paths or {}).get(name)
+        if path is None:
+            path = find_output(name)
+        if path is None:
+            out.append(f"{name}: missing (cannot validate {schema_id})")
+            continue
+        for error in validate_file(path, schema_id=schema_id):
+            out.append(f"{name}: {error}")
+    return out
+
+
 def check_consistency() -> list[str]:
     problems: list[str] = []
 
@@ -130,15 +289,12 @@ def check_consistency() -> list[str]:
         except Exception as exc:
             problems.append(f"{name}: unreadable ({type(exc).__name__})")
             continue
-        # A record must be able to say WHICH sessions it measured.
-        has_pop = "population" in payload
-        per_date = isinstance(payload, dict) and bool(payload) and all(
-            re.fullmatch(r"20\d\d-\d\d-\d\d", str(k)) for k in payload)
-        has_sessions = any(k in payload for k in
-                           ("sessions", "sessions_total", "rows", "dates"))
-        has_summary = any(k in payload for k in ("summary", "windows"))
-        if not (has_pop or per_date or has_sessions or has_summary):
-            problems.append(f"{name}: cannot state which sessions it measured")
+        # A record must be able to say WHICH sessions it measured, must carry a
+        # measurement per date, and must not be a COVERAGE-only shell.
+        problems.extend(_check_evidence(name, payload))
+
+    # Schema conformance: structure/shape, which _check_evidence cannot see.
+    problems.extend(validate_contract_artifacts())
 
     for name in REPORTS:
         if find_output(name) is None:

@@ -14,7 +14,8 @@ SCANNER_PATH = (
     / "miniend"
     / "scripts"
     / "10-11am_open"
-    / "event_0950_1020_shape_scanner.py"
+    / "tools"
+    / "shape_0950_1020.py"
 )
 SPEC = importlib.util.spec_from_file_location("shape_scanner", SCANNER_PATH)
 shape_scanner = importlib.util.module_from_spec(SPEC)

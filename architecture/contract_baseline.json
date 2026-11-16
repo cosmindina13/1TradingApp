@@ -1,0 +1,23 @@
+{
+  "section": "1-230pm_open",
+  "rule": "sha256 of payload with generated_at_utc and provenance.derived_at_utc removed",
+  "digests": {
+    "2026-07-30_event_data.json": "53f66cc510986ed7",
+    "2026-08-03_event_data.json": "241aa75f9cee285e",
+    "2026-08-04_event_data.json": "d8fd33f8c45d9b16",
+    "2026-08-06_event_data.json": "24b301ce8bddc4fa",
+    "2026-08-07_event_data.json": "eae9bd4a793bf5f7",
+    "2026-08-10_event_data.json": "66e4578d098df13e",
+    "2026-08-12_event_data.json": "38036760ad6666a8",
+    "2026-08-13_event_data.json": "0c5e61439660f0b6",
+    "2026-08-14_event_data.json": "4526e987338eb1c5",
+    "2026-08-17_event_data.json": "33319e221adc98ed",
+    "2026-08-18_event_data.json": "8052781bc5c3cfc4",
+    "2026-08-19_event_data.json": "6002af9f489f54ee",
+    "2026-08-20_event_data.json": "2e6f8111b73c98cc",
+    "2026-08-21_event_data.json": "929b6579320c5c8e",
+    "2026-09-01_event_data.json": "d3d5e5e458750d29",
+    "2026-09-02_event_data.json": "ea91def9db749bf5",
+    "2026-09-15_event_data.json": "8ee04cff82aaaebf"
+  }
+}

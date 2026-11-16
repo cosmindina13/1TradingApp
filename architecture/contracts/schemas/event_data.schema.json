@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.event_data/1.0",
+  "title": "miniend per-session evidence record (event_data)",
+  "description": "One session's measured evidence. Every rate carries count + denominator. Times are UTC, windows half-open [start, end). Derived from the 17 real 1-230pm artifacts, not from prose.",
+  "type": "object",
+  "required": [
+    "schema",
+    "result_type",
+    "section",
+    "session_date",
+    "instrument",
+    "time_basis",
+    "generated_at_utc",
+    "window",
+    "excluded_minutes",
+    "excluded_note",
+    "excluded_bars_measured",
+    "baseline",
+    "modules",
+    "rates",
+    "phase",
+    "consumption",
+    "continuation_q1",
+    "provenance",
+    "warnings"
+  ],
+  "properties": {
+    "schema": {
+      "enum": [
+        "miniend.event_data/1",
+        "miniend.event_data/1.0"
+      ],
+      "description": "Artifact schema identifier. /1 is what current writers emit; a semver bump requires a migration in load_artifact()."
+    },
+    "result_type": {
+      "const": "session_evidence"
+    },
+    "section": {
+      "const": "1-230pm_open",
+      "description": "Section that owns this artifact. Change for another section's copy of the schema."
+    },
+    "session_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Trading session date, UTC, zero-padded."
+    },
+    "instrument": {
+      "const": "NQ"
+    },
+    "time_basis": {
+      "const": "UTC",
+      "description": "Hard rule: never ET. A non-UTC value is an error, not a preference."
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "utc",
+        "half_open",
+        "expected_bars",
+        "observed_bars"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "utc": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$"
+          }
+        },
+        "half_open": {
+          "const": true,
+          "description": "End timestamp is exclusive."
+        },
+        "expected_bars": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observed_bars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minutes_of_day": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "description": "Measurement window. expected/observed must both be present so coverage is auditable."
+    },
+    "excluded_minutes": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "Minutes excluded from denominators (e.g. 14:25-14:29 settlement ramp)."
+    },
+    "excluded_note": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Why they were excluded. An empty exclusion is a silent denominator change."
+    },
+    "excluded_bars_measured": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "baseline": {
+      "type": "object",
+      "required": [
+        "kind",
+        "spike_ratio_threshold",
+        "sessions_in_population"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "spike_ratio_threshold": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sessions_in_population": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "leave_one_out": {
+          "type": "boolean"
+        }
+      }
+    },
+    "modules": {
+      "type": "object"
+    },
+    "rates": {
+      "type": "object",
+      "description": "Every rate must be {count, denominator, ...}. A rate without a denominator is not publishable.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "count",
+          "denominator"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rate": {
+            "type": "number"
+          },
+          "denominator_definition": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      }
+    },
+    "phase": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "consumption": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "continuation_q1": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_tool",
+        "tool_version",
+        "config_hash",
+        "derived_at_utc"
+      ],
+      "description": "Same four names as the section_findings DB columns, so file and DB never drift.",
+      "properties": {
+        "source_tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "config_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8,64}$",
+          "description": "Hash of the config that produced the numbers."
+        },
+        "derived_at_utc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

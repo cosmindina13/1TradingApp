@@ -8,7 +8,7 @@ its 5 windows). Invoking it failed. `orchestrator/run_reports.py` called each
 section's build modules directly, which means it can never pick up a section
 runner, and it cannot run a `--check` at all.
 
-This file calls the FIVE `run_section.py` entry points -- the one command
+This file calls the SIX `run_section.py` entry points -- the one command
 per section -- so the orchestrator and a human run exactly the same code.
 
     python run_all.py            # rebuild every section, then check all
@@ -34,13 +34,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-#: the five time-window sections, in clock order
+#: the six time-window sections, in clock order
 SECTIONS = [
     "07-09am_open",
     "09-10am_open",
     "10-11am_open",
     "11-12am_open",
     "12-1pm_open",
+    "1-230pm_open",
 ]
 
 PY = "E:/1TradingApp/.venv/Scripts/python.exe"

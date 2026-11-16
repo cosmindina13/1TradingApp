@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.moves/1.0",
+  "title": "miniend major-moves artifact (event_1200_major_moves)",
+  "description": "Major-moves artifact for the 12:00-13:00 section: a dict keyed by session date (YYYY-MM-DD) plus a 'population' record. Each session maps window selectors to a graded-window record carrying the section read, the direction summary, and the 'moves'/'conclusions' leg lists. This is a DIFFERENT shape from miniend.events (which keys each date by opening/reversal/close/census) and the two are deliberately not interchangeable. The artifact carries NO schema key of its own, so validate it with an explicit id: --schema miniend.moves/1. Required field sets are the intersection of the 17 real session records; no thresholds or count/denominator pairs are encoded here.",
+  "type": "object",
+  "required": [
+    "population"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "population": {
+      "type": "object",
+      "description": "Which sessions the artifact covers, and which dates were excluded before measuring.",
+      "required": [
+        "query",
+        "table",
+        "all_dates_in_table",
+        "excluded_rollover",
+        "n_sessions",
+        "sessions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "SQL used to enumerate candidate session dates."
+        },
+        "table": {
+          "type": "string",
+          "description": "DuckDB table the session dates were read from."
+        },
+        "all_dates_in_table": {
+          "type": "integer",
+          "description": "Total distinct dates the query returned, before exclusions."
+        },
+        "excluded_rollover": {
+          "type": "array",
+          "description": "Session dates dropped as rollover/no-trade days.",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "An excluded session date, YYYY-MM-DD."
+          }
+        },
+        "n_sessions": {
+          "type": "integer",
+          "description": "Number of sessions actually measured and keyed below."
+        },
+        "sessions": {
+          "type": "array",
+          "description": "Measured session dates, in the order they appear as keys.",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A measured session date, YYYY-MM-DD."
+          }
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^\\d{4}-\\d{2}-\\d{2}$": {
+      "type": "object",
+      "description": "One session's major-moves read: a dict of window selector -> graded window record.",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "patternProperties": {
+        "^\\d+$": {
+          "type": "object",
+          "description": "One graded window of the 12:00-13:00 section: the section read, the direction summary, and every move/conclusion found in it.",
+          "required": [
+            "status",
+            "graded",
+            "window",
+            "size_pct",
+            "min_minutes",
+            "consumed_pct",
+            "section_bars",
+            "section_high",
+            "section_low",
+            "section_range_pts",
+            "section_net_pts",
+            "direction",
+            "legs",
+            "major",
+            "major_up",
+            "major_down",
+            "concluded",
+            "concluded_by_major",
+            "still_being_given_back",
+            "conclusions",
+            "moves"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Detector outcome for this window (OK when the window was measurable)."
+            },
+            "graded": {
+              "type": "boolean",
+              "description": "True when the detector graded this window rather than skipping it."
+            },
+            "window": {
+              "type": "integer",
+              "description": "Window selector the detector was run with (the key this record is filed under)."
+            },
+            "size_pct": {
+              "type": "number",
+              "description": "Size filter used for this window, as a percentage of the section range."
+            },
+            "min_minutes": {
+              "type": "integer",
+              "description": "Minimum leg length, in bars/minutes, the detector accepted."
+            },
+            "consumed_pct": {
+              "type": "number",
+              "description": "Share of a leg that must be retraced for it to count as consumed, in percent."
+            },
+            "section_bars": {
+              "type": "integer",
+              "description": "Number of one-minute bars in the measured section."
+            },
+            "section_high": {
+              "type": "number",
+              "description": "Highest price of the section."
+            },
+            "section_low": {
+              "type": "number",
+              "description": "Lowest price of the section."
+            },
+            "section_range_pts": {
+              "type": "number",
+              "description": "Section high-low range in NQ points."
+            },
+            "section_net_pts": {
+              "type": "number",
+              "description": "Section open-to-close change in NQ points."
+            },
+            "direction": {
+              "type": "object",
+              "description": "Leg-count summary of the window: how many legs ran each way and how many points each way.",
+              "required": [
+                "direction",
+                "up_legs",
+                "down_legs",
+                "total_legs",
+                "up_pts",
+                "down_pts",
+                "net_pts",
+                "leg_count_direction"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "description": "Net direction label of the window (UP or DOWN)."
+                },
+                "up_legs": {
+                  "type": "integer",
+                  "description": "Number of upward legs counted in the window."
+                },
+                "down_legs": {
+                  "type": "integer",
+                  "description": "Number of downward legs counted in the window."
+                },
+                "total_legs": {
+                  "type": "integer",
+                  "description": "Total legs counted in the window (up plus down)."
+                },
+                "up_pts": {
+                  "type": "number",
+                  "description": "Points travelled by the upward legs, summed."
+                },
+                "down_pts": {
+                  "type": "number",
+                  "description": "Points travelled by the downward legs, summed."
+                },
+                "net_pts": {
+                  "type": "number",
+                  "description": "Net points of the window under the detector's own sign convention."
+                },
+                "leg_count_direction": {
+                  "type": "string",
+                  "description": "Direction label derived from the leg count alone (UP, DOWN or FLAT)."
+                }
+              }
+            },
+            "legs": {
+              "type": "integer",
+              "description": "Total legs the detector counted in the section."
+            },
+            "major": {
+              "type": "integer",
+              "description": "Number of legs that passed the major-move filters."
+            },
+            "major_up": {
+              "type": "integer",
+              "description": "Number of major legs that ran upward."
+            },
+            "major_down": {
+              "type": "integer",
+              "description": "Number of major legs that ran downward."
+            },
+            "concluded": {
+              "type": "integer",
+              "description": "Number of major legs judged concluded inside the window."
+            },
+            "concluded_by_major": {
+              "type": "integer",
+              "description": "Number of legs concluded by a subsequent major move."
+            },
+            "still_being_given_back": {
+              "type": "integer",
+              "description": "Number of major legs still being retraced at window end."
+            },
+            "conclusions": {
+              "type": "array",
+              "description": "Every major leg with its consumption/conclusion outcome, in window order.",
+              "items": {
+                "type": "object",
+                "description": "One major leg plus what happened to it after it finished.",
+                "required": [
+                  "start_hm",
+                  "end_hm",
+                  "direction",
+                  "minutes",
+                  "pts",
+                  "start_price",
+                  "end_price",
+                  "_i0",
+                  "_i1",
+                  "size_pct_of_section",
+                  "is_major",
+                  "passes_size",
+                  "passes_length",
+                  "consumed_pts",
+                  "consumed_pct",
+                  "consumed_at_hm",
+                  "concluded",
+                  "concluded_by_major",
+                  "concluded_at_hm",
+                  "concluded_open_at_window_end"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "start_hm": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "Window-local HH:MM where the major leg started."
+                  },
+                  "end_hm": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "Window-local HH:MM where the major leg ended."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "description": "Direction label of the major leg (UP or DOWN)."
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "description": "Length of the major leg in whole bars/minutes."
+                  },
+                  "pts": {
+                    "type": "number",
+                    "description": "Size of the major leg in NQ points."
+                  },
+                  "start_price": {
+                    "type": "number",
+                    "description": "Price at the start of the major leg."
+                  },
+                  "end_price": {
+                    "type": "number",
+                    "description": "Price at the end of the major leg."
+                  },
+                  "_i0": {
+                    "type": "integer",
+                    "description": "Bar index (inside the section window) where the major leg starts."
+                  },
+                  "_i1": {
+                    "type": "integer",
+                    "description": "Bar index (inside the section window) where the major leg ends."
+                  },
+                  "size_pct_of_section": {
+                    "type": "number",
+                    "description": "Major leg size as a percentage of the section range."
+                  },
+                  "is_major": {
+                    "type": "boolean",
+                    "description": "True when the major leg was graded as a major move by the detector."
+                  },
+                  "passes_size": {
+                    "type": "boolean",
+                    "description": "True when the major leg met the detector's size filter."
+                  },
+                  "passes_length": {
+                    "type": "boolean",
+                    "description": "True when the major leg met the detector's length filter."
+                  },
+                  "consumed_pts": {
+                    "type": "number",
+                    "description": "Points of the leg retraced by the move that followed it."
+                  },
+                  "consumed_pct": {
+                    "type": "number",
+                    "description": "Share of the leg retraced by the move that followed it, in percent."
+                  },
+                  "consumed_at_hm": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "Window-local HH:MM when the leg was consumed (fully retraced)."
+                  },
+                  "concluded": {
+                    "type": "boolean",
+                    "description": "True when the leg was judged concluded (consumed, not still being given back)."
+                  },
+                  "concluded_by_major": {
+                    "type": "boolean",
+                    "description": "True when the conclusion was itself a major move."
+                  },
+                  "concluded_at_hm": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "Window-local HH:MM when the leg was concluded, or null when it never concluded."
+                  },
+                  "concluded_open_at_window_end": {
+                    "type": "boolean",
+                    "description": "True when the leg was still open at window end."
+                  }
+                }
+              }
+            },
+            "moves": {
+              "type": "array",
+              "description": "Every measured leg of the window, major or not, in window order.",
+              "items": {
+                "type": "object",
+                "description": "One measured leg of the window with its size/length grading flags.",
+                "required": [
+                  "start_hm",
+                  "end_hm",
+                  "direction",
+                  "minutes",
+                  "pts",
+                  "start_price",
+                  "end_price",
+                  "_i0",
+                  "_i1",
+                  "size_pct_of_section",
+                  "is_major",
+                  "passes_size",
+                  "passes_length"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "start_hm": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "Window-local HH:MM where the leg started."
+                  },
+                  "end_hm": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "Window-local HH:MM where the leg ended."
+                  },
+                  "direction": {
+                    "type": "string",
+                    "description": "Direction label of the leg (UP or DOWN)."
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "description": "Length of the leg in whole bars/minutes."
+                  },
+                  "pts": {
+                    "type": "number",
+                    "description": "Size of the leg in NQ points."
+                  },
+                  "start_price": {
+                    "type": "number",
+                    "description": "Price at the start of the leg."
+                  },
+                  "end_price": {
+                    "type": "number",
+                    "description": "Price at the end of the leg."
+                  },
+                  "_i0": {
+                    "type": "integer",
+                    "description": "Bar index (inside the section window) where the leg starts."
+                  },
+                  "_i1": {
+                    "type": "integer",
+                    "description": "Bar index (inside the section window) where the leg ends."
+                  },
+                  "size_pct_of_section": {
+                    "type": "number",
+                    "description": "Leg size as a percentage of the section range."
+                  },
+                  "is_major": {
+                    "type": "boolean",
+                    "description": "True when the leg was graded as a major move by the detector."
+                  },
+                  "passes_size": {
+                    "type": "boolean",
+                    "description": "True when the leg met the detector's size filter."
+                  },
+                  "passes_length": {
+                    "type": "boolean",
+                    "description": "True when the leg met the detector's length filter."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

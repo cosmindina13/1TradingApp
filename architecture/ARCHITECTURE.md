@@ -109,8 +109,10 @@ points, relationships, invariants, and verification.
 | `architecture/contracts/` | Shared protocols, exclusions, and retrieval order |
 | `architecture/contracts/PATH_RESOLVER.md` | Canonical path/data resolution protocol |
 | `architecture/contracts/SEED_PROTOCOL.md` | Bounded focus-map and seed protocol |
+| `architecture/contracts/schemas/` | **Artifact schema registry** — one JSON Schema per artifact shape; validated inside each section's `--check` |
 | Section `PLAN.md` / `STATUS.md` | Optional task state while a section is being actively changed |
 | `docs/` and `tests/` | Detailed runbooks/schemas and verification evidence when needed |
+| `SECTION_ORG_ASSESSMENT.md` (repo root) | **Section adoption blueprint** — the five-phase restructuring procedure, its mechanical gates, the R1–R9 production-readiness scorecard and the seven-verdict tool taxonomy. Required reading before restructuring any `miniend/scripts/<window>_open/` section |
 
 A contract describes public responsibilities and important entry points. It
 does not describe every implementation file. Detailed structure belongs in a

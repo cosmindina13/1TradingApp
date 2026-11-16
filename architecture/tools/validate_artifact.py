@@ -1,0 +1,288 @@
+"""Validate a miniend evidence artifact against a JSON Schema in architecture/contracts/schemas/.
+
+JSON Schema cannot compare two properties (count <= denominator), so the one rule that
+matters most for this project is enforced here as a semantic pass. Exit 1 on any error.
+
+    python architecture/tools/validate_artifact.py <artifact.json> [...]
+    python architecture/tools/validate_artifact.py --section 1-230pm
+    python architecture/tools/validate_artifact.py --schema miniend.events/1 <artifact.json>
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMAS = ROOT / "architecture" / "contracts" / "schemas"
+
+#: human-written section -> evidence map; every tool only ever reads it
+CONTRACTS = ROOT / "architecture" / "config" / "contracts.toml"
+
+#: artifact `schema` prefix -> schema file
+REGISTRY = {
+    "miniend.event_data/": "event_data.schema.json",
+    "miniend.events/": "events.schema.json",
+    "miniend.moves/": "moves.schema.json",
+    "miniend.manifest/": "manifest.schema.json",
+}
+
+
+def resolve_schema(schema_id: str) -> Path | None:
+    """Map an explicit artifact id (or a payload's `schema` value) to a schema file."""
+    for prefix, name in REGISTRY.items():
+        if str(schema_id).startswith(prefix):
+            return SCHEMAS / name
+    return None
+
+
+def pick_schema(payload: dict, schema_id: str | None = None) -> Path | None:
+    """Resolve the schema for a payload.
+
+    Auto-detection from the payload's `schema`/`schema_version` key is the default.
+    When `schema_id` is given it wins outright — needed for artifacts that carry no
+    schema key at all (e.g. the date-keyed daily events artifact).
+    """
+    if schema_id is not None:
+        return resolve_schema(schema_id)
+    ident = payload.get("schema") or payload.get("schema_version") or ""
+    return resolve_schema(str(ident)) if ident else None
+
+
+
+class SectionError(Exception):
+    """A `--section` request that cannot be resolved to a file list.
+
+    Raised instead of letting a missing directory, an unmapped section, or an empty
+    glob surface as a traceback or — worse — as a silent zero-file success.
+    """
+
+
+def read_config(path: Path) -> dict:
+    """Parse the section map. TOML is canonical; a legacy .json is still accepted.
+
+    TOML was chosen over JSON because it allows comments — the map is hand-written
+    and needs to say *why* a section is unadopted, not just that it is.
+    """
+    text = Path(path).read_text(encoding="utf-8")
+    if Path(path).suffix == ".toml" or not text.lstrip().startswith("{"):
+        import tomllib
+
+        return tomllib.loads(text)
+    return json.loads(text)
+
+
+def load_sections() -> dict[str, dict]:
+    """Read `architecture/config/contracts.toml` and return its `sections` map.
+
+    The file is human-written and read-only for tools: this function never writes it.
+    Read at call time (not import time) so a test or a caller can point `CONTRACTS`
+    at a fixture without reloading the module.
+    """
+    if not CONTRACTS.is_file():
+        return {}
+    try:
+        data = read_config(CONTRACTS)
+    except Exception:  # noqa: BLE001 - a broken map must not crash the validator
+        return {}
+    sections = data.get("sections") if isinstance(data, dict) else None
+    return sections if isinstance(sections, dict) else {}
+
+
+def contracts_label() -> str:
+    """Repo-relative name for the contracts map, safe for a map outside the repo."""
+    try:
+        return CONTRACTS.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(CONTRACTS)
+
+
+def section_files(name: str) -> list[tuple[Path, str | None]]:
+    """Resolve one section name to its evidence files and any explicit artifact ids.
+
+    Returns `(path, schema_id)` pairs; `schema_id` is None when the artifact is
+    auto-detected from its own payload `schema` key. Raises `SectionError` with a
+    human-readable reason for every way the request can fail.
+    """
+    sections = load_sections()
+    if not sections:
+        raise SectionError(
+            f"no section contracts configured — {CONTRACTS} is missing, unreadable, "
+            "or has no `sections` map"
+        )
+    spec = sections.get(name)
+    if spec is None:
+        configured = ", ".join(sorted(sections))
+        raise SectionError(f"unknown section {name!r} — configured sections: {configured}")
+    if not isinstance(spec, dict):
+        raise SectionError(f"section {name!r} has a malformed entry in {CONTRACTS}")
+
+    evidence_dir = spec.get("evidence_dir")
+    if not evidence_dir:
+        raise SectionError(
+            f"section {name!r} is not adopted yet — its evidence_dir is null in "
+            f"{contracts_label()}; fill in evidence_dir and glob there "
+            "before validating it with --section"
+        )
+    base = ROOT / evidence_dir
+    if not base.is_dir():
+        raise SectionError(
+            f"section {name!r} evidence_dir does not exist: {evidence_dir} "
+            f"(configured in {contracts_label()})"
+        )
+
+    pattern = spec.get("glob") or "*"
+    files = sorted(p for p in base.glob(pattern) if p.is_file())
+    if not files:
+        raise SectionError(
+            f"section {name!r}: no files match {pattern!r} in {evidence_dir}"
+        )
+
+    ids = spec.get("ids") or {}
+    return [(path, ids.get(path.name)) for path in files]
+
+
+def semantic_errors(payload: dict) -> list[str]:
+    """Rules a JSON Schema cannot express."""
+    out: list[str] = []
+    rates = payload.get("rates") or {}
+    for name, rec in rates.items():
+        if not isinstance(rec, dict):
+            continue
+        count, den = rec.get("count"), rec.get("denominator")
+        if isinstance(count, int) and isinstance(den, int) and isinstance(count, bool) is False:
+            if den and count > den:
+                out.append(f"$.rates.{name}: count {count} > denominator {den}")
+    win = payload.get("window") or {}
+    exp, obs = win.get("expected_bars"), win.get("observed_bars")
+    if isinstance(exp, int) and isinstance(obs, int) and obs > exp:
+        out.append(f"$.window: observed_bars {obs} > expected_bars {exp}")
+    return out
+
+
+def validate_file(path: Path, schema_id: str | None = None) -> list[str]:
+    """Validate one artifact. `schema_id` selects a registered shape explicitly.
+
+    Without `schema_id` the schema is auto-detected from the payload's `schema` key,
+    exactly as before. With it, the payload's own key is ignored (an artifact that
+    carries no schema key at all can still be validated).
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        return [f"cannot read JSON: {exc}"]
+    if not isinstance(payload, dict):
+        return ["artifact must be a JSON object"]
+    if schema_id is not None:
+        schema_path = resolve_schema(schema_id)
+        if schema_path is None or not schema_path.exists():
+            known = ", ".join(f"{k}*" for k in REGISTRY)
+            return [
+                f"no schema registered for artifact id {schema_id!r} "
+                f"(registered prefixes: {known}) — an unknown id is INVALID, never 'not applicable'"
+            ]
+    else:
+        schema_path = pick_schema(payload)
+        if schema_path is None or not schema_path.exists():
+            return [f"no schema registered for identifier {payload.get('schema')!r}"]
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    errs = []
+    for err in sorted(Draft202012Validator(schema).iter_errors(payload), key=lambda e: list(e.path)):
+        ptr = "$" + "".join(f"[{p}]" if isinstance(p, int) else f".{p}" for p in err.path)
+        errs.append(f"{ptr}: {err.message}")
+    return errs + semantic_errors(payload)
+
+
+def list_registry() -> int:
+    """Print every artifact schema id an agent may encounter, and where it lives."""
+    for prefix, name in REGISTRY.items():
+        path = SCHEMAS / name
+        title = ""
+        if path.exists():
+            title = json.loads(path.read_text(encoding="utf-8")).get("title", "")
+        print(f"{prefix}*  ->  {name}  ({title})")
+    print("\nAn artifact whose `schema` matches no prefix above is INVALID.")
+    list_sections()
+    return 0
+
+
+def list_sections() -> None:
+    """Print the configured sections and the evidence glob each one resolves to."""
+    sections = load_sections()
+    print(f"\nSections ({contracts_label()}):")
+    if not sections:
+        print("  none configured")
+        return
+    for name in sorted(sections):
+        spec = sections[name] if isinstance(sections[name], dict) else {}
+        evidence_dir = spec.get("evidence_dir")
+        pattern = spec.get("glob") or "*"
+        ids = spec.get("ids") or {}
+        if not evidence_dir:
+            print(f"  {name:<10} (not adopted yet — evidence_dir is null)")
+            continue
+        suffix = f"  [{', '.join(sorted(ids))} pinned by id]" if ids else ""
+        print(f"  {name:<10} {evidence_dir}/{pattern}{suffix}")
+
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Registry: " + ", ".join(f"{k}* -> {v}" for k, v in REGISTRY.items()),
+    )
+    ap.add_argument("--list", action="store_true", help="print the schema registry and exit")
+    ap.add_argument("paths", nargs="*", type=Path)
+    ap.add_argument(
+        "--section",
+        help="validate a whole section using its entry in architecture/config/contracts.json",
+    )
+    ap.add_argument(
+        "--schema",
+        metavar="ID",
+        default=None,
+        help=(
+            "validate every path against this artifact id instead of the payload's own `schema` key "
+            "(e.g. --schema miniend.events/1 for artifacts that carry no schema key)"
+        ),
+    )
+    args = ap.parse_args()
+    targets = list(args.paths)
+    pinned: dict[Path, str | None] = {}
+    if args.section:
+        try:
+            resolved = section_files(args.section)
+        except SectionError as exc:
+            print(f"ERROR: {exc}")
+            return 2
+        for path, schema_id in resolved:
+            if path not in pinned:
+                pinned[path] = schema_id
+                targets.append(path)
+    if args.list:
+        return list_registry()
+    if not targets:
+        ap.error("give artifact paths, --section <name>, or --list")
+    failed = 0
+    for path in targets:
+        # An explicit --schema always wins; otherwise the contracts.json id for this
+        # file (if any), otherwise auto-detection from the payload.
+        schema_id = args.schema or pinned.get(path)
+        errs = validate_file(path, schema_id=schema_id)
+
+        if errs:
+            failed += 1
+            print(f"INVALID {path.name}")
+            for e in errs:
+                print(f"   - {e}")
+        else:
+            print(f"VALID   {path.name}")
+    print(f"\n{len(targets) - failed}/{len(targets)} valid")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

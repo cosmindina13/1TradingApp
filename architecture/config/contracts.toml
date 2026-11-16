@@ -1,0 +1,53 @@
+# Section -> artifact map. Human-written; every tool only reads it.
+# TOML because it allows comments: a JSON file needed a "note" field to say why.
+schema_version = 1
+
+[sections."1-230pm"]
+evidence_dir = "TradingTools/miniend/scripts/1-230pm_open/findings"
+glob = "*_event_data.json"
+# carries its own `schema` key, so ids are auto-detected
+note = "ADOPTED - artifacts carry a schema key; ids auto-detected"
+
+[sections."1-230pm".ids]
+
+[sections."12-1pm"]
+evidence_dir = "TradingTools/miniend/scripts/12-1pm_open/reports"
+glob = "event_1200_*.json"
+# date-keyed artifacts carry NO schema key, so each is pinned here by filename
+note = "ADOPTED - date-keyed, no schema key; ids pinned below"
+
+[sections."12-1pm".ids]
+"event_1200_events.json" = "miniend.events/1"
+"event_1200_major_moves.json" = "miniend.moves/1"
+
+# --- NOT YET ADOPTED -------------------------------------------------------
+# No evidence_dir means "--section <name>" exits 2 with "not adopted yet".
+# Fill in evidence_dir + glob when the section is adopted. Do not guess paths.
+
+[sections."07-09am"]
+evidence_dir = ""  # empty means unadopted: --section exits 2 with "not adopted yet"
+glob = ""
+note = "NOT YET ADOPTED - 9 shapes, migrate on touch"
+
+[sections."07-09am".ids]
+
+[sections."09-10am"]
+evidence_dir = ""  # empty means unadopted: --section exits 2 with "not adopted yet"
+glob = ""
+note = "NOT YET ADOPTED - 7 shapes; its event_data family is the one to adopt first"
+
+[sections."09-10am".ids]
+
+[sections."10-11am"]
+evidence_dir = ""  # empty means unadopted: --section exits 2 with "not adopted yet"
+glob = ""
+note = "NOT YET ADOPTED - 10 shapes; its producer also omits the trailing newline"
+
+[sections."10-11am".ids]
+
+[sections."11-12am"]
+evidence_dir = ""  # empty means unadopted: --section exits 2 with "not adopted yet"
+glob = ""
+note = "NOT YET ADOPTED - 5 shapes, none currently versioned"
+
+[sections."11-12am".ids]

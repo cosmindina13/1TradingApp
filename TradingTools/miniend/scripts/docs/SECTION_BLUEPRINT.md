@@ -121,6 +121,45 @@ Rules:
 - `event_data/` and `reports/` are both projections; neither is an input to the other.
 - Denormalized facts a port must preserve: 17 of 20 dates have intraday sessions (07-31, 08-05, 08-11 are overnight-rollover days with no session - exclude, do not report as missing).
 
+## Artifact contract layer — what a new section MUST add
+
+A section is not finished when it renders. Its artifacts must be **registered**, so they are validated
+and their metadata is queryable. Six entries, in this order (2026-11-16; manual, then test-enforced):
+
+| # | Add | File | Literal to write |
+|---|---|---|---|
+| 1 | **A schema per artifact SHAPE** (not per section) | `architecture/contracts/schemas/<shape>.schema.json` | Draft 2020-12, a `description` on every field, `additionalProperties: false` on small stable objects, `patternProperties` for date-keyed maps. Derive `required` from the **intersection** of the real files — never from prose |
+| 2 | **Register the id** | `architecture/tools/validate_artifact.py` | `REGISTRY["miniend.<shape>/"] = "<shape>.schema.json"` |
+| 3 | **Declare the section's evidence** | `architecture/config/contracts.toml` | `[sections."<name>"]` with `evidence_dir`, `glob`, `note`; a `[sections."<name>".ids]` table pinning `"<file>" = "miniend.<shape>/1"` for artifacts that carry **no** `schema` key (date-keyed maps) |
+| 4 | **Wire the gate into `--check`** | `<section>/run_section.py` | a `validate_evidence_dir()`-style helper + one line inside `check_consistency()`. Copy the pattern from `1-230pm_open/run_section.py` or `12-1pm_open/run_section.py` |
+| 5 | **Write through the ONE writer** | `<section>/pipelines/*` | `contract_writer.write_artifact(path, payload, provenance=…, schema_id=…)`. Never hand-roll `json.dump` |
+| 6 | **Prove and index** | `architecture/INSTRUCTIONS.md` + gates | one index row per new schema/tool/doc, then `contract_status.py` must show the section at 100 % valid with 0 orphans |
+
+**Rules that are not negotiable**
+
+- **Provenance is four fixed names**, identical to the DB columns: `source_tool`, `tool_version`,
+  `config_hash`, `derived_at_utc`. Derive `config_hash` from the section's own constants.
+- **`schema_version` vs `schema`**: `schema` is the artifact id (`miniend.<shape>/1`). Never invent a
+  second key; `contract_version.read_version()` already reads four legacy spellings if you inherit them.
+- **Byte compatibility.** `contract_writer` reproduces the historical producer exactly (`indent=2`,
+  `ensure_ascii=True`, trailing `"\n"`, `clean()` for NaN/dates). If the section's producer formats
+  differently, **fix the producer first** — its artifacts would otherwise be rewritten on adoption.
+  Measured example: `10-11am` omits the trailing newline, so 18 files differ by 1 byte.
+- **Rates carry `count` + `denominator`.** The validator's semantic pass rejects `count > denominator`;
+  the schema requires both keys on every entry of `rates`.
+- **Do NOT add**: Pydantic models, structured/JSON logging, or artifact metadata columns
+  (`artifact_path`, `byte_size`, `row_count`). Each was evaluated and dropped — reasons in `PLAN.md`.
+- **Frozen scanners are never edited to satisfy a schema.** The schema describes what is; if it cannot,
+  the schema is wrong.
+
+**Verify a section's contract in three commands**
+
+```bash
+python architecture/tools/validate_artifact.py --section <name>     # N/N valid, exit 0
+python architecture/tools/contract_status.py                        # section line at 100%, 0 orphans
+python <section>/run_section.py --check                             # exit 0
+```
+
 ## Entrypoint & test contract
 
 `run_section.py` is the ONLY root entrypoint. Nothing else at the section root may run a chain (`chart/` registers no stage; its `render_report_html.py` is a RENDERER, `RENDERERS["report_html"]`, and runs only through `run_section.py`).
@@ -157,7 +196,7 @@ python -m pytest TradingTools/miniend/scripts/<section>/tests/ -q      # all pas
 
 Measured baseline for 09-10am: **31 `def test_` across 5 files** - `test_all_available_days.py` (6), `test_analyzer_regressions.py` (10), `test_build_event_data.py` (3), `test_outcomes.py` (4), `test_run_section_cli.py` (8). A port that lands with fewer tests has silently dropped the CLI/regression guard; `test_run_section_cli.py` in particular asserts the flag and exit-code contract above.
 
-Acceptance envelope for any evidence artifact is `RESULT_CONTRACT.md` (`miniend.result/1.0`); the build/check convention is `SCANNER_INDUCTION_GUIDE.md`. Neither is restated here.
+The acceptance envelope is a real JSON Schema in `architecture/contracts/schemas/` (Draft 2020-12), enforced by `architecture/tools/validate_artifact.py` inside `--check`; `RESULT_CONTRACT.md` stays the narrative description, and generated field documentation is `architecture/contracts/SCHEMA.md`. The build/check convention is `SCANNER_INDUCTION_GUIDE.md`. None is restated here.
 
 ## Port checklist
 
@@ -172,6 +211,7 @@ Do the steps in order. Each line names the file to edit and the literal to chang
 7. **Register the stages and renderers.** `run_section.py`: `STAGES` (evidence writers, dependency order), optional `OPTIONAL_STAGES` (never in the default chain), `RENDERERS` (map key -> renderer module), `PER_SESSION_RENDERERS` if a per-day view is wanted. 09-10am = **3 default stages + 1 optional + 3 renderers**.
 8. **Update the section docs.** `docs/INVENTORY.md` (what exists, thresholds, fixed defects) and `docs/FEATURE_MATRIX.md` (feature -> owner -> shared-vs-local verdict) are mandatory per `SECTION_TEMPLATE.md`. Then `docs/DATA_CONTRACT.md` (the `<module>` list and manifest keys) and `docs/LIST_OF_TOOLS.md` (regenerate the tool table from `tools/` on disk, never copy another section's table).
 9. **Prove it green.** `run_section.py --check` exit 0, then `pytest tests/ -q` passing, then `git status` showing only intended files. Do not accept "it wrote the report" as evidence - read the report and confirm 8 headings and chapters 7 + 8 present.
+9b. **Register the contract.** Follow `## Artifact contract layer` above: schema (+ `REGISTRY`), `contracts.toml` entry, the `--check` hook, the writer, and the index row. A port that renders but is not registered has no gate behind it.
 10. **Only then delete.** A superseded file may be removed only when the replacement import is wired, output is byte-identical, and step 9 is green - and in the SAME commit as the replacement (V2_DESIGN section 9). Parked work (BOX/FLAG) is never deleted.
 
 **Per-target notes - `10-11am_open`** (flat legacy: `_explore_shape.py`, `event_0950_1020_shape_scanner.py`, `event_length_measurer.py`, `event_london_open_v1.py`, `event_phase_classifier.py` all sit at the section root; `findings/` holds 46 files; there is a `context/` subpackage with its own `tests/`). It has NO `reports/`, NO `pipelines/`, NO `renderers/`, NO `event_data/` - so steps 1 and 7 are pure creation, not a move. Promote each root scanner into `tools/` under a noun name, give it a stage that writes `findings/`, and keep `context/` (it owns its own tests) rather than flattening it. Its `docs/` holds only `EVENT_INVENTORY.md`, so `FEATURE_MATRIX.md` must be written, not updated. Expect the first `--check` to fail until `event_data/manifest.json` exists with all four keys.

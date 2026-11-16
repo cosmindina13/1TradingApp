@@ -1,0 +1,504 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.events/1.0",
+  "title": "miniend daily events artifact (event_1200_events)",
+  "description": "Daily event artifact: a dict keyed by session date (YYYY-MM-DD) plus a 'population' record describing which sessions were measured. The artifact carries NO schema key of its own (the owning section asserts its keys are exactly session dates), so it must be validated with an explicit artifact id: --schema miniend.events/1. Field set derived from the intersection of the real session records; no thresholds are encoded.",
+  "type": "object",
+  "required": [
+    "population"
+  ],
+  "properties": {
+    "population": {
+      "type": "object",
+      "description": "Which sessions the artifact covers, and which were excluded before measuring.",
+      "required": [
+        "query",
+        "table",
+        "all_dates_in_table",
+        "excluded_rollover",
+        "n_sessions",
+        "sessions"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "SQL used to enumerate candidate session dates."
+        },
+        "table": {
+          "type": "string",
+          "description": "DuckDB table the session dates were read from."
+        },
+        "all_dates_in_table": {
+          "type": "integer",
+          "description": "Total distinct dates the query returned, before exclusions."
+        },
+        "excluded_rollover": {
+          "type": "array",
+          "description": "Session dates dropped as rollover/no-trade days.",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "An excluded session date, YYYY-MM-DD."
+          }
+        },
+        "n_sessions": {
+          "type": "integer",
+          "description": "Number of sessions actually measured (the denominator for every rate)."
+        },
+        "sessions": {
+          "type": "array",
+          "description": "Measured session dates, in the order they appear as keys.",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "A measured session date, YYYY-MM-DD."
+          }
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^\\d{4}-\\d{2}-\\d{2}$": {
+      "type": "object",
+      "description": "One session's event measurement: opening, reversal, close, and the minute census.",
+      "required": [
+        "opening",
+        "reversal",
+        "close",
+        "census"
+      ],
+      "properties": {
+        "opening": {
+          "type": "object",
+          "description": "Opening-shape read of the 12:00-13:00 window: dominant shape, first leg, and biggest bar.",
+          "required": [
+            "status",
+            "shape",
+            "first_leg",
+            "window_range_pts",
+            "biggest_bar_hm",
+            "biggest_bar_pts",
+            "biggest_bar_share",
+            "one_bar",
+            "shapes",
+            "named_structures"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Detector outcome for this module (OK when the window was measurable)."
+            },
+            "shape": {
+              "type": "string",
+              "description": "Dominant window shape label chosen by the detector."
+            },
+            "first_leg": {
+              "type": "object",
+              "description": "First directional leg of the 12:00-13:00 window as measured by the opening-shape detector.",
+              "required": [
+                "direction",
+                "start_hm",
+                "end_hm",
+                "minutes",
+                "pts",
+                "pct_of_window"
+              ],
+              "properties": {
+                "direction": {
+                  "type": "string",
+                  "description": "Leg direction label as emitted by the detector (UP or DOWN)."
+                },
+                "start_hm": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$",
+                  "description": "Window-local HH:MM start of the leg."
+                },
+                "end_hm": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$",
+                  "description": "Window-local HH:MM end of the leg."
+                },
+                "minutes": {
+                  "type": "integer",
+                  "description": "Leg length in whole bars/minutes."
+                },
+                "pts": {
+                  "type": "number",
+                  "description": "Leg size in NQ points (signed convention is the detector's own)."
+                },
+                "pct_of_window": {
+                  "type": "number",
+                  "description": "Leg size as a percentage of the whole window range."
+                }
+              }
+            },
+            "window_range_pts": {
+              "type": "number",
+              "description": "High-low range of the whole window in NQ points."
+            },
+            "biggest_bar_hm": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$",
+              "description": "Window-local HH:MM of the largest single bar."
+            },
+            "biggest_bar_pts": {
+              "type": "number",
+              "description": "Range of the largest single bar in NQ points."
+            },
+            "biggest_bar_share": {
+              "type": "number",
+              "description": "Largest bar range as a percentage of the window range."
+            },
+            "one_bar": {
+              "type": "boolean",
+              "description": "True when a single bar carried the window (no multi-bar structure)."
+            },
+            "shapes": {
+              "type": "array",
+              "description": "Per-segment shape labels, in window order.",
+              "items": {
+                "type": "string",
+                "description": "One segment's shape label."
+              }
+            },
+            "named_structures": {
+              "type": "integer",
+              "description": "How many named structures the detector recognised."
+            }
+          }
+        },
+        "reversal": {
+          "type": "object",
+          "description": "Reversal read: the leg into the turn, where the turn printed, and whether the level held.",
+          "required": [
+            "status",
+            "origin_price",
+            "leg_direction",
+            "leg_pts",
+            "leg_pct_of_section",
+            "turn_at",
+            "turn_minute",
+            "turn_offset_from_1230",
+            "half_range_at",
+            "half_range_minute",
+            "half_range_offset_from_1230",
+            "turn_definitions_agree",
+            "reached",
+            "reached_at_hm",
+            "bars_to_reach",
+            "hold_minutes",
+            "side_hold_minutes",
+            "recovered_up",
+            "held",
+            "open_at_window_end",
+            "leg_count",
+            "extra_swings",
+            "section_net_pts",
+            "direction"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Detector outcome for this module (OK when the window was measurable)."
+            },
+            "origin_price": {
+              "type": "number",
+              "description": "Price at the origin of the measured leg."
+            },
+            "leg_direction": {
+              "type": "string",
+              "description": "Direction of the leg measured into the turn."
+            },
+            "leg_pts": {
+              "type": "number",
+              "description": "Leg size in NQ points."
+            },
+            "leg_pct_of_section": {
+              "type": "number",
+              "description": "Leg size as a percentage of the section range."
+            },
+            "turn_at": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$",
+              "description": "Window-local HH:MM of the detected turn."
+            },
+            "turn_minute": {
+              "type": "integer",
+              "description": "Turn minute as an absolute minute-of-day."
+            },
+            "turn_offset_from_1230": {
+              "type": "integer",
+              "description": "Minutes from the 12:30 reference to the turn (negative = before)."
+            },
+            "half_range_at": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$",
+              "description": "HH:MM at which the half-range level was reached."
+            },
+            "half_range_minute": {
+              "type": "integer",
+              "description": "Half-range minute as an absolute minute-of-day."
+            },
+            "half_range_offset_from_1230": {
+              "type": "integer",
+              "description": "Minutes from the 12:30 reference to the half-range print."
+            },
+            "turn_definitions_agree": {
+              "type": "boolean",
+              "description": "True when the two turn definitions agreed."
+            },
+            "reached": {
+              "type": "boolean",
+              "description": "True when the measured target/level was reached in the window."
+            },
+            "reached_at_hm": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "HH:MM of the reach, or null when it was not reached."
+            },
+            "bars_to_reach": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Bars elapsed until the reach, or null when unreached."
+            },
+            "hold_minutes": {
+              "type": "integer",
+              "description": "Minutes the level held after the turn."
+            },
+            "side_hold_minutes": {
+              "type": "integer",
+              "description": "Minutes the post-turn side held."
+            },
+            "recovered_up": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Whether price recovered upward, or null when not applicable."
+            },
+            "held": {
+              "type": "boolean",
+              "description": "True when the level held for the measured horizon."
+            },
+            "open_at_window_end": {
+              "type": "boolean",
+              "description": "True when the position was still open at window end."
+            },
+            "leg_count": {
+              "type": "integer",
+              "description": "Number of legs the swing detector counted in the window."
+            },
+            "extra_swings": {
+              "type": "integer",
+              "description": "Swings counted beyond the primary leg."
+            },
+            "section_net_pts": {
+              "type": "number",
+              "description": "Net section move in NQ points."
+            },
+            "direction": {
+              "type": "string",
+              "description": "Overall measured direction label for the section."
+            }
+          }
+        },
+        "close": {
+          "type": "object",
+          "description": "Close read: the last-30-minute leg, its recovery, and structural breaks before the close.",
+          "required": [
+            "status",
+            "first_bar_dir",
+            "market_dir_last30",
+            "with_market",
+            "against_market",
+            "leg_direction",
+            "leg_start_hm",
+            "leg_minutes",
+            "recovery",
+            "structural_break_delay_bars",
+            "structural_breaks",
+            "biggest_bar_hm",
+            "biggest_bar_share_of_window",
+            "close_bars"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Detector outcome for this module (OK when the window was measurable)."
+            },
+            "first_bar_dir": {
+              "type": "string",
+              "description": "Direction of the first bar of the close window."
+            },
+            "market_dir_last30": {
+              "type": "string",
+              "description": "Market direction label over the last 30 minutes."
+            },
+            "with_market": {
+              "type": "boolean",
+              "description": "True when the close leg moved with the market direction."
+            },
+            "against_market": {
+              "type": "boolean",
+              "description": "True when the close leg moved against the market direction."
+            },
+            "leg_direction": {
+              "type": "string",
+              "description": "Direction of the measured closing leg."
+            },
+            "leg_start_hm": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$",
+              "description": "Window-local HH:MM where the closing leg started."
+            },
+            "leg_minutes": {
+              "type": "integer",
+              "description": "Closing leg length in whole bars/minutes."
+            },
+            "recovery": {
+              "type": "object",
+              "description": "Recovery of the closing leg: whether, when, and after how many bars.",
+              "required": [
+                "reached",
+                "bars_to_recover",
+                "recovered_at_hm"
+              ],
+              "properties": {
+                "reached": {
+                  "type": "boolean",
+                  "description": "True when the closing leg was recovered inside the window."
+                },
+                "bars_to_recover": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Bars taken to recover, or null when it never recovered."
+                },
+                "recovered_at_hm": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "HH:MM of the recovery, or null when it never recovered."
+                }
+              }
+            },
+            "structural_break_delay_bars": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "Bars between the structural break and the close, or null when there was none."
+            },
+            "structural_breaks": {
+              "type": "array",
+              "description": "Structural break labels detected in the close window, in order.",
+              "items": {
+                "type": "string",
+                "description": "One structural break label (e.g. bos_bullish)."
+              }
+            },
+            "biggest_bar_hm": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$",
+              "description": "Window-local HH:MM of the largest bar in the close window."
+            },
+            "biggest_bar_share_of_window": {
+              "type": "number",
+              "description": "Largest close-window bar as a percentage of the window range."
+            },
+            "close_bars": {
+              "type": "integer",
+              "description": "Number of bars in the close window."
+            }
+          }
+        },
+        "census": {
+          "type": "array",
+          "description": "Per-minute bars of the measured window, in clock order.",
+          "items": {
+            "type": "object",
+            "description": "One minute bar of the 12:00-13:00 census, with its day-median comparison.",
+            "required": [
+              "hm",
+              "open",
+              "high",
+              "low",
+              "close",
+              "range_pts",
+              "body_pts",
+              "range_vs_day_median",
+              "volume",
+              "volume_vs_day_median",
+              "delta",
+              "trade_count"
+            ],
+            "properties": {
+              "hm": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$",
+                "description": "Window-local HH:MM of the bar."
+              },
+              "open": {
+                "type": "number",
+                "description": "Bar open price."
+              },
+              "high": {
+                "type": "number",
+                "description": "Bar high price."
+              },
+              "low": {
+                "type": "number",
+                "description": "Bar low price."
+              },
+              "close": {
+                "type": "number",
+                "description": "Bar close price."
+              },
+              "range_pts": {
+                "type": "number",
+                "description": "Bar high-low range in NQ points."
+              },
+              "body_pts": {
+                "type": "number",
+                "description": "Bar body size in NQ points."
+              },
+              "range_vs_day_median": {
+                "type": "number",
+                "description": "Bar range as a multiple of the day median range."
+              },
+              "volume": {
+                "type": "integer",
+                "description": "Bar volume in contracts."
+              },
+              "volume_vs_day_median": {
+                "type": "number",
+                "description": "Bar volume as a multiple of the day median volume."
+              },
+              "delta": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Order-flow delta when the source carries it, else null."
+              },
+              "trade_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Trade count when the source carries it, else null."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
