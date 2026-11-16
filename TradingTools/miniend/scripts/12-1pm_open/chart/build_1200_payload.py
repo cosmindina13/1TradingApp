@@ -210,6 +210,110 @@ def check_payload(payload) -> dict:
     }
 
 
+# ---------------------------------------------------------------- clock layers
+# The 12-1pm detector windows, as published by the two pipelines that WROTE this
+# section's evidence: pipelines/run_events.py:69-73 (event_1200_events.json) and
+# pipelines/run_major_moves.py:81,122 (event_1200_major_moves.json). The constants are
+# imported when the pipeline module is importable so there is one source of truth; the
+# table below mirrors those exact lines as a fallback and as the band labels.
+_CLOCK_FALLBACK = (
+    (710, 790, "scan", "events scan: 11:50-13:10 (pipelines/run_events.py:69)"),
+    (720, 750, "opening", "opening window: 12:00-12:30 (pipelines/run_events.py:70)"),
+    (720, 780, "section", "section window: 12:00-13:00 (pipelines/run_events.py:71)"),
+    (765, 790, "close", "close window: 12:45-13:10 (pipelines/run_events.py:72)"),
+    (735, 765, "direction", "last-30-min direction: 12:15-12:45 (pipelines/run_events.py:73)"),
+    (700, 780, "major_scan", "major-move scan: 11:40-13:00 (pipelines/run_major_moves.py:122)"),
+)
+
+EVIDENCE_EVENTS = SECTION / "reports" / "event_1200_events.json"
+
+
+def _mmss(minute: int) -> str:
+    return "%02d:%02d" % (minute // 60, minute % 60)
+
+
+def _hm(value):
+    """'HH:MM' (or int minute-of-day) -> minute-of-day. None when unparseable."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and ":" in value:
+        try:
+            hh, mm = value.split(":")[:2]
+            return int(hh) * 60 + int(mm)
+        except ValueError:
+            return None
+    return None
+
+
+def clock_bands() -> list:
+    """The published 12:00-13:00 clock, one band per detector window."""
+    table = list(_CLOCK_FALLBACK)
+    try:                                        # prefer the live pipeline constants
+        import importlib
+        if str(SECTION) not in sys.path:
+            sys.path.insert(0, str(SECTION))
+        re_mod = importlib.import_module("pipelines.run_events")
+        mm_mod = importlib.import_module("pipelines.run_major_moves")
+        table = [
+            (re_mod.SCAN_LO, re_mod.SCAN_HI, "scan",
+             "events scan (pipelines/run_events.py:69)"),
+            (re_mod.OPEN_LO, re_mod.OPEN_HI, "opening",
+             "opening window (pipelines/run_events.py:70)"),
+            (re_mod.MID_LO, re_mod.MID_HI, "section",
+             "section window (pipelines/run_events.py:71)"),
+            (re_mod.CLOSE_LO, re_mod.CLOSE_HI, "close",
+             "close window (pipelines/run_events.py:72)"),
+            (re_mod.DIR_LO, re_mod.DIR_HI, "direction",
+             "last-30-min direction (pipelines/run_events.py:73)"),
+            (mm_mod.SCAN_LO, mm_mod.SCAN_HI, "major_scan",
+             "major-move scan (pipelines/run_major_moves.py:122)"),
+        ]
+    except Exception:                           # noqa: BLE001 - fallback is the same clock
+        pass
+    return [
+        {"start": _mmss(lo), "end": _mmss(hi), "label": kind, "kind": kind, "note": note}
+        for lo, hi, kind, note in table
+    ]
+
+
+def clock_events() -> list:
+    """Measured event minutes from reports/event_1200_events.json (17 sessions)."""
+    if not EVIDENCE_EVENTS.exists():
+        return []
+    try:
+        doc = json.loads(EVIDENCE_EVENTS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    out = []
+    for date, rec in sorted(doc.items()):
+        if not isinstance(rec, dict) or "opening" not in rec:
+            continue                            # skips the `population` summary block
+        opening = rec.get("opening") or {}
+        if opening.get("status") == "OK" and opening.get("shape"):
+            out.append({"date": date, "minute": X0_MIN, "family": "opening",
+                        "kind": str(opening["shape"]), "in_frame": True})
+
+        reversal = rec.get("reversal") or {}
+        minute = _hm(reversal.get("turn_minute"))
+        if minute is not None:
+            out.append({"date": date, "minute": minute, "family": "reversal",
+                        "kind": "TURN_%s" % str(reversal.get("leg_direction") or "?"),
+                        "in_frame": True})
+
+        close = rec.get("close") or {}
+        minute = _hm(close.get("leg_start_hm"))
+        if minute is not None:
+            out.append({"date": date, "minute": minute, "family": "close",
+                        "kind": "LEG_AGAINST" if close.get("against_market") else "LEG_WITH",
+                        "in_frame": True})
+
+    out = [e for e in out if X0_MIN <= int(e["minute"]) <= X1_MIN]
+    out.sort(key=lambda e: (e["date"], e["minute"], e["family"]))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="Write the 12:00-13:00 UTC chart payload "
@@ -241,6 +345,10 @@ def main(argv=None):
     built = build_spike_events(sessions, lo=LO, hi=HI, pre_roll=PRE_ROLL)
 
     payload = build_payload(all_bars, focus, built)
+    payload["bands"] = clock_bands()
+    _ev = clock_events()
+    if _ev:                                    # absent key = MISSING, never a fake []
+        payload["events"] = _ev
     # --spike-x is a RECORD of the multiple in use; the mask above is the
     # shared builder's, so a mismatch is surfaced rather than silently drawn.
     if args.spike_x is not None and float(args.spike_x) != float(SPIKE_X):
