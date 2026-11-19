@@ -154,7 +154,7 @@ asked.
 | `event_phase.py` | four-phase event decomposition, scale-free |
 | `measurements.py` | small shared primitives; thresholds stay caller-owned |
 | `population.py` | session population — ONE query, shared by every section |
-| `query.py` | read helpers for derived feature tables |
+| `query_market_features_30m.py` | read helpers for the derived `market_features_30m` table only |
 | `returns.py` | return-to-origin and range containment |
 | `smc_events.py` | SMC structures: legs, boxes, ladders, direction |
 | `smc_structure.py` | thin boundary to `pyvsmc` |
@@ -261,12 +261,20 @@ outputs.**
 
 ### `tools/` — the data layer, not research
 
-| Script | Does |
-|---|---|
-| `build_market_features.py` | builds the versioned 30-minute feature table in `replaydata.duckdb` |
-| `build_market_feature_baselines.py` | descriptive same-window baselines from `market_features_30m` |
-| `build_manifest.py` | read-only module manifest generator |
-| `volume_regime_diagnostics.py` | read-only regime volume diagnostics, 06:00–13:30 |
+Every entry carries a **state**: `ACTIVE` (run on demand), `SHIM` (delegates to
+`shared/`), or `MIGRATION` (one-shot, already applied — rerunning is a no-op
+unless new evidence lands).
+
+| Script | Does | State |
+|---|---|---|
+| `build_market_features.py` | **SHIM** — delegates to `shared.market_features.build_all`; the 30m table now lives in `global_processed.duckdb`, not `replaydata.duckdb` | SHIM |
+| `build_market_feature_baselines.py` | descriptive same-window baselines from `market_features_30m` — **the live baseline path** (`docs/GLOBAL_FEATURES.md`) | ACTIVE |
+| `build_manifest.py` | read-only module manifest generator | ACTIVE |
+| `volume_regime_diagnostics.py` | read-only regime volume diagnostics, 06:00–13:30; the only caller of `shared/query_market_features_30m.py` | ACTIVE |
+| `section_meta.py` | measures every section's metadata → `<section>/section.meta.json`; `--check` exits 1 on drift | ACTIVE |
+| `migrate_bars.py` | bars / sessions / window_catalog → `global_processed.duckdb` | MIGRATION (done) |
+| `migrate_derived.py` | derived tier — trend / structure / spike_recurrence; `NO_ADAPTER` lists the deferred tables | MIGRATION (done) |
+| `migrate_findings.py` | section evidence JSONs → `section_findings`; classifies grain first and **refuses** a whole-corpus file rather than inventing a date | MIGRATION (done) |
 
 ### `tests/`
 

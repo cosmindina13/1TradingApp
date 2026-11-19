@@ -34,12 +34,33 @@ REGISTRY = ROOT / "charttools" / "sections" / "registry.json"
 META_NAME = "section.meta.json"
 META_SCHEMA = "miniend.section_meta/1"
 
-#: required by docs/SECTION_TEMPLATE.md §1-3. (relative path, accepted alternatives)
+#: required by docs/SECTION_TEMPLATE.md §1-3 (consolidated at root 2026-11-19).
+#: A section owns ONE doc: docs/REPORT_INDEX.md. Inventory and feature-matrix
+#: content is consolidated at scripts/docs/ because most sections are thin
+#: windows over the same shared/ tools -- six divergent section copies of the
+#: same 20 modules is how they drifted. Do NOT re-add INVENTORY.md /
+#: FEATURE_MATRIX.md to a section.
 REQUIRED_DOCS = [
-    ("event_inventory", ["docs/EVENT_INVENTORY.md", "INVENTORY.md", "docs/INVENTORY.md"]),
-    ("feature_matrix", ["docs/FEATURE_MATRIX.md", "FEATURE_MATRIX.md"]),
+    ("section_index", ["docs/REPORT_INDEX.md", "REPORT_INDEX.md"]),
     ("readme", ["README.md"]),
 ]
+
+#: accepted at ROOT only (scripts/docs/). Checked once for the whole tree, not
+#: per section, so a section is never blocked on a file it no longer owns.
+ROOT_ONLY_DOCS = [
+    ("root_inventory", ["docs/INVENTORY.md"]),
+    ("root_feature_matrix", ["docs/FEATURE_MATRIX.md"]),
+]
+
+#: PRE-MIGRATION layouts. A section still on the old contract (INVENTORY.md +
+#: FEATURE_MATRIX.md of its own) is NOT broken -- it simply has not migrated to
+#: the consolidated layout yet. These satisfy the same two requirements as
+#: `section_index` so an un-migrated section is never reported as BLOCKED.
+LEGACY_SECTION_DOCS = {
+    "section_index": ["docs/EVENT_INVENTORY.md", "INVENTORY.md", "docs/INVENTORY.md",
+                      "docs/10-11am_event_evidence.md"],
+}
+
 #: optional per SECTION_TEMPLATE.md
 OPTIONAL_DOCS = [
     ("status", ["STATUS.md"]),
@@ -117,9 +138,20 @@ def measure(section: Path, registry: dict) -> dict:
     docs_present = {}
     missing = []
     for key, candidates in REQUIRED_DOCS:
+        # Prefer the consolidated layout, but fall back to the pre-migration
+        # file so an un-migrated section is not reported as blocked.
         hit = find_doc(section, candidates)
-        docs_present[key] = hit
         if not hit:
+            hit = find_doc(section, LEGACY_SECTION_DOCS.get(key, []))
+        if hit:
+            docs_present[key] = hit
+            # `legacy: True` records that the hit is a pre-migration file, so a
+            # reader can tell "migrated" from "not yet migrated" without a
+            # separate status field.
+            if hit not in candidates:
+                docs_present[key + "_layout"] = "legacy"
+        else:
+            docs_present[key] = None
             missing.append(key)
     optional = {}
     for key, candidates in OPTIONAL_DOCS:

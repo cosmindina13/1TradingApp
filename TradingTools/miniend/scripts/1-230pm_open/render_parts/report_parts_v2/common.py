@@ -53,36 +53,21 @@ SPIKE_THRESHOLD = 3.0
 Q1_PLAN_COUNT, Q1_PLAN_DENOMINATOR = 12, 17
 
 
-def pct(count: int, denominator: int) -> str:
-    """`count/denominator` as a percentage string, `n/a` when the denominator is 0."""
-    return f"{count / denominator * 100:.1f}%" if denominator else "n/a"
+# The ONE distribution shape now lives in shared/measurements.py (2026-11-19).
+# `mean`/`median` are kept because this module's parts call them directly.
+from shared.measurements import (  # noqa: E402
+    format_ratio as pct,
+    format_stats as stats,
+    summary_stats as numeric_summary,
+)
 
 
 def mean(values: list[float]) -> float | None:
-    return round(statistics.mean(values), 2) if values else None
+    return numeric_summary(values)["mean"]
 
 
 def median(values: list[float]) -> float | None:
-    return round(statistics.median(values), 2) if values else None
-
-
-def numeric_summary(values: list[float]) -> dict[str, Any]:
-    if not values:
-        return {"count": 0, "mean": None, "median": None, "min": None, "max": None}
-    return {
-        "count": len(values),
-        "mean": round(statistics.mean(values), 2),
-        "median": round(statistics.median(values), 2),
-        "min": round(min(values), 2),
-        "max": round(max(values), 2),
-    }
-
-
-def stats(values: list[float]) -> str:
-    if not values:
-        return "n/a"
-    return (f"mean {statistics.mean(values):.1f} / median {statistics.median(values):.1f} "
-            f"/ min {min(values):.1f} / max {max(values):.1f}")
+    return numeric_summary(values)["median"]
 
 
 def dash_text(value: Any) -> str:

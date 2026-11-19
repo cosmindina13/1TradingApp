@@ -42,11 +42,9 @@ ORDER = [
     (spike, "spike"),
     (spike, "baseline"),
     (extension, "extension"),
-    (reference, "peaks"),
     (reference, "limits"),
     (reference, "metrics"),
     (reference, "tutorial"),
-    (spike, "appendix"),
 ]
 
 FOOTER = ("---", "",
@@ -55,6 +53,30 @@ FOOTER = ("---", "",
           "`findings/0716_spike_event.json` and "
           "`findings/event_extension_0830.json`. The JSON is the authority; "
           "this Markdown must never be hand-edited.*")
+
+
+#: 2026-11-19 -- PROSE CAP.
+#: The report was 1.89 prose chars per table char: every section carried its
+#: own footnotes. The design-decision archaeology now lives where it belongs:
+#:   * the section's own tool docstring / inline comments
+#:   * `07-09am_open/docs/FEATURE_MATRIX.md` (volume-baseline decision, §3)
+#: Here we keep ONE blockquote per section -- the load-bearing caveat -- and
+#: drop the rest. Table rows, headings and the metric glossary are untouched.
+MAX_NOTES_PER_SECTION = 1
+
+
+def _cap_prose(lines: list[str]) -> list[str]:
+    out: list[str] = []
+    notes_in_section = 0
+    for line in lines:
+        if line.startswith("## "):
+            notes_in_section = 0
+        if line.lstrip().startswith(">"):
+            notes_in_section += 1
+            if notes_in_section > MAX_NOTES_PER_SECTION:
+                continue
+        out.append(line)
+    return out
 
 
 def build() -> str:
@@ -66,7 +88,7 @@ def build() -> str:
     for mod, fn_name in ORDER:
         getattr(mod, fn_name)(L, s, sp, ex)
     L.extend(FOOTER)
-    return "\n".join(L) + "\n"
+    return "\n".join(_cap_prose(L)) + "\n"
 
 
 def main() -> int:

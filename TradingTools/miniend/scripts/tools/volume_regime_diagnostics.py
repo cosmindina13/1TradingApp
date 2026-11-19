@@ -21,10 +21,11 @@ import duckdb
 SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
 if str(SCRIPTS_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_ROOT))
-from shared.query import query_feature_rows
-from shared.volume import DEFAULT_WINDOWS_30M, DEFAULT_REGIMES
+from shared.query_market_features_30m import query_feature_rows
+from shared.market_features import DEFAULT_WINDOWS_30M, DEFAULT_REGIMES
+from shared.measurements import summary_stats
 
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_PATH = Path("E:/1TradingApp/TradingTools/data/global_processed.duckdb")
 INSTRUMENT = "NQ"
 RESOLUTION = "1min"
 START = time(6, 0)
@@ -65,18 +66,13 @@ def fetch_feature_rows(conn: duckdb.DuckDBPyConnection, days: list[date]) -> dic
 
 
 def summarize(values: list[float]) -> dict[str, Any]:
-    if not values:
-        return {"count": 0, "mean": None, "median": None, "minimum": None, "maximum": None}
-    ordered = sorted(values)
-    middle = len(ordered) // 2
-    median = ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
-    return {
-        "count": len(values),
-        "mean": round(statistics.mean(values), 2),
-        "median": round(median, 2),
-        "minimum": round(ordered[0], 2),
-        "maximum": round(ordered[-1], 2),
-    }
+    """`shared.measurements.summary_stats`, kept as a local name.
+
+    2026-11-19: this used to emit `minimum`/`maximum` instead of `min`/`max`,
+    so anything reading it was on a different schema from every other section.
+    Nothing read those keys -- the fork was pure drift.
+    """
+    return summary_stats(values)
 
 
 def build_diagnostics(days: Sequence[date], rows_by_day: dict[date, list[dict[str, Any]]]) -> dict[str, Any]:

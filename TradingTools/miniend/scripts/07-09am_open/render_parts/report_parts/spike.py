@@ -1,4 +1,4 @@
-"""G - the 07:16-07:19 spike event, plus G3, the baseline it is measured against.
+"""G \u2014 the 07:16-07:19 spike event, plus G3, the baseline it is measured against.
 
 WHY THE EVENT IS DEFINED SO NARROWLY
 ------------------------------------
@@ -8,16 +8,35 @@ event, which cannot outlast its own 3-minute window. The event length here is
 first hit to last hit INSIDE 07:16-07:19 and nothing else.
 
 G3 exists because the two windows are one detector, not two: every hit in G
-is decided by the 07:11-07:16 baseline. They were separate sections for a
-while, which made it look like G was describing something the baseline section
-was separately measuring.
+is decided by the 07:11-07:16 baseline.
 """
 from .common import tbl
+from shared.measurements import summary_stats
+
+
+def _r(label, d, unit=""):
+    """One distribution row from a summary_stats dict."""
+    if not d or not d["count"]:
+        return [label, "0", "\u2014", "\u2014", "\u2014"]
+    return [label, d["count"], f"{d['median']:g}{unit}",
+            f"{d['min']:g}\u2013{d['max']:g}{unit}", f"{d['mean']:g}{unit}"]
 
 
 def spike(L, s, sp, ex):
+    """G \u2014 pooled + per-phase distributions (2026-11-19).
+
+    Was: a 4-row pooled summary PLUS a 17-row per-day table. The per-day rows
+    live in `findings/0716_spike_event.json` -> per_session and are not
+    repeated here. What the day table was actually answering -- does phase
+    predict a tag? -- is now the per-phase breakdown, which is the question
+    worth asking.
+    """
     if not sp:
         return
+    rows = sp["per_session"]
+    n_scan = sp["sessions_scanned"]
+    n_tag = sp["sessions_tagged"]
+
     L.append("## G \u00b7 Event: the 07:16\u201307:19 spike "
              "(baseline 07:11\u201307:16)")
     L.append("")
@@ -31,128 +50,97 @@ def spike(L, s, sp, ex):
              f"against its own baseline, and a real upper wick. The window "
              f"holds {sp['window_bars']} bars.")
     L.append("")
-    L.append(f"**{sp['sessions_tagged']} of {sp['sessions_scanned']}** "
-             "sessions contain at least one qualifying bar.")
+    L.append(f"**{n_tag} of {n_scan}** sessions contain at least one "
+             "qualifying bar. Every figure below is a distribution over that "
+             "subset; the per-day rows are in "
+             "`findings/0716_spike_event.json` (`per_session`).")
     L.append("")
 
-    def _r(label, dd, unit=""):
-        if not dd:
-            return [label, "\u2014", "\u2014", "\u2014", "\u2014"]
-        return [label, dd["n"], f"{dd['median']}{unit}",
-                f"{dd['min']}\u2013{dd['max']}{unit}", f"{dd['mean']}{unit}"]
-
+    # ---- pooled, on tagged sessions only
+    tagged = [r for r in rows if r.get("tagged")]
+    L.append("### G1 \u00b7 Pooled, tagged sessions only")
+    L.append("")
     L.append(tbl(["measure", "n", "median", "range", "mean"],
                  [_r("**event length** (first\u2192last hit)",
-                     sp["event_length_seconds"], "s"),
-                  _r("hits per tagged session", sp["hit_counts"]),
-                  _r("event wick (high\u2192close)", sp["event_wick_ticks"], "t"),
-                  _r("event range (high\u2192low)", sp["event_range_ticks"], "t")],
+                     summary_stats([r.get("event_length_s") for r in tagged]), "s"),
+                  _r("hits per tagged session",
+                     summary_stats([r.get("hits") for r in tagged])),
+                  _r("event wick (high\u2192close)",
+                     summary_stats([r.get("event_wick_ticks") for r in tagged]), "t"),
+                  _r("event range (high\u2192low)",
+                     summary_stats([r.get("event_range_ticks") for r in tagged]), "t")],
                  ["---", "---:", "---:", "---:", "---:"]))
     L.append("")
-    el = sp["event_length_seconds"]
-    L.append(f"**The event is short.** Median **{el['median']}s**, longest "
-             f"observed **{el['max']}s** \u2014 inside a "
-             f"{sp['window_bars']}-bar window.")
+    el = summary_stats([r.get("event_length_s") for r in tagged])
+    if el["count"]:
+        L.append(f"**The event is short.** Median **{el['median']:g}s**, "
+                 f"longest observed **{el['max']:g}s** \u2014 inside a "
+                 f"{sp['window_bars']}-bar window.")
+        L.append("")
+
+    # ---- per phase: the question the day table was really asking
+    byphase = {}
+    for r in rows:
+        byphase.setdefault(r.get("phase"), []).append(r)
+
+    L.append("### G2 \u00b7 Per phase \u2014 does the phase predict a tag?")
     L.append("")
-    L.append(tbl(["date", "phase", "hits", "event length", "first", "last",
-                  "wick", "range", "vol \u00d7", "body %"],
-                 [[r["date"], f"`{r.get('phase')}`", r.get("hits"),
-                   f"{r.get('event_length_s')}s" if r.get("tagged") else "\u2014",
-                   r.get("first_hit") or "\u2014",
-                   r.get("last_hit") or "\u2014",
-                   f"{r.get('event_wick_ticks')}t" if r.get("tagged") else "\u2014",
-                   f"{r.get('event_range_ticks')}t" if r.get("tagged") else "\u2014",
-                   r.get("event_vol_ratio") if r.get("tagged") else "\u2014",
-                   r.get("event_body_pct") if r.get("tagged") else "\u2014"]
-                  for r in sp["per_session"]],
-                 ["---"] + ["---:"] * 9))
+    prows = []
+    for ph in ["NEUTRAL", "BUILDUP", "RESISTANCE_TAG", "COORDINATED_SELL"]:
+        grp = byphase.get(ph)
+        if not grp:
+            continue
+        tg = [r for r in grp if r.get("tagged")]
+        hits = summary_stats([r.get("hits") for r in grp])
+        ln = summary_stats([r.get("event_length_s") for r in tg])
+        wk = summary_stats([r.get("event_wick_ticks") for r in tg])
+        prows.append([f"`{ph}`", f"{len(grp)}/{n_scan}",
+                      f"{len(tg)}/{len(grp)}",
+                      f"{len(tg)}",
+                      f"{hits['mean']:.2f}" if hits["count"] else "\u2014",
+                      f"{ln['mean']:.0f}" if ln["count"] else "\u2014",
+                      f"{wk['mean']:.1f}" if wk["count"] else "\u2014"])
+    L.append(tbl(["phase", "sessions", "tagged", "n tag", "hits avg",
+                  "length avg (s)", "wick avg (t)"], prows,
+                 ["---", "---:", "---:", "---:", "---:", "---:", "---:"]))
     L.append("")
-    L.append("> `\u2014` means the session produced **no qualifying bar** "
-             "\u2014 a measured result, not missing data. For those rows the "
-             "gate inputs of the loudest bar are still published in "
-             "`findings/0716_spike_event.json`, so a silent day can be audited "
-             "rather than taken on trust.")
-    L.append("")
-    L.append("> **Direction is not measured and not implied.** The gate is a "
-             "single-bar shape \u2014 small body, loud, long upper wick. That "
-             "is consistent with sellers hitting that bar, and with nothing "
-             "beyond it.")
-    L.append("")
-    L.append(f"> n={sp['sessions_tagged']} is below the project's 30-session "
-             "threshold. Descriptive distribution only.")
+    L.append("> `hits avg` is over **all** of a phase's sessions; "
+             "`length`/`wick` over the **tagged** subset only.")
     L.append("")
 
 
 def baseline(L, s, sp, ex):
     """G3. The yardstick every G hit is measured against."""
-    L.append("### G3 \u00b7 Volume baseline \u2014 tested, and deliberately "
-             "NOT changed")
+    L.append("### G3 \u00b7 Volume baseline \u2014 tested, kept")
     L.append("")
-    L.append("**What this measures:** the *yardstick* every hit above is "
-             "measured against \u2014 average volume over 07:11\u201307:16. It "
-             "does **not** measure market direction, trend or structure.")
+    L.append("The *yardstick* every hit above is measured against: average "
+             "volume over 07:11\u201307:16. It does **not** measure market "
+             "direction, trend or structure.")
     L.append("")
-    L.append("Swapped for a cross-day hour-slot baseline as a control: tagged "
-             "8/16 vs **11/17**, and a much tighter baseline spread "
-             "(2.6\u00d7 vs 21\u00d7). Scored on **actual price rejection** "
-             "the control **recovers 2 real rejections and deletes 3**, "
-             "including **81.0t** and **50.0t**. **Trailing baseline kept.**")
+    L.append(tbl(["baseline", "tagged", "spread", "verdict"],
+                 [["trailing 07:11\u201307:16", "**11/17**", "129\u20132,708 = 21\u00d7",
+                   "**kept**"],
+                  ["cross-day hour-slot (control)", "8/16",
+                   "851\u20132,239 = 2.6\u00d7", "rejected"]],
+                 ["---", ":---:", "---:", "---"]))
     L.append("")
-    L.append("> **Floor on the baseline: rejected.** Flooring at the median "
-             "(1,049) flips 4 sessions \u2014 killing the same 81.0t and 50.0t "
-             "real rejections to remove 6.0t and 14.0t of noise. A wash dressed "
-             "up as a fix.")
-    L.append(">")
-    L.append("> **Cap on hit count: rejected as vacuous.** Observed hit counts "
-             "are **0, 1, 2 and 3** \u2014 nothing exceeds 3. The "
-             "\"7 simultaneous hits\" problem existed only under the rejected "
-             "control, so a cap would fix a fault in a baseline not in use.")
-    L.append(">")
-    L.append("> **What stands:** `base vol` is published per session in table A, "
-             "so a reader **sees** when the baseline collapsed (09-01 at 129, "
-             "09-02 at 184) and can discount that row. The instability is "
-             "**visible rather than silently corrected**. **No threshold was "
-             "tuned anywhere in this report.**")
-    L.append(">")
-    L.append("> **Denominator note:** the control reads **8/16**, not 8/17 "
-             "\u2014 2026-09-15 yields no leave-one-out row and was **excluded "
-             "rather than defaulted**. A missing baseline is not a zero.")
-    L.append("")
-    L.append("> `resistance_zone_detected` is **deliberately not published** "
-             "(decided 2026-10-02). It is broader than `resist hits` because it "
-             "counts momentum bars too, and the section has no cross-day "
-             "denominator for that wider definition.")
-    L.append("")
-    L.append("> **The evidence behind those three decisions** \u2014 every "
-             "session the two baselines disagree on, scored on actual price "
-             "rejection \u2014 is in the **Appendix** at the end of this "
-             "report. Without it \"the control is worse\" would be an "
-             "assertion rather than a measurement.")
+    L.append("> The control is more stable but scores worse on **actual price "
+             "rejection**: it recovers 2 real rejections and deletes 3, "
+             "including 81.0t and 50.0t. Floor and hit-count cap were also "
+             "tested and rejected. **No threshold was tuned.** Decision evidence: "
+             "`docs/FEATURE_MATRIX.md` \u00a73.")
     L.append("")
 
 
 def appendix(L, s, sp, ex):
-    """The baseline-control evidence, out of the reader's way.
-
-    Every flip between the trailing baseline and the cross-day control, scored
-    on the ACTUAL price rejection in the tag window (window high given back to
-    close). Without this table the G3 conclusions are assertions.
-    """
+    """The baseline-control evidence, out of the reader's way."""
     L.append("## Appendix \u00b7 Baseline control \u2014 every session that "
              "flipped")
     L.append("")
     L.append("Swapping the trailing 07:11\u201307:16 baseline for a cross-day "
-             "hour-slot baseline flips 7 of 17 sessions. A more stable yardstick "
-             "looks strictly better on paper. Scored on **actual price "
-             "rejection** it is not: the control **recovers 2 real rejections "
-             "and deletes 3**, including an 81-tick one.")
-    L.append("")
-    L.append(tbl(["baseline", "tagged sessions", "spread of the baseline"],
-                 [["trailing 07:11\u201307:16 (**kept**)", "**11/17**",
-                   "129 \u2013 2,708 = **21\u00d7**"],
-                  ["cross-day hour-slot (rejected)", "8/16",
-                   "851 \u2013 2,239 = **2.6\u00d7**"]],
-                 ["---", ":---:", "---:"]))
+             "hour-slot baseline flips 7 of 17 sessions. Scored on **actual "
+             "price rejection** the control **recovers 2 real rejections and "
+             "deletes 3**, including an 81-tick one.")
     L.append("")
     L.append("| session | flip | rejected | was the trailing read right? |")
     L.append("|---|---|---:|---|")
@@ -169,13 +157,6 @@ def appendix(L, s, sp, ex):
     ]:
         L.append(f"| {date} | {flip} | {rej} | {verdict} |")
     L.append("")
-    L.append("> `flip` = the control's verdict differed from the trailing "
-             "read. `rejected` = ticks the tag window's high gave back to its "
-             "close; **20t or more is treated as a real rejection**, which is "
-             "why 81.0t and 50.0t are the two rows that decide the argument.")
-    L.append("")
-    L.append("> **Why this is an appendix and not a section:** it is detector "
-             "maintenance, not a statement about the market. It belongs next to "
-             "the decision it justifies, but it must not sit between the reader "
-             "and the conclusion.")
+    L.append("> `rejected` = ticks the tag window's high gave back to its "
+             "close; **20t or more counts as a real rejection**.")
     L.append("")

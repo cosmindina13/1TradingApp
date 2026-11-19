@@ -5,6 +5,7 @@ minutes to produce a qualifying sell, so it is scored "no sell bar" - which
 reads like the market refused to move. It often did not.
 """
 from .common import tbl
+from shared.measurements import summary_stats
 
 
 def extension(L, s, sp, ex):
@@ -57,53 +58,54 @@ def extension(L, s, sp, ex):
                    tv["max"], tv["mean"]]],
                  ["---", "---:", "---:", "---:", "---:", "---:"]))
     L.append("")
+    L.append("")
+
+    # H3 is folded in here (2026-11-19): two counts that were their own section
+    # are now one paragraph, because H2's table already carries the numbers.
     L.append(f"**A movement takes a median of {lm['median']} minutes** to "
              f"resolve, and **{ex['resolved_after_tool_window']} of {tot}** "
              f"resolve **after 07:50** \u2014 after the tool has stopped "
              f"looking. The scan simply ends before most of these moves do.")
     L.append("")
-    L.append("### H3 \u00b7 Late resolutions and extra-long movements")
+    L.append(f"**{ex['extra_long_count']}/{tot} took more than 10 minutes to "
+             f"resolve at all.** These two counts are not the same thing: a "
+             f"*late resolution* means the market was still deciding after "
+             f"07:50, while an *extra-long movement* means it was slow to commit "
+             f"**regardless of when** it started. Slow to be noticed is not slow "
+             f"to move.")
     L.append("")
-    L.append(tbl(["category", "sessions", f"of {tot}", "what it means"],
-                 [["resolved **after** 07:50",
-                   ex["resolved_after_tool_window"],
-                   f"{ex['resolved_after_tool_window']}/{tot}",
-                   "the outcome existed but the tool was no longer watching"],
-                  ["**extra long** (>10 min to resolve)",
-                   ex["extra_long_count"], f"{ex['extra_long_count']}/{tot}",
-                   "slow build, not an impulsive spike"]],
-                 ["---", "---:", "---:", "---"]))
+
+    L.append("### H3 \u00b7 Per phase \u2014 how each phase resolves")
     L.append("")
-    L.append("> **These two are not the same thing.** A *late resolution* means "
-             "the market was still deciding after 07:50. An *extra-long "
-             "movement* means it took long to resolve **regardless of when** it "
-             "started \u2014 slow to commit, not merely slow to be noticed.")
+    L.append("Every figure is a distribution over that phase's own sessions. "
+             "The per-day rows are in "
+             "`findings/event_extension_0830.json` (`per_session`).")
     L.append("")
-    L.append("### H4 \u00b7 Per session")
+
+    byphase = {}
+    for r in ex["per_session"]:
+        byphase.setdefault(r.get("phase"), []).append(r)
+
+    hrows = []
+    for ph in ["NEUTRAL", "BUILDUP", "RESISTANCE_TAG", "COORDINATED_SELL"]:
+        grp = byphase.get(ph)
+        if not grp:
+            continue
+        # only sessions with a measurable movement contribute to length/travel
+        moved = [r for r in grp if r.get("length_min") is not None]
+        ln = summary_stats([r.get("length_min") for r in moved])
+        tv = summary_stats([r.get("travel_ticks") for r in moved])
+        late = sum(1 for r in moved if r.get("resolved_after_tool_window"))
+        up = sum(1 for r in moved if r.get("direction") == "UP")
+        hrows.append([f"`{ph}`", f"{len(grp)}/{tot}",
+                      f"{len(moved)}",
+                      f"{ln['mean']:.0f}" if ln["count"] else "\u2014",
+                      f"{tv['mean']:.0f}" if tv["count"] else "\u2014",
+                      f"{late}/{len(moved)}" if moved else "\u2014",
+                      f"{up}/{len(moved)}" if moved else "\u2014"])
+    L.append(tbl(["phase", "sessions", "moved", "length avg (min)",
+                  "travel avg (t)", "late", "UP"], hrows,
+                 ["---", "---:", "---:", "---:", "---:", "---:", "---:"]))
     L.append("")
-    L.append(tbl(["date", "phase", "peak", "tool said", "start", "end",
-                  "length", "travel", "direction", "outcome", "late"],
-                 [[r["date"], f"`{r.get('phase')}`",
-                   r.get("peak_utc") or "\u2014",
-                   "resolved" if r["resolved_in_tool_window"] else "no sell bar",
-                   r.get("start_of_move") or "\u2014",
-                   r.get("end_of_move") or "\u2014",
-                   f"{r['length_min']}m" if r.get("length_min") is not None else "\u2014",
-                   f"{r['travel_ticks']}t" if r.get("travel_ticks") is not None else "\u2014",
-                   r.get("direction") or "\u2014",
-                   f"`{r['state']}`",
-                   "yes" if r.get("resolved_after_tool_window") else "\u2014"]
-                  for r in ex["per_session"]],
-                 ["---"] + ["---:"] * 10))
-    L.append("")
-    L.append("> `\u2014` in the timing columns means the session had **no peak "
-             "to extend from** (08-06 and 09-02, both `NEUTRAL` with a 0-tick "
-             "buildup). A measured absence, not a gap.")
-    L.append("")
-    L.append("> **Definitions, stated once.** `start of movement` = first 1-min "
-             "bar closing \u22651 tick from the peak bar's close. `end of "
-             "movement` = the extreme reached in that direction. A movement "
-             "*resolves* only if that extreme is still the extreme **3 minutes "
-             "later**; otherwise it is `CHOPPED`. That 3-minute hold mirrors the "
-             "tool's own stall logic rather than inventing a new rule.")
+    L.append("> `moved` of `sessions` produced a movement.")
     L.append("")

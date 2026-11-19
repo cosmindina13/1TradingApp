@@ -7,11 +7,29 @@ different layouts, and a reader who learns one had to re-learn the next.
 
 ## The three required documents
 
-| # | File | Answers | Required? |
+**Rule changed 2026-11-19 — consolidate at root, not per section.**
+
+Most sections are thin windows over `shared/` tools that already live at the root.
+Requiring every section to re-document the same 20 modules produced six divergent
+copies of the same inventory, and the section copies drifted out of date while the
+root stayed current. Consolidation is now the rule:
+
+| # | Document | Lives at | Required? |
 |---|---|---|---|
-| 1 | `docs/EVENT_INVENTORY.md` | *What is measured, by what, over what window, and is it live?* | **yes** |
-| 2 | `docs/FEATURE_MATRIX.md` | *What can I reuse, and from where?* | **yes** |
-| 3 | `README.md` | *How do I run it?* | **yes** |
+| 1 | **Section index** (`docs/REPORT_INDEX.md`) | the section | **yes** |
+| 2 | **Root inventory** (`docs/INVENTORY.md`) | `scripts/docs/` | **yes** (once, at root) |
+| 3 | **Root feature matrix** (`docs/FEATURE_MATRIX.md`) | `scripts/docs/` | **yes** (once, at root) |
+| 4 | `README.md` — how do I run it? | the section | **yes** |
+
+A section needs **exactly one doc of its own**: `docs/REPORT_INDEX.md`, which
+carries what is section-specific — every report and its producer, the findings
+tier, the freshness gaps, and any verified facts that must not be re-derived.
+Everything about *shared* tooling belongs at root, because that is where the
+tooling is.
+
+**Do not re-create `docs/INVENTORY.md` or `docs/FEATURE_MATRIX.md` inside a
+section.** If a section discovers a fact worth keeping, put it in that section's
+`REPORT_INDEX.md`; if it is about a shared tool, put it in the root files.
 
 Optional, only when the section has them:
 
@@ -22,10 +40,11 @@ Optional, only when the section has them:
 | `KNOWN_ISSUES.md` | known defects, stated not hidden |
 | `docs/SECTION_HANDOFF.md` | what a new maintainer must not break |
 
-**No section may put its inventory or feature matrix at the folder root.**
-They live in `docs/`. 07–09am is the only section that predates this rule
-and keeps `INVENTORY.md` / `FEATURE_MATRIX.md` at root; it must be migrated,
-not treated as the pattern.
+Migration status (2026-11-19): `07-09am_open` migrated first — its
+`INVENTORY.md` §3 verified facts and `FEATURE_MATRIX.md` §3 baseline decision
+were moved into its `REPORT_INDEX.md` §6 before deletion. The other five
+sections still carry the old layout and migrate when they are next restructured;
+they are not wrong, just un-migrated.
 
 ---
 

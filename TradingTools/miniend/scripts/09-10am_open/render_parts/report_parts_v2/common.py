@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 #: primary detectors, in report order
-MODULES = ("0900_0910", "0915_1000", "0919_drop", "box_flag",
+MODULES = ("0900_0910", "0915_1000", "0919_drop",
            "event_length", "phase", "london_open", "normalized_15s")
 #: secondary analyzers, in report order
 SECONDARY_MODULES = ("event_length", "phase", "london_open")
@@ -23,7 +23,6 @@ TITLES = {
     "0900_0910": "09:00–09:10 Opening",
     "0915_1000": "09:15–10:00 Structure",
     "0919_drop": "09:19 Drop",
-    "box_flag": "BOX / FLAG",
     "event_length": "Sustained legs (09:00–10:00)",
     "phase": "Phase classifier (08:45–10:00)",
     "london_open": "London-open engine (08:45–09:15)",
@@ -36,27 +35,14 @@ WINDOWS = {
 }
 
 
-def pct(count: int, denominator: int) -> str:
-    return f"{count / denominator * 100:.1f}%" if denominator else "n/a"
-
-
-def numeric_summary(values: list[float]) -> dict[str, Any]:
-    if not values:
-        return {"count": 0, "mean": None, "median": None, "min": None, "max": None}
-    return {
-        "count": len(values),
-        "mean": round(statistics.mean(values), 2),
-        "median": round(statistics.median(values), 2),
-        "min": round(min(values), 2),
-        "max": round(max(values), 2),
-    }
-
-
-def stats(values: list[float]) -> str:
-    if not values:
-        return "n/a"
-    return (f"mean {statistics.mean(values):.1f} / median {statistics.median(values):.1f} "
-            f"/ min {min(values):.1f} / max {max(values):.1f}")
+# The ONE distribution shape now lives in shared/measurements.py (2026-11-19).
+# These names stay as thin aliases so the ~31 call sites below keep working
+# untouched; a new section imports from shared directly.
+from shared.measurements import (  # noqa: E402
+    format_ratio as pct,
+    format_stats as stats,
+    summary_stats as numeric_summary,
+)
 
 
 # ---------------------------------------------------------------------------

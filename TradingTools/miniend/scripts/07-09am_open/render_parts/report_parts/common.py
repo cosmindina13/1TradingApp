@@ -27,6 +27,11 @@ _SCRIPTS_ROOT = SECTION_DIR.parent
 if str(_SCRIPTS_ROOT) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_ROOT))
 
+#: leg size bands (small/medium/large), shared by every section.
+#: Imported at module level so a failure here is loud, not a silent 0:
+#: `leg_counts()` calls `leg_size_counts()` on every span.
+from shared.measurements import leg_size_counts  # noqa: E402
+
 FINDINGS = SECTION_DIR / "findings"
 SNAP = FINDINGS / "07-09am_tools_study.json"
 SPIKE = FINDINGS / "0716_spike_event.json"
@@ -67,14 +72,22 @@ def tbl(head, rows, align=None):
 
 def d_row(label, d, unit="", n_in_label=False):
     """One measurements row. `n_in_label` folds the denominator into the name:
-    a standalone n beside min/median/mean/max reads as a sixth statistic."""
-    if not d or not d.get("n"):
+    a standalone n beside min/median/mean/max reads as a sixth statistic.
+
+    `d` is a `shared.measurements.summary_stats` dict: count / mean / median /
+    min / max. `n` is accepted as a read-only alias so older call sites and
+    pre-2026-11-19 snapshots keep working.
+    """
+    if isinstance(d, dict) and "count" not in d and "n" in d:
+        d = {"count": d.get("n"), "mean": d.get("mean"),
+             "median": d.get("median"), "min": d.get("min"), "max": d.get("max")}
+    if not d or not d.get("count"):
         return ([f"{label} (n=0)", "-", "-", "-", "-"] if n_in_label
                 else [label, "n=0", "-", "-", "-", "-"])
     cells = [f"{d['min']}{unit}", f"{d['median']}{unit}",
              f"{d['mean']}{unit}", f"{d['max']}{unit}"]
-    return ([f"{label} (n={d['n']})"] + cells) if n_in_label \
-        else [label, d["n"]] + cells
+    return ([f"{label} (n={d['count']})"] + cells) if n_in_label \
+        else [label, d["count"]] + cells
 
 
 # ------------------------------------------------------------------ scalars
@@ -88,15 +101,9 @@ def _hm(x):
     return f"{x // 60:02d}:{x % 60:02d}" if x is not None else "\u2014"
 
 
-def _stat(vals, idx=0):
-    """(mean, min, max) of column `idx`, or placeholders when empty."""
-    v = [x[idx] for x in vals]
-    if not v:
-        return ("\u2014", "\u2014", "\u2014")
-    return (f"{sum(v) / len(v):.2f}", min(v), max(v))
-
 
 def _median(vals):
+    """Kept for callers that need a bare median; `summary_stats` is the shape."""
     s = sorted(vals)
     m = len(s) // 2
     return (s[m - 1] + s[m]) / 2 if len(s) % 2 == 0 else s[m]
@@ -110,19 +117,22 @@ def _clockdist(values):
 
 
 def agg_field(rows, field, drop_zero=False):
-    """Aggregate one per-session field into d_row()'s shape.
+    """Aggregate one per-session field into `summary_stats`'s shape.
+
+    2026-11-19: this used to hand-roll count/min/median/mean/max. It now
+    delegates to shared.measurements.summary_stats, which drops None instead of
+    zeroing it -- the same guard, one implementation.
 
     The snapshot pre-computes only buildup_ticks and sell_pct_of_buildup.
     Anything else must be derived, or d_row() receives a missing dict and
     prints a confident `n=0` - a fabricated zero for a measure nobody took.
     """
-    vals = [v for v in (r.get(field) for r in rows.values())
+    from shared.measurements import summary_stats
+    vals = [r.get(field) for r in rows.values()]
+    vals = [v for v in vals
             if isinstance(v, (int, float)) and not (drop_zero and not v)]
-    if not vals:
-        return None
-    return {"n": len(vals), "min": min(vals),
-            "median": round(_median(vals), 2),
-            "mean": round(sum(vals) / len(vals), 2), "max": max(vals)}
+    d = summary_stats(vals)
+    return d if d["count"] else None
 
 
 # -------------------------------------------------------------------- data
@@ -175,22 +185,27 @@ def leg_counts(pl_rows):
         spans = ([("06:45", pk), (pk, "07:50")] if pk else [("06:45", "07:50")])
         if not pk:
             no_peak.append(d)
-        legs_n = med_n = large_n = bars_n = 0
+        legs_n = small_n = med_n = large_n = bars_n = 0
         for lo, hi in spans:
             bs = _fetch_1m(d, lo, hi)
             pts = [l["pts"] for l in _legs(bs)]
-            span_med = sum(1 for x in pts if x >= MED_MIN)
-            span_large = sum(1 for x in pts if x > LARGE_MIN)
+            # EXCLUSIVE bands via shared.measurements -- see the note below.
+            span = leg_size_counts(pts)
+            span_small = span["small"]
+            span_med = span["medium"]
+            span_large = span["large"]
             legs_n += len(pts)
             bars_n += len(bs)
+            small_n += span_small
             med_n += span_med
             large_n += span_large
             lbl = ("whole (no peak)" if not pk
                    else ("pre-peak" if lo == "06:45" else "post-peak"))
             # per-SPAN counts: accumulating here would double-count the
             # pre-half's mediums inside the post-half's row
-            halves[lbl].append((len(pts), span_med, span_large))
-        per_day.append((d, legs_n, med_n, large_n, pk or "07:50", bars_n))
+            halves[lbl].append((len(pts), span_med, span_large, span_small))
+        per_day.append((d, legs_n, med_n, large_n, pk or "07:50", bars_n,
+                        small_n))
     return per_day, halves, no_peak
 
 

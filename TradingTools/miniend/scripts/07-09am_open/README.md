@@ -1,47 +1,76 @@
 # 07–09am Open
 
-**Status: AS-BUILT | as-of 2026-10-26**
+**Status: AS-BUILT | as-of 2026-11-19**
 
 The quiet 7–9am NQ period. **All times UTC.** Half-open windows `[lo, hi)`.
 Prices in POINTS, thresholds in TICKS.
 
 **Evidence authority:** authority = `findings/07-09am_scan.json`; every `reports/*` file is a projection; `findings/07_00am_opening.json` is the authority for the opening window only.
 
-## Read in this order — two tiers
+**Window:** nominal 07:00–09:00, measured **06:45–09:15** (±15 min buffer, because a
+major event usually sits at an hour boundary and the buffer is what lets a reader
+interpret what happened around it). The buffer is applied at render/scan time;
+`shared/window_registry.py` stores the nominal value.
 
-**Tier 1 — you can run it after these two files:**
+## Read in this order
 
 | # | File | What it gives you |
 |---|---|---|
 | 1 | **this file** | what exists, how to run it, which report to open |
-| 2 | `docs/DATA_CONTRACT.md` | the storage authority: which JSON is truth, what regenerates it, rollback |
+| 2 | `docs/REPORT_INDEX.md` | the single section doc: every report + its producer, every finding, and the verified facts in §6 |
 
-**Tier 2 — read before you write a detector:**
+**That is the whole list — two files.** `DATA_CONTRACT.md`, `INVENTORY.md`,
+`FEATURE_MATRIX.md`, `LIST_OF_TOOLS.md` and `GRADER_BASELINE.md` were retired
+2026-11-19 (stale, duplicating root docs, or superseded). Their load-bearing
+content is in `REPORT_INDEX.md` §6 and in root `docs/`.
 
-| # | File | What it gives you |
-|---|---|---|
-| 3 | `docs/INVENTORY.md` | every identifier, window, threshold, and the NOT-tracked table |
-| 4 | `docs/FEATURE_MATRIX.md` | what to borrow from `shared/`, and what not to rebuild |
-| 5 | `docs/GRADER_BASELINE.md` | **candidate input** from the 30-min grader — documented, deliberately NOT adopted |
-| 6 | `../REPLAY_PREDICTION_PROTOCOL.md` | **how we test a day we already know** — locked-clock prediction rules |
+### When you change something in this section, update the root docs
 
-Tier 2 is not required to answer a question or run the section. It is required
-before adding a scanner, a filter, or a new claim.
+Documentation is **consolidated at the root** (`../docs/`), not duplicated per
+section. Most sections are thin windows over the same `shared/` tools, so a fact
+about a shared tool belongs where the tool lives. This section owns exactly one
+doc — `docs/REPORT_INDEX.md` — and that is deliberate.
 
-Every rate lives in `docs/INVENTORY.md` §1/§3; there is no separate per-filter list.
+| If the change is… | update |
+|---|---|
+| a new/retired report, or a stage added to `run_section.py` | **this section**: `docs/REPORT_INDEX.md` §1 + §4 |
+| a new verified rate or a fact that must not be re-derived | **this section**: `docs/REPORT_INDEX.md` §6 |
+| about a `shared/` tool (new function, changed behaviour, retirement) | **root**: `../docs/FEATURE_MATRIX.md` |
+| a new/changed module, script or data source anywhere | **root**: `../docs/INVENTORY.md` |
+| a tool's state (`ACTIVE` / `SHIM` / `MIGRATION`) | **root**: `../docs/SECTION_FILE_STRUCTURE.md` §tools |
+
+After any doc or stage change, run **both** gates — they check different things
+and either one alone will miss a regression:
+
+```bash
+cd E:/1TradingApp/TradingTools/miniend/scripts
+P="E:/1TradingApp/.venv/Scripts/python.exe"
+"$P" 07-09am_open/run_section.py --check   # report freshness (exits 2 on drift)
+"$P" tools/section_meta.py --check         # doc + stage metadata (exits 1)
+```
+
+`section_meta.py --check` is the one that catches a missing required doc or a
+stale `section.meta.json`. If it reports this section as `no` / blocked, the fix
+is almost always `section_meta.py --write --only 07-09am_open` after correcting
+the underlying doc.
+
+Cross-section authority lives one level up:
+`../docs/FEATURE_MATRIX.md` (shared-vs-owned) · `../docs/INVENTORY.md`
+(module + data-source map) · `../docs/RESULT_CONTRACT.md` (evidence contract) ·
+`../docs/SECTION_FILE_STRUCTURE.md` (canonical layout, incl. `tools/` states) ·
+`../docs/SECTION_TEMPLATE.md` (the doc rule itself).
 
 ---
 
 ## The one command
 
 ```bash
-V="E:/1TradingApp/.venv/Scripts/python.exe"
-S="E:/1TradingApp/TradingTools/miniend/scripts"
-
-"$V" "$S/orchestrator/run_reports.py" --all
+cd E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open
+"E:/1TradingApp/.venv/Scripts/python.exe" run_section.py
 ```
 
-07–09am registers **5 runners**. A failed section never hides the others.
+07–09am registers **11 renderers**: 4 local reports + 7 shared-tool reports.
+A failed stage never hides the others.
 
 **Where things live.** `07-09am_open/findings/` holds the machine evidence — JSON,
 regenerated every run, never hand-edited. `07-09am_open/reports/` holds the rendered
@@ -228,7 +257,6 @@ adopted later: it is measured, documented, and readable with **no rescan**.
 | What | Where |
 |---|---|
 | the grader and its scanners | `../30min_map_prototype/` |
-| the baseline numbers for every block | **`docs/GRADER_BASELINE.md`** |
 | this section's four blocks (07:00, 07:30, 08:00, 08:30) | all present and verified |
 
 **What it is good for:** answering *"was this block ordinary today?"* by
@@ -237,7 +265,9 @@ comparing a session's `net_ratio` against that block's own median.
 **What it is not:** a direction call. Its own continuation test reads **51.3%**
 against a null p95 of **56.7%** — inside noise. It is a **filter**, not an edge.
 
-Read `docs/GRADER_BASELINE.md` before writing any filter that uses it.
+The grader is a **candidate input, deliberately NOT adopted** as a section
+deliverable. Its baseline numbers are not published in this section's reports;
+read the prototype's own docs before writing any filter that uses it.
 
 ---
 

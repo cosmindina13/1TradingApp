@@ -19,7 +19,7 @@ A feature is not global merely because its name appears in multiple files. The d
 
 | Feature/operation | Definition and units | Current implementations | Decision |
 |---|---|---|---|
-| UTC half-open window slicing | Select rows where `start <= bucket < end`; timestamps normalized to UTC | **`shared/`** (partial), `late_hour_core.py`, `market_movement_layer.py`, shape scanner, volume scanner | **Partially extracted.** Import `shared/query.py` for period slicing; migrate remaining scanners |
+| UTC half-open window slicing | Select rows where `start <= bucket < end`; timestamps normalized to UTC | **`shared/`** (partial), `late_hour_core.py`, `market_movement_layer.py`, shape scanner, volume scanner | **Partially extracted.** `shared/query_market_features_30m.py` slices `market_features_30m` only (single-table reader, no bar loading); migrate remaining scanners |
 | Expected timestamp generation | Generate expected bar timestamps from resolution and window | **`shared/coverage.py::expected_timestamps`** | **Extracted.** Use it |
 | Coverage accounting | Expected/observed/missing/duplicate bars and coverage status | **`shared/coverage.py::coverage`** | **Extracted.** Use it; keep module-specific extra reasons |
 | Net movement | `last close - first open`, stored as points | **`shared/measurements.py::segment_metrics`**, all movement/pattern modules | **Extracted.** Use it |
@@ -94,12 +94,12 @@ These are reusable when the caller supplies an event range or anchors, but they 
 ## Extraction status (updated 2026-09-25)
 
 Steps 1–2 are **done** — `shared/coverage.py` and `shared/measurements.py` exist and
-are approved. Steps 3–4 are partially done (`shared/volume.py`, `shared/query.py`).
+are approved. Steps 3–4 are partially done (`shared/volume.py`, `shared/query_market_features_30m.py`).
 Remaining work is migrating the frozen scanners onto them.
 
 | # | Extraction | Status | Import from |
 |---|---|---|---|
-| 1 | UTC window helpers | Done | `shared/query.py` |
+| 1 | UTC window helpers | Done | `shared/query_market_features_30m.py` |
 | 2 | Points/ticks + segment metrics | Done | `shared/measurements.py` |
 | 3 | Volume with caller baseline | Done | `shared/volume.py` |
 | 4 | Distribution/denominator helpers | Partial | inline `statistics` today; candidate for `shared/` |
@@ -113,3 +113,32 @@ windows into the shared package — those stay with the owning section.
 ## Phase 3 acceptance decision
 
 All major current features are classified. The matrix identifies both approved extraction candidates and explicit non-candidates. No source behavior changes are required for this classification step.
+
+---
+
+## 07–09am — borrow list and build order (moved here 2026-11-19)
+
+The section's own `docs/FEATURE_MATRIX.md` was retired 2026-11-19; it duplicated
+this file's capability classification. Its two unique parts now live at:
+
+- **§3 volume-baseline decision** → `07-09am_open/docs/REPORT_INDEX.md` §6.3
+- **Build order** → superseded by `Organising reports/PLAN_shared_tool_report_integration.md` §8.5
+  (the shared-tool report rollout: window_registry → coverage → market_features →
+  spike_recurrence → smc_events → event_phase → consumption → legs)
+
+Historical 2026-09-29 build order, kept for provenance:
+
+| Step | Report | Ingredients (all shared) | Status at the time |
+|---|---|---|---|
+| 0 | `run_section.py` | adapter pattern from #17 | ✅ BUILT |
+| 1 | Volume census | #1, #2 | ✅ works today |
+| 2 | SMC value-change map | #3, #4, #5 | ✅ importable |
+| 3 | Consumption after spike | #6 + #1 | ✅ importable |
+| 4 | Shape taxonomy | #5, #7 + 12–1pm defs | ⚠️ re-parameterise |
+| 5 | Event length stats | #1 | ⚠️ aggregate only |
+| 6 | Resistance map | #4 swings + level clustering | ❌ build |
+| 7 | Orchestrator wiring | one line in `RUNNERS` | ❌ build |
+
+Two of those steps have since been superseded: step 3 became
+`07-09am_large_event_french_market_v4.md` §B, and step 7 became the
+`shared_*` renderer pattern described in the PLAN.

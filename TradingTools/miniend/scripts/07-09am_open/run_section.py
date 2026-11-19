@@ -71,6 +71,39 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
     "opening": ("pipelines/scan_07_00am_opening.py",
                 "07:00 opening window shape (06:55-07:15)",
                 ["findings/07_00am_opening.json"]),
+    # --- shared-tool reports (PLAN_shared_tool_report_integration steps 3-6) ---
+    #
+    # RENDERER-ONLY stages. There is no evidence JSON for any of these: the
+    # shared tool is called with the section's bars at render time and the
+    # Markdown IS the output. That is why the third tuple element is the .md
+    # and why none of them appear in REPORT_SOURCES -- REPORT_SOURCES maps a
+    # report to ONE evidence file, and inventing one here would make the
+    # freshness gate fail on a path that does not exist.
+    #
+    # They are also registered in RENDERERS below so `--reports-only`
+    # regenerates them; a full rebuild therefore renders each one twice, which
+    # is idempotent and costs a few seconds.
+    "window_registry": ("renderers/render_shared_window_registry.py",
+                        "window catalog, all six sections",
+                        ["reports/shared_window_registry.md"]),
+    "coverage": ("renderers/render_shared_coverage.py",
+                 "expected vs observed vs missing 1-min bars, 06:45-09:15",
+                 ["reports/shared_coverage.md"]),
+    "market_features": ("renderers/render_shared_market_features.py",
+                        "the 4 owned 30m windows + regime comparison",
+                        ["reports/shared_market_features.md"]),
+    "spike_recurrence": ("renderers/render_shared_spike_recurrence.py",
+                         "cross-day volume-spike recurrence, default + strict",
+                         ["reports/shared_spike_recurrence.md"]),
+    "smc_events": ("renderers/render_shared_smc_events.py",
+                   "SMC structures: BOX / V / ladder steps, direction",
+                   ["reports/shared_smc_events.md"]),
+    "event_phase": ("renderers/render_shared_event_phase.py",
+                    "the 07:50 event as a 5-phase sequence",
+                    ["reports/shared_event_phase.md"]),
+    "legs": ("renderers/render_shared_legs.py",
+             "two leg grammars: structure (primary) + zigzag",
+             ["reports/shared_legs.md"]),
 }
 
 #: renderer -> (module, the reports it regenerates from which evidence)
@@ -95,12 +128,22 @@ RENDERERS: dict[str, tuple[str, list[str]]] = {
     # from evidence rather than typed. Volume figures are read from the tools
     # JSON directly: the standalone cross-day volume report was deleted
     # 2026-10-02 as redundant with 07-09am_spike_measurements.md section 3b.
-    "render_opening_index": ("renderers/render_07_00am_opening_index.py",
-                             ["findings/07_00am_opening.json",
-                              "findings/07-09am_tools_study.json",
-                              "reports/07-09am_spike_measurements.md",
-                              "reports/07-09am_large_event_french_market_v4.md",
-                              "docs/INVENTORY.md"]),
+
+    # --- shared-tool reports ------------------------------------------------
+    # Renderer-only: no evidence JSON, so they are NOT in REPORT_SOURCES and
+    # the freshness gate cannot age them. Registering them here is what makes
+    # `--reports-only` regenerate them; the matching STAGES entries give each
+    # one a declared output and an `--only` handle.
+    "render_shared_window_registry": (
+        "renderers/render_shared_window_registry.py", []),
+    "render_shared_coverage": ("renderers/render_shared_coverage.py", []),
+    "render_shared_market_features": (
+        "renderers/render_shared_market_features.py", []),
+    "render_shared_spike_recurrence": (
+        "renderers/render_shared_spike_recurrence.py", []),
+    "render_shared_smc_events": ("renderers/render_shared_smc_events.py", []),
+    "render_shared_event_phase": ("renderers/render_shared_event_phase.py", []),
+    "render_shared_legs": ("renderers/render_shared_legs.py", []),
 }
 
 
@@ -211,9 +254,8 @@ REPORT_SOURCES = {
     "reports/07-09am_spike_measurements.md": "findings/07-09am_scan.json",
     "reports/07-09am_large_event_french_market_v4.md":
         "findings/07-09am_tools_study.json",
-    "reports/07_00am_opening_index.md": "findings/07_00am_opening.json",
     "reports/report_start_of_hour.md": "findings/start_of_hour.json",
-    "reports/report_start_of_hour_all_sections.md": "findings/start_of_hour_all.json",
+    "reports/events_general.md": "findings/start_of_hour_all.json",
 }
 
 
@@ -225,6 +267,14 @@ def check_consistency() -> list[str]:
         path = HERE / rel
         if not path.exists():
             problems.append(f"{rel}: missing")
+            continue
+        # A stage may own a Markdown report instead of JSON evidence: the
+        # shared-tool stages are renderer-only, so the .md IS the output and
+        # there is no JSON to parse. Presence is the whole check for those --
+        # a .md cannot state which sessions it measured, and json.loads on one
+        # reports "unreadable" for a file that is perfectly fine. Only .json
+        # outputs are evidence and get the full gate.
+        if not rel.endswith(".json"):
             continue
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
