@@ -14,7 +14,7 @@
 
 | Layer | Status | Where it lives |
 |---|---|---|
-| Data access | shared | `shared/query.py` |
+| Data access | shared | `shared/query_market_features_30m.py` (market_features_30m only) |
 | Bars → pivot legs | **shared** | `shared/smc_events.py::build_legs` |
 | Bars → BOS / CHOCH | **shared** | `shared/smc_structure.py` |
 | Leg → BOX / V | **shared** | `shared/smc_events.py::classify` |
@@ -43,7 +43,7 @@ These are the section's real export. Any later section should **import** them.
 | `smc_events.py` | pivot legs, BOX/V classification, retrace, direction, ladder count | **tool 5**, and any later section | Clock-free. Windows come from the caller. Newest export. |
 | `smc_structure.py` | thin `pyvsmc` boundary — `swings()`, `structure_breaks()` | tools 3 and 5 | Lazy imports; a missing pyvsmc degrades to a clear error, not an import-time crash |
 | `consumption.py` | Event 7: wide-event detection, wipe %, 100% cap, section wipe, secondary attempts, geometry | tool 4 | Clock-free. Direction-symmetric by user decision. |
-| `measurements.py`, `coverage.py`, `query.py`, `volume.py` | window slicing, coverage accounting, volume baselines, query routing | tools 1–4 | |
+| `measurements.py`, `coverage.py`, `query_market_features_30m.py`, `volume.py` | window slicing, coverage accounting, derived-feature-table reads, volume baselines | tools 1–4 | |
 
 ---
 

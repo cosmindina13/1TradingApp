@@ -36,6 +36,8 @@ from typing import Any, Sequence
 
 B_TIME, B_OPEN, B_HIGH, B_LOW, B_CLOSE = 0, 1, 2, 3, 4
 
+from .structure import TICK  # NQ tick size, for net_ticks/range_ticks
+
 #: A retrace at or above this share of the initiating leg is a BOX (a
 #: registered give-back). Published as a ladder; see `BOX_PCT_LADDER`.
 BOX_PCT_LADDER = (33.0, 50.0, 67.0, 80.0)
@@ -76,7 +78,7 @@ def _pivots(bars: Sequence[Sequence[Any]], window: int) -> list[int]:
     one further from the previous accepted pivot. Ties in time resolve to the
     earlier index, which is deterministic.
     """
-    from shared.smc_structure import swings
+    from shared.smc_pyvsmc_package import swings
     sw = swings(bars, window=window)
     highs = list(sw.get("swing_high", []))
     lows = list(sw.get("swing_low", []))
@@ -130,10 +132,21 @@ def build_legs(bars: Sequence[Sequence[Any]], window: int = 2) -> list[dict[str,
             "start_hm": _hm(a[B_TIME]), "end_hm": _hm(b[B_TIME]),
             "direction": direction,
             "start_price": round(start_p, 2), "end_price": round(end_p, 2),
-            "pts": round(pts, 2),
-            "bars": i1 - i0,
-            "pct_of_window_range": round(100.0 * pts / span, 1),
+            "net_pts": round(pts, 2),                       # canonical name
+            "pts": round(pts, 2),                         # back-compat alias
+            "net_ticks": round(pts / TICK, 1),
+            "range_pts": round(max(bars[k][B_HIGH] for k in range(i0, i1 + 1))
+                               - min(bars[k][B_LOW] for k in range(i0, i1 + 1)), 2),
+            "bars": i1 - i0 + 1,
+            "duration_min": int((b[B_TIME] - a[B_TIME]).total_seconds() // 60)
+                            or (i1 - i0),
+            "extra": {"smc_events": {
+                "pct_of_window_range": round(100.0 * pts / span, 1),
+                "start_price": round(start_p, 2), "end_price": round(end_p, 2),
+            }},
         })
+        # range_ticks derived after (needs range_pts)
+        legs[-1]["range_ticks"] = round(legs[-1]["range_pts"] / TICK, 1)
     return legs
 
 
@@ -143,7 +156,7 @@ def _verdicts(bars: Sequence[Sequence[Any]], window: int) -> dict[int, dict[str,
     The KEY is the break bar, which is the only causal signal in the section:
     every other tool here describes a stretch of bars after the fact.
     """
-    from shared.smc_structure import structure_breaks
+    from shared.smc_pyvsmc_package import structure_breaks
     st = structure_breaks(bars, window=window)
     out: dict[int, dict[str, Any]] = {}
     for kind in ("bos_bullish", "bos_bearish", "choch_bullish", "choch_bearish"):
@@ -181,7 +194,7 @@ def retrace(bars: Sequence[Sequence[Any]], leg: dict[str, Any],
         adverse = (end_p - bars[i][B_LOW]) if up else (bars[i][B_HIGH] - end_p)
         if adverse > worst:
             worst, worst_i = adverse, i
-    leg_pts = leg["pts"] or 0.0
+    leg_pts = leg.get("net_pts") or leg.get("pts") or 0.0
     return {
         "retraced_pts": round(worst, 2),
         "retraced_pct_of_leg": round(100.0 * worst / leg_pts, 1) if leg_pts else None,
@@ -221,8 +234,8 @@ def market_direction(legs: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """
     up = [l for l in legs if l["direction"] == "UP"]
     dn = [l for l in legs if l["direction"] == "DOWN"]
-    up_pts = sum(l["pts"] for l in up)
-    dn_pts = sum(l["pts"] for l in dn)
+    up_pts = sum(l.get("net_pts") or l.get("pts") or 0.0 for l in up)
+    dn_pts = sum(l.get("net_pts") or l.get("pts") or 0.0 for l in dn)
     net = up_pts - dn_pts
     if net == 0:
         label = "FLAT"
@@ -267,7 +280,7 @@ def ladder_count(structures: Sequence[dict[str, Any]],
     for lg in legs:
         if not lg:
             continue
-        pts = abs(lg.get("pts") or 0.0)
+        pts = abs(lg.get("net_pts") or lg.get("pts") or 0.0)
         d = lg.get("direction")
         if d == prog_dir:
             # A leg in the progress direction. `pending` says whether a small
@@ -286,7 +299,7 @@ def ladder_count(structures: Sequence[dict[str, Any]],
             # interrupts, in which case the next progress leg counts again.
             nxt = next((x for x in legs[legs.index(lg) + 1:]
                         if x.get("direction") == prog_dir), None)
-            scale = max(pts, abs(nxt.get("pts") or 0.0) if nxt else 0.0, 1e-9)
+            scale = max(pts, abs(nxt.get("net_pts") or nxt.get("pts") or 0.0) if nxt else 0.0, 1e-9)
             if pts / scale <= cf:
                 pending = True
             else:
@@ -320,7 +333,7 @@ def analyse(bars: Sequence[Sequence[Any]], window: int = 2,
         ret = retrace(bars, leg, stop)
         v = verd.get(leg["end_idx"])
         named = (leg["bars"] >= MIN_LEG_BARS
-                 and leg["pct_of_window_range"] >= LEG_RANGE_FRAC * 100)
+                 and leg.get("extra", {}).get("smc_events", {}).get("pct_of_window_range", 0) >= LEG_RANGE_FRAC * 100)
         if not named:
             sub_floor += 1
         structures.append({
@@ -366,11 +379,25 @@ def analyse(bars: Sequence[Sequence[Any]], window: int = 2,
             {"start_hm": s["leg"]["start_hm"], "end_hm": s["leg"]["end_hm"],
              "direction": s["leg"]["direction"],
              "event_bars": s["leg"]["bars"],
-             "initial_leg_pts": s["leg"]["pts"],
+             "initial_leg_pts": s["leg"].get("net_pts") or s["leg"].get("pts"),
              "lost_pts": s["retrace"]["retraced_pts"],
              "lost_pct_of_leg": s["retrace"]["retraced_pct_of_leg"],
              "lost_at": s["retrace"]["retraced_at_hm"],
-             "verdict": (s["verdict"] or {}).get("kind")}
+             "verdict": (s["verdict"] or {}).get("kind"),
+             # Band-height geometry, lifted from the retired band-box
+             # (shared/structure.detect_boxes, 2026-11-18). The retrace box
+             # gives retrace DEPTH; this gives the rectangle's SIZE: the
+             # high-low span across the leg's own bars, plus floor/top.
+             "box_height_pt": (round(
+                 max(b[B_HIGH] for b in bars[s["leg"]["start_idx"]:s["leg"]["end_idx"] + 1])
+                 - min(b[B_LOW] for b in bars[s["leg"]["start_idx"]:s["leg"]["end_idx"] + 1]),
+                 1) if s["leg"]["end_idx"] >= s["leg"]["start_idx"] else None),
+             "box_floor": (round(
+                 min(b[B_LOW] for b in bars[s["leg"]["start_idx"]:s["leg"]["end_idx"] + 1]),
+                 2) if s["leg"]["end_idx"] >= s["leg"]["start_idx"] else None),
+             "box_top": (round(
+                 max(b[B_HIGH] for b in bars[s["leg"]["start_idx"]:s["leg"]["end_idx"] + 1]),
+                 2) if s["leg"]["end_idx"] >= s["leg"]["start_idx"] else None)}
             for s in boxes],
         "median_event_bars": _med(ev_lengths),
         "median_lost_pct": _med(lost),

@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.volume_scanner_0709/1.0",
+  "title": "07-09am volume scanner evidence",
+  "description": "Frozen evidence from volume_filter_scanner.py: which minutes of the 07:00-09:00 UTC target window spike against BOTH a trailing local baseline and the 06:00-07:00 prior-hour baseline, and which of those minutes repeat across sessions. The tool was deleted on 2026-09-30, so this file is the only surviving source - it can never be re-generated and the `_note` field says so. Every `required` list is the INTERSECTION of the real objects it describes (22 spike_areas, 10 minute_leaders), computed from the artifact rather than guessed; no field is optional in the current evidence and no null occurs anywhere in the artifact, so no field is nullable here. Note carefully: volume_scanner.schema_version is an artifact-local INTEGER (the producer's own output-format counter), NOT a schema id - it is deliberately not a `const` string and must not be confused with this schema's $id; artifacts still self-declare their miniend.* id elsewhere. No threshold is encoded here: windows, ratios and the recurrence gate are config echoes recorded for reproducibility, and the ratios are compared against them by the evidence, not by this schema.",
+  "type": "object",
+  "required": [
+    "_note",
+    "_params",
+    "_tool",
+    "population",
+    "volume_scanner"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "_note": {
+      "type": "string",
+      "description": "Author commentary, written by hand when the artifact was frozen. Explains that the producing tool was deleted and this snapshot is the only remaining source, so the file must not be regenerated or edited. Underscore-prefixed to mark it as commentary, not measurement."
+    },
+    "_tool": {
+      "type": "string",
+      "description": "Author commentary naming the producing tool, including its '(deleted)' marker (e.g. 'volume_filter_scanner.py (deleted)'). Provenance that cannot be recovered from the tree any more."
+    },
+    "_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The command-line parameters the scan was launched with, recorded so the run stays reproducible on paper. Free-form window strings here; the canonical window form is volume_scanner.windows.",
+      "required": [
+        "all_dates",
+        "baseline",
+        "target"
+      ],
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Target window as it was passed on the command line, 'HH:MM,HH:MM' ('07:00,09:00'). UTC only."
+        },
+        "baseline": {
+          "type": "string",
+          "description": "Baseline window as it was passed on the command line, 'HH:MM,HH:MM' ('06:00,07:00'). UTC only."
+        },
+        "all_dates": {
+          "type": "boolean",
+          "description": "Whether the scan ran over every available date rather than a subset. True here - the scan was exhaustive over the population, so the sample figures are not a selection effect."
+        }
+      }
+    },
+    "population": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Which sessions the scan was pointed at, before any completeness filtering. volume_scanner.sample says how many of these turned out usable.",
+      "required": [
+        "dates",
+        "sessions"
+      ],
+      "properties": {
+        "sessions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions in the scanned population (17). Equals the length of dates; the usable subset is volume_scanner.sample.valid_sessions."
+        },
+        "dates": {
+          "type": "array",
+          "description": "Scanned session dates (UTC, zero-padded YYYY-MM-DD), ascending, 17 entries. Mutation-proof: the same dates the scan's spike date lists draw from.",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "One scanned session date, UTC YYYY-MM-DD."
+          }
+        }
+      }
+    },
+    "volume_scanner": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The scan's own report: provenance, windows, config, sample, the hour-level comparison, the gated spike areas, the per-minute leaderboard and the producer's reading of all of it.",
+      "required": [
+        "generated_utc",
+        "hour_comparison",
+        "instrument",
+        "interpretation",
+        "minute_leaders",
+        "resolution",
+        "sample",
+        "schema_version",
+        "source_db",
+        "spike_areas",
+        "thresholds",
+        "windows"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "ARTIFACT-LOCAL output-format counter written by the producer (1). It is NOT a schema id and NOT a miniend.* contract identity - it is an integer, so validating it as a string const would be wrong. The artifact's contract identity comes from the registry/contracts mapping, not from this field."
+        },
+        "generated_utc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "description": "When the scan produced this report, UTC ISO-8601 with trailing Z ('2026-09-30T03:07:08Z'). Also the date the artifact was frozen relative to the tool's deletion. UTC only, never converted."
+        },
+        "source_db": {
+          "type": "string",
+          "description": "DuckDB file the bars were read from, e.g. 'E:/1TradingApp/TradingTools/data/replaydata.duckdb'. Session data lives in replaydata, not historicaldata - the path records which."
+        },
+        "instrument": {
+          "type": "string",
+          "description": "Instrument the scan ran on ('NQ'). Sabotage check: a study of one instrument must never be read as another's."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Bar resolution the scan aggregated ('1min'). Recurrence counted over 1-minute buckets, not raw ticks."
+        },
+        "windows": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The two windows as bounds, 'HH:MM-HH:MM' UTC. Target is measured against baseline; both are half-open producer-side, so a boundary minute belongs to exactly one of them.",
+          "required": [
+            "baseline",
+            "target"
+          ],
+          "properties": {
+            "baseline": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}-\\d{2}:\\d{2}$",
+              "description": "Prior-hour baseline window, 'HH:MM-HH:MM' UTC ('06:00-07:00'). What target minutes are compared against for the baseline-spike test."
+            },
+            "target": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}-\\d{2}:\\d{2}$",
+              "description": "Target window being scanned, 'HH:MM-HH:MM' UTC ('07:00-09:00'). The 07-09am pre-London window."
+            }
+          }
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The scanner's parameters, echoed so the numbers stay reproducible now that the code is gone. These are CONFIG VALUES, not contract rules: they are not encoded as constraints and not `const`, because changing one is a re-run of a deleted tool, not a schema revision.",
+          "required": [
+            "baseline_spike_ratio",
+            "local_spike_ratio",
+            "local_trailing_minutes",
+            "minimum_recurrence_sessions"
+          ],
+          "properties": {
+            "local_trailing_minutes": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Minutes of trailing window that form the local baseline (10). The 'local' test is self-referential within the target window."
+            },
+            "local_spike_ratio": {
+              "type": "number",
+              "description": "Ratio to the trailing local baseline at or above which a minute counts as a local spike (1.3)."
+            },
+            "baseline_spike_ratio": {
+              "type": "number",
+              "description": "Ratio to the prior-hour baseline at or above which a minute counts as a baseline spike (1.3)."
+            },
+            "minimum_recurrence_sessions": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Distinct sessions a minute must spike on to be kept as a candidate (3). The gate that separates recurrence from a single loud session."
+            }
+          }
+        },
+        "sample": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How much of population actually carried complete bars across both windows. valid_sessions is the denominator for every recurrence percentage in this artifact.",
+          "required": [
+            "incomplete_sessions",
+            "valid_sessions"
+          ],
+          "properties": {
+            "valid_sessions": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Sessions with complete bars in both windows (17). The denominator for observed_recurrence_rate_pct and for the hour_comparison averages."
+            },
+            "incomplete_sessions": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Population sessions with incomplete bars (3). Excluded from the arithmetic, not from the population - they are overnight-rollover days with no intraday session, so their absence is structural, not missing data."
+            }
+          }
+        },
+        "hour_comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Target hour versus baseline hour, at the level of the whole window. Carries counts, denominators and rates together so the direction of the answer is auditable and not just asserted: target_higher_sessions + target_lower_sessions is the decisive-session count, and valid_sessions is the denominator.",
+          "required": [
+            "baseline_average_volume",
+            "sessions_with_any_baseline_spike",
+            "sessions_with_any_local_spike",
+            "target_average_volume",
+            "target_difference_volume",
+            "target_higher_sessions",
+            "target_lower_sessions",
+            "target_to_baseline_ratio",
+            "target_vs_baseline_pct",
+            "valid_sessions"
+          ],
+          "properties": {
+            "valid_sessions": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Sessions the comparison averages over (17); the denominator for target_higher_sessions and target_lower_sessions."
+            },
+            "baseline_average_volume": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Mean per-minute volume in the baseline window, across valid sessions."
+            },
+            "target_average_volume": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Mean per-minute volume in the target window, across valid sessions."
+            },
+            "target_difference_volume": {
+              "type": "number",
+              "description": "target_average_volume minus baseline_average_volume, volume units. Signed: negative means the target hour was quieter."
+            },
+            "target_vs_baseline_pct": {
+              "type": "number",
+              "description": "The same difference as a percentage of baseline_average_volume. Signed percentage, not a 0-100 share."
+            },
+            "target_to_baseline_ratio": {
+              "type": "number",
+              "description": "target_average_volume divided by baseline_average_volume. 1.0 means equal; the percentage form above is this ratio minus one."
+            },
+            "target_higher_sessions": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Sessions whose target-hour volume exceeded their baseline hour (12). One half of the decisive count against valid_sessions."
+            },
+            "target_lower_sessions": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Sessions whose target-hour volume trailed their baseline hour (5). The other half; higher + lower plus ties accounts for valid_sessions."
+            },
+            "sessions_with_any_local_spike": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Sessions containing at least one local-baseline spike anywhere in the target window. Coverage of the local test, not a rate."
+            },
+            "sessions_with_any_baseline_spike": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Sessions containing at least one prior-hour-baseline spike anywhere in the target window. Counted independently, so it may differ from the local figure."
+            }
+          }
+        },
+        "spike_areas": {
+          "type": "array",
+          "description": "Contiguous target-window stretches that cleared the recurrence gate, one entry per area (22 here). These are the study's candidate zones and the only rows the pre-London study consumes.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "average_baseline_ratio",
+              "average_local_ratio",
+              "average_volume",
+              "end",
+              "limited_sample_gate_met",
+              "max_baseline_ratio",
+              "max_local_ratio",
+              "minutes",
+              "observed_recurrence_rate_pct",
+              "qualifying_sessions",
+              "start",
+              "strongest_minute",
+              "strongest_minute_baseline_spike_sessions",
+              "strongest_minute_local_spike_sessions"
+            ],
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$",
+                "description": "First minute of the area, UTC 'HH:MM'."
+              },
+              "end": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$",
+                "description": "Last minute of the area, UTC 'HH:MM'. A one-minute area has start equal to end."
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Length of the area in minutes, consistent with start..end."
+              },
+              "qualifying_sessions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Sessions in which the area met the spike test (the numerator of observed_recurrence_rate_pct). Never larger than sample.valid_sessions."
+              },
+              "observed_recurrence_rate_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "qualifying_sessions as a percentage of sample.valid_sessions. An OBSERVED frequency in the selected sessions, not a predictive probability - the artifact's own interpretation.recurrence_meaning says so."
+              },
+              "limited_sample_gate_met": {
+                "type": "boolean",
+                "description": "Whether the area also cleared the small-sample gate. False marks an area whose recurrence rests on few sessions; the row is still reported, so false is information, not a reject."
+              },
+              "strongest_minute": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$",
+                "description": "Minute inside the area with the most spike sessions, UTC 'HH:MM'. Always within start..end."
+              },
+              "strongest_minute_local_spike_sessions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Sessions in which strongest_minute spiked against the trailing local baseline."
+              },
+              "strongest_minute_baseline_spike_sessions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Sessions in which strongest_minute spiked against the prior-hour baseline. Tested independently, so it need not equal the local count."
+              },
+              "average_volume": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Mean per-minute volume inside the area."
+              },
+              "average_local_ratio": {
+                "type": "number",
+                "description": "Mean ratio of area volume to the trailing local baseline."
+              },
+              "average_baseline_ratio": {
+                "type": "number",
+                "description": "Mean ratio of area volume to the prior-hour baseline."
+              },
+              "max_local_ratio": {
+                "type": "number",
+                "description": "Largest single ratio to the trailing local baseline observed inside the area."
+              },
+              "max_baseline_ratio": {
+                "type": "number",
+                "description": "Largest single ratio to the prior-hour baseline observed inside the area."
+              }
+            }
+          }
+        },
+        "minute_leaders": {
+          "type": "array",
+          "description": "Individual minutes ranked by recurrence, one entry per leader (10 here). Single minutes, not stretches - each carries the explicit date lists behind its two spike counts.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "average_baseline_ratio",
+              "average_local_ratio",
+              "average_volume",
+              "baseline_spike_dates",
+              "baseline_spike_sessions",
+              "local_spike_dates",
+              "local_spike_sessions",
+              "max_baseline_ratio",
+              "max_local_ratio",
+              "minute",
+              "sessions"
+            ],
+            "properties": {
+              "minute": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$",
+                "description": "The ranked minute, UTC 'HH:MM', inside the target window."
+              },
+              "sessions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Sessions in which the minute was observed at all; the denominator for the two spike counts below."
+              },
+              "local_spike_sessions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Sessions in which this minute spiked against the trailing local baseline; equals the length of local_spike_dates."
+              },
+              "baseline_spike_sessions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Sessions in which this minute spiked against the prior-hour baseline; equals the length of baseline_spike_dates."
+              },
+              "local_spike_dates": {
+                "type": "array",
+                "description": "The exact session dates behind local_spike_sessions, ascending, drawn from population.dates. Length equals local_spike_sessions.",
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "One session date, UTC YYYY-MM-DD."
+                }
+              },
+              "baseline_spike_dates": {
+                "type": "array",
+                "description": "The exact session dates behind baseline_spike_sessions, ascending, drawn from population.dates. Length equals baseline_spike_sessions; the set may differ from local_spike_dates.",
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "One session date, UTC YYYY-MM-DD."
+                }
+              },
+              "average_volume": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Mean volume of this minute across the sessions it appeared in."
+              },
+              "average_local_ratio": {
+                "type": "number",
+                "description": "Mean ratio of this minute's volume to its trailing local baseline."
+              },
+              "average_baseline_ratio": {
+                "type": "number",
+                "description": "Mean ratio of this minute's volume to the prior-hour baseline."
+              },
+              "max_local_ratio": {
+                "type": "number",
+                "description": "Largest single-session ratio to the trailing local baseline."
+              },
+              "max_baseline_ratio": {
+                "type": "number",
+                "description": "Largest single-session ratio to the prior-hour baseline."
+              }
+            }
+          }
+        },
+        "interpretation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The producer's own reading of the numbers, kept verbatim so the evidence is never quoted out of the frame it was written in. Each line is a claim about how to read the data, not a measurement.",
+          "required": [
+            "candidate_definition",
+            "hour_volume_direction",
+            "recurrence_meaning"
+          ],
+          "properties": {
+            "hour_volume_direction": {
+              "type": "string",
+              "description": "The direction word the producer drew from hour_comparison, 'higher' or 'lower'. A label, not a threshold - the arithmetic behind it is in hour_comparison."
+            },
+            "candidate_definition": {
+              "type": "string",
+              "description": "Plain-language definition of what makes a row a candidate ('contiguous target minutes with local-spike recurrence >= minimum_recurrence_sessions'). Kept verbatim so 'candidate' has exactly one meaning."
+            },
+            "recurrence_meaning": {
+              "type": "string",
+              "description": "The producer's own caution about recurrence: an observed frequency in the selected sessions, NOT a predictive probability. Quoted verbatim so no downstream reader upgrades it into a win rate."
+            }
+          }
+        }
+      }
+    }
+  }
+}

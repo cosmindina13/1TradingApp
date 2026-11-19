@@ -132,7 +132,7 @@ In `scripts/shared/`. Clock-free and instrument-agnostic.
 | `smc_structure.py` | thin `pyvsmc` boundary — swings, BOS/CHOCH | tool 3, tool 5 |
 | `zigzag.py` | pivot-confirmed legs with wick suppression | legacy |
 | `trend.py` | hourly direction/strength, persistence | candidate |
-| `volume.py`, `coverage.py`, `measurements.py`, `query.py`, `spike_recurrence.py` | volume baselines, coverage accounting, window slicing | as needed |
+| `volume.py`, `coverage.py`, `measurements.py`, `query_market_features_30m.py`, `spike_recurrence.py` | volume baselines, coverage accounting, window slicing, derived-table reads | as needed |
 
 `smc_events.py` is **clock-free and instrument-agnostic** — the windows come
 from the caller — so a later section reuses it unchanged. That is why it lives

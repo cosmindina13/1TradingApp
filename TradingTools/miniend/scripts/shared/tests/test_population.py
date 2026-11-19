@@ -20,6 +20,7 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
+from datetime import datetime, time, timedelta
 
 import pytest
 
@@ -42,8 +43,9 @@ CONSUMERS = (
     "09-10am_open/tools/event_0900_0910_patterns.py",
     "09-10am_open/tools/event_0915_1000_patterns.py",
     "09-10am_open/tools/event_0919_drop_scanner.py",
-    "09-10am_open/tools/event_box_pattern_scanner.py",
     "09-10am_open/tools/event_london_opening.py",
+    "07-09am_open/pipelines/scan_07_00am_opening.py",
+    "07-09am_open/pipelines/scan_07_09am.py",
 )
 
 
@@ -88,11 +90,6 @@ def test_consumer_has_no_hardcoded_date_range(rel):
     assert not bad, f"{rel} still inlines a date range: {bad}"
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="DEFERRED: 07-09am_open/pipelines/scan_07_00am_opening.py still inlines "
-                          "a date range. Ticket: 07-09am_open/docs/TICKET_hardcoded_date_range.md. "
-                          "strict=True -> this turns into an XPASS failure the day it is fixed, "
-                          "which is the alarm to delete this marker.")
 def test_no_live_tool_inlines_a_date_range():
     """Whole-tree sweep.
 
@@ -119,3 +116,97 @@ def test_no_live_tool_inlines_a_date_range():
         if re.search(r"bucket\s*>=\s*'20\d\d-\d\d-\d\d'", t):
             offenders.append(rel)
     assert not offenders, f"date range reintroduced in: {offenders}"
+
+
+# ---------------------------------------------------------------------------
+# table whitelist + window-aware completeness (2026-11-17)
+# ---------------------------------------------------------------------------
+
+#: The 17 usable sessions the published 07-09am numbers were measured on.
+EXPECTED_SESSIONS = (
+    "2026-07-30", "2026-08-03", "2026-08-04", "2026-08-06", "2026-08-07",
+    "2026-08-10", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-17",
+    "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-09-01",
+    "2026-09-02", "2026-09-15",
+)
+
+#: The default provenance shape. `first`/`last` are APPENDED -- the six older
+#: keys must never be removed or reordered, because every caller stores this
+#: dict verbatim as its artifact's own `population` block.
+PROV_KEYS = ["query", "table", "all_dates_in_table", "excluded_rollover",
+             "n_sessions", "sessions", "first", "last"]
+
+
+def test_table_whitelist_rejects_unknown_table(conn):
+    """The table name is interpolated into SQL, so it is whitelisted."""
+    with pytest.raises(ValueError):
+        usable_sessions(conn, "bars_5min")
+
+
+def test_default_call_still_returns_seventeen(conn):
+    """No window, no min_bars -> same roster, same keys plus first/last."""
+    days, prov = usable_sessions(conn, "bars_1min")
+    assert len(days) == 17
+    assert list(prov) == PROV_KEYS
+    assert prov["first"] == "2026-07-30"
+    assert prov["last"] == "2026-09-15"
+    assert "excluded_incomplete" not in prov
+
+
+def test_window_rule_drops_only_the_incomplete_date():
+    """A date can be dense OUTSIDE 07:00-09:00 and still be unusable.
+
+    The synthetic incomplete date carries 200 bars at 10:00 and one at 06:00 --
+    more than min_bars in total -- so only an IN-WINDOW count can drop it. That
+    is the difference between this rule and a total-bar count.
+    """
+    import duckdb
+
+    con = duckdb.connect(":memory:")
+    try:
+        con.execute("CREATE TABLE bars_1min (instrument VARCHAR, bucket TIMESTAMP)")
+        rows = []
+        for day, in_window in (("2026-01-05", 120), ("2026-01-06", 10)):
+            midnight = datetime.fromisoformat(day)
+            rows.append(("NQ", midnight + timedelta(hours=6)))
+            rows.extend(("NQ", midnight + timedelta(hours=7, minutes=i))
+                        for i in range(in_window))
+            rows.extend(("NQ", midnight + timedelta(hours=10, minutes=i))
+                        for i in range(200))
+        con.executemany("INSERT INTO bars_1min VALUES (?, ?)", rows)
+
+        days, prov = usable_sessions(
+            con, "bars_1min",
+            window_utc=(time(7, 0), time(9, 0)), min_bars=115)
+        assert days == ["2026-01-05"], days
+        assert prov["excluded_incomplete"] == ["2026-01-06"]
+        assert prov["window_utc"] == ["07:00", "09:00"]
+        assert prov["min_bars"] == 115
+        assert prov["n_sessions"] == 1
+        assert prov["all_dates_in_table"] == 2
+        assert prov["excluded_rollover"] == []
+        assert prov["first"] == prov["last"] == "2026-01-05"
+
+        # backward compatible: with no rule at all, both dates survive
+        days_all, prov_all = usable_sessions(con, "bars_1min")
+        assert days_all == ["2026-01-05", "2026-01-06"]
+        assert "excluded_incomplete" not in prov_all
+    finally:
+        con.close()
+
+
+def test_scan_07_09am_surviving_dates_are_unchanged():
+    """The migrated load() must keep exactly the published roster.
+
+    17 dates and 18,261 1-minute bars: those are the numbers the rendered
+    07-09am report was measured on, so a drift here is report drift.
+    """
+    import importlib.util
+
+    path = SCRIPTS / "07-09am_open" / "pipelines" / "scan_07_09am.py"
+    spec = importlib.util.spec_from_file_location("scan_07_09am_pinned", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sessions = module.load()
+    assert sorted(sessions) == list(EXPECTED_SESSIONS)
+    assert sum(len(bars) for bars in sessions.values()) == 18261

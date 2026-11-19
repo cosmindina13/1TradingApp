@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.extension_0830_0709/1.0",
+  "title": "07-09am 08:30 event-extension clock",
+  "description": "What happens AFTER the parent 07-09am tool's 07:50 boundary: the resolution of movements the tool saw but could not finish watching, plus the clocks (start, end, length, travel) of those moves. Drafted from TradingTools/miniend/scripts/07-09am_open/findings/event_extension_0830.json; every `required` list is the INTERSECTION of the real objects it describes (17 per_session rows), so no field is guessed and no field is optional in the current evidence. The parent tool's own verdicts are carried through unchanged - this artifact extends the clock, it does not re-judge. NULL IS MEANINGFUL here: a session with no qualifying peak has peak_utc, start_of_move, end_of_move, direction, travel_ticks and length_min all null (state NO_PEAK, 2 sessions), so those six fields must accept null; tool_sell_bar is null on the sessions where the parent tool never printed a sell bar, and extra_long / resolved_after_tool_window are booleans on every row. DIRECTIONAL HONESTY: the parent tool can only find a DOWN move (it takes the window high as the peak and scans for lower lows), so RESOLVED_UP exists here and is invisible to it - that limitation is stated in directional_honesty and must not be read as a defect in this file. No threshold is encoded here: the 25% chop band, the 3-minute resolution hold and the 10-minute extra-long cut are prose in definitions{}, not schema constraints.",
+  "type": "object",
+  "required": [
+    "definitions",
+    "directional_honesty",
+    "end_of_move_clock",
+    "extension_window_utc",
+    "extra_long_count",
+    "length_min",
+    "per_session",
+    "resolved_after_tool_window",
+    "resolved_in_tool_window",
+    "scope",
+    "sessions",
+    "start_of_move_clock",
+    "state_counts",
+    "still_open_at_0830",
+    "title",
+    "tool_window_utc",
+    "travel_ticks",
+    "unresolved_in_tool_window"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Producer's own title for the artifact, e.g. 'Average time for unresolved movements'."
+    },
+    "extension_window_utc": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}-\\d{2}:\\d{2}$",
+      "description": "The extended observation window as UTC 'HH:MM-HH:MM' of day, e.g. '06:45-08:30'. UTC, taken literally - never converted to ET."
+    },
+    "tool_window_utc": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}-\\d{2}:\\d{2}$",
+      "description": "The parent tool's own window, 'HH:MM-HH:MM' UTC, e.g. '06:45-07:50'. Its right edge is the boundary this artifact extends past."
+    },
+    "scope": {
+      "type": "string",
+      "description": "Free-text statement of what this artifact covers, carried verbatim from the producer, e.g. 'What happens AFTER the parent tool's 07:50 boundary. The parent tool's own verdicts are carried through unchanged.'"
+    },
+    "directional_honesty": {
+      "type": "string",
+      "description": "Free-text statement of the parent tool's blind spot: it can only find a DOWN move, so RESOLVED_UP here is invisible to it. Kept verbatim as a provenance note - it documents an asymmetry, it does not invalidate the counts."
+    },
+    "sessions": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sessions in the population (17) - the denominator for every count and every state in state_counts."
+    },
+    "definitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The producer's own definitions of the terms its states and counts rely on, copied in verbatim so the verdicts are reproducible without reading code. The numeric cuts mentioned in the text (25% chop band, 3-minute hold, 10-minute extra-long) are producer definitions, not schema constraints.",
+      "required": [
+        "CHOPPED",
+        "end_of_move",
+        "extra_long",
+        "resolution",
+        "resolved_after_tool_window",
+        "start_of_move"
+      ],
+      "properties": {
+        "start_of_move": {
+          "type": "string",
+          "description": "Definition of the start clock, e.g. 'first 1-min bar closing >=1 tick from the peak's close'. Prose, kept verbatim."
+        },
+        "end_of_move": {
+          "type": "string",
+          "description": "Definition of the end clock, e.g. 'extreme reached in the same direction'."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Definition of what counts as resolved, e.g. 'extreme still the extreme 3 minutes later'."
+        },
+        "resolved_after_tool_window": {
+          "type": "string",
+          "description": "Definition of the post-window flag: the resolution happened after 07:50 and was therefore something the parent tool could not see."
+        },
+        "extra_long": {
+          "type": "string",
+          "description": "Definition of the extra-long flag, e.g. 'movement took more than 10 min to begin resolving'."
+        },
+        "CHOPPED": {
+          "type": "string",
+          "description": "Definition of the CHOPPED state, e.g. 'ended within 25% of the peak, or never held its extreme'. The only state definition carried here; the other three are self-describing."
+        }
+      }
+    },
+    "state_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How many of the 17 sessions ended in each terminal state; must sum to sessions. RESOLVED_DOWN and CHOPPED are the parent tool's verdicts, NO_PEAK means there was no qualifying peak to extend, RESOLVED_UP is a state the parent tool cannot produce at all (see directional_honesty).",
+      "required": [
+        "CHOPPED",
+        "NO_PEAK",
+        "RESOLVED_DOWN",
+        "RESOLVED_UP"
+      ],
+      "properties": {
+        "RESOLVED_DOWN": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions whose DOWN move was resolved inside the extension window (10)."
+        },
+        "CHOPPED": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions that ended within the chop band of the peak, or never held the extreme (4)."
+        },
+        "NO_PEAK": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions with no peak large enough to extend from (2). These are the rows whose clock and travel fields are all null."
+        },
+        "RESOLVED_UP": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions whose UP move resolved - a state the parent DOWN-only tool cannot observe (1)."
+        }
+      }
+    },
+    "resolved_in_tool_window": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sessions already resolved inside the parent tool's 07:50 window (8). Complement of unresolved_in_tool_window."
+    },
+    "unresolved_in_tool_window": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sessions the parent tool left open at 07:50 (9). The population this artifact was written to explain."
+    },
+    "still_open_at_0830": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sessions with no resolution even by 08:30, the end of the extension window (0 in the current evidence - the extension closed every open move)."
+    },
+    "resolved_after_tool_window": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sessions that resolved after 07:50, i.e. only became visible because of the extension (11). Counted per session, independent of state."
+    },
+    "extra_long_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sessions whose movement took more than the extra-long cut to begin resolving (13)."
+    },
+    "start_of_move_clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Clock-of-day statistics for start_of_move across the sessions that have one (n = the non-NO_PEAK rows), as UTC 'HH:MM'.",
+      "required": [
+        "earliest",
+        "latest",
+        "median",
+        "n"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions these clock statistics cover - the rows with a non-null start_of_move (15); the 2 NO_PEAK sessions are excluded."
+        },
+        "earliest": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Earliest start-of-move clock time, 'HH:MM' UTC (06:47)."
+        },
+        "latest": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Latest start-of-move clock time, 'HH:MM' UTC (07:49)."
+        },
+        "median": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Median start-of-move clock time, 'HH:MM' UTC (07:19). A clock median, not a duration."
+        }
+      }
+    },
+    "end_of_move_clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Clock-of-day statistics for end_of_move across the sessions that have one, as UTC 'HH:MM'. Same n as start_of_move_clock - the clocks are read off the same rows.",
+      "required": [
+        "earliest",
+        "latest",
+        "median",
+        "n"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions these clock statistics cover, the rows with a non-null end_of_move (15)."
+        },
+        "earliest": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Earliest end-of-move clock time, 'HH:MM' UTC (07:07)."
+        },
+        "latest": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Latest end-of-move clock time, 'HH:MM' UTC (08:27)."
+        },
+        "median": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Median end-of-move clock time, 'HH:MM' UTC (08:09)."
+        }
+      }
+    },
+    "length_min": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Duration statistics of the moves, in minutes, over the rows that have one. This is the quantity the artifact's title is about.",
+      "required": [
+        "max",
+        "mean",
+        "median",
+        "min",
+        "n"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions these duration statistics cover (15)."
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Shortest move in minutes (1)."
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Longest move in minutes (96); never smaller than min."
+        },
+        "median": {
+          "type": "number",
+          "description": "Median move length in minutes (40)."
+        },
+        "mean": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean move length in minutes (44.47)."
+        }
+      }
+    },
+    "travel_ticks": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Size statistics of the moves, in ticks, over the rows that have one.",
+      "required": [
+        "max",
+        "mean",
+        "median",
+        "min",
+        "n"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sessions these travel statistics cover (15)."
+        },
+        "min": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Smallest move, ticks (46.0)."
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Largest move, ticks (578.0); never smaller than min."
+        },
+        "median": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Median move, ticks (246.0)."
+        },
+        "mean": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean move, ticks (249.67)."
+        }
+      }
+    },
+    "per_session": {
+      "type": "array",
+      "description": "One row per session, 17 in the current evidence, ascending by date and in the same order as the sibling spike census. A NO_PEAK row carries nulls in peak_utc, start_of_move, end_of_move, direction, travel_ticks and length_min, plus a short note - nulls there mean 'nothing to extend', not 'not measured'.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "direction",
+          "end_of_move",
+          "extra_long",
+          "length_min",
+          "peak_utc",
+          "phase",
+          "resolved_after_tool_window",
+          "resolved_in_tool_window",
+          "start_of_move",
+          "state",
+          "tool_sell_bar",
+          "travel_ticks"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Session date (UTC, YYYY-MM-DD). Unique within per_session."
+          },
+          "peak_utc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "Clock time of the session's peak, 'HH:MM' UTC. Null on the 2 NO_PEAK sessions - there was no peak above the parent tool's threshold, not a missing measurement."
+          },
+          "phase": {
+            "type": "string",
+            "description": "Session phase label carried from the parent scanner: BUILDUP, RESISTANCE_TAG, COORDINATED_SELL or NEUTRAL. Present on every row, including NO_PEAK."
+          },
+          "tool_sell_bar": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+            "description": "The parent tool's sell bar for this session, 'HH:MM:SS' UTC, or null when the parent tool never printed one. Null in 10 of the 17 rows and a timestamp in the other 8 - null means 'no sell bar', NOT 'field absent'. Stamped at second resolution, so the value is not always on a whole minute."
+          },
+          "resolved_in_tool_window": {
+            "type": "boolean",
+            "description": "True when the move was already resolved by 07:50, inside the parent tool's own window (8 sessions)."
+          },
+          "start_of_move": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "Clock time the move started, 'HH:MM' UTC, per definitions.start_of_move. Null only on NO_PEAK rows."
+          },
+          "end_of_move": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "Clock time the move reached its extreme, 'HH:MM' UTC, per definitions.end_of_move. Null only on NO_PEAK rows; never earlier than start_of_move when both are present."
+          },
+          "direction": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Direction of the extended move, 'UP' or 'DOWN'. UP occurs even though the parent tool is DOWN-only (see directional_honesty). Null only on NO_PEAK rows."
+          },
+          "travel_ticks": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Size of the move in ticks (46.0 to 578.0 in the current evidence). Null only on NO_PEAK rows."
+          },
+          "length_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Duration of the move in minutes, end_of_move minus start_of_move (1 to 96 in the current evidence). Null only on NO_PEAK rows."
+          },
+          "resolved_after_tool_window": {
+            "type": "boolean",
+            "description": "True when the resolution came after 07:50 and was therefore invisible to the parent tool. True on all rows that had something to resolve."
+          },
+          "extra_long": {
+            "type": "boolean",
+            "description": "True when the movement took more than the extra-long cut to begin resolving; per definitions.extra_long."
+          },
+          "state": {
+            "type": "string",
+            "description": "Terminal state of the row: RESOLVED_DOWN, RESOLVED_UP, CHOPPED or NO_PEAK. Counts must reconcile with state_counts. Not an enum in the schema - the vocabulary is the producer's."
+          },
+          "note": {
+            "type": "string",
+            "description": "Optional short human note explaining an unusual row; present on 2 of the 17 rows (both NO_PEAK: 'buildup under 40 ticks; no peak to extend from'). Allowed but not required."
+          }
+        }
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@
 | 10–11am late-hour | `context/late_hour_core.py`, `late_hour_cli.py`, `context/tests/` | `10-11am_open/context` | Include in inventory and future contract review; do not refactor in Phase 0 |
 | 10–11am resistance study | `context/resistance_outcome.py`, `context/tests/test_resistance_outcome.py` | `10-11am_open/context` | Include as separate study, not merged into MVP |
 | 11–12am | `11-12am_open/*.py` | `11-12am_open` | Initial evidence; thresholds are unvalidated first estimates |
-| Shared | `shared/coverage.py`, `measurements.py`, `query.py`, `volume.py`, `structure.py` | `shared` | **Implemented and approved.** Import from here instead of re-implementing |
+| Shared | `shared/coverage.py`, `measurements.py`, `query_market_features_30m.py`, `volume.py`, `structure.py` | `shared` | **Implemented and approved.** Import from here instead of re-implementing |
 | Tools | `tools/build_*.py`, `volume_regime_diagnostics.py` | `tools` | Derived-feature and baseline writers; do not hold event thresholds |
 | *(removed)* | ~~`default scripts/`~~ | — | **Deleted 2026-09-25.** Consumed staging area duplicating `10-11am_open/` |
 
@@ -47,7 +47,7 @@
 | `event_0919_drop_scanner.py` | `EVENT_SPECIFIC` + `FROZEN` | 09:15–09:21 zone, target 09:19 | 1m | Replay DuckDB; JSON/console; drop category, volume, aftermath | Included | Direction-blind magnitude scanner; known point/tick field inconsistency |
 | `event_box_pattern_scanner.py` | `EVENT_SPECIFIC` + `FROZEN` | 09:15–10:00; recovery may inspect to 10:10 | 1m | Replay DuckDB; JSON/console; box/flag events | Included | Known box-band bug documented in 09–10am STATUS |
 | `event_london_opening.py` | `GENERAL_EVENT` + `TIMEFRAME_SPECIFIC` | 08:45–09:15 | 5s/15s/1m | Replay DuckDB; per-day/aggregate JSON/console; buildup, peak, resistance, sell | Included | Multi-resolution event engine, not just a 09–10am scanner |
-| `utility_price_normalizer.py` | `GENERAL_EVENT` + `TIMEFRAME_SPECIFIC` | 08:58–09:15 | 15s | Replay DuckDB; normalized console report | Excluded | Separate normalized methodology |
+| `utility_price_normalizer.py` — **RETIRED 2026-11-17** | `GENERAL_EVENT` + `TIMEFRAME_SPECIFIC` | 08:58–09:15 | 15s | Replay DuckDB; normalized console report | Excluded | Separate normalized methodology. No longer at the section root: `normalize_surge` now lives in `shared/measurements.py` (retired 2026-11-17; file archived in `shared/.retired/20261117_price_normalizer/`) |
 | `event_directional_run_counter.py` | `GENERAL_TOOL` + `TIMEFRAME_SPECIFIC` | 09:00–10:00 | 1m | Replay DuckDB; JSON; event duration/start/end | Excluded | Utility, not a standalone pattern scanner |
 | `event_leg_segmenter.py` | `GENERAL_EVENT` + `TIMEFRAME_SPECIFIC` | Scan 08:45–10:00; start-time buckets 09:00–09:24, 09:25–09:59, 09:10–09:40 (overlap retained) | 1m | Replay DuckDB; JSON/console; directional legs, phase windows | Included | General leg detector with fixed event-window labels |
 | `run_all_open.py` | `RETIRED` | Legacy coordinator with placeholder `cross_window` values, partial unit normalization, and a second parallel output path | **Deleted.** Replaced by `build_event_data.py` + `compose_all_days_report.py` + `compose_secondary_report.py` |
@@ -92,7 +92,7 @@ cross-section — **use it instead of writing another copy**.
 |---|---|---|
 | `shared/coverage.py` | `expected_timestamps(day, start, end)`, `coverage(rows, day, start, end, expected_bars)` | hand-rolled bar-coverage math |
 | `shared/measurements.py` | `segment_metrics(rows)`, `ticks_to_points(v)`, `points_to_ticks(v)` | ad-hoc net/range and tick↔point conversion |
-| `shared/query.py` | `resolve_period(anchor_day, days)`, `query_feature_rows(...)`, `query_period_rows(...)`, `query_prior_session_rows(...)` | bespoke SQL period and prior-session lookups |
+| `shared/query_market_features_30m.py` | `query_feature_rows(conn, *, start_day, end_day, start_utc=None, end_utc=None, feature_version=None, instrument="NQ")`, `query_prior_session_rows(conn, *, session_date, start_day, end_day, **filters)` | read-only `market_features_30m` queries — single-table reader, not a bar loader |
 | `shared/volume.py` | `session_regime_metrics(...)`, `build_prior_session_baselines(...)`, `score_session_against_prior_baseline(...)` | ad-hoc volume baselines |
 | `shared/structure.py` | `detect_legs`, `detect_runs`, `detect_boxes`, `bucket_by_start`, `filter_by_report_floor` + `LegConfig`/`RunConfig`/`BoxConfig` | re-implementing the 09–10am detectors in each section |
 

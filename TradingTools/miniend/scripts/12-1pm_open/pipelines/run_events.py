@@ -137,7 +137,7 @@ def opening(bars, window=2, box_pct=50.0, tol=1.0):
             "direction": first["direction"],
             "start_hm": first["start_hm"], "end_hm": first["end_hm"],
             "minutes": first["bars"], "pts": first["pts"],
-            "pct_of_window": first["pct_of_window_range"],
+            "pct_of_window": first.get("extra", {}).get("smc_events", {}).get("pct_of_window_range"),
         },
         "window_range_pts": round(rng, 2),
         "biggest_bar_hm": _hm(sub, biggest),

@@ -27,7 +27,7 @@ outside `TradingTools/miniend/**` so `gitignore:53` cannot swallow it.
 | `12-1pm_open` | 1 | yes, strictest (`:170-228`) | 1 | next (its rules convert almost 1:1) |
 | `09-10am_open` | 7 (1 findings shape + 5 event_data) | yes (`:253`) | 5 | third |
 | `11-12am_open` | 5 | yes (`:194`) | 2 | later |
-| `07-09am_open` | 9 | yes (`:220`) | 2 | later — 9,023 lines, do not sweep |
+| `07-09am_open` | 9 | yes (`:220`) | 2 | **IN PROGRESS — restructuring 2026-11-18** (report set being consolidated; evidence registration is the next session's task, not part of the report sweep) |
 | `10-11am_open` | 10 | yes (`:149`) | 5 | later — `schema_version` is `"1.0"` in some files, `1` in others |
 
 **Rule: integrate only sections that are actively being worked on.** Six half-adopted schemas is

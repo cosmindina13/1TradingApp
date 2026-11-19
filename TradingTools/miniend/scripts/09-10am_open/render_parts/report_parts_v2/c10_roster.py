@@ -13,7 +13,7 @@ from __future__ import annotations
 from .common import dash_num, dash_text
 
 #: The 09:00 / 10:00 anchor ladder is owned elsewhere.
-LADDER_OWNER = "../../07-09am_open/reports/report_start_of_hour_all_sections.md"
+LADDER_OWNER = "../../07-09am_open/reports/events_general.md"
 
 
 def _date(record: dict) -> str:
@@ -53,7 +53,7 @@ def render(ctx) -> list[str]:
         "",
         "The 09:00 / 10:00 anchor ladder, together with the first-bar UP/DOWN measurement "
         "against those anchors, is owned by the start-of-hour report: "
-        f"[report_start_of_hour_all_sections.md]({LADDER_OWNER}).",
+        f"[events_general.md]({LADDER_OWNER}).",
         "",
     ]
     return lines

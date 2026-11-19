@@ -21,3 +21,54 @@ def coverage_from_counts(observed: int, expected: int, status: str) -> dict[str,
         "missing_bars": max(0, expected - observed),
         "duplicate_bars": 0,
     }
+
+
+def coverage_for_rows(
+    rows: Iterable[tuple[Any, ...]],
+    segment: str,
+    day: date,
+    windows: dict[str, Any],
+    *,
+    include_window_bounds: bool = False,
+) -> dict[str, Any]:
+    """Segment coverage dict driven by a caller-owned `windows` table.
+
+    ``windows[segment]`` is either ``(start, end, expected_bars)`` or a mapping with
+    ``start`` / ``end`` / ``expected_bars`` keys, so each section keeps its own window
+    definitions while the measurement lives here. ``include_window_bounds`` adds the
+    window clock bounds and the first/last observed timestamps.
+    """
+    spec = windows[segment]
+    if isinstance(spec, dict):
+        start, end, expected_bars = spec["start"], spec["end"], spec["expected_bars"]
+    else:
+        start, end, expected_bars = spec[0], spec[1], spec[2]
+    observed = sorted(rows, key=lambda row: row[0])
+    stamps = [row[0] for row in observed]
+    expected = expected_timestamps(day, start, end)
+    observed_set = set(stamps)
+    missing = [stamp for stamp in expected if stamp not in observed_set]
+    duplicates = max(0, len(stamps) - len(observed_set))
+    out: dict[str, Any] = {"segment": segment, "date": day.isoformat()}
+    if include_window_bounds:
+        out["window_start_utc"] = datetime.combine(day, start).isoformat()
+        out["window_end_utc_exclusive"] = datetime.combine(day, end).isoformat()
+    out["expected_bars"] = expected_bars
+    out["observed_bars"] = len(observed)
+    out["missing_bars"] = len(missing)
+    out["duplicate_bars"] = duplicates
+    out["missing_timestamps"] = [stamp.isoformat() for stamp in missing]
+    if include_window_bounds:
+        out["first_timestamp_utc"] = stamps[0].isoformat() if stamps else None
+        out["last_timestamp_utc"] = stamps[-1].isoformat() if stamps else None
+    out["complete"] = not missing and duplicates == 0 and len(observed) == expected_bars
+    return out
+
+
+def bind_coverage(windows: dict[str, Any], *, include_window_bounds: bool = False):
+    """Return ``coverage_for_rows(rows, segment, day)`` bound to `windows`."""
+
+    def report(rows: Iterable[tuple[Any, ...]], segment: str, day: date) -> dict[str, Any]:
+        return coverage_for_rows(rows, segment, day, windows, include_window_bounds=include_window_bounds)
+
+    return report

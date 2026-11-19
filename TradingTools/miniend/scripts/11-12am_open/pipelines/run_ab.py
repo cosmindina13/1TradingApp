@@ -51,12 +51,32 @@ import duckdb
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 from detect_atoms import AtomConfig, census  # noqa: E402
-from pivot_separation import (  # noqa: E402
-    alternating_pivots, legs_from_pivots, pivots_by_separation,
-)
+
+
+
+def pivots_by_separation(values, depth, kind):
+    """Not supported post-retire: pivot extraction is inside build_legs now."""
+    raise NotImplementedError(
+        "pivots_by_separation retired with pivot_separation.py; "
+        "use shared.smc_events.build_legs(bars, window=depth) instead")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from shared.population import usable_sessions  # noqa: E402
+
+# pivot_separation.py RETIRED 2026-11-18 (weakest of the four leg engines;
+# nothing it produced was unavailable elsewhere). The depth ladder is now the
+# smc_events fractal-window ladder -- `window` IS the depth knob, same integers.
+from shared.smc_events import build_legs as _build_legs  # noqa: E402
+
+
+def alternating_pivots(bars, depth):
+    """Retired pivot_separation API -> smc_events.build_legs(window=depth)."""
+    return _build_legs(bars, window=depth)
+
+
+def legs_from_pivots(bars, pivots):
+    """Identity passthrough: build_legs already returns the legs."""
+    return pivots
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 SECTION = Path(__file__).resolve().parent.parent
@@ -103,7 +123,7 @@ def pivot_stats(legs, n_pivots: int, scale: float) -> dict:
     if not legs:
         return {"pivots": n_pivots, "legs": 0, "up": 0, "down": 0,
                 "median_pts": 0.0, "median_bars": 0, "sub_floor": 0}
-    sizes = sorted(l["net_pts"] for l in legs)
+    sizes = sorted(l["pts"] for l in legs)
     bars_ = sorted(l["bars"] for l in legs)
     # a leg is "below floor" if it never travelled a meaningful share of the
     # day's own bar range - the same relative yardstick the census uses.
@@ -120,7 +140,7 @@ def pivot_stats(legs, n_pivots: int, scale: float) -> dict:
         "p75_pts": round(sizes[(3*len(sizes))//4], 2),
         "max_pts": round(sizes[-1], 2),
         "median_bars": bars_[len(bars_)//2],
-        "sub_floor": sum(1 for l in legs if l["net_pts"] < floor),
+        "sub_floor": sum(1 for l in legs if l["pts"] < floor),
     }
 
 
@@ -233,7 +253,7 @@ def main() -> int:
         for d in depths:
             pivots_d = alternating_pivots(bars, d)
             legs_d = legs_from_pivots(bars, pivots_d)
-            s = pivot_stats(legs_d, len(pivots_d), scale)
+            s = pivot_stats(legs_d, len(pivots_d) + 1, scale)
             b(f"| {d} | {s['pivots']} | {s['legs']} | {s['up']} | {s['down']} "
               f"| {s['min_pts']:.2f} | {s['p25_pts']:.2f} | {s['median_pts']:.2f} "
               f"| {s['p75_pts']:.2f} | {s['max_pts']:.2f} "
@@ -244,7 +264,7 @@ def main() -> int:
             pooled["leg_bars"].extend(l["bars"] for l in legs_d)
             pooled["agree_with_census_n"] += sum(
                 1 for l in legs_d
-                if l["start_time"] in boundaries and l["end_time"] in boundaries)
+                if l["start_hm"] in boundaries and l["end_hm"] in boundaries)
         b("")
         b("`depth` is the scale knob: larger = coarser. Read the whole ladder —")
         b("a single chosen number would be meaningless (PLAN.md).")
@@ -259,8 +279,8 @@ def main() -> int:
             b("| # | start | end | bars | dir | pts |")
             b("|---:|---|---|---:|---|---:|")
             for i, l in enumerate(legs, 1):
-                b(f"| {i} | {str(l['start_time'])[11:16]} | {str(l['end_time'])[11:16]} "
-                  f"| {l['bars']} | {l['direction']} | {l['net_pts']:.2f} |")
+                b(f"| {i} | {l['start_hm']} | {l['end_hm']} "
+                  f"| {l['bars']} | {l['direction']} | {l['pts']:.2f} |")
             b("")
             b("</details>")
             b("")

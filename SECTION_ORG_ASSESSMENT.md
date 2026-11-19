@@ -1,10 +1,20 @@
 # Section organisation assessment — and the reusable blueprint
 
-**What this file is.** The audit below (§ Section A / Section B / A-vs-B) rates the two
-sibling sections as they stood on **2026-10-26**; it is a historical record, and the doc
-names it cites may have moved since. Everything from **"Spike measurements — the uniform
-section block"** onward is the *live* part: the reusable blueprint another section should
-follow when it adopts these measurements.
+**What this file is.** Two things, deliberately separated:
+
+- **Part I — the audit (§A / §B / §A-vs-B / §9.2): a HISTORICAL RECORD.** It rates the two sibling
+  sections as they stood on **2026-10-26**. It is not a live description of the disk. Where it has
+  since been corrected, the correction is marked in place.
+- **Part II — the adoption blueprint (§Blueprint onward): the LIVE part.** It is the procedure
+  another section follows when it adopts these standards, and the answers to the questions that
+  otherwise get re-argued on every section. It was written from the 10-11am run of **2026-11-09**
+  and is meant to be executed, not admired.
+
+**Last updated:** 2026-11-09 UTC. Sections in scope: `07-09am_open`, `09-10am_open`, `10-11am_open`.
+
+---
+
+# Part I — the audit (historical, 2026-10-26)
 
 # Section A — 07-09am_open (§1.2 ratings)
 | Axis | Score | One-line justification |
@@ -67,9 +77,28 @@ Sections 1, 2, 3, 5 and 6 are therefore ONE detector (`build_spike_events`) spli
 2. **Lift to `shared/` rather than copy.** If the measurement is genuinely new, move the arithmetic into `shared/` and leave the section owning only its window literals and SQL slice.
 3. **Add a parity test asserting the section's published totals.** The test must pin the exact totals the report prints (event counts by class, trailing-episode count), so a silent detector drift fails CI.
 
-### (b2) Known blocker before reuse
+### (b2) Known blocker before reuse — **CLOSED 2026-11-09**
 
-`shared/event_phase.py` hardcodes the 11:00 event: the default `PhaseWindows` set fixes `flow_hi = 660`, `event_min = 660` and the 10:40–11:00 / post-11:00 windows, and `PhaseConfig`'s thresholds are all normalized against that same pre-11:00 range. It must be parameterised before any other section reuses it; reusing it as-is measures 11:00 for every caller.
+*Historical claim (2026-10-26):* `shared/event_phase.py` hardcodes the 11:00 event — `PhaseWindows`
+fixes `flow_hi = 660`, `event_min = 660`, the 10:40–11:00 / post-11:00 windows and all thresholds
+normalized against that range — so it must be parameterised before any other section reuses it.
+
+**That is no longer true.** Measured 2026-11-09:
+
+- `shared/event_phase.py:42-57` — `PhaseWindows` dataclass: the windows are data, not literals.
+- `:107-108` — `decompose(bars, cfg=PhaseConfig(), windows=DEFAULT_WINDOWS)`.
+- `:192-197` — human-readable labels are derived from `windows`, so a shifted clock relabels itself.
+- `09-10am_open/tools/phase_decompose.py:44,49` — a sibling section already passes a shifted window.
+- `shared/tests/test_event_phase.py:86-90` — asserts `decompose(bars) == decompose(bars, windows=PhaseWindows())` deep-equal.
+
+**Residual work, and it is not the clock:** (i) `windows=DEFAULT_WINDOWS` is a *default*, which
+violates hard rule (d)1 below — a policy one-liner, not a refactor; (ii) `PhaseConfig`'s thresholds
+(`noise_frac`, `priming_min_frac`, `post_min_frac`, `spike_min_frac`, `min_pre_range_pts`) are still
+calibrated against pre-11:00 ranges and the output stamps itself `"status": "unvalidated"` (`:265`).
+Shifting the clock without re-validating those yields a right-shaped, wrong-calibration number.
+
+**Rule:** a stale blocker in a live document is a trap — the next worker "fixes" working code. When
+this section is corrected, correct it *here*, in place, with the evidence.
 
 ### (c) Shared measurements now available to every section
 
@@ -83,10 +112,10 @@ Two more things every section must share, because a report is only comparable if
 ### (d) Two hard rules that came out of adopting this in 09-10am
 
 1. **Every `shared/` module takes its window as a REQUIRED keyword argument — no defaults.**
-   A default clock is how one section silently measures another section's hour. `lo`, `hi`
-   and `pre_roll` in `build_spike_events` have no defaults on purpose; a missing window must
-   raise `TypeError`, not fall back to 09:00. (`shared/event_phase.py` is the counter-example:
-   it hardcodes 11:00 and every caller measures 11:00.)
+   A default clock is how one section silently measures another section's hour. `lo`, `hi` and
+   `pre_roll` in `build_spike_events` have no defaults on purpose; a missing window must raise
+   `TypeError`, not fall back to 09:00. (`shared/event_phase.py` is the remaining counter-example:
+   its `windows=DEFAULT_WINDOWS` default is the thing still to remove — see (b2).)
 2. **A parse-vs-recompute check returns `n/a`, never `True`, on zero parsed rows.** An empty
    comparison passes vacuously and reports a fake green. Assert `parsed > 0` before claiming
    a match. (Caught in `09-10am_open/chart/render_report_html.py` when a retired table left
@@ -95,3 +124,214 @@ Two more things every section must share, because a report is only comparable if
 Both live in `09-10am_open/docs/INVENTORY.md` under **Verification**, with the commands that
 enforce them (`python tools/check_doc_claims.py --live` must print 0 failed).
 
+---
+
+# Part II — THE ADOPTION BLUEPRINT (live)
+
+**Proven on:** `10-11am_open`, 2026-11-09, phases 0 and 1 executed end-to-end at zero model cost.
+**Scope of this part:** what to do, in what order, with what gate, and the pre-answered questions.
+**Do not re-litigate anything in §B, §B1 or §B2 — those are the result of measurement, not opinion.**
+(Part I §(b2), lowercase, is the *spike-block* blocker and is a different thing.)
+
+## A. The five phases, in order, with the gate that ends each
+
+Each phase is one dispatched agent run. Each ends with a **mechanical gate**, never a judgement
+call, and the coordinator re-runs the gate itself before accepting.
+
+| # | Phase | Deliverable | Gate (must pass literally) | Forbidden in this phase |
+|---|---|---|---|---|
+| **0** | **Evaluation** (read-only) | `docs/PHASE0_LOCAL_TOOL_AUDIT.md` — every tool's purpose, observed `--help`, inputs, artifact paths + top-level JSON keys, reachability from the runner, status (LIVE / ORPHAN / SUPERSEDED / UNCLEAR); plus a per-item audit of every planning `.md` | runner `--check` exits 0 **and** `git status -- <section>/*.py` = **0** **and** every status row carries `file:line` | editing any `.py`; moving files; writing under `findings/`; deleting a planning doc |
+| **1** | **Code verdicts** (read-only) | `docs/PHASE1_TOOL_VERDICTS.md` — 9-criterion scorecard, one verdict per tool, duplication map, **target tree**, full path→path mapping, ordered migration steps each with a parity gate | report ≥200 lines, ≥N verdict headings, ≥60 scored cells, `--check` exit 0, `.py` diff = 0, `shared/` diff = 0 | implementing anything; creating the target directories; touching `shared/` |
+| **2** | **Baseline, population, moves** | recorded `fp()` fingerprints (step 0), population fix, `git mv` into `tools/` **in the same commit as the runner path edit** | `--check` exit 0 **and** every pre-move fingerprint reproduced **and** `sessions == 17` | moving a file without editing `run_section.py` STAGES in the same commit |
+| **3** | **Verdict execution** | REPLACE / MODERNISE / ABSORB changes, one tool per commit | per-session counts identical (e.g. 17 records / 67 legs); only the itemised bug delta permitted | changing a threshold while refactoring; bundling two verdicts in one commit |
+| **4** | **LIFT to `shared/`** | new `shared/<module>.py` with required-kwarg signatures + its own test | the **other** section pinned first: its `--check` exit 0 and its totals identical after the move | editing `shared/` before the other consumer is pinned |
+| **5** | **One entrypoint + atomic docs** | runner owns every stage; root orchestrator repointed; `README.md`, `docs/FEATURE_MATRIX.md`, `SECTION_HANDOFF.md`, `KNOWN_ISSUES.md`; planning `.md` moved into `docs/` | `--check` covers every stage; every doc link resolves; `ls <section>/*.py` shows only `run_section.py`; nothing deleted | splitting the doc pass across commits (leaves dangling links) |
+
+**Phase 0 is not optional and not shortcut-able.** Both times it was skipped, the next step measured
+the wrong thing: the 09-10am migration "fixed" docs that were already correct, and this section's
+`--check` was believed green while six of its nine tools had no coverage at all.
+
+## B. The pre-answered questions (stop debating these)
+
+| Question that gets re-argued | The answer, measured |
+|---|---|
+| **"Is this tool production-ready?"** | Score R1–R9 (§B1). **KEEP is forbidden with any FAIL on R1, R2, R3, R4, R7 or R8.** In 10-11am: **0 of 9** qualified — the honest ceiling was MODERNISE/ABSORB. "It works" is not a criterion. |
+| **"Do we delete the old plans?"** | Enumerate every item; **delete only if EVERY actionable item is proven DONE**. Anything partial or unprovable → keep. Duplicates → `.retired/`, never delete. Out of 8 artifacts audited, 0 qualified for deletion and 1 exact duplicate was retired. A "deleted nothing" result is a finding, not a failure. |
+| **"This plan item is still open — is it work?"** | Check *why* it is open. A **`≥30 sessions` gate with a 17-session population is BLOCKED-ON-DATA, not TODO.** Relabel it and retire the doc; otherwise it sits "open" forever and the same conversation repeats next section. |
+| **"Should the local tool absorb the shared one, or the reverse?"** | If a `shared/` module already **performs the same task** → **REPLACE**, and port only the still-valid parameters, each with its value and a reason. If nothing equivalent exists → **LIFT the arithmetic into `shared/`**; the section keeps its window literals and its SQL slice. **Never a third copy.** |
+| **"Local tool has the same name as a shared concept — merge it?"** | Read the runner's docstring first. `event_phase_classifier` is a **LEG** detector; `shared/start_of_hour`/`event_phase` are **ANCHOR** detectors. Same domain, different measurement — merging them destroys one of the two questions. |
+| **"Can this number go in the report?"** | Only with numerator **and** denominator **and** the canonical 17-session population. A 14-session artifact (`late_hour` 2026-11-09) and a `{13, 1}` "cohort" are not publishable; a 1-session cohort cannot carry a median (gate: cohort ≥ 5). |
+| **"The section has a wrapper script — fine?"** | **No.** One entrypoint. `run_section.py` (or `scan_*.py`) is the only way in; a root orchestrator must dispatch *it*, not an inner tool. 10-11am was dispatching `context/late_hour_cli.py` from `orchestrator/run_reports.py:66` and nobody noticed — the exact defect 09-10am's wrapper was retired for. |
+| **"Is a `shared/` module safe to reuse?"** | Only with **required** window kwargs and no defaults. A default clock is how one section silently measures another's hour. |
+| **"The parse-vs-recompute gate is green."** | Was it green on zero rows? It must return **`n/a`** on an empty parse — a vacuous pass is a fake green. |
+| **"The artifact is unchanged, so the refactor is safe."** | Unchanged *bytes* is the wrong test: `generated_utc` / `generated_at_utc` / `database` differ every run. Use the `fp()` body hash in §C1. |
+
+## B1. The production-readiness scorecard (R1–R9) — copy it, do not improvise it
+
+| # | Criterion |
+|---|---|
+| R1 | Population comes from `shared/population.py`; no date literals driving the sweep |
+| R2 | Window/clock is a parameter (CLI flag or required kwarg), never hardcoded in the body |
+| R3 | Every rate it emits carries numerator AND denominator |
+| R4 | Module has `argparse` + `main()` + `if __name__ == "__main__"` guard; nothing executes at import |
+| R5 | Writes a stable JSON artifact (documented path, stable schema — not stdout-only) |
+| R6 | Reachable from the section runner's STAGES (or a stated reason it stays standalone) |
+| R7 | Does not depend on a hand-edited report; evidence is regenerable |
+| R8 | Empty/insufficient data is explicit (`INSUFFICIENT_DATA` / `UNSCALABLE`), never a vacuous green |
+| R9 | Docstring states window + population + authority in one place |
+
+**KEEP gate:** no FAIL permitted on R1, R2, R3, R4, R7, R8. (`NA` is legal only where the criterion
+cannot apply — e.g. a pure library has no CLI.)
+
+## B2. The verdict taxonomy — exactly one per tool
+
+| Verdict | Meaning | Required evidence |
+|---|---|---|
+| **KEEP** | production-ready; only wiring/docs missing | scorecard with no gated FAIL |
+| **MODERNISE** | right tool, stale internals (hardcoded dates, import-time execution, missing denominator) | the exact edits, each with `file:line`, ordered |
+| **ABSORB** | modernise **after** adopting shared primitives; keeps its own calibrated thresholds + window | which primitives, and which thresholds stay section-owned and why |
+| **REPLACE** | a shared module already performs the task | **parameter-porting table**: parameter → current value → still valid? → destination; plus the shared function that replaces the body |
+| **LIFT** | no shared equivalent; the arithmetic moves to `shared/` | proposed module + function, with windows as **required** kwargs; what stays in the section |
+| **RETIRE** | superseded / orphan / scratch; no production path | what replaces it, or "nothing — it was scratch" |
+| **BLOCK** | undecidable until the population fix or a data gate opens | the gate named exactly (`cohort ≥ 5`) and what changes when it opens |
+
+## C. Two mechanical tricks that stop false greens
+
+### C1. The parity fingerprint (`fp`)
+
+`generated_utc` / `generated_at_utc` / `database` / `source` change on every run, so a raw
+`sha256` of an artifact is not a gate. Hash the *body*, stripping those keys:
+
+```bash
+P="E:/1TradingApp/.venv/Scripts/python.exe"
+fp() { "$P" -c "import json,sys,hashlib
+d=json.load(open(sys.argv[1]))
+def s(o):
+    if isinstance(o,dict): return {k:s(v) for k,v in sorted(o.items()) if k not in {'generated_utc','generated_at_utc','database','db','source'}}
+    if isinstance(o,list): return [s(x) for x in o]
+    return o
+print(hashlib.sha256(json.dumps(s(d),sort_keys=True).encode()).hexdigest()[:16])" "$1"; }
+```
+
+Record `fp` for every artifact **before** the first move, and require it unchanged after every
+refactor that must move no number.
+
+### C2. Path-scoped dirty-file gates
+
+```bash
+git status --porcelain -- "TradingTools/miniend/scripts/<section>/*.py" | wc -l   # 0
+```
+
+A **repo-wide** `'*.py'` gate always fails: `09-10am_open/chart/render_report_html.py` and
+`09-10am_open/render_parts/report_parts_v2/c1_scope.py` carry permanent uncommitted edits.
+A gate that cannot pass is a gate nobody reads.
+
+## D. Dispatch recipe (the coordinator's part)
+
+1. **Brief shape:** `Task:` one line · `Read first:` ≤4 files (never the whole skill library) ·
+   `Do:` numbered phases · `Acceptance:` the exact commands the worker must run and quote ·
+   `Scope:` `read-only` or `may edit <paths>`.
+2. **Write the brief to a file**, then pass it as `"$(cat <path>)"`. Multi-KB inline quoting through
+   bash is where dispatches die.
+3. **Forbid the harness:** every brief carries *"do NOT touch `opencode.json`, `opencode files/`, or
+   `.opencode/team/*.md` — config is off-limits"*. The supervisor will otherwise "improve" the
+   opencode config mid-task.
+4. **State the known-stale docs by name** and forbid acting on them. A live document containing an
+   obsolete blocker is an instruction to break working code.
+5. **Pass known defects as GIVEN** ("do not spend steps re-proving X; instead say how your verdict
+   changes when X is fixed"). Re-measurement is the most expensive failure mode.
+6. **Free roster is fine for read-only phases**; a paid non-logging model is required before
+   proprietary logic is rewritten. `orcarouter/*` is credit-gated — check before planning on it.
+7. **Verify at L3 yourself** on the REVIEW: re-run the gate, `git diff --stat`, read back the
+   artifact. Exit code 0 is not completion — a supervisor that hits its step cap exits 0 text-only.
+
+## E. Section status (the scoreboard this blueprint is judged by)
+
+| Section | Score (mean) | Blueprint phase | Open blockers |
+|---|---|---|---|
+| `07-09am_open` | **4.00** | adopted (pre-blueprint) | duplicate `prediction_protocol/` copy-sets; code inside `docs/Tutorials/` |
+| `09-10am_open` | **3.17** | adopted, regressed on docs | README points at `plan.md` / `IMPLEMENTATION_PLAN.md` / `docs/retired_2026-10-26/` — **all absent**; `SECTION_HANDOFF.md` absent from `docs/`; `render_parts/report_parts/` empty stub; `__pycache__` tracked |
+| `10-11am_open` | not yet scored | **phase 0–1 complete (2026-11-09)** — verdicts done, nothing moved | `context/late_hour_cli.py:27-28` 14-session population; `event_phase_classifier.py:183` negative `range_pts` (live artifact ships `-0.25`); two entrypoints (`orchestrator/run_reports.py:66`); missing `README.md` + `docs/FEATURE_MATRIX.md` |
+| `11-12am_open` | not audited | untouched | — |
+
+**10-11am verdict census (phase 1, measured):** ABSORB 3 · MODERNISE 1 · REPLACE 1 · LIFT 1 ·
+RETIRE 2 · BLOCK 1 · **KEEP 0**. Every one of its nine tools failed at least one gated criterion —
+which is what "partially completed, not production-ready" looks like when it is measured instead of
+described.
+
+## F. What this blueprint does NOT decide
+
+- Which anchor minute a section's phase grammar uses. That is a **scope** question, not a code
+  question — if the anchor is the next section's boundary, the metric belongs to the next section.
+- Whether a section earns an HTML session card. Optional; not a prerequisite for adoption.
+- Whether to spend money on the model. See D6.
+
+## G. Canonical section structure — what every `miniend/scripts/<window>_open/` section looks like
+
+**One entrypoint, layered outputs, authority first.** Every adopted section shares the same tree.
+The only variation is what lives under `pipelines/`/`renderers/` (the tools that exist) and whether
+`findings/` exists (only if a spike report is approved). Nothing else differs.
+
+```
+<window>_open/
+├── run_section.py              # THE only entrypoint. STAGES map + REPORT_EVIDENCE pairs.
+│                                # Flags: --date | --only <stage> | --reports-only | --check
+├── README.md                   # READ THIS FIRST. One-command run, status, layout, rules.
+├── Events_i_see.md             # User observations — AUTHORITATIVE, stays at root, never in docs/
+├── FUTURE_UPDATES.md           # Open items + checkpoint register, stays at root
+├── <window>_events.md          # GENERATED — never hand-edited (if events stage exists)
+├── <window>_moves.md           # GENERATED — never hand-edited (if moves stage exists)
+├── docs/
+│   ├── EVENT_INVENTORY.md      # Every identifier, window, definition, threshold, owner
+│   ├── FEATURE_MATRIX.md       # What exists, shared vs section-locked, borrow list
+│   ├── SECTION_HANDOFF.md      # What a new maintainer must not break (traps, defects)
+│   ├── KNOWN_ISSUES.md         # Known defects, family-wide log
+│   ├── PHASE0_LOCAL_TOOL_AUDIT.md  # Phase 0 audit — read-only record
+│   └── PHASE1_TOOL_VERDICTS.md   # Phase 1 verdicts — scorecard, target tree, migration steps
+├── pipelines/                  # Stages — measurement + artifact (JSON authority)
+│   ├── run_events.py           # (if events stage)
+│   └── run_major_moves.py      # (if moves stage)
+│   # spike_measurements.py only if D1 approved — standalone, NOT a stage
+├── renderers/                  # Markdown half split out of pipelines
+│   ├── render_events.py        # (if events stage)
+│   └── render_major_moves.py   # (if moves stage)
+├── tests/                      # Section tests (test_events.py, etc.)
+├── reports/                    # AUTHORITY — JSON, paths must never move
+│   ├── event_<name>_events.json
+│   └── event_<name>_major_moves.json
+└── findings/                   # ONLY if D1 spike report approved — never otherwise
+```
+
+**Rules that never change:**
+
+1. **One entrypoint.** `run_section.py` is the only way in. No root orchestrator dispatching inner tools, no second runner, no `orchestrator/run_reports.py --section` calls for this section. A root orchestrator must dispatch `run_section.py`, never an inner tool.
+2. **`pipelines/` = stages.** Each stage is measurement + artifact. Stage `main()` writes JSON to `reports/` and Markdown to the section root. No hand-edited inputs.
+3. **`renderers/` = output.** The Markdown half of each stage is split into `renderers/render_*.py`. The pipeline writes JSON; the renderer writes `.md`. A renderer must write byte-identical `.md` from the same JSON.
+4. **`reports/` = authority.** Normalized per-session JSON is the authority. Markdown is generated output and must never be hand-edited. JSON paths must never move.
+5. **`docs/` = contract.** `README.md`, `EVENT_INVENTORY.md`, `FEATURE_MATRIX.md`, `SECTION_HANDOFF.md`, `KNOWN_ISSUES.md` all live under `docs/`. `KNOWN_ISSUES.md` is NOT at the section root (sibling parity).
+6. **`Events_i_see.md` and `FUTURE_UPDATES.md` stay at root.** Never moved into `docs/`.
+7. **`tests/` at section root.** `test_events.py` lives at `<section>/tests/`, not nested under an old stage folder.
+8. **No `.retired/` unless something is actually retired.** If nothing is orphaned/superseded (as in 12-1pm_open), do not create `.retired/`. Retired files get a timestamp prefix (`YYYYMMDD_HHMMSS_<name>`), never deleted.
+9. **No `chart/` unless a chart exists.** 12-1pm_open has no chart — no `chart/` folder.
+10. **No `event_data/normalized/` unless the section earns it.** Only 09-10am_open has that layout.
+11. **`--check` must be able to fail.** Exit 0 must not be dead code. It validates population, per-date measurements, and freshness (report not older than its evidence JSON).
+12. **`--date` writes to dated paths.** A single-day run must never overwrite the 17-session artifact. Dated runs redirect to dated output paths.
+13. **No shared module gets a default clock.** Every `shared/` function takes its window as a required keyword argument — no defaults.
+14. **No published number moves.** Refactors are parity-preserving; fingerprints (`fp()`) before and after must match apart from added keys (`population`, aggregate status).
+
+**What differs between sections (and that's fine):**
+
+- Which stages exist under `pipelines/` (events, moves, late_hour, phase, shapes, length…).
+- Whether `findings/` exists (only with an approved spike report).
+- Window literals and SQL slice — the section owns these; the arithmetic is shared.
+- Calibrated thresholds (SIZE_LADDER, CONSUMED_LADDER, HOLD_MIN, etc.) — section-owned, never lifted to `shared/`.
+
+**Anti-patterns that have caused regressions (do not repeat):**
+
+- A root orchestrator calling an inner tool directly (`orchestrator/run_reports.py:66` calling `context/late_hour_cli.py`) — invisible to the section, broke 10-11am.
+- A committed `__pycache__/` at section root — tracked bytecode that drifts from source.
+- `render_parts/report_parts/` empty stub — a folder that exists but does nothing.
+- `README.md` pointing at `plan.md` / `IMPLEMENTATION_PLAN.md` / `docs/retired_*` that don't exist — dangling links.
+- Two near-identical renderer packages (`report_parts/` and `report_parts_main/`) — layering break.
+- `--help` on a stage tool with hand-rolled argv — silently triggers a full rescan (the 12-1pm trap).
+- `SECTION_HANDOFF.md` absent from `docs/` — a new maintainer has no traps list.

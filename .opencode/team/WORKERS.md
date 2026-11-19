@@ -14,25 +14,26 @@ only when the specialty matches the subtask · **?** = unrated (add a row to MOD
 | worker | model | tier | use for |
 |---|---|---|---|
 | `deepseek` | `opencode/deepseek-v4.1-flash-free` | A | **Default workhorse.** Consistently good at reasoning + drafting, reliable review passes. Use for anything that matters unless a specialist clearly wins. |
-| `glm` | `opencode/glm-5.3-flash-free` | A | Consistently good at **web research and external docs** — citations, API shapes, current facts. Strong default for research subtasks. |
-| `pickle` | `opencode/big-pickle` | A | Consistently good *because the model behind it rotates* — it is opencode's blind-test placeholder for an unreleased model, so quality is usually high but **identity changes under you**. Great for trying a hard task with a fresh mind; never demand byte-exact determinism, never cite its self-description ("what model are you"). |
-| `beam` | `opencode/beam-free` | SIT | 1M context: whole-repo or whole-document sweeps where the window is the actual constraint. Slower; don't use it for small tasks. |
-| `crouton` | `opencode/crouton-alpha-free` | SIT | **DO NOT assign tool-heavy or file-editing work.** The provider rejects forced tool calls — a spawn dies with `only "auto" is supported for tool_choice` (seen 2026-11-05 and again 2026-11-07, killing a build subtask). Use it at most as a long-context READER/drafter that returns text, never for a task that must write files or run commands. |
-| `flint` | `opencode/flint-40b-free` | SIT | Same fast/mechanical niche as mimo. Has 503'd in the past — if a spawn fails, fall back to mimo/dex instead of retrying. |
-| `mimo` | `opencode/mimo-v2.6-flash-free` | SIT | Fast, lean, mechanical: single-value outputs, counts, byte-exact copies, small edits. Not for judgment. |
+| `mimo` | `opencode/mimo-v2.6-flash-free` | A | **Reliable long term.** Fast, lean, mechanical: single-value outputs, counts, byte-exact copies, small edits. Not for judgment. |
+| `nemotron-super-vl` | `opencode/nemotron-3.5-super-vl-free` | A | **Reliable long term.** **Vision-language ONLY** — screenshots, chart images, PDF page renders. Do not use it for text-only work. |
+| `pickle` | `opencode/big-pickle` | A | **Reliable long term.** Consistently good *because the model behind it rotates* — it is opencode's blind-test placeholder for an unreleased model, so quality is usually high but **identity changes under you**. Great for trying a hard task with a fresh mind; never demand byte-exact determinism, never cite its self-description ("what model are you"). |
+| `beam` | `opencode/beam-free` | TEMP | **Temporary — will probably be removed in less than one month.** 1M context: whole-repo or whole-document sweeps where the window is the actual constraint. Slower; don't use it for small tasks. |
+| `iceman` | `opencode/iceman-free` | TEMP | **Temporary — will probably be removed in less than one month.** general-purpose worker tasks. No idea what this model is. |
+| `inkling-small` | `opencode/inkling-2-small-free` | TEMP | **Temporary — will probably be removed in less than one month.** general-purpose worker tasks (unrated). |
+| `longcat` | `opencode/longcat-2.5-free` | TEMP | **Temporary — will probably be removed in less than one month.** general-purpose worker tasks (unrated). |
+| `flint` | `opencode/flint-40b-free` | SIT | **For kids / simple tasks.** Same fast/mechanical niche as mimo. Has 503'd in the past — if a spawn fails, fall back to mimo/dex instead of retrying. Good for simple, low-stakes work. |
 | `nemotron-lightning` | `opencode/nemotron-3.5-lightning-free` | SIT | Very large output budget; mechanical work at volume. Overlaps mimo/flint — pick one, not all three. |
-| `nemotron-super-vl` | `opencode/nemotron-3.5-super-vl-free` | SIT | **Vision-language ONLY** — screenshots, chart images, PDF page renders. Do not use it for text-only work. |
-| `iceman` | `opencode/iceman-free` | ? | general-purpose worker tasks |
-| `inkling-small` | `opencode/inkling-2-small-free` | ? | general-purpose worker tasks |
+| `hy4-flash` | `opencode/hy4-flash-free` | ? | general-purpose worker tasks |
+| `tidepool-alpha` | `opencode/tidepool-alpha-free` | ? | general-purpose worker tasks |
 
 ## Picking rules (apply these, not vibes)
 1. Default to tier **A**: `deepseek` for reasoning/edits, `glm` for web research.
-2. Use **TEMP** hard when the task is hard - `crouton` for large multi-file refactors,
-   `pulse` for a second opinion - and accept it may not exist tomorrow.
+2. Use **TEMP** hard when the task is hard - `pulse` for a second opinion -
+   and accept it may not exist tomorrow.
 3. Use **SIT** only when the specialty name matches (vision / 1M context / single value).
    A situational model on the wrong task is worse than an A model on the right one.
 4. Mechanical or byte-exact work -> `dex` (unpinned) or `mimo`.
 5. ONE worker per subtask. Never spawn three overlapping models to compare.
 6. Never spawn a worker whose model is absent from this table.
 
-**Unrated live models (no MODEL_NOTES.md row):** iceman-free, inkling-2-small-free
+**Unrated live models (no MODEL_NOTES.md row):** hy4-flash-free, tidepool-alpha-free

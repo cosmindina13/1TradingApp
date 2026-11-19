@@ -55,6 +55,14 @@
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "description": "A measured session date, YYYY-MM-DD."
           }
+        },
+        "first": {
+          "type": ["string", "null"],
+          "description": "First usable session date (YYYY-MM-DD), or null when empty."
+        },
+        "last": {
+          "type": ["string", "null"],
+          "description": "Last usable session date (YYYY-MM-DD), or null when empty."
         }
       }
     }

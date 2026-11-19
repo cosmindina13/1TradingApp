@@ -40,6 +40,18 @@ REGISTRY = {
     "miniend.event_data_1011/": "event_data_1011.schema.json",
     "miniend.phase_1011/": "phase_1011.schema.json",
     "miniend.start_of_hour_1011/": "start_of_hour_1011.schema.json",
+    # 07-09am: 9 shapes. These artifacts self-declare ids with no registered prefix
+    # (`miniend.start_of_hour/1.0`, `miniend.pre_london/1.0`), so contracts.toml pins
+    # every 07-09am filename to one of the ids below.
+    "miniend.start_of_hour_0709/": "start_of_hour_0709.schema.json",
+    "miniend.opening_0700/": "opening_0700.schema.json",
+    "miniend.scan_0709/": "scan_0709.schema.json",
+    "miniend.tools_study_0709/": "tools_study_0709.schema.json",
+    "miniend.volume_scanner_0709/": "volume_scanner_0709.schema.json",
+    "miniend.spike_event_0709/": "spike_event_0709.schema.json",
+    "miniend.extension_0830_0709/": "extension_0830_0709.schema.json",
+    "miniend.pre_london_0709/": "pre_london_0709.schema.json",
+    "miniend.pre_london_latest_0709/": "pre_london_latest_0709.schema.json",
 }
 
 

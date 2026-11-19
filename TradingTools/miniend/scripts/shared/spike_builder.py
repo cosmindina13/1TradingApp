@@ -46,7 +46,7 @@ import statistics
 from collections import defaultdict
 from datetime import time
 
-from . import smc_structure as sms
+from . import smc_pyvsmc_package as sms
 #: SMC's OWN calibrated instruments. No section may invent its own scale.
 from .smc_events import (
     MIN_LEG_BARS,      # a leg must last at least this many bars

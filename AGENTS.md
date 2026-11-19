@@ -6,6 +6,20 @@
 > file carries (1) shared project facts every agent must follow, (2) a one-block pointer
 > for opencode, and (3) the DSH coordinator's delegation rules.
 
+## Evidence artifacts — the contract *(applies to ALL agents)*
+
+Evidence JSON is validated by `python architecture/tools/validate_artifact.py` against
+`architecture/contracts/schemas/` (JSON Schema Draft 2020-12). `--list` prints the
+registry; a section's `run_section.py --check` runs the same gate and exits 2 on drift.
+
+- **An unknown `schema` id is INVALID** — never treat it as "not applicable" and skip.
+- Provenance is 4 fixed names: `source_tool`, `tool_version`, `config_hash`,
+  `derived_at_utc`. `row_hash` (DB) answers *"same row?"*; `config_hash` answers
+  *"same inputs?"*. One hash per question — do not invent another.
+- No schema copies per section. No canonicalization/ID package. No scanner edits.
+- Decisions are **closed** in `architecture/PLAN.md` §B and indexed in
+  `architecture/INSTRUCTIONS.md`. Read §B before proposing a change to any of it.
+
 ## Hard rules that override defaults — *apply to ALL agents*
 
 > Project facts, not role instructions. DSH sessions: follow these too.

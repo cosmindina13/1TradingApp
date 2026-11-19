@@ -37,7 +37,7 @@ Both reports re-derive the **same four measurements** (coverage, volume, legs/ph
 
 | v2 file | Replaces | Window / basis | Change |
 |---|---|---|---|
-| `tools/opening_0900.py` | `event_0900_0910_patterns.py` + `utility_price_normalizer.py` surge path | 09:00–09:10, 1min + 15s | Merge FH/SH shape, resistance/flow, **and** normalized surge timing into one owner |
+| `tools/opening_0900.py` | `event_0900_0910_patterns.py` + `utility_price_normalizer.py` surge path | 09:00–09:10, 1min + 15s | Merge FH/SH shape, resistance/flow, **and** normalized surge timing into one owner (surge path retired 2026-11-17 - `normalize_surge` now in `shared/measurements.py`) |
 | `tools/london_open.py` | `event_london_opening.py` | 08:45–09:15 (sell→09:35), 15s | Keep; consume shared coverage |
 | `tools/legs.py` | `event_directional_run_counter.py` **+** `event_leg_segmenter.py` | 09:00–10:00, 1min | **ONE segmenter**, thresholds caller-supplied; emits legs + phase sequence via `shared/event_phase` |
 | `tools/structure_0915.py` | `event_0915_1000_patterns.py` | 09:15–10:00, 1min | Keep the W1–W9/A-B-C-D grammar but read legs from `legs.py` (no second segmentation) |
@@ -88,7 +88,7 @@ This is the "one tool, one owner" table. **GLOBAL** = already exists in `shared/
 | 30-min volume windows | `analyze_context_diagnostics.py:100-102` | `market_features_30m` / `market_regime_baselines_30m` (via `shared/volume.py::DEFAULT_WINDOWS_30M`) | 🔧 P2.1 done; **D6 delete the local join** |
 | net / range / path / efficiency | inline ×2 | `shared/measurements.py::segment_metrics` | ⬜ **P1-flagged DUPLICATE — import it** |
 | coverage | hand-rolled `build_event_data.py:78` | `shared/coverage.py::coverage` | ⬜ **P1-flagged DUPLICATE — import it** |
-| normalized surge | `utility_price_normalizer.py` | *(caller-window tool → promote to `shared/`)* | ⬜ promote (2 consumers now: opening + London) |
+| normalized surge | `utility_price_normalizer.py` | *(caller-window tool → promote to `shared/`)* | ✅ DONE — promoted to `shared/price_normalizer.py` with the original 2 consumers (opening + London); then relocated 2026-11-17 into `shared/measurements.py::normalize_surge`, old file retired to `shared/.retired/20261117_price_normalizer/` |
 | 1-min spike episode | local trailing 30-min | **none** | 🔒 LOOP — keep (global layer never materialises it) |
 | 15-sec overlay | local | **none** | 🔒 LOOP — keep |
 | opening shape / FH-SH grammar | local | **none** (07–09am is a *different* grammar) | 🔒 LOOP — keep |
@@ -144,7 +144,7 @@ This is the "one tool, one owner" table. **GLOBAL** = already exists in `shared/
 3. **Merge pipelines** `analyze_context_diagnostics` + `build_spike_recurrence` → `volume_context.py`.
 4. **Merge legs** → `legs.py`; repoint `structure_0915`.
 5. **Merge renderers** → `compose_report.py` + `render_parts/report_parts_v2/`; collapse to 8 chapters.
-6. Promote `utility_price_normalizer` → `shared/` (2 consumers).
+6. Promote `utility_price_normalizer` → `shared/` (2 consumers). — DONE; itself retired 2026-11-17 into `shared/measurements.py`.
 7. Park BOX/FLAG; demote prior-session association to chapter 7.
 
 Each step: `run_section.py --check` (exit 0) + `pytest tests/ -q` + `git diff` of the affected report **before** the next step. Byte-identity is the acceptance for steps 1–2.
@@ -158,7 +158,7 @@ Each step: `run_section.py --check` (exit 0) + `pytest tests/ -q` + `git diff` o
 | One report or two? | **ONE report.** 8 chapters as designed, **11 as built**. Split later only if it grows too large — and v2 makes that cheap (see §9). |
 | Buffer zone? | **ADD IT.** Spec-only module (±15 min context, 08:45–10:15), a NEW separate evidence file. Never a widened detector. |
 | BOX/FLAG? | **PARK.** Keep the scripts as-is, keep a mention in the global tools index, and start a variant census (`docs/BOX_FLAG_VARIANTS.md`) so all 3–4 variants get designed ONCE, later. Do not repair now. |
-| `utility_price_normalizer` → `shared/`? | **PROMOTE** — but see §8 for the honest caveat (1 consumer today, not 2). |
+| `utility_price_normalizer` → `shared/`? | **PROMOTE** — but see §8 for the honest caveat (1 consumer today, not 2). *(Done: promoted as `shared/price_normalizer.py`; retired 2026-11-17, `normalize_surge` now in `shared/measurements.py`.)* |
 
 ---
 

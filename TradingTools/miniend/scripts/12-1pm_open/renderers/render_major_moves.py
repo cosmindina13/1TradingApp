@@ -309,7 +309,7 @@ def render_markdown(*, res: Mapping[str, Mapping[str, Any]],
     a("")
     a("1. **No cross-session result yet.** By design — the scan is last.")
     a("2. **Legs are retrospective.** SMC BOS/CHOCH adds a causal verdict")
-    a("   (`shared/smc_structure.py`); that is the next tool, not this one.")
+    a("   (`shared/smc_pyvsmc_package.py`); that is the next tool, not this one.")
     a("3. **No outcome grading beyond give-back.** Whether a major move is")
     a("   later given back is Event 7's question, and `shared/consumption.py`")
     a("   does **not** answer it: that module grades ONE wide 10:40–12:00")

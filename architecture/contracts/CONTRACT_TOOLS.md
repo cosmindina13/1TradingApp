@@ -44,7 +44,7 @@ Reading `1` vs `2` matters: **2 is an integration bug, not a data bug.**
 ```bash
 python architecture/tools/validate_artifact.py --section 1-230pm     # 102/102 valid (3 evidence locations)
 python architecture/tools/validate_artifact.py --section 12-1pm      # 2/2 valid   (ids pinned in contracts.toml)
-python architecture/tools/validate_artifact.py --section 07-09am     # exit 2: "not adopted yet"
+python architecture/tools/validate_artifact.py --section 07-09am     # exit 2: "not adopted yet" — restructuring in progress (2026-11-18), adoption next session
 ```
 
 ### Validate one file, supplying the id

@@ -23,7 +23,7 @@
 
 Detector and structure-analyzer modules live in `tools/`. There is **no live `.py`
 at the section root**: the one root entrypoint is `run_section.py`, and the surge
-normalizer now lives in `shared/price_normalizer.py` (imported, never copied).
+normalizer now lives in `shared/measurements.py` as `normalize_surge` (imported, never copied); its old home, `shared/price_normalizer.py`, was retired 2026-11-17 into `shared/.retired/20261117_price_normalizer/`.
 
 ### Event detectors (they answer "did this happen?")
 

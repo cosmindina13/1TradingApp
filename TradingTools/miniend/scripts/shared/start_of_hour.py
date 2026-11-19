@@ -36,7 +36,7 @@ specific trap that made `shared/event_phase.py` un-deployable: it hardcodes
 
 REUSES, DOES NOT REIMPLEMENT
 ----------------------------
-    leg count      shared/zigzag.detect_zigzag
+    leg count      shared/event_zigzag.detect_zigzag
     countermove    shared/consumption.measure_wipe / grade_wipe
     event location shared/consumption.find_wide_event
     volume join    shared/spike_recurrence.session_spikes
@@ -71,7 +71,7 @@ from .anchors import StartOfHourConfig
 from .anchors import TOLERANCE_LADDER
 from . import consumption as C
 from . import spike_recurrence as SR
-from .zigzag import ZigzagConfig, detect_zigzag
+from .event_zigzag import ZigzagConfig, detect_zigzag
 
 Bar = Sequence[Any]
 B_TIME, B_OPEN, B_HIGH, B_LOW, B_CLOSE, B_VOL = 0, 1, 2, 3, 4, 5

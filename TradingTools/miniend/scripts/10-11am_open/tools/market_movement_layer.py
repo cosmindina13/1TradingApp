@@ -23,6 +23,10 @@ from typing import Any, Iterable
 
 import duckdb
 
+import sys as _sys, pathlib as _pl  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+from shared.coverage import bind_coverage  # noqa: E402
+
 
 DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 DEFAULT_SCANNER_JSON = Path(
@@ -68,6 +72,9 @@ WINDOW_SPECS: dict[str, dict[str, Any]] = {
     },
 }
 
+# Coverage measurement is shared; this module owns only its window table.
+coverage_for_rows = bind_coverage(WINDOW_SPECS, include_window_bounds=True)
+
 STRENGTH_ORDER = {"FLAT": 0, "WEAK": 1, "MODERATE": 2, "STRONG": 3}
 SEGMENT_NAMES = ("first_move", "middle_move", "target_core", "aftermath")
 
@@ -100,44 +107,6 @@ def slice_rows(
         if start_dt <= clock < end_dt:
             selected.append(row)
     return sorted(selected, key=lambda row: row[0])
-
-
-def expected_timestamps(day: date, start: time, end: time) -> list[datetime]:
-    cursor = combine(day, start)
-    stop = combine(day, end)
-    result = []
-    while cursor < stop:
-        result.append(cursor)
-        cursor += timedelta(minutes=1)
-    return result
-
-
-def coverage_for_rows(
-    rows: Iterable[tuple[datetime, float, float, float, float, int]],
-    segment: str,
-    day: date,
-) -> dict[str, Any]:
-    spec = WINDOW_SPECS[segment]
-    observed_rows = sorted(rows, key=lambda row: row[0])
-    observed_timestamps = [row[0] for row in observed_rows]
-    expected = expected_timestamps(day, spec["start"], spec["end"])
-    observed_set = set(observed_timestamps)
-    missing = [item for item in expected if item not in observed_set]
-    duplicates = max(0, len(observed_timestamps) - len(observed_set))
-    return {
-        "segment": segment,
-        "date": day.isoformat(),
-        "window_start_utc": combine(day, spec["start"]).isoformat(),
-        "window_end_utc_exclusive": combine(day, spec["end"]).isoformat(),
-        "expected_bars": spec["expected_bars"],
-        "observed_bars": len(observed_rows),
-        "missing_bars": len(missing),
-        "duplicate_bars": duplicates,
-        "missing_timestamps": [item.isoformat() for item in missing],
-        "first_timestamp_utc": observed_timestamps[0].isoformat() if observed_timestamps else None,
-        "last_timestamp_utc": observed_timestamps[-1].isoformat() if observed_timestamps else None,
-        "complete": not missing and duplicates == 0 and len(observed_rows) == spec["expected_bars"],
-    }
 
 
 def direction_label(

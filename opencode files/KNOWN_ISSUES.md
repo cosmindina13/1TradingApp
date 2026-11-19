@@ -58,6 +58,7 @@ files, a git baseline suffices; for untracked, the `.orig` copy is mandatory.
 
 ---
 
+
 ## BEHAVIORAL RULES
 
 > Not bugs — but each cost real tokens when ignored. Follow them at dispatch time.
@@ -181,7 +182,7 @@ within a single turn.
 
 ## Worker-experience frictions — owned elsewhere
 
-The seven worker-experience frictions formerly logged here are owned by [`WORKER_KNOWN_ISSUES.md`](./WORKER_KNOWN_ISSUES.md);
+The seven worker-experience frictions formerly logged here are owned by [`KNOWN_ISSUES_WORKER.md`](./KNOWN_ISSUES_WORKER.md);
 the coordinator-side rules they produced now live in `.opencode/team/contract.md` (:14–19, :40–46) and `.opencode/team/README.md` (:19–27).
 
 **Still open:** parallel fan-out is still untested — the one workflow capability not exercised.

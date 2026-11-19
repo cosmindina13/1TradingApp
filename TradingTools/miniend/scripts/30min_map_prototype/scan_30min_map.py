@@ -50,7 +50,7 @@ from typing import Any
 
 import duckdb
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools/data/global_processed.duckdb"
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "findings" / "30min_map.json"
 SCHEMA = "miniend.30min_map/1.0"

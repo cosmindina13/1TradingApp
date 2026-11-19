@@ -233,7 +233,7 @@ def main() -> int:
 
     # ---------- 7. limits -- RETIRED 2026-10-10 ----------
     # Four of the five bullets were duplicated verbatim in the all-sections
-    # limits (reports/report_start_of_hour_all_sections.md section 6, rendered by
+    # limits (reports/events_general.md section 6, rendered by
     # render_all_sections_report.py) and added nothing here.
     # The fifth -- the volume split has no null model -- was the only
     # unique line, so it MOVED next to the numbers it warns about (section

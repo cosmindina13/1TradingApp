@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.pre_london_latest_0709/1.0",
+  "title": "07-09am pre-London wrapper (source + population + embedded tool output)",
+  "description": "The 07-09am runner's `latest` wrapper: provenance about which tool ran and over which sessions, plus the per-session pre-London measurement embedded verbatim under tool_output. Drafted from TradingTools/miniend/scripts/07-09am_open/findings/pre_london_latest.json (the only instance, 2026-09-15). Every `required` list here is the intersection of the real objects it describes. tool_output is the SAME measurement shape as miniend.pre_london_0709/1.0, but it is a different envelope: it adds `coverage` (a data-completeness block the run files do not carry), and its resistance zone is nullable because that session detected no zone - so this file gets its own subschema rather than a $ref across files. tool_output itself is open (additionalProperties true) because the nested blocks evolve with the producer; its 15 real keys are required, and its nested blocks are closed and explicitly typed. No threshold is encoded: every ratio, percentage and count is the producer's measured value, and array lengths are deliberately unconstrained (hits and momentum_bars are EMPTY in this file and must stay valid).",
+  "type": "object",
+  "required": [
+    "generated_utc",
+    "payload_is_json",
+    "population",
+    "schema",
+    "source",
+    "tool_output"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "description": "Self-declared schema id of the embedded payload, as written by the producer: 'miniend.pre_london/1.0'. That id has no registered validator prefix, which is why the 07-09am contract pins this filename to a schema id instead of trusting the self-declaration."
+    },
+    "generated_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "When this wrapper was written, ISO-8601 UTC with offset and fractional seconds ('2026-10-10T17:47:22.080649+00:00'). Ties the wrapper to a run, not to the session it describes - the two dates here differ by a month on purpose (the wrapper was regenerated over an older session)."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The executed producer and how it exited. A small stable object (3 keys), so it is closed. This is the audit trail that says which script produced tool_output.",
+      "required": [
+        "exit_code",
+        "session_date",
+        "tool"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "description": "Filename of the tool that produced the payload, e.g. 'event_french_market_v4.py'. A bare filename, not a path."
+        },
+        "session_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Session date passed to the tool, UTC YYYY-MM-DD ('2026-09-15'). Equals tool_output.date on this file, but is recorded separately because it is the run's input, not the measurement."
+        },
+        "exit_code": {
+          "type": "integer",
+          "description": "Process exit code of the tool (0 = clean exit). Left unconstrained because a non-zero code is legitimate evidence of a failed run, not a contract violation."
+        }
+      }
+    },
+    "payload_is_json": {
+      "type": "boolean",
+      "description": "True when the tool's stdout was parseable JSON and therefore embedded under tool_output. True on this file; false would mean tool_output is absent or a raw string, which is why no `required` of tool_output's inner keys is stated at this level."
+    },
+    "population": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Which sessions the embedded measurement covers. A small stable object (5 keys), so it is closed. Describes the run's scope, so a single-session wrapper and a multi-session sweep both fit.",
+      "required": [
+        "dates",
+        "first",
+        "last",
+        "scope",
+        "sessions"
+      ],
+      "properties": {
+        "sessions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of sessions included (1 here)."
+        },
+        "dates": {
+          "type": "array",
+          "description": "Every covered session date, UTC YYYY-MM-DD, in scan order. Length is data-dependent and equals population.sessions when the run is complete; no minItems is set so an empty sweep stays describable.",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "One covered session date, UTC YYYY-MM-DD."
+          }
+        },
+        "first": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Earliest covered session date, UTC YYYY-MM-DD. Equals the first entry of dates."
+        },
+        "last": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Latest covered session date, UTC YYYY-MM-DD. Equals the last entry of dates; never earlier than first."
+        },
+        "scope": {
+          "type": "string",
+          "description": "Free-text statement of how the population was chosen, e.g. 'single session; the newest scanned day unless --date is given'. Kept verbatim so the selection rule is auditable without reading the tool."
+        }
+      }
+    },
+    "tool_output": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "The embedded per-session measurement, verbatim from the tool. Same 14 measurement keys as the run files of miniend.pre_london_0709/1.0 plus a `coverage` block, and all 15 are required here. Open at this level on purpose: the nested blocks are the producer's and grow over time, while each block below that the contract depends on is typed and closed.",
+      "required": [
+        "bar_count_15s",
+        "bar_count_1m",
+        "buildup_avgrange",
+        "buildup_avgvol",
+        "buildup_duration_min",
+        "buildup_ticks",
+        "confidence",
+        "coverage",
+        "date",
+        "peak_body_pct",
+        "peak_utc",
+        "peak_vol_ratio",
+        "phase",
+        "resistance_07_17_18",
+        "sell"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Session date this measurement belongs to, UTC YYYY-MM-DD ('2026-09-15')."
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Data-completeness block: which window was read, whether the session was locked, and how the expected bar counts compared with what was actually observed. Present in the wrapper and absent from the run files, which is the single structural difference between this tool_output and miniend.pre_london_0709/1.0. A small stable object, so it is closed.",
+          "required": [
+            "bars_15sec",
+            "bars_1min",
+            "lock_utc",
+            "status",
+            "window_utc"
+          ],
+          "properties": {
+            "window_utc": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}:\\d{2}/\\d{2}:\\d{2}:\\d{2}$",
+              "description": "Session window read, 'HH:MM:SS/HH:MM:SS' UTC ('06:45:00/07:50:00'). Second resolution, unlike the 'HH:MM' peak_utc inside the measurement."
+            },
+            "lock_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+              "description": "Lock timestamp of the session slice, UTC 'YYYY-MM-DD HH:MM:SS', or null when nothing was locked. NULL in this file, so null is a real measured value here, not a missing field - the producer emits the key and writes null."
+            },
+            "bars_1min": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Completeness of the 1-minute bar series over window_utc: expected, observed, duplicate and missing counts. All four are required, so a partial count block cannot pass.",
+              "required": [
+                "duplicates",
+                "expected",
+                "missing",
+                "observed"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Bars the window should contain at 1-minute resolution (65 for 06:45-07:50)."
+                },
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Bars actually present (65 here). Semantic observed <= expected is a validator concern, not a schema constraint."
+                },
+                "duplicates": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Duplicate timestamps found in the fetched span (0 here)."
+                },
+                "missing": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Expected timestamps with no bar (0 here)."
+                }
+              }
+            },
+            "bars_15sec": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Completeness of the 15-second bar series over window_utc, on the same four counts as bars_1min. The resistance study runs on this resolution, so this block grades the data the study actually used.",
+              "required": [
+                "duplicates",
+                "expected",
+                "missing",
+                "observed"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Bars the window should contain at 15-second resolution (260 for 06:45-07:50)."
+                },
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Bars actually present (260 here)."
+                },
+                "duplicates": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Duplicate timestamps found (0 here)."
+                },
+                "missing": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Expected timestamps with no bar (0 here)."
+                }
+              }
+            },
+            "status": {
+              "type": "string",
+              "description": "Coverage verdict in the producer's vocabulary, 'COMPLETE' when expected and observed agree on both resolutions. Kept as free text - the grade belongs to the producer, not to the schema."
+            }
+          }
+        },
+        "bar_count_1m": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of 1-minute bars the detector read for the session window (65 here). Matches coverage.bars_1min.observed, which is the point of carrying both."
+        },
+        "bar_count_15s": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of 15-second bars read for the same window (260 here). Matches coverage.bars_15sec.observed."
+        },
+        "peak_utc": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Time of day the buildup peaked, 'HH:MM' UTC ('06:54'). Minute resolution on purpose - the producer rounds here."
+        },
+        "buildup_ticks": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Size of the pre-London upside buildup from its origin to the peak, in ticks (112.0 here). A magnitude, so never negative."
+        },
+        "buildup_duration_min": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Length of the buildup in minutes (9 here)."
+        },
+        "buildup_avgvol": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean per-bar volume across the buildup (7961.0 here). The basis for peak_vol_ratio and sell_vol_ratio."
+        },
+        "buildup_avgrange": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Mean per-bar high-low range across the buildup, in ticks (44.3 here)."
+        },
+        "peak_body_pct": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Body of the peak bar as a percentage of that bar's range (19.0 here). A small body at the peak is the exhaustion signal; the grading thresholds are the producer's."
+        },
+        "peak_vol_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Peak-bar volume divided by buildup_avgvol (0.59 here - below 1.0 is a legal, meaningful reading: the peak came on light volume). No maximum or threshold is encoded."
+        },
+        "sell": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The sell-off that followed the peak: the sell bar, the first scan window and the follow-through windows scanned after it. Same 11 keys as the run-file shape, so it is closed here too.",
+          "required": [
+            "bar_utc",
+            "event_ended",
+            "final_low",
+            "final_pct_of_buildup",
+            "scan_windows",
+            "sell_low",
+            "sell_pct_of_buildup",
+            "sell_range_ticks",
+            "sell_vol_ratio",
+            "total_drop_ticks",
+            "total_scan_min"
+          ],
+          "properties": {
+            "bar_utc": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+              "description": "Timestamp of the sell bar itself, UTC 'YYYY-MM-DD HH:MM:SS' ('2026-09-15 07:07:00')."
+            },
+            "sell_range_ticks": {
+              "type": "number",
+              "minimum": 0,
+              "description": "High-low range of the sell bar, in ticks (67.0 here)."
+            },
+            "sell_vol_ratio": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Sell-bar volume divided by buildup_avgvol (1.54 here). Same basis as peak_vol_ratio, so the two are directly comparable."
+            },
+            "sell_low": {
+              "type": "number",
+              "description": "Lowest price reached by the sell bar, in points (29367.5 here). A price, so no sign constraint."
+            },
+            "sell_pct_of_buildup": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How much of the buildup the sell bar gave back, as a percentage of buildup_ticks (133.0 here - over 100 is legal and meaningful)."
+            },
+            "total_scan_min": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Total minutes scanned for follow-through after the sell bar (7 here)."
+            },
+            "event_ended": {
+              "type": "boolean",
+              "description": "True when the detector judged the sell event finished inside the scanned span (true here)."
+            },
+            "scan_windows": {
+              "type": "array",
+              "description": "Follow-through windows scanned after the sell bar, in chronological order. One window in this file, three in the 2026-08-10 run files - length is data-dependent and deliberately unconstrained.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "One follow-through window: where it started, where it ended, the low it reached, the drop measured and whether the move continued.",
+                "required": [
+                  "continued",
+                  "drop_ticks",
+                  "low",
+                  "window_end_utc",
+                  "window_start_utc"
+                ],
+                "properties": {
+                  "window_start_utc": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "Window start, 'HH:MM' UTC."
+                  },
+                  "window_end_utc": {
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$",
+                    "description": "Window end, 'HH:MM' UTC; never earlier than window_start_utc."
+                  },
+                  "low": {
+                    "type": "number",
+                    "description": "Lowest price inside the window, in points. A price, so no sign constraint."
+                  },
+                  "drop_ticks": {
+                    "type": "number",
+                    "description": "Drop measured in the window, in ticks, relative to the prior low. Deliberately signed: this file's single window reads -6.0 because it made a higher low, so no minimum is set."
+                  },
+                  "continued": {
+                    "type": "boolean",
+                    "description": "True when the window extended the sell (made a new low); false when the move stalled or reversed (false here)."
+                  }
+                }
+              }
+            },
+            "final_low": {
+              "type": "number",
+              "description": "Lowest price reached across all follow-through windows, in points (29367.5 here). Equals the minimum of scan_windows[].low."
+            },
+            "total_drop_ticks": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Drop from the sell bar's low to final_low, in ticks (0.0 here - the sell bar already printed the low, so follow-through added nothing)."
+            },
+            "final_pct_of_buildup": {
+              "type": "number",
+              "minimum": 0,
+              "description": "final_low's give-back expressed as a percentage of the buildup (133.0 here). Exceeding 100 is legal - the sell took back more than the buildup."
+            }
+          }
+        },
+        "resistance_07_17_18": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The 07:17-07:18 UTC resistance study on 15-second bars: every candidate bar, the rejection hits graded out of them, the momentum bars that pushed through, and the zone they jointly form. Same 9 keys as the run-file shape, so it is closed here; the difference from that shape is that this file detected NO resistance, which is why hits and momentum_bars are empty and the zone fields are null.",
+          "required": [
+            "best_ts",
+            "best_vol_ratio",
+            "candidates",
+            "hits",
+            "momentum_bars",
+            "resistance_detected",
+            "trailing_avgvol",
+            "window_bars_count",
+            "zone"
+          ],
+          "properties": {
+            "window_bars_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "15-second bars the study window covered (12 here). Smaller than the nominal window when the session's fine data is thin."
+            },
+            "trailing_avgvol": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Average volume of the trailing bars the study normalises against (2239.0 here). The denominator behind every vol_ratio below."
+            },
+            "candidates": {
+              "type": "array",
+              "description": "Every 15-second bar in the study window, in chronological order, each graded against the resistance and momentum rules. 12 here, 13 in the run files - length is data-dependent and deliberately unconstrained.",
+              "items": {
+                "$ref": "#/$defs/resistance_bar"
+              }
+            },
+            "hits": {
+              "type": "array",
+              "description": "The subset of candidates flagged as resistance rejections. EMPTY in this file (no rejection qualified) and 2 long in the 2026-08-10 run files, so no minItems is set: an empty array is a real measurement, not missing evidence.",
+              "items": {
+                "$ref": "#/$defs/resistance_bar"
+              }
+            },
+            "resistance_detected": {
+              "type": "boolean",
+              "description": "True when at least one bar qualified as a resistance rejection (false here, where hits is empty)."
+            },
+            "best_ts": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}$",
+              "description": "Time of day of the strongest resistance bar, 'HH:MM' UTC ('07:16'). Present even when resistance_detected is false, where it names the strongest non-qualifying bar instead."
+            },
+            "best_vol_ratio": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Volume ratio of the bar at best_ts (1.14 here), normalised against trailing_avgvol."
+            },
+            "momentum_bars": {
+              "type": "array",
+              "description": "Bars that pushed up through the resistance instead of rejecting it. EMPTY in this file (0 bars) and 6 long in the 2026-08-10 run files, so no minItems is set.",
+              "items": {
+                "$ref": "#/$defs/resistance_bar"
+              }
+            },
+            "zone": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The resistance zone formed by the hits and momentum bars, as one contiguous block. A small stable object with the same 11 keys as the run-file shape, so it is closed. HERE the null form is real: detected is false and start_utc, end_utc, high and low are all null, while the counting fields fall back to 0. That is the producer's encoding of 'no zone', not missing data - which is why this subschema exists separately from miniend.pre_london_0709/1.0.",
+              "required": [
+                "bar_count",
+                "best_body_pct",
+                "best_vol_ratio",
+                "detected",
+                "end_utc",
+                "high",
+                "low",
+                "momentum_bars_count",
+                "range_ticks",
+                "rejection_hits",
+                "start_utc"
+              ],
+              "properties": {
+                "detected": {
+                  "type": "boolean",
+                  "description": "True when a resistance zone was formed (false here). False is the condition under which the four boundary/price fields below are null."
+                },
+                "start_utc": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+                  "description": "First bar of the zone, 'HH:MM:SS' UTC, or null when no zone was detected (null here)."
+                },
+                "end_utc": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+                  "description": "Last bar of the zone, 'HH:MM:SS' UTC, or null when no zone was detected (null here); never earlier than start_utc when both are present."
+                },
+                "bar_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "15-second bars inside the zone (0 here, when there is no zone)."
+                },
+                "high": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Highest price in the zone, in points, or null when no zone was detected (null here); never below low when both are present."
+                },
+                "low": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Lowest price in the zone, in points, or null when no zone was detected (null here)."
+                },
+                "range_ticks": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Zone high-low range in ticks (0 when there is no zone, as here)."
+                },
+                "best_vol_ratio": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Largest volume ratio among the zone's bars (0 here, when there is no zone)."
+                },
+                "best_body_pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Body, as a percentage of range, of the zone bar with the strongest rejection (100 here - the fallback when there is no zone to grade, not a measured bar)."
+                },
+                "rejection_hits": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Resistance rejections inside the zone (0 here). Equals hits.length when the zone covers exactly the hit span."
+                },
+                "momentum_bars_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Momentum bars inside the zone (0 here). Equals momentum_bars.length when the zone covers exactly that span."
+                }
+              }
+            }
+          }
+        },
+        "phase": {
+          "type": "string",
+          "description": "Phase label the detector assigned to the session, as free text in the producer's vocabulary ('COORDINATED_SELL' here). Not an enum - the vocabulary belongs to the producer."
+        },
+        "confidence": {
+          "type": "string",
+          "description": "Detector's confidence in the phase label ('PARTIAL' here, 'HIGH' in the 2026-08-10 run files). A producer grade, not a validator result."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "resistance_bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One 15-second bar as graded by the resistance study. candidates, hits and momentum_bars share this single shape; `required` is the 9 keys common to all of them, and the per-array flag keys (is_resistance on candidates/hits, is_momentum on momentum_bars) are optional because neither flag is present in every array. In this file hits and momentum_bars are empty, so the shape is pinned by the 12 candidates plus the 21 items of the 2026-08-10 run files.",
+      "required": [
+        "body_pct",
+        "close",
+        "high",
+        "low",
+        "open",
+        "range_ticks",
+        "ts",
+        "vol_ratio",
+        "wick_up_ticks"
+      ],
+      "properties": {
+        "ts": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+          "description": "Bar timestamp, UTC 'YYYY-MM-DD HH:MM:SS'. Bars are 15 seconds apart, so the seconds field is always :00, :15, :30 or :45."
+        },
+        "high": {
+          "type": "number",
+          "description": "Bar high, in points. A price, so no sign constraint."
+        },
+        "low": {
+          "type": "number",
+          "description": "Bar low, in points; never above high."
+        },
+        "close": {
+          "type": "number",
+          "description": "Bar close, in points."
+        },
+        "open": {
+          "type": "number",
+          "description": "Bar open, in points."
+        },
+        "body_pct": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Bar body as a percentage of its range (0.0 to 0.78 across this file's candidates). A 0.0 body is a real doji, not a missing value."
+        },
+        "vol_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Bar volume divided by trailing_avgvol of the enclosing resistance block (0.45 to 1.14 in this file)."
+        },
+        "wick_up_ticks": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Upper wick length in ticks (2.0 to 18.0 in this file). A float-valued key, so number not integer."
+        },
+        "range_ticks": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Bar high-low range in ticks (12.0 to 33.0 in this file)."
+        },
+        "is_resistance": {
+          "type": "boolean",
+          "description": "Per-bar resistance flag, present on candidates and hits only (absent from momentum_bars). Optional here because no single key set spans all three arrays; a missing flag means 'this array does not grade that property', not 'unknown'."
+        },
+        "is_momentum": {
+          "type": "boolean",
+          "description": "Per-bar momentum flag, present on momentum_bars only (absent from candidates and hits). Optional for the same reason as is_resistance."
+        }
+      }
+    }
+  }
+}

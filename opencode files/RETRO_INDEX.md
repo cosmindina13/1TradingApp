@@ -30,3 +30,33 @@ A failed retro step warns and skips the row; it never alters a dispatch's exit c
 2026-11-05 | Building 09-10am outcomes review HTML page | supervisor | 54 | 1 | 0 | 1 | .opencode/team/runs/retro-20261105-212125/retro.md
 2026-11-05 | 09-10am_open feature-complete audit | supervisor | 140 | 1 | 0 | 3 | .opencode/team/runs/retro-20261105-212732/retro.md
 2026-11-05 | Implement R1-R7 consolidation for 09-10am section | supervisor | 234 | 2 | 2 | 8 | .opencode/team/runs/20261105-2137-r1-r7-consolidation/retro.md
+2026-11-09 | "Task: PHASE 0 — READ-ONLY EVALUATION of the 10-11am_open se | supervisor | 0 | 0 | 0 | 1 | .opencode/team/runs/retro-20261109-135448/retro.md
+2026-11-09 | Phase 0 audit of 10-11am section | supervisor | 47 | 0 | 0 | 0 | .opencode/team/runs/20261109-1355-phase0-audit-10-11am/retro.md
+2026-11-09 | Phase 1 verdicts for 10-11am_open tools | supervisor | 153 | 4 | 0 | 4 | .opencode/team/runs/20261109-1416-phase1-verdicts/retro.md
+2026-11-09 | Phase 2A restructure of 10-11am_open section | supervisor | 77 | 2 | 1 | 1 | .opencode/team/runs/20261109-1500-phase2-restructure/retro.md
+2026-11-09 | Phase 2A finish: docs and report text fixes | supervisor | 112 | 2 | 4 | 0 | .opencode/team/runs/20261109-1530-phase2a-finish/retro.md
+2026-11-09 | Phase 2B-1 code verdicts and range bug fix | supervisor | 53 | 4 | 0 | 1 | .opencode/team/runs/20261109-1545-phase2b-code/retro.md
+2026-11-09 | Phase 2B-1 finish: P4-P6 and docs | supervisor | 141 | 4 | 0 | 4 | .opencode/team/runs/20261109-1600-phase2b-finish/retro.md
+2026-11-09 | Phase 2B-2 spike measurements in 10-11am | supervisor | 116 | 0 | 0 | 0 | .opencode/team/runs/20261109-1615-phase2b-spike/retro.md
+2026-11-09 | Phase 0 read-only audit of 11-12am_open section | supervisor | 119 | 0 | 0 | 2 | .opencode/team/runs/20261109-1930-11-12am-phase0-audit/retro.md
+2026-11-09 | Phase 1 tool verdicts for 11-12am_open | supervisor | 46 | 1 | 0 | 0 | .opencode/team/runs/20261109-1945-1112am-phase1/retro.md
+2026-11-09 | Step 1 metadata fixes in run_section.py | supervisor | 20 | 1 | 0 | 0 | .opencode/team/runs/20261109-2000-11-12am-step1-metadata/retro.md
+2026-11-09 | Step 1 metadata fixes in run_section.py | supervisor | 34 | 0 | 0 | 0 | .opencode/team/runs/20261109-2015-11-12am-step1-metadata-v2/retro.md
+2026-11-10 | 12-1pm_open Phase 0 read-only tool audit | supervisor | 64 | 5 | 0 | 4 | .opencode/team/runs/20261110-1646-12-1pm-phase0/retro.md
+2026-11-10 | 12-1pm_open Phase 1 tool verdicts and spike decision | supervisor | 80 | 0 | 1 | 1 | .opencode/team/runs/retro-20261110-170424/retro.md
+2026-11-10 | 12-1pm_open Phase 1 tool verdicts and spike decision | supervisor | 128 | 8 | 0 | 1 | .opencode/team/runs/retro-20261110-170639/retro.md
+2026-11-10 | 12-1pm_open Phase 2 steps D+E+F fixes | supervisor | 20 | 0 | 0 | 0 | .opencode/team/runs/20261110-1715-12-1pm-phase2-steps2-3-finish/retro.md
+2026-11-10 | Phase 2 steps 1-3: argparse + git mv detector tools | supervisor | 63 | 3 | 0 | 0 | .opencode/team/runs/retro-20261110-171201/retro.md
+2026-11-11 | Restructuring: --check, stage tools, renderers | supervisor | 112 | 6 | 0 | 3 | .opencode/team/runs/retro-20261111-015434/retro.md
+2026-11-11 | Restructure --check, V1/V2 tools, renderers | supervisor | 46 | 2 | 0 | 2 | .opencode/team/runs/retro-20261111-015452/retro.md
+2026-11-11 | @.opencode/team/brief_12-1pm_finish.md | supervisor | 0 | 0 | 0 | 1 | .opencode/team/runs/retro-20261111-190213/retro.md
+2026-11-11 | @.opencode/team/brief_12-1pm_finish.md | supervisor | 0 | 0 | 0 | 1 | .opencode/team/runs/retro-20261111-190320/retro.md
+2026-11-11 | @.opencode/team/brief_12-1pm_finish.md | supervisor | 0 | 0 | 0 | 1 | .opencode/team/runs/retro-20261111-191759/retro.md
+2026-11-11 | @.opencode/team/brief_12-1pm_finish.md | supervisor | 0 | 0 | 0 | 1 | .opencode/team/runs/retro-20261111-193520/retro.md
+2026-11-16 | Payload emitters for 10-11am and 11-12am charts | supervisor | 66 | 2 | 0 | 4 | .opencode/team/runs/20261116-1216-emitters/retro.md
+2026-11-18 | Merging 30m and 1h market feature measurers | supervisor | 112 | 3 | 2 | 1 | .opencode/team/runs/retro-20261118-163722/retro.md
+2026-11-18 | Market features merge + retire shared/volume.py | supervisor | 142 | 3 | 0 | 1 | .opencode/team/runs/retro-20261118-164432/retro.md
+2026-11-18 | Adopting 07-09am into artifact contracts | supervisor | 136 | 4 | 1 | 3 | .opencode/team/runs/20261118-2059-0709am-contract-adoption/retro.md
+2026-11-19 | Build shared-tool reports for 07-09am | supervisor | 93 | 3 | 0 | 0 | .opencode/team/runs/20261119-0432-shared-tool-reports/retro.md
+2026-11-19 | Building 07-09am shared reports batch 2 | supervisor | 0 | 0 | 0 | 0 | .opencode/team/runs/retro-20261119-044851/retro.md
+2026-11-19 | Execute batch-2 task with three brief answers | supervisor | 127 | 2 | 1 | 1 | .opencode/team/runs/20261119-0450-shared-tool-batch2/retro.md

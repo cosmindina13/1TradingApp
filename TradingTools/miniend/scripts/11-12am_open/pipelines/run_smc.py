@@ -33,7 +33,7 @@ SECTION = _TOOL.parent
 SCRIPTS = _TOOL.parent.parent
 sys.path.insert(0, str(SCRIPTS))
 from shared.population import usable_sessions  # noqa: E402
-from shared.smc_structure import structure_breaks, swings  # noqa: E402
+from shared.smc_pyvsmc_package import structure_breaks, swings  # noqa: E402
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 REPORTS = SECTION / "findings"
@@ -109,7 +109,7 @@ def main() -> int:
     a("")
     a("| | |")
     a("|---|---|")
-    a("| Engine | `pyvsmc` 0.3.7 (MIT) via `shared/smc_structure.py` |")
+    a("| Engine | `pyvsmc` 0.3.7 (MIT) via `shared/smc_pyvsmc_package.py` |")
     a("| Data | `replaydata.duckdb`, `bars_1min`, NQ, 10:40–12:30 |")
     a("| Window | 10:40–12:30 scan, 11:00–12:00 tagged as in-frame |")
     a("| Break rule | `close` — a level must be **closed** through, not wicked |")

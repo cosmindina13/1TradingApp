@@ -33,7 +33,7 @@ What it writes (JSON authority only)
 
 Numbers only: no detector is invented here. Every measurement comes from
 `shared/` (`event_phase.decompose`, `consumption`, `coverage`, `population`,
-`price_normalizer`, `measurements`). Nothing is imported from another section.
+`measurements`). Nothing is imported from another section.
 """
 from __future__ import annotations
 
@@ -61,8 +61,8 @@ from shared.consumption import (                # noqa: E402
 from shared.coverage import coverage_from_counts  # noqa: E402
 from shared.event_phase import PhaseWindows, decompose  # noqa: E402
 from shared.measurements import points_to_ticks  # noqa: E402
-from shared.population import usable_sessions  # noqa: E402
-from shared.price_normalizer import normalize_surge  # noqa: E402
+from shared.population import ROLLOVER_SESSIONS, usable_sessions  # noqa: E402
+from shared.measurements import normalize_surge  # noqa: E402
 
 DEFAULT_DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 CONTRACT = "miniend.result/1.0"
@@ -153,7 +153,7 @@ EVENT_MODULES: dict[str, dict[str, Any]] = {
 #: The adapted morning adapter's opening-surge overlay shifts onto this
 #: section's open: a 12:58 baseline and a 13:15 end. Resolution is 15s
 #: (the plan's overlay, §5).
-NORMALIZER_MODULE = "shared.price_normalizer"
+NORMALIZER_MODULE = "shared.measurements"
 NORMALIZER_WINDOWS = {
     "afternoon_surge": {
         "name": "afternoon_surge",
@@ -712,7 +712,12 @@ def measure_session(day: str, bars: list[Sequence[Any]],
             "statistic": "median volume of the same clock minute on the other sessions",
             "spike_ratio_threshold": SPIKE_RATIO,
             "sessions_in_population": len(population),
-            "population_note": "17 sessions with intraday data; 07-31 / 08-05 / 08-11 are rollover days with no session",
+            "population_note": (
+                f"{len(population)} sessions with intraday data; "
+                + " / ".join(str(d)[5:] for d in
+                             ((population_provenance or {}).get("excluded_rollover")
+                              or list(ROLLOVER_SESSIONS)))
+                + " are rollover days with no session"),
             "population_provenance": population_provenance or {},
         },
         "modules": {

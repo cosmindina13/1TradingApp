@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.pre_london_0709/1.0",
+  "title": "07-09am per-session pre-London tool output",
+  "description": "Per-session pre-London measurement written by the 07-09am detector: the upside buildup into its peak, the sell-off that follows it, and the 07:17-07:18 resistance study over 15-second bars. Drafted from TradingTools/miniend/scripts/07-09am_open/findings/pre_london_2026-08-10_run1.json and ..._run2.json, which are byte-identical duplicates of one session (2026-08-10, md5 3a3aa024e8244fa497c119083f67cb40), so one schema covers both. Every `required` list is the INTERSECTION of the real objects it describes - the three candidate/hit/momentum arrays share one item shape, and that shape's `required` is the 9 keys common to all 21 items (13 candidates + 2 hits + 6 momentum_bars), which is why the two per-array flag keys are properties but not required. Array lengths are data-dependent and deliberately unconstrained: hits and momentum_bars can legitimately be empty on a session with no resistance (see pre_london_latest.json), so no minItems is encoded anywhere. No threshold is encoded either - every ratio and percentage is the producer's measured value, not a contract rule. DELIBERATELY NOT COVERED: the wrapper shape in pre_london_latest.json (schema/source/population/tool_output) is a different envelope and has its own schema, miniend.pre_london_latest_0709/1.0.",
+  "type": "object",
+  "required": [
+    "bar_count_15s",
+    "bar_count_1m",
+    "buildup_avgrange",
+    "buildup_avgvol",
+    "buildup_duration_min",
+    "buildup_ticks",
+    "confidence",
+    "date",
+    "peak_body_pct",
+    "peak_utc",
+    "peak_vol_ratio",
+    "phase",
+    "resistance_07_17_18",
+    "sell"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Session date (UTC, zero-padded YYYY-MM-DD). Equals the date embedded in the file's own body, not necessarily the date in the filename."
+    },
+    "bar_count_1m": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of 1-minute bars the detector read for the session window (66 in the 2026-08-10 file, whose window is 06:45-07:50 UTC)."
+    },
+    "bar_count_15s": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of 15-second bars read for the same window (261 in the 2026-08-10 file). The resistance study below is computed on this finer resolution."
+    },
+    "peak_utc": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "Time of day the buildup peaked, 'HH:MM' UTC ('07:18' on 2026-08-10). Minute resolution on purpose - the producer rounds here; the finer bar timestamps appear in sell and resistance_07_17_18."
+    },
+    "buildup_ticks": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Size of the pre-London upside buildup from its origin to the peak, in ticks (232.0 on 2026-08-10). A magnitude, so it is never negative; the buildup's direction is implied by the section, not stored."
+    },
+    "buildup_duration_min": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Length of the buildup in minutes (33 on 2026-08-10)."
+    },
+    "buildup_avgvol": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Mean per-bar volume across the buildup (3088.0 on 2026-08-10). The basis for peak_vol_ratio and sell_vol_ratio."
+    },
+    "buildup_avgrange": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Mean per-bar high-low range across the buildup, in ticks (29.8 on 2026-08-10)."
+    },
+    "peak_body_pct": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Body of the peak bar as a percentage of that bar's range (14.0 on 2026-08-10). A small body at the peak is the exhaustion signal the detector reports; the grading thresholds are the producer's, not the schema's."
+    },
+    "peak_vol_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Peak-bar volume divided by buildup_avgvol (1.75 on 2026-08-10)."
+    },
+    "sell": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The sell-off that followed the peak: the sell bar, the first scan window, and the follow-through windows scanned after it. A small stable object - the same 11 keys on every file, so it is closed here.",
+      "required": [
+        "bar_utc",
+        "event_ended",
+        "final_low",
+        "final_pct_of_buildup",
+        "scan_windows",
+        "sell_low",
+        "sell_pct_of_buildup",
+        "sell_range_ticks",
+        "sell_vol_ratio",
+        "total_drop_ticks",
+        "total_scan_min"
+      ],
+      "properties": {
+        "bar_utc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+          "description": "Timestamp of the sell bar itself, UTC 'YYYY-MM-DD HH:MM:SS' ('2026-08-10 07:20:00'). A full second-resolution stamp, unlike peak_utc."
+        },
+        "sell_range_ticks": {
+          "type": "number",
+          "minimum": 0,
+          "description": "High-low range of the sell bar, in ticks (117.0 on 2026-08-10)."
+        },
+        "sell_vol_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Sell-bar volume divided by buildup_avgvol (2.17 on 2026-08-10). Same basis as peak_vol_ratio, so the two are directly comparable."
+        },
+        "sell_low": {
+          "type": "number",
+          "description": "Lowest price reached by the sell bar, in points (29931.0 on 2026-08-10). A price, left unconstrained in sign on purpose - price levels are data, not a contract rule."
+        },
+        "sell_pct_of_buildup": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How much of the buildup the sell bar gave back, as a percentage of buildup_ticks (55.2 on 2026-08-10). Can exceed 100 when the sell overshoots the whole buildup - that is a measurement, not an error, so no maximum is set."
+        },
+        "total_scan_min": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total minutes scanned for follow-through after the sell bar (19 on 2026-08-10). The follow-through windows in scan_windows are carved out of this span."
+        },
+        "event_ended": {
+          "type": "boolean",
+          "description": "True when the detector judged the sell event finished inside the scanned span. True on 2026-08-10; false would mean the sell was still running when scanning stopped."
+        },
+        "scan_windows": {
+          "type": "array",
+          "description": "Follow-through windows scanned after the sell bar, in chronological order. Length is data-dependent (3 on 2026-08-10, 1 in pre_london_latest.json) and is deliberately not constrained, so a session with no follow-through remains valid.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "One follow-through window: where it started, where it ended, the low it reached, the drop measured and whether the move continued.",
+            "required": [
+              "continued",
+              "drop_ticks",
+              "low",
+              "window_end_utc",
+              "window_start_utc"
+            ],
+            "properties": {
+              "window_start_utc": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$",
+                "description": "Window start, 'HH:MM' UTC."
+              },
+              "window_end_utc": {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$",
+                "description": "Window end, 'HH:MM' UTC; never earlier than window_start_utc."
+              },
+              "low": {
+                "type": "number",
+                "description": "Lowest price inside the window, in points. A price, so no sign constraint."
+              },
+              "drop_ticks": {
+                "type": "number",
+                "description": "Drop measured in the window, in ticks, relative to the prior low. Deliberately signed: -6.0 occurs in pre_london_latest.json when the window made a higher low, so no minimum is set."
+              },
+              "continued": {
+                "type": "boolean",
+                "description": "True when the window extended the sell (made a new low); false when the move stalled or reversed."
+              }
+            }
+          }
+        },
+        "final_low": {
+          "type": "number",
+          "description": "Lowest price reached across all follow-through windows, in points (29906.5 on 2026-08-10). Equals the minimum of scan_windows[].low."
+        },
+        "total_drop_ticks": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Drop from the sell bar's low to final_low, in ticks (98.0 on 2026-08-10). A magnitude; 0.0 means no follow-through at all."
+        },
+        "final_pct_of_buildup": {
+          "type": "number",
+          "minimum": 0,
+          "description": "final_low's give-back expressed as a percentage of the buildup (97.4 on 2026-08-10). Exceeding 100 is legal and meaningful - the sell took back more than the buildup."
+        }
+      }
+    },
+    "resistance_07_17_18": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The 07:17-07:18 UTC resistance study on 15-second bars: every candidate bar in the window, the rejection hits graded out of them, the momentum bars that pushed through, and the zone they jointly form. A small stable object with the same 9 keys on every file, so it is closed here.",
+      "required": [
+        "best_ts",
+        "best_vol_ratio",
+        "candidates",
+        "hits",
+        "momentum_bars",
+        "resistance_detected",
+        "trailing_avgvol",
+        "window_bars_count",
+        "zone"
+      ],
+      "properties": {
+        "window_bars_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "15-second bars the study window covered (13 on 2026-08-10). Can be smaller than the nominal window when the session's fine data is thin."
+        },
+        "trailing_avgvol": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Average volume of the trailing bars the study normalises against, in contracts (799.0 on 2026-08-10). The denominator behind every vol_ratio below."
+        },
+        "candidates": {
+          "type": "array",
+          "description": "Every 15-second bar in the study window, in chronological order, each graded against the resistance and momentum rules. Length is data-dependent (13 on 2026-08-10, 12 in pre_london_latest.json) and is deliberately not constrained.",
+          "items": {
+            "$ref": "#/$defs/resistance_bar"
+          }
+        },
+        "hits": {
+          "type": "array",
+          "description": "The subset of candidates flagged as resistance rejections, in chronological order. Data-dependent length and legitimately EMPTY: pre_london_latest.json reports 0 hits when no resistance was detected, so no minItems is set and an empty array here is a real measurement, not missing evidence.",
+          "items": {
+            "$ref": "#/$defs/resistance_bar"
+          }
+        },
+        "resistance_detected": {
+          "type": "boolean",
+          "description": "True when at least one bar qualified as a resistance rejection (true on 2026-08-10, where hits is non-empty; false with hits = [] in pre_london_latest.json)."
+        },
+        "best_ts": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "Time of day of the strongest resistance bar, 'HH:MM' UTC ('07:18' on 2026-08-10). Present even when resistance_detected is false, where it names the strongest non-qualifying bar instead."
+        },
+        "best_vol_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Volume ratio of the bar at best_ts (2.0 on 2026-08-10), normalised against trailing_avgvol."
+        },
+        "momentum_bars": {
+          "type": "array",
+          "description": "Bars that pushed up through the resistance instead of rejecting it, in chronological order. Data-dependent length and legitimately EMPTY (0 in pre_london_latest.json when no momentum was found), so no minItems is set.",
+          "items": {
+            "$ref": "#/$defs/resistance_bar"
+          }
+        },
+        "zone": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The resistance zone formed by the hits and momentum bars, as one contiguous block. A small stable object with the same 11 keys on every file, so it is closed here. In this schema its boundaries and prices are non-null because the only evidence for the run-file shape is a detected zone; the wrapper schema (miniend.pre_london_latest_0709/1.0) encodes the null form the producer writes when detected is false.",
+          "required": [
+            "bar_count",
+            "best_body_pct",
+            "best_vol_ratio",
+            "detected",
+            "end_utc",
+            "high",
+            "low",
+            "momentum_bars_count",
+            "range_ticks",
+            "rejection_hits",
+            "start_utc"
+          ],
+          "properties": {
+            "detected": {
+              "type": "boolean",
+              "description": "True when a resistance zone was formed (true on 2026-08-10). False means the zone fields below are placeholders in the wrapper's encoding."
+            },
+            "start_utc": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+              "description": "First bar of the zone, 'HH:MM:SS' UTC ('07:17:15'). Second resolution, matching the 15-second bars the study runs on."
+            },
+            "end_utc": {
+              "type": "string",
+              "pattern": "^\\d{2}:\\d{2}:\\d{2}$",
+              "description": "Last bar of the zone, 'HH:MM:SS' UTC ('07:18:45'); never earlier than start_utc."
+            },
+            "bar_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "15-second bars inside the zone (8 on 2026-08-10), counted from start_utc to end_utc inclusive."
+            },
+            "high": {
+              "type": "number",
+              "description": "Highest price in the zone, in points (29963.0 on 2026-08-10). A price, so no sign constraint."
+            },
+            "low": {
+              "type": "number",
+              "description": "Lowest price in the zone, in points (29947.0 on 2026-08-10); never above high."
+            },
+            "range_ticks": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Zone high-low range in ticks (64.0 on 2026-08-10)."
+            },
+            "best_vol_ratio": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Largest volume ratio among the zone's bars (2.0 on 2026-08-10), normalised against trailing_avgvol."
+            },
+            "best_body_pct": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Body, as a percentage of range, of the zone bar with the strongest rejection (0.04 on 2026-08-10 - a doji-like bar, which is what a rejection looks like)."
+            },
+            "rejection_hits": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Resistance rejections inside the zone (2 on 2026-08-10). Equals hits.length when the zone covers exactly the hit span."
+            },
+            "momentum_bars_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Momentum bars inside the zone (6 on 2026-08-10). Equals momentum_bars.length when the zone covers exactly that span."
+            }
+          }
+        }
+      }
+    },
+    "phase": {
+      "type": "string",
+      "description": "Phase label the detector assigned to the session, as free text in the producer's vocabulary ('COORDINATED_SELL' on 2026-08-10). Not an enum here - the vocabulary belongs to the producer."
+    },
+    "confidence": {
+      "type": "string",
+      "description": "Detector's confidence in the phase label ('HIGH' on 2026-08-10, 'PARTIAL' in pre_london_latest.json). A producer grade, not a validator result."
+    }
+  },
+  "$defs": {
+    "resistance_bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One 15-second bar as graded by the resistance study. candidates, hits and momentum_bars share this single shape, so `required` is the intersection across all 21 items in the two run files (9 keys) - the per-array flag keys (is_resistance on candidates/hits, is_momentum on momentum_bars) are optional properties because neither flag is present in all three arrays.",
+      "required": [
+        "body_pct",
+        "close",
+        "high",
+        "low",
+        "open",
+        "range_ticks",
+        "ts",
+        "vol_ratio",
+        "wick_up_ticks"
+      ],
+      "properties": {
+        "ts": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+          "description": "Bar timestamp, UTC 'YYYY-MM-DD HH:MM:SS'. Bars are 15 seconds apart, so the seconds field is always :00, :15, :30 or :45."
+        },
+        "high": {
+          "type": "number",
+          "description": "Bar high, in points. A price, so no sign constraint."
+        },
+        "low": {
+          "type": "number",
+          "description": "Bar low, in points; never above high."
+        },
+        "close": {
+          "type": "number",
+          "description": "Bar close, in points."
+        },
+        "open": {
+          "type": "number",
+          "description": "Bar open, in points."
+        },
+        "body_pct": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Bar body as a percentage of its range (0.04 to 0.81 across the 2026-08-10 bars). Small bodies at the top of a move are the rejection signature the study looks for."
+        },
+        "vol_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Bar volume divided by trailing_avgvol of the enclosing resistance block (0.45 to 2.0 in the 2026-08-10 file)."
+        },
+        "wick_up_ticks": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Upper wick length in ticks (1.0 to 19.0 on 2026-08-10). Note the key is wick_up_ticks with a hyphenless name and a float value, so it is typed number, not integer."
+        },
+        "range_ticks": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Bar high-low range in ticks (11.0 to 43.0 on 2026-08-10)."
+        },
+        "is_resistance": {
+          "type": "boolean",
+          "description": "Per-bar resistance flag, present on candidates and hits only (absent from momentum_bars). Optional here because no single key set spans all three arrays; a missing flag means 'this array does not grade that property', not 'unknown'."
+        },
+        "is_momentum": {
+          "type": "boolean",
+          "description": "Per-bar momentum flag, present on momentum_bars only (absent from candidates and hits). Optional for the same reason as is_resistance."
+        }
+      }
+    }
+  }
+}

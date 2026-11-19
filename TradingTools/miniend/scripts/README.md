@@ -66,7 +66,7 @@ precisely because duplicate copies of working code are not a registry.
    |---|---|
    | `shared/coverage.py` | `expected_timestamps()`, `coverage()` — bar-coverage math |
    | `shared/measurements.py` | `segment_metrics()` (net/range), `ticks_to_points()`, `points_to_ticks()` |
-   | `shared/query.py` | `resolve_period()`, `query_period_rows()`, `query_prior_session_rows()` |
+   | `shared/query_market_features_30m.py` | `query_feature_rows()`, `query_prior_session_rows()` — `market_features_30m` only (`resolve_period`/`query_period_rows` deleted 2026-11-17, zero callers) |
    | `shared/volume.py` | `session_regime_metrics()`, `build_prior_session_baselines()`, `score_session_against_prior_baseline()` |
 
    `shared/` holds **no event thresholds and no labels**. If your feature needs a
@@ -74,8 +74,10 @@ precisely because duplicate copies of working code are not a registry.
    section.
 3. **Reuse an existing analyzer** where the feature matrix already lists one for
    your window. `event_leg_segmenter`, `event_directional_run_counter`,
-   `event_london_opening`, and `utility_price_normalizer` are the most reusable
-   cores built so far.
+   `event_london_opening`, and the surge normalizer (`normalize_surge`, now in
+   `shared/measurements.py`) are the most reusable cores built so far. (Its former
+   home — the root-level `utility_price_normalizer`, later `shared/price_normalizer.py`
+   — was retired 2026-11-17; the math moved verbatim into `shared/measurements.py`.)
 4. **Only then write new code**, and register it in `docs/INVENTORY.md` and
    `docs/FEATURE_MATRIX.md` with its classification.
 

@@ -104,20 +104,6 @@ def _med(v):
     return (s[m - 1] + s[m]) / 2 if len(s) % 2 == 0 else s[m]
 
 
-def peaks(L, s, sp, ex):
-    pl = s["tools"]["pre_london"]
-    L.append("### Peak-time distribution (5-minute buckets)")
-    L.append("")
-    L.append(tbl(["bucket", "sessions"],
-                 [[k, v] for k, v in pl["peak_utc_distribution"].items()]))
-    L.append("")
-    L.append("> Peak time is **spread across the whole 06:45\u201307:50 "
-             "window** with no dominant bucket \u2014 the largest is 2 "
-             "sessions. A peak is not an event: every session has a highest "
-             "point inside 65 minutes. Read the phase distribution, not the "
-             "peak count.")
-    L.append("")
-
 
 def limits(L, s, sp, ex):
     n = s["population"]["sessions"]

@@ -72,7 +72,7 @@ CHAPTERS = {
 REPORT_NAME = "09-10am.md"
 
 #: per-session mode (former compose_event_report)
-SESSION_MODULES = ("0900_0910", "0915_1000", "0919_drop", "box_flag")
+SESSION_MODULES = ("0900_0910", "0915_1000", "0919_drop")
 
 
 def render(repository: Path = REPOSITORY, bundle: dict[str, Any] | None = None) -> str:
@@ -106,7 +106,6 @@ SESSION_TITLES = {
     "0900_0910": "09:00–09:10 Opening",
     "0915_1000": "09:15–10:00 Structure",
     "0919_drop": "09:19 Drop",
-    "box_flag": "BOX / FLAG",
 }
 
 

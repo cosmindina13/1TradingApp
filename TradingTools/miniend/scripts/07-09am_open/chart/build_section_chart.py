@@ -32,6 +32,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -44,6 +45,10 @@ from plotly.subplots import make_subplots
 # the .md table is the mark source: one bar per documented cluster
 from report_parser import parse_section1
 
+# rollover population comes from the shared owner, never restated here
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.population import ROLLOVER_SESSIONS
+
 # NOTE: this module no longer writes anything. It is imported by
 # build_section1_marks.py, which owns the output path and the only write.
 # the chart is a REPORT artifact
@@ -53,7 +58,7 @@ WIN_START = 6 * 60 + 45  # 06:45 -- start early enough to show the buildup
 WIN_END = 9 * 60  # 09:00
 DAY_SECONDS = 24 * 3600
 
-EXCLUDE = {"2026-07-31", "2026-08-05", "2026-08-11"}  # overnight rollover, 0 bars
+EXCLUDE = set(ROLLOVER_SESSIONS)  # overnight rollover, 0 bars
 
 
 def load(limit: str | None = None) -> pd.DataFrame:

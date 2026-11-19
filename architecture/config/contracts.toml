@@ -32,16 +32,35 @@ note = "ADOPTED - date-keyed, no schema key; ids pinned below"
 "event_1200_events.json" = "miniend.events/1"
 "event_1200_major_moves.json" = "miniend.moves/1"
 
-# --- NOT YET ADOPTED -------------------------------------------------------
-# No evidence_dir means "--section <name>" exits 2 with "not adopted yet".
-# Fill in evidence_dir + glob when the section is adopted. Do not guess paths.
-
 [sections."07-09am"]
-evidence_dir = ""  # empty means unadopted: --section exits 2 with "not adopted yet"
-glob = ""
-note = "NOT YET ADOPTED - 9 shapes, migrate on touch"
+evidence_dir = "TradingTools/miniend/scripts/07-09am_open/findings"
+glob = "*.json"
+# ADOPTED 2026-11-18: 11 artifacts, 9 distinct shapes, one schema per shape.
+# These files carry NO registered id of their own -- start_of_hour*.json self-declare
+# `miniend.start_of_hour/1.0` and pre_london_latest.json self-declares
+# `miniend.pre_london/1.0`, and neither prefix is registered -- so every filename is
+# pinned below. start_of_hour.json (2 anchors, 34 records) and start_of_hour_all.json
+# (6 anchors, 102 records) are the SAME shape and share one id; the two
+# pre_london_2026-08-10_run*.json files are byte-identical duplicates and share one id.
+note = "ADOPTED 2026-11-18 - 11/11 valid across 9 shapes; ids pinned per filename"
 
 [sections."07-09am".ids]
+"07-09am_scan.json" = "miniend.scan_0709/1"
+"07-09am_tools_study.json" = "miniend.tools_study_0709/1"
+"07-09am_volume_scanner.json" = "miniend.volume_scanner_0709/1"
+"07_00am_opening.json" = "miniend.opening_0700/1"
+"0716_spike_event.json" = "miniend.spike_event_0709/1"
+"event_extension_0830.json" = "miniend.extension_0830_0709/1"
+"pre_london_2026-08-10_run1.json" = "miniend.pre_london_0709/1"
+"pre_london_2026-08-10_run2.json" = "miniend.pre_london_0709/1"
+"pre_london_latest.json" = "miniend.pre_london_latest_0709/1"
+"start_of_hour.json" = "miniend.start_of_hour_0709/1"
+"start_of_hour_all.json" = "miniend.start_of_hour_0709/1"
+
+# --- NOT YET ADOPTED -------------------------------------------------------
+# No section is unadopted as of 2026-11-18. The clean-exit path is still real:
+# an empty evidence_dir makes "--section <name>" exit 2 with "not adopted yet".
+# Fill in evidence_dir + glob when adding a section. Do not guess paths.
 
 [sections."09-10am"]
 evidence_dir = "TradingTools/miniend/scripts/09-10am_open/event_data"

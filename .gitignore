@@ -59,7 +59,6 @@ TradingTools/miniend/**/*.json
 .env
 .env.*
 !.env.example
-.hermes.md
 SOUL.md
 *.pem
 *.key
@@ -70,10 +69,12 @@ secrets/
 # Generated AI orientation output is generated under architecture/runtime/.
 architecture/runtime/ai/
 
-# Hermes local/runtime state
-# Project-scoped skills remain available locally but are not part of this
-# documentation-only baseline yet.
-.hermes/
+# Hermes: project-scoped skills ARE versioned (they carry section contracts);
+# scratch scripts and dated session plans are not.
+.hermes/*
+!.hermes.md
+!.hermes/skills/
+!.hermes/skills/**
 
 # Incomplete migration and editor/runtime directories
 TradingTools v2/
@@ -92,3 +93,11 @@ temp/
 
 # SECTION_BLUEPRINT.json is a hand-authored contract doc, not generated data
 !TradingTools/miniend/scripts/docs/SECTION_BLUEPRINT.json
+
+# --- added 2026-11-19: coordinator scratch + config backups ---
+# Timestamped backups written by opencode config syncs. Never commit these.
+opencode.json.bak-*
+# Scratch measurement/probe scripts written during audits (mtime 2026-11-16).
+.runtime_tmp/
+.tmp_w7/
+.tmp_probe.py

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.start_of_hour_0709/1.0",
+  "title": "07-09am start-of-hour measurement — one or all anchors",
+  "description": "One start-of-hour record set written by scripts/07-09am_open/pipelines/scan_start_of_hour.py via shared/start_of_hour.py + shared/anchors.py. Two files share this id: start_of_hour.json (2 anchors, 34 records) and start_of_hour_all.json (6 anchors, 102 records) — same shape, different anchor count. Every rate carries count + denominator. Times UTC, windows half-open. The `schema` field in the artifact is the legacy `miniend.start_of_hour/1.0`; the registry id is the 0709 prefix (contracts.toml pins each filename).",
+  "type": "object",
+  "required": [
+    "schema",
+    "built_at_utc",
+    "instrument",
+    "bar_source",
+    "resolution",
+    "anchors",
+    "tolerance_ladder",
+    "population",
+    "store_bars",
+    "records",
+    "summary",
+    "outlier_flags"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema": {
+      "description": "Legacy artifact schema string. Always 'miniend.start_of_hour/1.0'; the registry id (miniend.start_of_hour_0709/1) lives in the contracts registry, not in the file.",
+      "type": "string"
+    },
+    "built_at_utc": {
+      "description": "ISO-8601 UTC build timestamp.",
+      "type": "string"
+    },
+    "instrument": {
+      "description": "Instrument. Always 'NQ'.",
+      "type": "string"
+    },
+    "bar_source": {
+      "description": "Source bar table. Always 'bars_1min'.",
+      "type": "string"
+    },
+    "resolution": {
+      "description": "Bar resolution. Always '1min'.",
+      "type": "string"
+    },
+    "anchors": {
+      "description": "Anchors measured, as HH:MM strings. 2 for start_of_hour.json (07:00, 08:00), 6 for start_of_hour_all.json (07:00..12:00).",
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "tolerance_ladder": {
+      "description": "The anchor_tolerance_minutes rungs published (0, 2, 4). Defined once in shared/anchors.py TOLERANCE_LADDER.",
+      "type": "array",
+      "items": {"type": "integer"}
+    },
+    "population": {
+      "description": "Population descriptor: query string, excluded rollover sessions, and the usable session list. The denominator for every rate.",
+      "type": "object",
+      "required": ["query", "excluded_rollover_sessions", "sessions"],
+      "properties": {
+        "query": {"type": "string"},
+        "excluded_rollover_sessions": {"type": "array", "items": {"type": "string"}},
+        "sessions": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "store_bars": {
+      "description": "Whether raw bars are stored inside each record (true) or omitted (false).",
+      "type": "boolean"
+    },
+    "records": {
+      "description": "One record per (date, anchor). Carries the full ladder + measurement + per-leg detail.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "anchor", "status", "ladder", "measurement"],
+        "properties": {
+          "date": {"type": "string"},
+          "anchor": {"type": "string"},
+          "status": {"type": "string"},
+          "bars_fetched": {"type": "integer"},
+          "window_bars": {"type": "integer"},
+          "cfg": {"type": "object"},
+          "ladder": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["anchor_tolerance_minutes", "result"],
+              "properties": {
+                "anchor_tolerance_minutes": {"type": "integer"},
+                "result": {"type": "object"}
+              }
+            }
+          },
+          "measurement": {
+            "type": "object",
+            "required": ["status", "event", "aftermath"],
+            "properties": {
+              "status": {"type": "string"},
+              "cfg": {"type": "object"},
+              "event": {"type": ["object", "null"]},
+              "padding": {"type": ["object", "null"]},
+              "coin_flip": {"type": ["object", "null"]},
+              "aftermath": {"type": ["object", "null"]}
+            }
+          },
+          "window_legs": {"type": "array"},
+          "window_leg_count": {"type": ["integer", "null"]},
+          "spikes": {"type": ["array", "null"]},
+          "bars": {"type": ["array", "null"]}
+        }
+      }
+    },
+    "summary": {
+      "description": "Per-anchor aggregate: complete count, tolerance-ladder rates, leg-count distribution, mean event / wipe. Keyed by anchor HH:MM.",
+      "type": "object"
+    },
+    "outlier_flags": {
+      "description": "Flagged outlier sessions (not removed, not counted as missing).",
+      "type": "array"
+    }
+  }
+}

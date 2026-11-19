@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://1tradingapp.local/schemas/miniend.opening_0700/1.0",
+  "title": "07-09am 07:00 opening-window shape ladder",
+  "description": "Cross-session shape census of the 07:00 opening window (window_utc 06:55/07:15, 1-minute bars) written by scripts/07-09am_open: every valid session is classified into exactly one shape state, and the census reports counts, a shared denominator and the rate derived from them. Drafted from the single real artifact findings/07_00am_opening.json (15 valid sessions of 20 candidate dates, 35 named legs); every `required` list is the INTERSECTION of the real objects it describes, so no field here is guessed. Each `rates` value is the matching `counts` value divided by that block's `denominator` - the arithmetic is stated in the descriptions and checked by validate_artifact.py, never encoded as a JSON Schema constraint. Null does not occur anywhere in the evidence, so no field is nullable. DELIBERATELY NOT COVERED: no threshold, no state vocabulary enum and no session count is fixed here; `population.excluded` states exclusions as reasons (e.g. INCOMPLETE, NO_LEGS) rather than as zero counts, and that distinction is preserved.",
+  "type": "object",
+  "required": [
+    "direction_sequences",
+    "first_leg_direction",
+    "generated_utc",
+    "leg_count_distribution",
+    "limits",
+    "module",
+    "per_session",
+    "population",
+    "resolution",
+    "retired_states",
+    "states",
+    "version",
+    "window_utc"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "module": {
+      "description": "Producer module name, '07_00am_opening'. Identifies which scanner wrote the artifact."
+    },
+    "version": {
+      "description": "Document version of this artifact, the string '1.0'. It is NOT a schema id and must not be resolved as one; the schema id lives in the registry."
+    },
+    "generated_utc": {
+      "description": "UTC timestamp at which the artifact was generated, ISO-8601 with microseconds and a +00:00 offset.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?\\+00:00$"
+    },
+    "window_utc": {
+      "description": "The measured opening window as 'HH:MM/HH:MM' UTC ('06:55/07:15'), start and end joined by a slash. Not an 'HH:MM-HH:MM' pre-window form.",
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}/\\d{2}:\\d{2}$"
+    },
+    "resolution": {
+      "description": "Bar resolution the window was measured on, e.g. '1min'. A label echoed from the producer, not a duration in seconds.",
+      "type": "string"
+    },
+    "population": {
+      "description": "Which sessions the census covers and which candidate dates were excluded, with the reason for each exclusion spelled out instead of silently zero-filled.",
+      "type": "object",
+      "required": [
+        "candidate_dates",
+        "excluded",
+        "note",
+        "valid_sessions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "candidate_dates": {
+          "description": "Candidate session dates considered before exclusion (20 in the current evidence).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_sessions": {
+          "description": "Sessions that produced a measurable shape and therefore entered the denominator (15 in the current evidence).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "description": "Date-keyed map of excluded candidate dates to the stated reason they were excluded ('INCOMPLETE (0 bars)' or 'NO_LEGS (status=NO_LEGS)'). An exclusion is a stated state, never a zero count.",
+          "type": "object",
+          "patternProperties": {
+            "^\\d{4}-\\d{2}-\\d{2}$": {
+              "description": "Human-readable exclusion reason for this date. Free text from the producer, e.g. 'NO_LEGS (status=NO_LEGS)'; it is a state label, not a numeric zero.",
+              "type": "string"
+            }
+          }
+        },
+        "note": {
+          "description": "Free-text note on how to read the exclusions, e.g. that NO_LEGS is distinct from a zero count.",
+          "type": "string"
+        }
+      }
+    },
+    "states": {
+      "description": "The shape-state census: the vocabulary, the per-state counts, the single shared denominator and the per-state rates derived from them.",
+      "type": "object",
+      "required": [
+        "counts",
+        "definitions",
+        "denominator",
+        "rates"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "definitions": {
+          "description": "State-name-keyed map of the producer's own prose definition of each shape state, so a rate can never be read without its meaning.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Z][A-Z0-9_]*$": {
+              "description": "Prose definition of this shape state as the producer states it, e.g. 'exactly one named leg in the window - no counter-leg'.",
+              "type": "string"
+            }
+          }
+        },
+        "counts": {
+          "description": "State-name-keyed session count. Keys mirror `states.definitions` and `states.rates`; every count is a whole number of sessions.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Z][A-Z0-9_]*$": {
+              "description": "Number of valid sessions classified into this state. Divided by `states.denominator` to give the matching `states.rates` value.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "denominator": {
+          "description": "Sessions the rates are computed over (15, equal to population.valid_sessions). The single denominator shared by every `states.rates` value and by every `states.counts` value.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "rates": {
+          "description": "State-name-keyed rate. Each value is the matching `states.counts` value divided by `states.denominator` - a derived figure the producer rounds.",
+          "type": "object",
+          "patternProperties": {
+            "^[A-Z][A-Z0-9_]*$": {
+              "description": "Share of sessions in this state, i.e. `states.counts[<state>]` / `states.denominator`. Derived, not an independent measurement.",
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "first_leg_direction": {
+      "description": "Direction of the first named leg of each session, counted per direction with its own denominator, rates and a standing caveat about how it may be used.",
+      "type": "object",
+      "required": [
+        "caveat",
+        "counts",
+        "denominator",
+        "rates"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "counts": {
+          "description": "Direction-keyed session count of the first named leg.",
+          "type": "object",
+          "patternProperties": {
+            "^(UP|DOWN)$": {
+              "description": "Sessions whose first named leg ran this way. Divided by `first_leg_direction.denominator` to give the matching `first_leg_direction.rates` value.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "denominator": {
+          "description": "Sessions the direction rates are computed over (15). Every `first_leg_direction.rates` value is the matching `counts` value divided by this number.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "rates": {
+          "description": "Direction-keyed rate. Each value is the matching `first_leg_direction.counts` value divided by `first_leg_direction.denominator`.",
+          "type": "object",
+          "patternProperties": {
+            "^(UP|DOWN)$": {
+              "description": "Share of sessions whose first leg ran this way, i.e. `first_leg_direction.counts[<direction>]` / `first_leg_direction.denominator`. Derived, not tradeable.",
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "caveat": {
+          "description": "The producer's own standing caveat on this block, e.g. that direction is reported descriptively and is not tradeable in this section. Preserved verbatim.",
+          "type": "string"
+        }
+      }
+    },
+    "leg_count_distribution": {
+      "description": "Summary of how many named legs a session carries. Descriptive statistics only - no histogram, no per-count tally.",
+      "type": "object",
+      "required": [
+        "max",
+        "median",
+        "min",
+        "n"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "description": "Smallest named-leg count seen in a session (1).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "median": {
+          "description": "Median named-leg count across sessions. Typed number because a median over an even number of sessions can be fractional.",
+          "type": "number",
+          "minimum": 0
+        },
+        "max": {
+          "description": "Largest named-leg count seen in a session (4).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "n": {
+          "description": "Sessions the distribution was computed over (15, equal to states.denominator).",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "direction_sequences": {
+      "description": "Date-keyed map of each session's leg-direction sequence as a compact string of U/D letters (e.g. 'DUD' = down, up, down). The sequence length equals that session's named_leg_count.",
+      "type": "object",
+      "patternProperties": {
+        "^\\d{4}-\\d{2}-\\d{2}$": {
+          "description": "Leg directions in chronological order, one letter per named leg: 'U' for up, 'D' for down.",
+          "type": "string"
+        }
+      }
+    },
+    "per_session": {
+      "description": "Date-keyed map holding the full shape decomposition of one session: its state, its named-leg count, its first-leg direction and the legs themselves.",
+      "type": "object",
+      "patternProperties": {
+        "^\\d{4}-\\d{2}-\\d{2}$": {
+          "description": "One session's shape: the classification plus the named legs it was derived from.",
+          "type": "object",
+          "required": [
+            "first_leg_direction",
+            "legs",
+            "named_leg_count",
+            "state"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "description": "Shape state this session was classified into. One of the keys of `states.definitions` and `states.counts`.",
+              "type": "string"
+            },
+            "named_leg_count": {
+              "description": "Number of named legs in the window for this session; equals the length of `legs` and of this date's `direction_sequences` entry.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "first_leg_direction": {
+              "description": "Direction of this session's first named leg: 'UP' or 'DOWN'. Matches the first letter of this date's `direction_sequences` entry.",
+              "type": "string"
+            },
+            "legs": {
+              "description": "The named legs of this session in chronological order. Leg count varies per session (1 to 4 in the current evidence), so no fixed length is asserted.",
+              "type": "array",
+              "items": {
+                "description": "One named leg: its time span, direction, size and bar count.",
+                "type": "object",
+                "required": [
+                  "bars",
+                  "direction",
+                  "end",
+                  "pts",
+                  "start"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "start": {
+                    "description": "Bar time the leg starts, 'HH:MM' UTC.",
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$"
+                  },
+                  "end": {
+                    "description": "Bar time the leg ends, 'HH:MM' UTC. Never earlier than `start`.",
+                    "type": "string",
+                    "pattern": "^\\d{2}:\\d{2}$"
+                  },
+                  "direction": {
+                    "description": "Leg direction as the producer labels it: 'UP' or 'DOWN'. Consecutive legs alternate by construction.",
+                    "type": "string"
+                  },
+                  "pts": {
+                    "description": "Leg size in points. A magnitude; the sign is carried by `direction`.",
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "bars": {
+                    "description": "Number of 1-minute bars the leg spans.",
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "retired_states": {
+      "description": "State-name-keyed map of shape states that were considered and deliberately retired, each with the measurement that killed it. An empty object means nothing was retired; a present entry is a recorded decision, not a missing measurement.",
+      "type": "object",
+      "patternProperties": {
+        "^[A-Z][A-Z0-9_]*$": {
+          "description": "Why this candidate state is not measurable in this section, with the observation that proves it.",
+          "type": "object",
+          "required": [
+            "authority",
+            "observed",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "observed": {
+              "description": "The observation that ruled the state out, as text, e.g. '0/15' - a zero out of the denominator, kept as text so it is never mistaken for a measured rate.",
+              "type": "string"
+            },
+            "reason": {
+              "description": "The producer's prose reason the state is undefined here, e.g. that consecutive pivot legs always alternate by construction.",
+              "type": "string"
+            },
+            "authority": {
+              "description": "Source that names this trap, e.g. a module docstring. Prose citation, not a path the schema resolves.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "limits": {
+      "description": "The producer's own list of standing limits on what this census may be used to claim (sample size, one shape per session, descriptive-only status, direction not tradeable). Order is the producer's, not sorted.",
+      "type": "array",
+      "items": {
+        "description": "One stated limitation, verbatim from the producer.",
+        "type": "string"
+      }
+    }
+  }
+}

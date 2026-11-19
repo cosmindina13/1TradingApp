@@ -66,7 +66,7 @@ class StartOfHourConfig:
     #: the denominator is this session's own pre-window, never a point floor.
     pre_load_min_frac: float = 0.15
 
-    # --- zigzag / leg counting (shared/zigzag.py) ------------------------
+    # --- zigzag / leg counting (shared/event_zigzag.py) ------------------------
     reversal_pts: float = 10.0
     confirm_bars: int = 2
     wick_max_frac: float = 0.5

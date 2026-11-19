@@ -55,6 +55,8 @@ A phase that does not run these is **NOT done**.
 **B3.** Wire `tools/event_london_opening.py` to call the same normalizer for its surge measurement, so the module has **2 consumers** (the FEATURE_MATRIX bar).
 **B4.** Delete the section-root `utility_price_normalizer.py` only after B2+B3 pass.
 
+**Status 2026-11-17:** B1-B4 completed; the promoted module was itself later retired - `normalize_surge` moved verbatim into `shared/measurements.py`, and the old file is archived in `shared/.retired/20261117_price_normalizer/`.
+
 **Acceptance B:** 15-sec normalized-surge output unchanged; London-open report block unchanged; `--check` 0; pytest 27.
 
 ---

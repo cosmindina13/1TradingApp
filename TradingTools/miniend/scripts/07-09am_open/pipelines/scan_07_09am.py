@@ -37,6 +37,7 @@ from shared.smc_events import (            # noqa: E402
 )
 from shared.spike_recurrence import SpikeConfig, episodes  # noqa: E402
 from shared.spike_builder import build_spike_events  # noqa: E402
+from shared.population import usable_sessions  # noqa: E402
 
 DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 OUT = Path(__file__).resolve().parent.parent / "findings" / "07-09am_scan.json"
@@ -57,16 +58,21 @@ WARMUP_FROM = dtime(6, 0)
 
 def load():
     con = duckdb.connect(str(DB), read_only=True)
+    days, _prov = usable_sessions(con, "bars_1min",
+                                  window_utc=(LO, HI), min_bars=115)
+    marks = ",".join("?" * len(days))
     rows = con.execute(
-        "select cast(bucket as date) d,bucket,open,high,low,close,volume "
-        "from bars_1min order by d,bucket").fetchall()
+        f"select cast(bucket as date) d,bucket,open,high,low,close,volume "
+        f"from bars_1min where cast(bucket as date) in ({marks}) "
+        f"order by d,bucket", list(days)).fetchall()
     con.close()
     by = defaultdict(list)
     for d, ts, o, h, l, c, v in rows:
         by[str(d)].append((ts, o, h, l, c, v or 0))
-    # a usable session has the full window; rollover days do not
-    return {d: b for d, b in by.items()
-            if sum(1 for t, *_ in b if LO <= t.time() < HI) >= 115}
+    # usable_sessions now applies the full-window rule (>=115 bars in
+    # 07:00-09:00, rollover days are not sessions); the fetch keeps every
+    # bar of the surviving dates because the episodes are warmed from 06:00.
+    return dict(by)
 
 
 def trailing_episodes(sessions):

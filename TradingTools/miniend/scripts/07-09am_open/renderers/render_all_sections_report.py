@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SNAP = (HERE.parent / "findings") / "start_of_hour_all.json"
-OUT = HERE.parent / "reports" / "report_start_of_hour_all_sections.md"
+OUT = HERE.parent / "reports" / "events_general.md"
 ANCHORS = ["07:00", "08:00", "09:00", "10:00", "11:00", "12:00"]
 
 
@@ -130,8 +130,9 @@ def main() -> int:
     # ----------------------------------------------------------------------
     A("## 5. Per-anchor detail")
     A("")
-    A("| anchor | legs distribution | mean event (pt) | mean given back |")
-    A("|---|---|---:|---:|")
+    A("| anchor | legs distribution | mean event (pt) | mean given back | "
+      "HELD | PARTIAL | FULL |")
+    A("|---|---|---:|---:|---:|---:|---:|")
     for a in ANCHORS:
         dist = S[a]["window_leg_count_distribution"]
         dist_s = ", ".join(f"{k}:{v}" for k, v in
@@ -141,8 +142,14 @@ def main() -> int:
         wp = [r["measurement"]["aftermath"]["wipe_pct"] for r in recs
               if r["anchor"] == a
               and r["measurement"]["aftermath"].get("wipe_pct") is not None]
+        grades = [r["measurement"]["aftermath"]["consumption_grade"] for r in recs
+                  if r["anchor"] == a
+                  and r["measurement"]["aftermath"].get("consumption_grade")]
+        held = sum(1 for g in grades if g == "HELD")
+        partial = sum(1 for g in grades if g == "PARTIAL")
+        full = sum(1 for g in grades if g == "FULL")
         A(f"| {a} | {dist_s} | {statistics.mean(ev):.1f} | "
-          f"{statistics.mean(wp):.1f}% |")
+          f"{statistics.mean(wp):.1f}% | {held} | {partial} | {full} |")
     A("")
     A("Consumption sits at 69–74% given back at every hour, which is "
       "consistent with the section's long-standing finding that the median "

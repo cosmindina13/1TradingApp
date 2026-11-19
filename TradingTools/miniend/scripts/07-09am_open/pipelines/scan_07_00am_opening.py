@@ -19,6 +19,7 @@ sys.path.insert(0, "E:/1TradingApp/TradingTools/miniend/scripts")
 
 import duckdb
 from shared import smc_events
+from shared.population import usable_sessions
 
 LO, HI = "06:55", "07:15"
 OUT = Path(__file__).resolve().parent.parent / "findings" / "07_00am_opening.json"
@@ -27,10 +28,8 @@ DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 
 
 def _session_dates(con):
-    return [r[0].isoformat() for r in con.execute("""
-        SELECT DISTINCT cast(bucket as date) d FROM bars_1min
-        WHERE instrument='NQ' AND bucket>='2026-07-30' AND bucket<'2026-09-16'
-        ORDER BY d""").fetchall()]
+    days, _prov = usable_sessions(con, "bars_1min")
+    return days
 
 
 def _bars(con, d):

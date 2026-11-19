@@ -19,6 +19,13 @@ set -uo pipefail
 unset PWD
 cd "$(dirname "$0")/.." || exit 3
 ROOT="$(pwd)"
+# Windows-native path for opencode workers: native Win32 binaries (cpython.exe,
+# git.exe) spawned by workers cannot open MSYS paths like /e/...; they need
+# E:/... form. $ROOT is already Unix-style from pwd; $WINROOT is the same path
+# in E:/... form for native tools.
+WINROOT="$(cd "$(dirname "$0")/.." && pwd -W)"
+export ROOT WINROOT
+
 OC="${HOME}/.opencode/bin/opencode.exe"
 AGENT="${OC_AGENT:-supervisor}"
 TASK="${1:-}"

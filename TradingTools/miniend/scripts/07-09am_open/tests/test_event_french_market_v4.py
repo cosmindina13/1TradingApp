@@ -36,6 +36,16 @@ import pytest
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE.parent / "tools" / "event_french_market_v4.py"
 
+# Scripts root, so the shared population constant is importable from a test.
+sys.path.insert(0, str(HERE.parents[1]))
+from shared.population import ROLLOVER_SESSIONS  # noqa: E402
+
+#: The three rollover sessions; ROLLOVER[1] and ROLLOVER[2] carry NO intraday
+#: bars at all and are the fixture dates for the "no data" behaviour. Taken
+#: from the shared owner, never restated as literals
+#: (see shared/tests/test_population.py).
+ROLLOVER = ROLLOVER_SESSIONS
+
 
 def _load():
     spec = importlib.util.spec_from_file_location("efmv4", SCRIPT)
@@ -383,7 +393,7 @@ class TestCliGuards:
 
     def test_agreeing_now_and_to_is_accepted_by_the_guards(self):
         # The same clock twice is not a conflict; it must not be rejected.
-        code, out = _run_main(["--date", "2026-08-05", "--now", "07:30", "--to", "07:30"])
+        code, out = _run_main(["--date", ROLLOVER[1], "--now", "07:30", "--to", "07:30"])
         assert code == 1  # no data for that date, i.e. it got past the guards
         assert "disagree" not in out
 
@@ -393,11 +403,11 @@ class TestCliGuards:
         assert "nope" in out
 
     def test_empty_aggregate_names_the_sessions_without_data(self):
-        code, out = _run_main(["--aggregate", "2026-08-05,2026-08-11"])
+        code, out = _run_main(["--aggregate", f"{ROLLOVER[1]},{ROLLOVER[2]}"])
         agg = json.loads(out)["aggregate"]
         assert agg["error"] == "no valid days"
         # Sessions that produced nothing must be named, not silently zeroed.
-        assert agg["days_without_data"] == ["2026-08-05", "2026-08-11"]
+        assert agg["days_without_data"] == [ROLLOVER[1], ROLLOVER[2]]
 
 
 # ------------------------------------------------------- window semantics

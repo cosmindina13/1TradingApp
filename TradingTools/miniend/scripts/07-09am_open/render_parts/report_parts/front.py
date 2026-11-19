@@ -31,12 +31,10 @@ def contents(L, s, sp, ex):
     L.append("| | section | what it answers |")
     L.append("|---|---|---|")
     for letter, title, blurb in [
-        ("A", "Pre-peak \u2014 the run up", "buildup and peak, all 17 sessions"),
-        ("B", "Post-peak \u2014 the resolution", "sell bar, stall, consumption"),
+        ("A", "Pre-peak \u2014 the run up", "buildup and peak, per phase"),
+        ("B", "Post-peak \u2014 the resolution", "sell bar, stall, per phase"),
         ("C", "When each half happens", "clock windows, both denominators"),
-        ("D", "Leg structure", "how many moves, how big"),
-        ("E", "Per session", "legs, medium/large, trading read"),
-        ("F", "Per phase", "which trading style suits which phase"),
+        ("E", "Leg structure", "legs, medium/large, per phase"),
         ("G", "Event: the 07:16\u201307:19 spike",
          "the tag measured on its own perimeter"),
         ("H", "Average time for unresolved movements",
@@ -52,7 +50,6 @@ def contents(L, s, sp, ex):
         ("T", "Tool \u2014 what this measures"),
         ("P", "Pre-London scanner \u2014 distributions and measurements"),
         ("S", "Post-peak stall \u2014 peak to sell bar"),
-        ("K", "Peak-time distribution"),
         ("I", "Interpretation limits"),
         ("M", "What each metric means"),
         ("L", "How to read `phase` and `conf`"),
@@ -64,7 +61,8 @@ def contents(L, s, sp, ex):
     L.append("")
     L.append("> **Read H first** for the headline: the tool resolves 8/17 "
              "inside its window, but **11/17 resolve after 07:50** \u2014 the "
-             "scan closes before most of the moves finish.")
+             "scan closes before most of the moves finish. **And 1/17 resolved "
+             "UP, which the tool structurally cannot see.**")
     L.append("")
     L.append("---")
     L.append("")

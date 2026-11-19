@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT.parent))          # scripts/ — shared/ lives there
 from shared.coverage import coverage_from_counts  # noqa: E402
-from shared.price_normalizer import normalize_surge  # noqa: E402
+from shared.measurements import normalize_surge  # noqa: E402
 DEFAULT_DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 CONTRACT = "miniend.result/1.0"
 
@@ -27,7 +27,6 @@ SCANNERS = {
     "0900_0910": "event_0900_0910_patterns",
     "0915_1000": "event_0915_1000_patterns",
     "0919_drop": "event_0919_drop_scanner",
-    "box_flag": "event_box_pattern_scanner",
 }
 
 # Secondary analyzers that measure their own event/leg evidence. They are
@@ -49,8 +48,8 @@ PHASE_LEG_SET = {"start_ticks": 20, "start_min_bars": 3, "end_opp_bars": 3}
 # fixed event, so it is stored as a separate evidence stream rather than as a
 # per-event repository module. The primitive itself lives in scripts/shared/
 # because more than one section tool consumes it.
-NORMALIZER_MODULE = "shared.price_normalizer"
-NORMALIZER_SOURCE_FILE = "shared/price_normalizer.py"
+NORMALIZER_MODULE = "shared.measurements"
+NORMALIZER_SOURCE_FILE = "shared/measurements.py"
 NORMALIZER_WINDOWS = {
     "london_surge": {
         "name": "london_surge",
@@ -65,7 +64,6 @@ EXPECTED_BARS = {
     "0900_0910": 10,
     "0915_1000": 45,
     "0919_drop": 7,
-    "box_flag": 46,
     "event_length": 61,
     "phase": 76,
     "london_open": 120,

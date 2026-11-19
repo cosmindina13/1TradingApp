@@ -124,7 +124,7 @@ def main() -> int:
     a("")
     a("| | |")
     a("|---|---|")
-    a("| Engine | `shared/smc_events.py` over `shared/smc_structure.py` (pyvsmc) |")
+    a("| Engine | `shared/smc_events.py` over `shared/smc_pyvsmc_package.py` (pyvsmc) |")
     a("| Data | `replaydata.duckdb`, `bars_1min`, NQ, 10:40–12:30 |")
     a(f"| Sessions | **{n}** with data |")
     a("| Fractal windows | 2 / 3 / 5 — read the whole ladder |")

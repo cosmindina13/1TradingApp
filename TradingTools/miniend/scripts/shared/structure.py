@@ -50,22 +50,6 @@ class RunConfig:
     min_surge: int = 3
 
 
-@dataclass(frozen=True)
-class BoxConfig:
-    """Thresholds for the drop -> shelf -> recover (flag/box) pattern.
-
-    Bands are in POINTS, matching the DB native unit. `max_body_bars` caps the
-    shelf; the box ends at the first bar that breaks the band, not at the cap.
-    """
-    drop_ticks: float = -20.0
-    box_band_pt: float = 15.0
-    chop_min_bars: int = 3
-    recover_ticks: float = 20.0
-    recover_window: int = 5
-    max_body_bars: int = 15
-    max_drop_bars: int = 3
-
-
 # ---------------------------------------------------------------------------
 # Leg segmentation
 # ---------------------------------------------------------------------------
@@ -88,8 +72,12 @@ def _build_leg(bars: Sequence[Sequence[Any]], run: list[int], cfg: LegConfig) ->
     minutes = int((end_t - start_t).total_seconds() // 60)
     net_pts = round(abs(net), 2)
     return {
+        "start_idx": run[0], "end_idx": run[-1],
         "start_time": start_t.strftime("%H:%M"),
         "end_time": end_t.strftime("%H:%M"),
+        "start_hm": start_t.strftime("%H:%M"), "end_hm": end_t.strftime("%H:%M"),
+        "start_price": round(float(bars[run[0]][1]), 2),
+        "end_price": round(float(bars[run[-1]][4]), 2),
         "duration_min": minutes if minutes > 0 else len(run),
         "bars": len(run),
         "direction": "UP" if net > 0 else "DOWN",
@@ -97,7 +85,9 @@ def _build_leg(bars: Sequence[Sequence[Any]], run: list[int], cfg: LegConfig) ->
         "net_ticks": round(net_pts / TICK, 1),
         "range_pts": round(span, 2),
         "range_ticks": round(span / TICK, 1),
-        "qualifies": (len(run) > cfg.start_min_bars) and (abs(net) > cfg.start_ticks * TICK),
+        "extra": {"structure": {
+            "qualifies": (len(run) > cfg.start_min_bars) and (abs(net) > cfg.start_ticks * TICK),
+        }},
     }
 
 
@@ -137,7 +127,7 @@ def detect_legs(bars: Sequence[Sequence[Any]], cfg: LegConfig) -> list[dict[str,
             j += 1
         if len(run) > 1:
             leg = _build_leg(bars, run, cfg)
-            if leg["qualifies"]:
+            if leg["extra"]["structure"]["qualifies"]:
                 legs.append(leg)
         i = (run[-1] + 1) if run else i + 1
     return legs
@@ -251,82 +241,3 @@ def detect_runs(bars: Sequence[Sequence[Any]], cfg: RunConfig) -> list[dict[str,
         else:
             i += 1
     return runs
-
-
-# ---------------------------------------------------------------------------
-# BOX / flag: drop -> shelf -> recover
-# ---------------------------------------------------------------------------
-def detect_boxes(rows: Sequence[Sequence[Any]], cfg: BoxConfig) -> list[dict[str, Any]]:
-    """Detect drop -> horizontal shelf -> recover structures.
-
-    The shelf is a BAND, not a run of individually-flat bars: price must stay
-    within `box_band_pt` points including wicks. The box terminates at the first
-    bar that breaks the band, not at the bar cap. Without a recovery back out of
-    the band this is continued selling, not a box.
-    """
-    boxes: list[dict[str, Any]] = []
-    n = len(rows)
-    i = 0
-    while i < n:
-        drop_net = 0.0
-        drop_start = i
-        drop_end: int | None = None
-        prev_close = rows[i][1]
-        for s in range(i, min(i + cfg.max_drop_bars, n)):
-            drop_net += (rows[s][4] - prev_close) / TICK
-            prev_close = rows[s][4]
-            if drop_net <= cfg.drop_ticks:
-                drop_end = s
-                break
-        if drop_end is None:
-            i += 1
-            continue
-
-        band_min = min(rows[t][3] for t in range(drop_start, drop_end + 1))
-        band_max = max(rows[t][2] for t in range(drop_start, drop_end + 1))
-
-        j = drop_end + 1
-        body: list[tuple[Any, float, float, float]] = []
-        broke_at = None
-        while j < n and (j - (drop_end + 1)) < cfg.max_body_bars:
-            hi, lo = rows[j][2], rows[j][3]
-            new_min, new_max = min(band_min, lo), max(band_max, hi)
-            if (new_max - new_min) > cfg.box_band_pt:
-                broke_at = j          # band broken -> box ends here, not at the cap
-                break
-            band_min, band_max = new_min, new_max
-            body.append((rows[j][0], rows[j][2], rows[j][3], rows[j][4]))
-            j += 1
-
-        if len(body) < cfg.chop_min_bars:
-            i = drop_end + 1
-            continue
-
-        k = j
-        recover_net = 0.0
-        while k < n and (k - j) < cfg.recover_window:
-            recover_net += (rows[k][4] - rows[k][1]) / TICK
-            if recover_net > cfg.recover_ticks:
-                break
-            k += 1
-
-        if recover_net > cfg.recover_ticks and k < n:
-            boxes.append({
-                "drop_start_utc": rows[drop_start][0].strftime("%H:%M"),
-                "drop_end_utc": rows[drop_end][0].strftime("%H:%M"),
-                "body_start_utc": rows[drop_end + 1][0].strftime("%H:%M"),
-                "body_end_utc": rows[j - 1][0].strftime("%H:%M"),
-                "recover_utc": rows[k][0].strftime("%H:%M"),
-                "drop_ticks": round(drop_net, 1),
-                "body_bars": len(body),
-                "box_height_pt": round(band_max - band_min, 1),
-                "recover_ticks": round(recover_net, 1),
-                "band_broken_at_utc": rows[broke_at][0].strftime("%H:%M") if broke_at is not None else None,
-                "total_bars": j - drop_start,
-                "box_floor": round(band_min, 2),
-                "box_top": round(band_max, 2),
-            })
-            i = max(k, drop_end + 1)
-        else:
-            i = drop_end + 1
-    return boxes

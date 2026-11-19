@@ -3,26 +3,30 @@
     "beam": "beam-free",
     "deepseek": "deepseek-v4.1-flash-free",
     "flint": "flint-40b-free",
+    "hy4-flash": "hy4-flash-free",
     "iceman": "iceman-free",
     "inkling-small": "inkling-2-small-free",
+    "longcat": "longcat-2.5-free",
     "mimo": "mimo-v2.6-flash-free",
     "nemotron-lightning": "nemotron-3.5-lightning-free",
     "nemotron-super-vl": "nemotron-3.5-super-vl-free",
-    "pickle": "big-pickle"
+    "pickle": "big-pickle",
+    "tidepool-alpha": "tidepool-alpha-free"
   },
   "slugs": [
     "beam-free",
     "big-pickle",
-    "crouton-alpha-free",
     "deepseek-v4.1-flash-free",
     "flint-40b-free",
-    "glm-5.3-flash-free",
+    "hy4-flash-free",
     "iceman-free",
     "inkling-2-small-free",
+    "longcat-2.5-free",
     "mimo-v2.6-flash-free",
     "nemotron-3.5-lightning-free",
-    "nemotron-3.5-super-vl-free"
+    "nemotron-3.5-super-vl-free",
+    "tidepool-alpha-free"
   ],
-  "stamp": "2026-11-07T18:02:48+00:00",
-  "roster_sha": "2954515439"
+  "stamp": "2026-11-19T04:31:13+00:00",
+  "roster_sha": "630457427"
 }

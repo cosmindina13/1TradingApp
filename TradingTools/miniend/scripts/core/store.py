@@ -66,9 +66,13 @@ PROVENANCE_COLS: tuple[str, ...] = (
 # indexed scalar keys needed for their PK."
 
 
-def _payload_table(pk_cols: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
-    return [(name, sql_type) for name, sql_type in pk_cols] + [
-        ("payload", "VARCHAR")  # JSON text; see _canonical_json
+def _payload_table(
+    pk_cols: Sequence[tuple[str, str]],
+    extra: Sequence[tuple[str, str]] = (),
+    json_col: str = "payload",
+) -> list[tuple[str, str]]:
+    return [(name, sql_type) for name, sql_type in list(pk_cols) + list(extra)] + [
+        (json_col, "VARCHAR")  # JSON text; see _canonical_json
     ]
 
 
@@ -222,6 +226,38 @@ TABLES: dict[str, dict[str, Any]] = {
             ]
         ),
     },
+    "market_features": {
+        "pk": ["instrument", "session_date", "interval", "window_start_utc"],
+        "columns": _payload_table(
+            [
+                ("instrument", "VARCHAR"),
+                ("session_date", "DATE"),
+                ("interval", "VARCHAR"),
+                ("window_start_utc", "TIMESTAMP"),
+            ],
+            extra=[
+                ("window_end_utc", "TIMESTAMP"),
+                ("resolution", "VARCHAR"),
+                ("parent_regime", "VARCHAR"),
+                ("volume_total", "DOUBLE"),
+                ("volume_average", "DOUBLE"),
+                ("bar_count", "INTEGER"),
+                ("expected_bars", "INTEGER"),
+                ("missing_bars", "INTEGER"),
+                ("duplicate_bars", "INTEGER"),
+                ("coverage_status", "VARCHAR"),
+                ("net_points", "DOUBLE"),
+                ("range_points", "DOUBLE"),
+                ("path_points", "DOUBLE"),
+                ("efficiency", "DOUBLE"),
+                ("direction", "VARCHAR"),
+                ("strength", "VARCHAR"),
+                ("feature_version", "VARCHAR"),
+                ("built_at_utc", "TIMESTAMP"),
+            ],
+            json_col="bands",
+        ),
+    },
 }
 
 
@@ -319,7 +355,7 @@ def _ddl(table: str) -> str:
 #
 #   structure         grain 1 x leg/box x date   PK (instrument, session_date, leg_id)
 #       instrument, session_date, leg_id, payload(JSON), <provenance>
-#       written by structure / smc_structure.
+#       written by structure / smc_pyvsmc_package (pyvsmc boundary).
 #
 #   trend             grain 1 x hour x date      PK (instrument, session_date, hour)
 #       instrument, session_date, hour(INT), payload(JSON), <provenance>
@@ -336,6 +372,8 @@ def _ddl(table: str) -> str:
 #   section_findings  grain 1 x section reading  PK (section_id, tool, session_date)
 #       section_id, tool, session_date, payload(JSON), <provenance>
 #       The ONLY table any section writes (through write_finding).
+#
+#   market_features   grain 1 x window x interval x date  PK (instrument, session_date, interval, window_start_utc) -- 30m + 1h rows, bands(JSON), written by shared/market_features; the market_features_30m VIEW is its 30m slice.
 #
 # <provenance> = source_tool VARCHAR, tool_version VARCHAR, config_hash VARCHAR,
 #                derived_at_utc VARCHAR (ISO-8601 UTC, seconds precision).

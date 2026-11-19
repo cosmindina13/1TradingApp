@@ -184,7 +184,7 @@ def worker_block(name: str, slug: str, tier: str, note: str) -> dict:
     return {
         "model": f"opencode/{slug}",
         "mode": "all",
-        "steps": 12,
+        "steps": 20,
         "description": f"Worker: {label} (opencode/{slug})",
         "system": (
             f"You are `{name}`, a worker subagent on the opencode team, running on "

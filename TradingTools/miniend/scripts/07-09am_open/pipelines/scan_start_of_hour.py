@@ -45,7 +45,8 @@ import duckdb
 from shared.anchors import ANCHORS, TOLERANCE_LADDER, anchor_for
 from shared import spike_recurrence as SR
 from shared import start_of_hour as SOH
-from shared.zigzag import ZigzagConfig, detect_zigzag
+from shared.event_zigzag import ZigzagConfig, detect_zigzag
+from shared.population import ROLLOVER_SESSIONS
 
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 INSTRUMENT = "NQ"
@@ -53,10 +54,6 @@ HERE = Path(__file__).resolve().parent
 OUT = (HERE.parent / "findings") / "start_of_hour.json"
 
 SCHEMA = "miniend.start_of_hour/1.0"
-
-#: Sessions whose bars roll over past 00:00 contain overnight data, not an
-#: intraday NQ session. Excluded, NOT counted as missing -- see INVENTORY 3.
-EXCLUDED_ROLLOVER = {"2026-07-31", "2026-08-05", "2026-08-11"}
 
 BAR_COLUMNS = ("bucket", "open", "high", "low", "close", "volume",
                "delta", "cvd", "book_imbalance_0_5",
@@ -68,16 +65,18 @@ def minute_of(ts: datetime) -> int:
 
 
 def population(conn) -> list[str]:
-    """The session list this scan actually measured, queried HERE and not
-    imported from another script -- so the report states the population it
-    really used rather than inheriting somebody else's filter."""
+    """The session list this scan actually measured, queried HERE -- so the
+    report states the population it really used rather than inheriting
+    somebody else's filter. The 06:00-13:30 bar-count filter is local (a
+    different population question); only the rollover exclusion list is
+    shared, from shared.population."""
     rows = conn.execute(
         "select distinct cast(bucket as date) from bars_1min "
         "where instrument = ? and cast(bucket as time) >= time '06:00' "
         "and cast(bucket as time) < time '13:30' order by 1",
         [INSTRUMENT]).fetchall()
     days = [r[0].isoformat() for r in rows]
-    return [d for d in days if d not in EXCLUDED_ROLLOVER]
+    return [d for d in days if d not in ROLLOVER_SESSIONS]
 
 
 def fetch(conn, day: str, lo_min: int, hi_min: int) -> list[tuple]:
@@ -217,7 +216,7 @@ def build(anchors: list[str], keep_bars: bool) -> dict[str, Any]:
         "population": {
             "query": "distinct cast(bucket as date) from bars_1min, "
                      "06:00-13:30, NQ",
-            "excluded_rollover_sessions": sorted(EXCLUDED_ROLLOVER),
+            "excluded_rollover_sessions": sorted(ROLLOVER_SESSIONS),
             "sessions": days,
             "n_sessions": len(days),
         },

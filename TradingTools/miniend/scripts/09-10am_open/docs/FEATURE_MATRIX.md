@@ -23,12 +23,12 @@ event grammars — they are neighbours, not duplicates.
 | Swings & structure breaks | SHARED | `shared/smc_structure.py` (`structure_breaks`, `swings`) | Import. |
 | SMC legs / classification / analysis | SHARED | `shared/smc_events.py` (`build_legs`, `classify`, `analyse`) | Import. `MIN_LEG_BARS`, `LEG_RANGE_FRAC` are the calibrated instruments — pass, don't fork. |
 | Consumption detection & grading | SHARED | `shared/consumption.py` (`detect_event7`, `grade_wipe`) | Import. `NOTABLE_PCT=50.0`, `FULL_PCT=100.0`. |
-| Price normalisation | SHARED | `shared/price_normalizer.py` | Import. |
+| Price normalisation | SHARED | `shared/measurements.py` (`normalize_surge`) | Import. Relocated here 2026-11-17 from `shared/price_normalizer.py` (retired; file in `shared/.retired/20261117_price_normalizer/`). |
 | Spike recurrence | SHARED | `shared/spike_recurrence.py` (`SpikeConfig`, `episodes`) | Import. |
 | Cross-day spike builder (LOO) | SHARED | `shared/spike_builder.py` (`build_spike_events`) | Import — the cross-day leave-one-out builder both sections now use. |
 | Volume primitives | SHARED | `shared/volume.py` | Import. |
 | Leg / box detection | SHARED | `shared/structure.py` (`detect_legs`, `detect_boxes`) | Import. |
-| Causal prior-session query | SHARED | `shared/query.py` | Import for every baseline read. |
+| Causal prior-session query | SHARED | `shared/query_market_features_30m.py` | Serves `market_features_30m` only. `query_prior_session_rows` is kept for its no-self-in-baseline rule but has **no live caller**. |
 | Event phase decomposition | SHARED **+ BLOCKER** | `shared/event_phase.py` | **Blocked.** Hardcodes the 11:00 event (`flow_hi = 660`, `event_min = 660`, 10:40–11:00 windows). Must be parameterised before any other section reuses it. |
 | 30-min market features / regime baselines | READ-ONLY GLOBAL LAYER | `market_features_30m`, `market_regime_baselines_30m` | Read-only. This section's own 30-minute regime ratio is **RETIRED 2026-11-07**. |
 | 09:00–09:10 FH/SH grammar | SECTION-LOCKED | `tools/event_0900_0910_patterns.py` | Do not lift. The window *is* the grammar. |

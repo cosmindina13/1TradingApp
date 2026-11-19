@@ -1,0 +1,1 @@
+Retired 2026-11-17: split — `normalize_surge` moved verbatim to `shared/measurements.py`; `SURGE_DEFAULTS` and the dead CLI (`normalize_sessions`/`available_days`/`summarize`/`_print_table`/`main`) dropped as unused.

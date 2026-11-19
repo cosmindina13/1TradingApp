@@ -8,6 +8,10 @@ from typing import Any, Iterable
 
 import duckdb
 
+import sys as _sys, pathlib as _pl  # noqa: E402
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+from shared.coverage import bind_coverage  # noqa: E402
+
 
 DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 INSTRUMENT = "NQ"
@@ -23,6 +27,10 @@ WINDOWS = {
     "pre_transition": (time(10, 55), time(11, 0), 5),
     "follow_through": (time(11, 0), time(11, 15), 15),
 }
+
+# Coverage measurement is shared; this module owns only its window table.
+coverage_for_rows = bind_coverage(WINDOWS)
+
 FLAT_POINTS = 0.25
 FLAT_EFFICIENCY = 0.05
 MODERATE_EFFICIENCY = 0.40
@@ -44,34 +52,6 @@ def slice_rows(rows: Iterable[Row], start: time, end: time) -> list[Row]:
         if datetime.combine(date(2000, 1, 1), start) <= clock < datetime.combine(date(2000, 1, 1), end):
             selected.append(row)
     return sorted(selected, key=lambda item: item[0])
-
-
-def expected_timestamps(day: date, start: time, end: time) -> list[datetime]:
-    cursor = datetime.combine(day, start)
-    stop = datetime.combine(day, end)
-    result = []
-    while cursor < stop:
-        result.append(cursor)
-        cursor += timedelta(minutes=1)
-    return result
-
-
-def coverage_for_rows(rows: Iterable[Row], segment: str, day: date) -> dict[str, Any]:
-    observed = sorted(rows, key=lambda item: item[0])
-    expected = expected_timestamps(day, *WINDOWS[segment][:2])
-    expected_bars = WINDOWS[segment][2]
-    stamps = [item[0] for item in observed]
-    missing = [stamp for stamp in expected if stamp not in set(stamps)]
-    return {
-        "segment": segment,
-        "date": day.isoformat(),
-        "expected_bars": expected_bars,
-        "observed_bars": len(observed),
-        "missing_bars": len(missing),
-        "duplicate_bars": max(0, len(stamps) - len(set(stamps))),
-        "missing_timestamps": [stamp.isoformat() for stamp in missing],
-        "complete": not missing and len(observed) == expected_bars and len(stamps) == len(set(stamps)),
-    }
 
 
 def direction_label(net_points: float, range_points: float) -> str:

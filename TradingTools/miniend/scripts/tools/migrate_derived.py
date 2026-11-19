@@ -67,10 +67,13 @@ def _minute_of(hm: str) -> int:
 
 
 # --------------------------------------------------------------------------- adapters
-def _trend(bars):
-    """shared.trend.measure_hours -> trend table. PK hour comes from the record."""
-    from shared.trend import measure_hours
-    return [{"hour": int(rec["hour"]), "payload": rec} for rec in measure_hours(bars)]
+#: The trend adapter is RETIRED (2026-11-18). Hour measurement folded into
+#: shared/market_features.py (interval="1h"), which writes global_processed
+#: .market_features with the full record payload -- exactly the grain the old
+#: `trend` table held (instrument, session_date, hour). Re-populating a second
+#: 320-row `trend` table from the same 1h rows would duplicate a number with no
+#: reader, so it is deliberately not wired. See the merge run review
+#: (.opencode/team/runs/20261118-1631-market-features-volume-retire/review.md).
 
 
 def _structure(bars):
@@ -132,8 +135,10 @@ def _spike_recurrence(bars_by_session):
 
 
 #: table -> (adapter, pk keys supplied by the adapter, source module)
+#: The `trend` entry was REMOVED 2026-11-18: hour measurement now lives in
+#: shared/market_features.py (interval="1h") -> global_processed.market_features,
+#: so the old 320-row trend table is not re-populated (see _trend note above).
 PER_SESSION = {
-    "trend": (_trend, ("hour",), "shared/trend.py:measure_hours"),
     "structure": (_structure, ("leg_id",), "shared/structure.py:detect_legs"),
 }
 
@@ -150,8 +155,9 @@ NO_ADAPTER = {
     "consumption": "shared/consumption.detect_event7() needs a scan/search window per "
                    "event; the choice of window is a per-section judgement",
     "returns": "shared/returns.py exposes no single build() entry point to wire",
-    "volume_baseline": "shared.volume.build_prior_session_baselines() needs a baseline "
-                       "name policy (which hours, which lookback) per consumer",
+    "volume_baseline": "the live baseline is the SQL in tools/build_market_feature_baselines.py "
+                       "(AVG/MEDIAN/MIN/MAX/STDDEV_POP over volume_average, COMPLETE rows only; "
+                       "prior-session clamp preserved) — shared/volume.py is retired",
 }
 
 

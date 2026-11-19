@@ -22,7 +22,7 @@ def load(name, path):
 builder = load("build_event_data", SECTION / "pipelines" / "build_event_data.py")
 context = load("volume_context", SECTION / "pipelines" / "volume_context.py")
 report = load("compose_report", SECTION / "renderers" / "compose_report.py")   # D: ONE renderer
-normalizer = load("shared_price_normalizer", SCRIPTS / "shared" / "price_normalizer.py")
+normalizer = load("shared_measurements", SCRIPTS / "shared" / "measurements.py")
 validator = load("contract_validator", VALIDATOR_PATH)
 
 
