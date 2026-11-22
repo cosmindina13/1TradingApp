@@ -138,6 +138,25 @@ def sec_root_join(doc: Path, tok: str) -> Path | None:
     return None
 
 
+def layer3_meta() -> tuple[str, list[str]]:
+    """Delegate to tools/section_meta.py — never re-implement its rules.
+
+    It enumerates ``scripts/*_open`` ONLY (six time sections). Shared tools such as
+    ``shared_features`` claim no window and own no ``section.meta.json`` by design,
+    so they are correctly absent from its report rather than a gap.
+    """
+    venv = REPO / ".venv" / "Scripts" / "python.exe"
+    py = str(venv) if venv.exists() else sys.executable
+    r = subprocess.run([py, "tools/section_meta.py", "--check"], cwd=SCRIPTS,
+                       capture_output=True, text=True)
+    out = (r.stdout or "") + (r.stderr or "")
+    if r.returncode == 0:
+        ok = [l.strip() for l in out.splitlines() if "META OK" in l]
+        return "PASS", ok or ["section_meta --check exit 0"]
+    bad = [l.strip() for l in out.splitlines() if "drift" in l.lower() or l.strip().startswith("- ")]
+    return "FAIL", bad or [f"section_meta --check exit {r.returncode}"]
+
+
 def layer4_connections() -> tuple[str, list[str]]:
     """Every path a runner declares must exist and expose main()."""
     problems = []
@@ -253,7 +272,7 @@ def main() -> int:
     layers = {
         1: ("gates", layer1_gates if args.gates else (lambda: ("SKIP", ["pass --gates"]))),
         2: ("docs", (lambda: layer2_docs(git_delta_names())) if args.delta else layer2_docs),
-        3: ("metadata", lambda: ("SKIP", ["run section_meta.py --write"])),
+        3: ("metadata", layer3_meta),
         4: ("connections", layer4_connections),
         5: ("parity", layer5_parity),
         6: ("uncommitted", layer6_git),
