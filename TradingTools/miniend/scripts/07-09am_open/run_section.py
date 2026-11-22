@@ -12,13 +12,12 @@ Stages that WRITE evidence and are therefore part of a normal rebuild:
 
     scan            -> findings/07-09am_scan.json          (the section snapshot)
     study_tools     -> findings/07-09am_tools_study.json   (the section's own tools)
-    soh             -> findings/start_of_hour.json         (start-of-hour, 07:00+08:00)
-    soh_all         -> findings/start_of_hour_all.json     (all six anchors)
+    soh             -> findings/start_of_hour_all.json     (all eight anchors 07:00-14:00)
 
 Renderers and the change detector are run AFTER the build, not as stages:
 
     render_report, render_tools_report,
-    render_start_of_hour_report, render_all_sections_report
+    render_start_of_hour_report
 
 
 THE CHECK
@@ -56,12 +55,13 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
     "study_tools": ("pipelines/study_tools.py",
                     "the section's own tools across every session",
                     ["findings/07-09am_tools_study.json"]),
+    # ONE scan, eight anchors, one evidence file. `soh` and `soh_all` were two
+    # runs of the same scanner writing two paths; start_of_hour.json was a
+    # byte-identical subset (verified 2026-11-22: 34 shared records, 0
+    # differing). Both collapsed into this single stage.
     "soh": ("pipelines/scan_start_of_hour.py",
-            "start-of-hour, 07:00 and 08:00",
-            ["findings/start_of_hour.json"]),
-    "soh_all": ("pipelines/scan_start_of_hour.py",
-                "start-of-hour, all six anchors",
-                ["findings/start_of_hour_all.json"]),
+            "start-of-hour, all eight anchors 07:00-14:00",
+            ["findings/start_of_hour_all.json"]),
     # the 07:00 opening shape ladder — its own window (06:55-07:15), its own
     # evidence file, and its own renderer. Kept separate from the section scan
     # because it measures a different question.
@@ -86,12 +86,17 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
     "window_registry": ("renderers/render_shared_window_registry.py",
                         "window catalog, all six sections",
                         ["reports/shared_window_registry.md"]),
-    "coverage": ("renderers/render_shared_coverage.py",
-                 "expected vs observed vs missing 1-min bars, 06:45-09:15",
-                 ["reports/shared_coverage.md"]),
-    "market_features": ("renderers/render_shared_market_features.py",
-                        "the 4 owned 30m windows + regime comparison",
-                        ["reports/shared_market_features.md"]),
+    # --- data-quality gate (was a renderer; now measured + stored + gated) ---
+        #
+        # `coverage` used to be a renderer-only stage that printed a Markdown page
+        # whose answer never changed. It is now pipelines/coverage_check.py: it
+        # measures with an EXPLICIT completeness rule, writes one section_findings
+        # row per session, and FAILS the build when any bar is missing or doubled.
+        # No .md is produced, so there is nothing to freshness-check and nothing to
+        # read -- the gate and the SQL are the interface.
+        "coverage": ("pipelines/coverage_check.py",
+                     "data-quality gate: expected vs observed 1-min bars, 06:45-09:15",
+                     []),
     "spike_recurrence": ("renderers/render_shared_spike_recurrence.py",
                          "cross-day volume-spike recurrence, default + strict",
                          ["reports/shared_spike_recurrence.md"]),
@@ -111,10 +116,11 @@ RENDERERS: dict[str, tuple[str, list[str]]] = {
     "render_report": ("renderers/render_report.py", ["findings/07-09am_scan.json"]),
     "render_tools": ("renderers/render_tools_report.py",
                      ["findings/07-09am_tools_study.json"]),
+    # the ONE start-of-hour report. It carries all eight anchors plus the
+    # descriptive reading; `events_general.md` and its renderer were merged
+    # into it on 2026-11-22 (same scanner, same snapshot, duplicate tables).
     "render_soh": ("renderers/render_start_of_hour_report.py",
-                   ["findings/start_of_hour.json"]),
-    "render_soh_all": ("renderers/render_all_sections_report.py",
-                       ["findings/start_of_hour_all.json"]),
+                   ["findings/start_of_hour_all.json"]),
     # the raw dump is now GENERATED rather than hand-pasted, so it joins the
     # freshness rules instead of living forever as a stale copy on disk.
     # the raw pre-London dump is EVIDENCE, not a report: it moved out of
@@ -135,10 +141,10 @@ RENDERERS: dict[str, tuple[str, list[str]]] = {
     # `--reports-only` regenerate them; the matching STAGES entries give each
     # one a declared output and an `--only` handle.
     "render_shared_window_registry": (
-        "renderers/render_shared_window_registry.py", []),
-    "render_shared_coverage": ("renderers/render_shared_coverage.py", []),
-    "render_shared_market_features": (
-        "renderers/render_shared_market_features.py", []),
+            "renderers/render_shared_window_registry.py", []),
+        # coverage is a GATE now, not a renderer -- it writes section_findings and
+        # has no .md. See the STAGES entry; it must NOT be re-added here or the
+        # build would render a page that no longer exists.
     "render_shared_spike_recurrence": (
         "renderers/render_shared_spike_recurrence.py", []),
     "render_shared_smc_events": ("renderers/render_shared_smc_events.py", []),
@@ -147,20 +153,18 @@ RENDERERS: dict[str, tuple[str, list[str]]] = {
 }
 
 
-#: soh and soh_all share a module; they differ by argv.
+#: One stage, one scan, one file.
 #:
-#: --output is MANDATORY here and is the whole reason this dict exists.
-#: `scan_start_of_hour.py` defaults `--output` to findings/start_of_hour.json,
-#: so running BOTH stages without it made `soh_all` overwrite the two-anchor
-#: snapshot with the six-anchor one. findings/start_of_hour_all.json was then
-#: never written at all and sat stale from an earlier manual run, while the
-#: freshness check passed because the report was regenerated FROM that same
-#: stale JSON. Two files disagreed and nothing noticed.
+#: This dict used to carry a `soh` entry that passed --output
+#: findings/start_of_hour.json. That file was a byte-identical subset of the
+#: all-anchors snapshot (verified 2026-11-22: 34 shared records, 0 differing),
+#: so running both stages scanned the same bars twice and wrote one measurement
+#: to two paths. `soh` is gone; the default --output is already correct.
 STAGE_ARGS: dict[str, list[str]] = {
-    "soh": ["--anchor", "07:00", "--anchor", "08:00",
-            "--output", "findings/start_of_hour.json"],
-    "soh_all": ["--all-anchors",
-                "--output", "findings/start_of_hour_all.json"],
+    # The default --output in scan_start_of_hour.py is already the all-anchors
+    # path, so this is belt-and-braces rather than load-bearing.
+    "soh": ["--all-anchors",
+            "--output", "findings/start_of_hour_all.json"],
 }
 
 #: stages that accept `--date`, for the shared single-session flag.
@@ -254,8 +258,7 @@ REPORT_SOURCES = {
     "reports/07-09am_spike_measurements.md": "findings/07-09am_scan.json",
     "reports/07-09am_large_event_french_market_v4.md":
         "findings/07-09am_tools_study.json",
-    "reports/report_start_of_hour.md": "findings/start_of_hour.json",
-    "reports/events_general.md": "findings/start_of_hour_all.json",
+    "reports/report_start_of_hour.md": "findings/start_of_hour_all.json",
 }
 
 
@@ -305,7 +308,56 @@ def check_consistency() -> list[str]:
             problems.append(
                 f"{report}: older than {ev} by {age:.1f} min (stale)")
 
+    # --- data-quality gate ------------------------------------------------
+    # The coverage stage writes no report, so nothing above can age it. This
+    # is its whole freshness story: re-run the gate against the STORED rows and
+    # let it fail the build. coverage_check --check reads section_findings, not
+    # the bars, so a stale-but-complete row still passes -- which is correct:
+    # the reading is the artifact, and re-measuring here would silently repair
+    # a row that was written before the bars changed.
+    problems.extend(coverage_gate())
+
     return problems
+
+
+def coverage_gate() -> list[str]:
+    """Run `pipelines/coverage_check.py --check`; return its failures as text.
+
+    Isolated so the import can never take down the whole check: a section that
+    cannot load the coverage module must report that, not raise.
+    """
+    rel = "pipelines/coverage_check.py"
+    if not (HERE / rel).exists():
+        return [f"{rel}: missing (coverage gate cannot run)"]
+    try:
+        mod = load(rel)
+        buf: list[str] = []
+        real_print = print
+
+        def _capture(*a, **k):
+            text = " ".join(str(x) for x in a)
+            buf.append(text)
+            real_print(text)
+
+        # The module prints its own FAIL lines; capture them so a bare exit code
+        # never becomes the only signal in --check output.
+        import builtins
+        saved = builtins.print
+        builtins.print = _capture
+        try:
+            rc = mod.main(["--check"])
+        finally:
+            builtins.print = saved
+        if rc == 0:
+            return []
+        detail = [ln for ln in buf if "FAIL" in ln or "  - " in ln]
+        return detail or [f"{rel} --check exited {rc}"]
+    except SystemExit as exc:
+        if exc.code in (0, None):
+            return []
+        return [f"{rel} --check exited {exc.code}"]
+    except Exception as exc:
+        return [f"{rel} --check raised {type(exc).__name__}: {exc}"]
 
 
 def run_single_session(day: str) -> int:

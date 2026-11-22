@@ -32,6 +32,11 @@ REPORTS = SECTION / "reports"
 # `render_parts/` holds the chapter package; load it as a package, not by file path.
 if str(SECTION / "render_parts") not in sys.path:
     sys.path.insert(0, str(SECTION / "render_parts"))
+# ``report_parts_v2/common`` imports ``shared.measurements``; ``shared`` lives one
+# level above the section, in scripts/. Without this the renderer dies with
+# ModuleNotFoundError: No module named 'shared' (pre-existing, not from the merge).
+if str(SECTION.parent) not in sys.path:
+    sys.path.insert(0, str(SECTION.parent))
 
 from report_parts_v2 import (  # noqa: E402
     c1_scope, c2_opening, c3_legs, c4_drop, c5_volume, c6_cross, c7_parked,

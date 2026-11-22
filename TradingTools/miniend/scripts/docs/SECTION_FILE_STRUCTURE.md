@@ -38,7 +38,7 @@ scripts/
 ├── 11-12am_open/          ← session 11:00–12:00 UTC
 ├── 12-1pm_open/           ← session 12:00–13:00 UTC
 │
-└── 30min_map_prototype/   ← NOT a section, UNFINISHED (see §6)
+└── shared_features/         ← the 30-minute feature product (see §6)
 ```
 
 **`findings/` is not a section.** It holds `orchestrator/` and
@@ -169,7 +169,7 @@ asked.
 
 ---
 
-## 6. `30min_map_prototype/` — NOT a section, and UNFINISHED
+## 6. `shared_features/` — the 30-minute feature product
 
 It looks like a section and sits among them, which is exactly why it is called
 out here.
@@ -196,7 +196,7 @@ run commands or artifacts should be checked against it before use.
 |---|---|---|
 | scanner | `scan_30min_map.py` | `scan_grade_scale.py` |
 | authority | `findings/30min_map.json` | `findings/grade_scale.json` |
-| report | `reports/30min_map.md` | `reports/grade_scale.md` |
+| report | `reports/30min_map.md` | `reports/grade_scale.md` | **— DELETED 2026-11-22 by the shared_features merge**
 | axes | 1 (net, day-relative) | 3 — `DIR` / `ACT` / `POS` — plus raw `path` |
 | calibration | per-DAY total | per-CLOCK-BLOCK, leave-one-day-out |
 | sub-scores | none | 10-minute |
@@ -204,7 +204,7 @@ run commands or artifacts should be checked against it before use.
 A **third artifact** re-slices iteration 2 without rescanning:
 
 ```bash
-cd 30min_map_prototype
+cd shared_features
 python scan_grade_scale.py               # -> findings/grade_scale.json
 python scan_section_baseline.py          # -> findings/section_baseline.json
 python render_grade_scale_report.py      # -> reports/grade_scale.md
@@ -267,7 +267,7 @@ unless new evidence lands).
 
 | Script | Does | State |
 |---|---|---|
-| `build_market_features.py` | **SHIM** — delegates to `shared.market_features.build_all`; the 30m table now lives in `global_processed.duckdb`, not `replaydata.duckdb` | SHIM |
+| ~~`build_market_features.py`~~ | **DELETED 2026-11-22** — was a shim delegating to `shared/market_features.build_all`; superseded by `python -m shared_features.features` | RETIRED |
 | `build_market_feature_baselines.py` | descriptive same-window baselines from `market_features_30m` — **the live baseline path** (`docs/GLOBAL_FEATURES.md`) | ACTIVE |
 | `build_manifest.py` | read-only module manifest generator | ACTIVE |
 | `volume_regime_diagnostics.py` | read-only regime volume diagnostics, 06:00–13:30; the only caller of `shared/query_market_features_30m.py` | ACTIVE |

@@ -69,7 +69,11 @@ cd E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open
 "E:/1TradingApp/.venv/Scripts/python.exe" run_section.py
 ```
 
-07–09am registers **11 renderers**: 4 local reports + 7 shared-tool reports.
+07–09am registers **9 renderers** + **1 gate**: 3 local reports + 6 shared-tool
+reports, plus the `coverage` stage, which writes `section_findings` rows and gates
+the build instead of printing a page (`shared_coverage.md` retired 2026-11-22).
+`report_start_of_hour.md` is now the ONE start-of-hour report at eight anchors
+07:00–14:00 — `events_general.md` was merged into it the same day.
 A failed stage never hides the others.
 
 **Where things live.** `07-09am_open/findings/` holds the machine evidence — JSON,
@@ -86,7 +90,7 @@ P="E:/1TradingApp/.venv/Scripts/python.exe"
 "$P" run_section.py                 # full rebuild + reports + check
 "$P" run_section.py --reports-only  # re-render from existing evidence
 "$P" run_section.py --check         # verify only, exit 2 on drift
-"$P" run_section.py --only soh      # one stage
+"$P" run_section.py --only soh      # one stage (all eight anchors)
 "$P" run_section.py --date 2026-08-10   # per-session read, writes NO evidence
 ```
 
@@ -186,8 +190,7 @@ overnight data, not an intraday session. Every rate is `/17` unless stated.
 | `reports/07-09am_spike_measurements.md` | same, plain text |
 | `reports/07-09am_large_event_french_market_v4.md` | `tools/event_french_market_v4.py` across all 17 days |
 | `reports/07_00am_opening_index.md` | the 07:00 opening index, every known figure |
-| `reports/report_start_of_hour.md` | start-of-hour, the 07:00 and 08:00 anchors |
-| `reports/report_start_of_hour_all_sections.md` | start-of-hour, all six anchors |
+| `reports/report_start_of_hour.md` | start-of-hour, all eight anchors 07:00-14:00 — the one report |
 
 Every rate ships **n/N**. The Markdown is a **projection** of the JSON in
 `findings/` — change the scan, never the report.
@@ -250,13 +253,13 @@ one.
 
 ## 30-minute grader — a complete feature
 
-`../30min_map_prototype/` grades every 30-minute block **07:00–13:00 UTC**
+`../shared_features/` grades every 30-minute block **07:00–13:00 UTC**
 across all 17 sessions. It is **built and available**, not a prototype to be
 adopted later: it is measured, documented, and readable with **no rescan**.
 
 | What | Where |
 |---|---|
-| the grader and its scanners | `../30min_map_prototype/` |
+| the grader and its scanners | `../shared_features/` |
 | this section's four blocks (07:00, 07:30, 08:00, 08:30) | all present and verified |
 
 **What it is good for:** answering *"was this block ordinary today?"* by

@@ -106,7 +106,7 @@ Buckets are split into **exclusive zones** (first match wins) and
 exclusive buckets makes it unreachable — see `11-12am_open/KNOWN_ISSUES.md` #1.
 
 `tools/` holds derived-feature and baseline writers
-(`build_market_features.py`, `build_market_feature_baselines.py`,
+(~~`build_market_features.py`~~ DELETED 2026-11-22, `build_market_feature_baselines.py`,
 `build_manifest.py`, `volume_regime_diagnostics.py`). These write materialized
 tables; they hold no event thresholds.
 

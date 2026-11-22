@@ -13,7 +13,7 @@
 
 ```text
 bars_1min (replaydata, read-only)
-  → shared/market_features.py            one measurer, intervals 30m + 1h
+  → shared_features/features.py          one measurer, intervals 30m + 1h
   → global_processed.market_features     written via core/store.py
   → VIEW market_features_30m             the 30m slice, legacy column shape
   → market_regime_baselines_30m          SQL in tools/build_market_feature_baselines.py
@@ -23,7 +23,7 @@ bars_1min (replaydata, read-only)
 
 ## Canonical window definitions
 
-`shared/market_features.py` owns both constants:
+`shared_features/features.py` owns both constants:
 
 - `DEFAULT_WINDOWS_30M` — 15 non-overlapping UTC windows from `06:00` to `13:30`, each with 30 expected one-minute bars and a `parent_regime`.
 - `DEFAULT_REGIMES` — the 8 one-hour parent regimes those windows roll up into.
@@ -73,17 +73,17 @@ A session never enters its own baseline (causal clamp): causal consumers restric
 
 ## Retired
 
-`shared/volume.py` was **retired 2026-11-18** and now lives at `shared/.retired/20261118_volume/volume.py`. Its three functions (`session_regime_metrics`, `build_prior_session_baselines`, `score_session_against_prior_baseline`) had zero production callers. `DEFAULT_WINDOWS_30M` and `DEFAULT_REGIMES` are canonical in `shared/market_features.py`.
+`shared/volume.py` was **retired 2026-11-18** and now lives at `shared/.retired/20261118_volume/volume.py`. Its three functions (`session_regime_metrics`, `build_prior_session_baselines`, `score_session_against_prior_baseline`) had zero production callers. `DEFAULT_WINDOWS_30M` and `DEFAULT_REGIMES` are canonical in `shared_features/features.py`.
 
 ## Rebuild and rollback
 
 Rebuild both feature intervals (writes `global_processed.duckdb`):
 
 ```bash
-E:/1TradingApp/.venv/Scripts/python.exe -m shared.market_features
+E:/1TradingApp/.venv/Scripts/python.exe -m shared_features.features
 ```
 
-`shared.market_features.build_all(conn)` is the same path from Python; `tools/build_market_features.py` is a deprecated shim that delegates to it. Rebuild baselines from the view:
+`shared_features.features.build_all(conn)` is the same path from Python. (`tools/build_market_features.py` was a shim and was deleted 2026-11-22 with the merge.) Rebuild baselines from the view:
 
 ```bash
 E:/1TradingApp/.venv/Scripts/python.exe TradingTools/miniend/scripts/tools/build_market_feature_baselines.py

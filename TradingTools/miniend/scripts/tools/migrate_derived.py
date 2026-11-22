@@ -68,7 +68,7 @@ def _minute_of(hm: str) -> int:
 
 # --------------------------------------------------------------------------- adapters
 #: The trend adapter is RETIRED (2026-11-18). Hour measurement folded into
-#: shared/market_features.py (interval="1h"), which writes global_processed
+#: shared_features/features.py (interval="1h"), which writes global_processed
 #: .market_features with the full record payload -- exactly the grain the old
 #: `trend` table held (instrument, session_date, hour). Re-populating a second
 #: 320-row `trend` table from the same 1h rows would duplicate a number with no
@@ -136,7 +136,7 @@ def _spike_recurrence(bars_by_session):
 
 #: table -> (adapter, pk keys supplied by the adapter, source module)
 #: The `trend` entry was REMOVED 2026-11-18: hour measurement now lives in
-#: shared/market_features.py (interval="1h") -> global_processed.market_features,
+#: shared_features/features.py (interval="1h") -> global_processed.market_features,
 #: so the old 320-row trend table is not re-populated (see _trend note above).
 PER_SESSION = {
     "structure": (_structure, ("leg_id",), "shared/structure.py:detect_legs"),

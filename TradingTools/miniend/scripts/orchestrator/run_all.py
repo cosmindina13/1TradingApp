@@ -42,6 +42,11 @@ SECTIONS = [
     "11-12am_open",
     "12-1pm_open",
     "1-230pm_open",
+    # The 30-minute feature product is not a time section -- it claims no
+    # window and no section cites it until a claim beats its null. It joins
+    # this list because it has the same run_section.py contract (stages,
+    # renderers, --check, exit 2 on drift) and must be gated with the rest.
+    "shared_features",
 ]
 
 PY = "E:/1TradingApp/.venv/Scripts/python.exe"

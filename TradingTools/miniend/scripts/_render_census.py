@@ -31,12 +31,12 @@ USAGE = umap["usage"]
 
 SECTIONS = [
     "07-09am_open", "09-10am_open", "10-11am_open", "11-12am_open",
-    "12-1pm_open", "1-230pm_open", "30min_map_prototype",
+    "12-1pm_open", "1-230pm_open", "shared_features",
 ]
 SECLABEL = {
     "07-09am_open": "07-09am", "09-10am_open": "09-10am", "10-11am_open": "10-11am",
     "11-12am_open": "11-12am", "12-1pm_open": "12-1pm", "1-230pm_open": "1-230pm",
-    "30min_map_prototype": "30map",
+    "shared_features": "sf",
 }
 PROD = [m for m in META if not m.startswith("test_")]
 

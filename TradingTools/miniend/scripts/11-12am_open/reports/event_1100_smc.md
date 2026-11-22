@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Engine | `pyvsmc` 0.3.7 (MIT) via `shared/smc_structure.py` |
+| Engine | `pyvsmc` 0.3.7 (MIT) via `shared/smc_pyvsmc_package.py` |
 | Data | `replaydata.duckdb`, `bars_1min`, NQ, 10:40–12:30 |
 | Window | 10:40–12:30 scan, 11:00–12:00 tagged as in-frame |
 | Break rule | `close` — a level must be **closed** through, not wicked |

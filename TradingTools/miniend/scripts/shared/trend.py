@@ -13,7 +13,7 @@ not transfer to a different instrument. `scale_pct` exists for that: express the
 flat band and strength ladder as a PERCENTAGE of a reference move rather than in
 points, so the same config works on any instrument.
 
-Hour measurement now lives in shared/market_features.py (interval="1h"); this module keeps TrendConfig plus persistence/rollup.
+Hour measurement now lives in shared_features/features.py (interval="1h"); this module keeps TrendConfig plus persistence/rollup.
 """
 from __future__ import annotations
 

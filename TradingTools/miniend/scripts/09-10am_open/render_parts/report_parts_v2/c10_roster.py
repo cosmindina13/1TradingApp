@@ -13,7 +13,12 @@ from __future__ import annotations
 from .common import dash_num, dash_text
 
 #: The 09:00 / 10:00 anchor ladder is owned elsewhere.
-LADDER_OWNER = "../../07-09am_open/reports/events_general.md"
+#: 2026-11-22: pointed at events_general.md, which was merged INTO
+#: report_start_of_hour.md (same scanner, same snapshot, duplicate tables).
+#: The old path emitted a dead link into every build of this report.
+LADDER_OWNER = "../../07-09am_open/reports/report_start_of_hour.md"
+#: The visible link label -- was the deleted filename.
+LADDER_LABEL = "report_start_of_hour.md"
 
 
 def _date(record: dict) -> str:
@@ -53,7 +58,7 @@ def render(ctx) -> list[str]:
         "",
         "The 09:00 / 10:00 anchor ladder, together with the first-bar UP/DOWN measurement "
         "against those anchors, is owned by the start-of-hour report: "
-        f"[events_general.md]({LADDER_OWNER}).",
+        f"[{LADDER_LABEL}]({LADDER_OWNER}).",
         "",
     ]
     return lines

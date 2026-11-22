@@ -28,9 +28,9 @@ Section key: **A** = 07-09am · **B** = 09-10am · **C** = 10-11am · **D** = 11
 | **D** | `11-12am_open/` | 13 | 10 |
 | **E** | `12-1pm_open/` | 9 | 8 |
 | **F** | `1-230pm_open/` | 20 | 6 |
-| **G** | `30min_map_prototype/` | 11 | 0 |
+| **G** | `shared_features/` | 6 | 3 |
 
-> `30min_map_prototype/` is **not a section** — README flags it UNFINISHED and bars any section from citing it. It is included for completeness only.
+> `shared_features/` is **not a section** — it claims no window and bars any section from citing it until a claim survives its null model. Superseded `30min_map_prototype/` on 2026-11-22 (1 measurer, 15 windows 07:00-14:30, 6 tables, 3 renderers).
 
 ---
 

@@ -23,7 +23,7 @@ status NO_EVENT and is NEVER silently dropped -- a smaller denominator must
 be explainable, not mysterious.
 
 USAGE:
-    python scan_start_of_hour.py                     # 07-09am, both anchors
+    python scan_start_of_hour.py                     # all eight anchors (07:00-14:00)
     python scan_start_of_hour.py --anchor 09:00
     python scan_start_of_hour.py --all-anchors
     python scan_start_of_hour.py --no-bars          # summary snapshot only
@@ -51,7 +51,12 @@ from shared.population import ROLLOVER_SESSIONS
 DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
 INSTRUMENT = "NQ"
 HERE = Path(__file__).resolve().parent
-OUT = (HERE.parent / "findings") / "start_of_hour.json"
+#: The default output is the ALL-ANCHORS snapshot. It used to default to
+#: start_of_hour.json (two anchors) -- a strict, byte-identical subset of this
+#: file. Two scans of one measurement is how populations drift apart, so the
+#: narrow file is gone and there is ONE default. A section narrows at RENDER
+#: time (render_start_of_hour_report.py filters to its own anchors), not here.
+OUT = (HERE.parent / "findings") / "start_of_hour_all.json"
 
 SCHEMA = "miniend.start_of_hour/1.0"
 

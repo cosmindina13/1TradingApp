@@ -163,6 +163,16 @@ ANCHORS: dict[str, StartOfHourConfig] = {
     "12:00": StartOfHourConfig(
         anchor_minute=720, section="12-1pm_open",
         status="ported-unvalidated"),
+    # 13:00 and 14:00 close the 07:00-14:30 day so the report covers every
+    # section's clock hour. 14:00 is the last anchor that still has a full
+    # pre-window (13:45-14:00) and post-window inside the data: the last
+    # 1-min bar of a normal session is 23:59, so 14:35 is well inside.
+    "13:00": StartOfHourConfig(
+        anchor_minute=780, section="1-230pm_open",
+        status="default-from-event_london_opening"),
+    "14:00": StartOfHourConfig(
+        anchor_minute=840, section="1-230pm_open",
+        status="default-from-event_london_opening"),
 }
 
 

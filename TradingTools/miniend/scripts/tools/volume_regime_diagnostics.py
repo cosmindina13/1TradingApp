@@ -22,7 +22,7 @@ SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
 if str(SCRIPTS_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_ROOT))
 from shared.query_market_features_30m import query_feature_rows
-from shared.market_features import DEFAULT_WINDOWS_30M, DEFAULT_REGIMES
+from shared_features.features import DEFAULT_WINDOWS_30M, DEFAULT_REGIMES
 from shared.measurements import summary_stats
 
 DB_PATH = Path("E:/1TradingApp/TradingTools/data/global_processed.duckdb")

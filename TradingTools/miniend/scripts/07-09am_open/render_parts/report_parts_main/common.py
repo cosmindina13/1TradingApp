@@ -290,10 +290,18 @@ def _volume_scanner_section(snap):
              "data boundary, so a perfect score there is structural until "
              "proven otherwise. Same table, opposite verdicts.")
     o.append("")
-    o.append("> **Redundancy test in progress.** While these two methods keep "
-             "agreeing, section 3b duplicates the spike table in section 1. "
-             "Once they diverge, both stay; when they agree indefinitely, this "
-             "section and its tool can be retired.")
+    o.append("> **3b is NOT redundant with section 1 — do not retire it.** "
+             "This note previously claimed it duplicated section 1's spike "
+             "table and could be retired once the two agreed. That is wrong, "
+             "and it was measured wrong on 2026-11-22: the two are different "
+             "detectors over the same bars. Section 1 needs a spike AND a "
+             "structure break within 5 min and calibrates on a CROSS-DAY "
+             "hour-slot baseline (2.0x); 3b needs volume only and calibrates "
+             "on a TRAILING 30-bar baseline (1.3x). On 2026-07-30 section 1's "
+             "07:24-07:30 cluster is real while 3b's episodes that day start "
+             "at 07:00, 07:10 and 07:59 — zero overlap. 3b is the only "
+             "reactive (\"big right now\") view in this report; section 1 is "
+             "the structural (\"big for this time of day\") one. Keep both.")
     return o
 
 

@@ -42,7 +42,7 @@ The former root `ROADMAP.md` and `IMPLEMENTATION_PLAN.md` were retired at this c
 - `tests/` — shared, feature-table, query, baseline, manifest, and contract tests.
 - `orchestrator/` — control-layer coordination only.
 - `findings/` — generated study evidence, not source authority.
-- `30min_map_prototype/` — **UNFINISHED, and not a section.** A three-axis
+- ~~`30min_map_prototype/`~~ — **RETIRED 2026-11-22**, superseded by `shared_features/`. A three-axis
   30-minute grader (`DIR`/`ACT`/`POS`, per-clock-block leave-one-day-out
   calibration) plus an all-sessions baseline. It is a **ruler for
   "is today ordinary", not a signal**: the tempo hypothesis is still

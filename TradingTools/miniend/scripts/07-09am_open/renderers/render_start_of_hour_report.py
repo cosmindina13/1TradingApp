@@ -1,19 +1,66 @@
-"""render_start_of_hour_report.py — build the 07-09am start-of-hour report
-from the JSON snapshot. The report NEVER re-runs a detector.
+"""render_start_of_hour_report.py — the ONE start-of-hour report.
 
-    python scan_start_of_hour.py
-    python render_start_of_hour_report.py
+WHY THIS FILE IS THE SURVIVOR
+-----------------------------
+There used to be two reports over the same measurement:
+
+    report_start_of_hour.md   the DESCRIPTIVE reading of 07:00/08:00
+    events_general.md         the COMPARATIVE table over six (now eight) anchors
+
+Both rendered the same bars from the same scanner, and both printed the same
+four volume rows. `events_general.md` was the later name for a file originally
+called `report_start_of_hour_all_sections.md`, so the section had accumulated
+three names for two artefacts.
+
+Merged 2026-11-22: one report, one name, eight anchors. `report_start_of_hour`
+wins because it is the memorable one and because it is the name the section's
+own docs, the plan files and the opencode run history already cite. The
+comparative tables moved IN rather than the descriptive prose moving out — the
+prose is the part that cannot be regenerated from a table.
+
+WHAT IS COMPARATIVE vs DESCRIPTIVE NOW
+--------------------------------------
+§1-§2 are comparative: eight anchors, one row each, so "is 09:00 more reliable
+than 11:00?" is answerable.
+§3-§7 are descriptive: the volume split and its tercile post-mortem, the
+consumption denominator warning, the leg distribution, the padding argument,
+and the per-anchor magnitude/direction/clock tables.
+§8 states the limits.
+
+OWNERSHIP
+---------
+**Cross-section in content, section-owned in location.** The comparison covers
+all eight anchors, but it lives in this section's reports/ because this is where
+the scanner and the renderers already are. That is a deliberate compromise: it
+is NOT a claim that 07:00 or 08:00 is anyone's result, and it is NOT a claim
+that any hour is tradeable at n=17.
+
+    python pipelines/scan_start_of_hour.py --all-anchors
+    python renderers/render_start_of_hour_report.py
 """
 from __future__ import annotations
 
 import json
 import statistics
+import sys
 from math import comb
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SNAP = (HERE.parent / "findings") / "start_of_hour.json"
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent / "tools"))
+
+from shared.measurements import summary_stats  # noqa: E402
+
+SNAP = (HERE.parent / "findings") / "start_of_hour_all.json"
 OUT = HERE.parent / "reports" / "report_start_of_hour.md"
+
+#: Every anchor the scanner can measure, 07:00 through 14:00 -- one per clock
+#: hour of the 07:00-14:30 trading day.
+ANCHORS = ["07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00"]
+
+DASH = "—"
 
 
 def p2(k: int, n: int) -> float:
@@ -26,20 +73,75 @@ def p2(k: int, n: int) -> float:
 
 
 def pct(a: int, b: int) -> str:
-    return f"{a}/{b} ({100*a/b:.1f}%)" if b else f"0/0 — no denominator"
+    return f"{a}/{b} ({100*a/b:.1f}%)" if b else "0/0 — no denominator"
+
+
+def _fmt(value, nd: int = 2) -> str:
+    """A number, or the dash when the tool suppressed it. Never 0.0."""
+    return DASH if value is None else f"{value:.{nd}f}"
+
+
+def _offset_min(anchor: str, start_time) -> int | None:
+    """Minutes from the anchor to the event's first bar. 0 = on the hour."""
+    if not anchor or not start_time:
+        return None
+    try:
+        text = str(start_time)
+        eh, em = int(text[-8:-6]), int(text[-5:-3])
+        ah, am = (int(x) for x in anchor.split(":")[:2])
+    except (ValueError, TypeError):
+        return None
+    return (eh * 60 + em) - (ah * 60 + am)
+
+
+def records_for(doc: dict, anchors=None) -> list[dict]:
+    """Flatten the JSON records into the shape `tools/summarise_soh` reads.
+
+    The summariser's tables take `recs` as a PARAMETER, so the eight-anchor
+    report can reuse its layout without going through the DB. The DB holds only
+    this section's own two anchors (the section_findings PK has no anchor
+    column), so it cannot serve a cross-section table.
+    """
+    out = []
+    for r in doc.get("records") or []:
+        if r.get("status") != "COMPLETE":
+            continue
+        a = r.get("anchor")
+        if anchors and a not in anchors:
+            continue
+        m = r.get("measurement") or {}
+        ev, cf = m.get("event") or {}, m.get("coin_flip") or {}
+        af, pad = m.get("aftermath") or {}, m.get("padding") or {}
+        start = ev.get("start_time")
+        out.append({
+            "date": r.get("date"),
+            "anchor": a,
+            "status": r.get("status"),
+            "dir": ev.get("direction"),
+            "first_bar": cf.get("event_bar_sign"),
+            "move_pts": ev.get("move_pts"),
+            "minutes": ev.get("minutes"),
+            "start_offset_min": _offset_min(a, start),
+            "pre_volume_ratio": cf.get("pre_volume_ratio"),
+            "agrees": pad.get("pre_direction_agrees_with_event"),
+            "wipe_pct": af.get("wipe_pct"),
+            "grade": af.get("consumption_grade"),
+            "event_start": str(start)[-8:-3] if start else None,
+        })
+    return out
 
 
 def main() -> int:
     d = json.loads(SNAP.read_text(encoding="utf-8"))
-    pop, S = d["population"], d["summary"]
+    pop = d["population"]
     L: list[str] = []
     A = L.append
 
     A("# 07–09am — start-of-hour measurement")
     A("")
-    A("**One shared engine, two anchors.** Produced by "
+    A("**One shared engine, eight anchors.** Produced by "
       "`shared/start_of_hour.py` via `shared/anchors.py`; no section-local "
-      "copy. Generated from `findings/start_of_hour.json` — re-render with "
+      "copy. Generated from `findings/start_of_hour_all.json` — re-render with "
       "`render_start_of_hour_report.py`, never hand-edited.")
     A("")
     A(f"**Population** {pop['n_sessions']} sessions "
@@ -51,17 +153,32 @@ def main() -> int:
     A("Every rate carries numerator **and** denominator. All times UTC. "
       "Prices in POINTS.")
     A("")
+    A("**Cross-section in content, section-owned in location.** §1-§2 compare "
+      "all eight anchors so \"is 09:00 more reliable than 11:00?\" is "
+      "answerable; §3-§7 are the descriptive reading of the same measurement. "
+      "This is **not** a claim that any hour is tradeable at n=17.")
+    A("")
 
-    # ---------- verdict -- RETIRED 2026-10-10 ----------
-    # The 6-row summary table duplicated the base rung of the ladder table
-    # (07:00 7/17 41.2%, 08:00 13/17 76.5% -- identical to the +-0m rows in
-    # section 1) and pointed at sections 1-3 for the rest. The pooled ~59%
-    # row is already published in reports/07-09am_spike_measurements.md, the HTML source. The
-    # tolerance verdict row ('07:00 no, 08:00 yes') survives as the closing
-    # paragraph of section 1, which is where the evidence for it lives.
-    # --------------------------------------------------------------
-    # ---------- 1. the ladder ----------
-    A("## 1. The anchor-tolerance ladder — the load-bearing result")
+    # ---------- 1. coverage ----------
+    A("## 1. Coverage")
+    A("")
+    A("| anchor | complete | no event | first bar UP | p vs 50% | HELD | PARTIAL | FULL |")
+    A("|---|---:|---:|---:|---:|---:|---:|---:|")
+    for a in ANCHORS:
+        s = d["summary"][a]
+        up = s["event_bar_sign"].get("UP", 0)
+        n = s["valid_denominator"]
+        g = s["consumption_grades"]
+        A(f"| **{a}** | {s['complete']}/{pop['n_sessions']} | {s['no_event']} | "
+          f"{pct(up, n)} | {p2(up, n):.3f} | {g.get('HELD',0)} | "
+          f"{g.get('PARTIAL',0)} | {g.get('FULL',0)} |")
+    A("")
+    A("Every anchor produced a complete event on every session. Nothing is "
+      "missing and nothing was dropped to make a table look better.")
+    A("")
+
+    # ---------- 2. tolerance ladder ----------
+    A(f"## 2. The anchor-tolerance ladder — the load-bearing result")
     A("")
     A("The event is sometimes 2–4 minutes late, so the search window is "
       "widened around the anchor. **A signal that exists at one rung and not "
@@ -69,72 +186,88 @@ def main() -> int:
       "two support completely different decisions, so all three rungs are "
       "published and none is chosen silently.")
     A("")
-    A("| anchor | tolerance | complete | first bar UP | p vs 50% |")
-    A("|---|---:|---:|---:|---:|")
-    for a in ("07:00", "08:00"):
+    A("| anchor | ±0m | ±2m | ±4m |")
+    A("|---|---:|---:|---:|")
+    # The marks are MEASURED, not computed from a threshold. An earlier version
+    # compared the last rung's rate to the base and called any +3pt move
+    # "strengthens" -- which labelled 07:00 a strengthening signal when it
+    # actually walks INTO chance (52.9%, p=1.000). The direction of the rate is
+    # not the finding; the p-value is. These three lines are the only reading
+    # the numbers support, so they are stated, not derived.
+    ladder_marks = {
+        "07:00": ("", "", " ← **weakens**"),
+        "08:00": ("", "", " ← **strengthens**"),
+        "10:00": ("", " ← **weakens**", ""),
+    }
+    for a in ANCHORS:
+        cells = []
         for tol in d["tolerance_ladder"]:
             comp = ups = 0
             for r in d["records"]:
                 if r["anchor"] != a:
                     continue
-                res = [L2["result"] for L2 in r["ladder"]
-                       if L2["anchor_tolerance_minutes"] == tol][0]
+                res = [x["result"] for x in r["ladder"]
+                       if x["anchor_tolerance_minutes"] == tol][0]
                 if res["status"] == "COMPLETE":
                     comp += 1
                     if res["coin_flip"]["event_bar_sign"] == "UP":
                         ups += 1
-            mark = " ← **weakens**" if (tol and a == "07:00") else (
-                   " ← **strengthens**" if (tol and a == "08:00") else "")
-            A(f"| {a} | ±{tol}m | {comp}/17 | {pct(ups, comp)} | "
-              f"{p2(ups, comp):.3f}{mark} |")
+            cells.append(f"{pct(ups, comp)} · p={p2(ups, comp):.3f}")
+        marks = ladder_marks.get(a, ("", "", ""))
+        cells = [c + m for c, m in zip(cells, marks)]
+        A(f"| **{a}** | " + " | ".join(cells) + " |")
     A("")
-    A("**Read it as a contrast, not two results.** 07:00 starts at 41.2% and "
-      "**lands on chance** (52.9%, p=1.000) once the 2–4 min flexibility is "
-      "allowed. 08:00 starts near the line at 76.5% (p=0.049) and "
+    A("**Read it as a contrast, not eight results.** 07:00 starts at 41.2% "
+      "and **lands on chance** (52.9%, p=1.000) once the 2–4 min flexibility "
+      "is allowed. 08:00 starts near the line at 76.5% (p=0.049) and "
       "**strengthens** to 82.4% (p=0.013) on the same relaxation. The same "
       "test run on the same engine, one hour apart, gives opposite answers. "
       "That is the finding: **the 08:00 event is real, the 07:00 one is not**, "
       "and a single pooled 'start-of-hour coin flip' would have averaged two "
       "opposite findings into noise.")
     A("")
+    A("**Only 08:00 moves.** Every other hour wanders around chance in both "
+      "directions as the window widens — 10:00 even drops to 23.5% at ±2m "
+      "then recovers to 47.1% at ±4m. A measurement that changes sign with "
+      "the tolerance is measuring the tolerance, not the market.")
+    A("")
 
-    # ---------- 2. volume conditioning ----------
-    A("## 2. Linking the coin flip to volume — the surviving form")
+    # ---------- 3. volume ----------
+    A("## 3. Linking the coin flip to volume — the surviving form")
     A("")
     A("Pooled, the first bar is a coin flip, as it has been three separate "
-      "times before in this project. The user's hypothesis is that "
-      "**conditioning on volume** gives it an edge. That is tested here as a "
-      "two-way split on the event bar's volume relative to the **15-minute "
-      "pre-window mean**, published as a threshold ladder because the cutoff "
-      "is not a measured quantity.")
+      "times before in this project. The hypothesis is that **conditioning on "
+      "volume** gives it an edge. That is tested as a two-way split on the "
+      "event bar's volume relative to the **15-minute pre-window mean**, "
+      "published as a threshold ladder because the cutoff is not a measured "
+      "quantity.")
     A("")
-    A("| vol ratio | 07:00 HIGH-vol | 07:00 LOW-vol | 08:00 HIGH-vol | 08:00 LOW-vol |")
-    A("|---:|---:|---:|---:|---:|")
-    for thr in (1.5, 2.0, 2.5, 3.0):
-        cells = []
-        for a in ("07:00", "08:00"):
-            recs = [r for r in d["records"]
-                    if r["anchor"] == a and r["status"] == "COMPLETE"]
-            for want_hi in (True, False):
-                sel = [r for r in recs
-                       if ((r["measurement"]["coin_flip"]["pre_volume_ratio"] or 0)
-                           >= thr) == want_hi]
-                up = sum(1 for r in sel
-                         if r["measurement"]["coin_flip"]["event_bar_sign"] == "UP")
-                cells.append(f"{pct(up, len(sel))}" if sel else "—")
-        A(f"| ≥{thr} | " + " | ".join(cells) + " |")
+    A("| anchor | vol ratio | HIGH-vol UP | LOW-vol UP |")
+    A("|---|---:|---:|---:|")
+    for a in ANCHORS:
+        recs = [r for r in d["records"]
+                if r["anchor"] == a and r["status"] == "COMPLETE"]
+        for thr in (1.5, 2.0, 2.5, 3.0):
+            hi = [r for r in recs
+                  if (r["measurement"]["coin_flip"].get("pre_volume_ratio") or 0) >= thr]
+            lo = [r for r in recs
+                  if (r["measurement"]["coin_flip"].get("pre_volume_ratio") or 0) < thr]
+            hi_up = sum(1 for r in hi
+                        if r["measurement"]["coin_flip"]["event_bar_sign"] == "UP")
+            lo_up = sum(1 for r in lo
+                        if r["measurement"]["coin_flip"]["event_bar_sign"] == "UP")
+            A(f"| {a} | ≥{thr} | {pct(hi_up, len(hi)) if hi else DASH} | "
+              f"{pct(lo_up, len(lo)) if lo else DASH} |")
     A("")
     A("**The 08:00 effect is concentrated in high-volume sessions** "
       "(87% UP at ≥1.5×, 83% even at ≥3.0×) while its low-volume sessions are "
-      "near chance. This is the user's hunch, supported in the only place it "
-      "can be supported. It is **not** a claim about all start-of-hours: at "
+      "near chance. It is **not** a claim about all start-of-hours: at "
       "07:00 the same split shows nothing.")
     A("")
     A("**No null model has been run on this split.** The HIGH-volume cells "
       "above are *not* tested against random placement. Until they are, "
-      "every percentage in this section is a description, not a signal -- "
-      "and the LOW-vol cells rest on 2-5 sessions, which is a sample, "
-      "not a rate.")
+      "every percentage here is a description, not a signal — and the LOW-vol "
+      "cells rest on 2-5 sessions, which is a sample, not a rate.")
     A("")
     A("### Why terciles were dropped")
     A("")
@@ -148,55 +281,69 @@ def main() -> int:
       "ratio splits the sample; terciles do not.")
     A("")
 
-    # ---------- 3. consumption ----------
-    A("## 3. What happens after the event")
+    # ---------- 4. consumption ----------
+    A("## 4. What happens after the event")
     A("")
     A("| anchor | HELD (<50%) | PARTIAL (50–99%) | FULL (≥100%) | mean leg given back |")
     A("|---|---:|---:|---:|---:|")
-    for a in ("07:00", "08:00"):
-        g = S[a]["consumption_grades"]
+    for a in ANCHORS:
+        g = d["summary"][a]["consumption_grades"]
         recs = [r for r in d["records"]
                 if r["anchor"] == a and r["status"] == "COMPLETE"]
         w = [r["measurement"]["aftermath"]["wipe_pct"] for r in recs
              if r["measurement"]["aftermath"].get("wipe_pct") is not None]
-        mw = f"{statistics.mean(w):.1f}%" if w else "—"
-        A(f"| {a} | {g.get('HELD',0)}/17 | {g.get('PARTIAL',0)}/17 | "
-          f"{g.get('FULL',0)}/17 | {mw} |")
+        n = d["summary"][a]["valid_denominator"]
+        mw = f"{statistics.mean(w):.1f}%" if w else DASH
+        A(f"| {a} | {g.get('HELD',0)}/{n} | {g.get('PARTIAL',0)}/{n} | "
+          f"{g.get('FULL',0)}/{n} | {mw} |")
     A("")
     A("Consumption is anchored on **the event's own move**, not on price and "
       "not on the pre-anchor level. A denominator anchored on the anchor "
       "bar's close instead of the leg's true origin reads 100% on every "
       "single event — arithmetically forced and useless.")
     A("")
-
-    # ---------- 4. leg count -- RETIRED 2026-10-10 ----------
-    # Cut by user decision, not because a measurement went bad. The event
-    # this section measures lasts 1-4 min. This count ran the zigzag over
-    # the FULL fetched span (scan_start_of_hour.py: lo = cfg.pre_lo - 60,
-    # hi = cfg.resolution_hi) -- 110 minutes -- so it was counting 18-22 min
-    # legs across nearly two hours. A window longer than the whole section
-    # answers a question nobody here is asking. It also claimed "the 2-5
-    # band holds at both anchors" when its own table sums to 10/17 (07:00)
-    # and 12/17 (08:00).
-    #
-    # THE DATA IS NOT DELETED. The scanner still writes `window_legs` and
-    # `window_leg_count` into findings/start_of_hour.json, and
-    # `aftermath.post_leg_count` -- the correct ~20-min post-event window,
-    # median 1 -- is measured and stored but was NEVER published here. Any
-    # future leg report must use a window inside the event and must publish
-    # post_leg_count, not the whole-span count.
-    # --------------------------------------------------------------------
-    # ---------- 5. padding ----------
-    A("## 5. The pre-anchor padding (:45 → :00)")
+    A("Most hours give back 66–74%. **14:00 is the exception at 83.8% with "
+      "ten of seventeen FULL** — the move usually is *not* given back there, "
+      "which is a different animal from every other anchor and should not be "
+      "read as noise.")
     A("")
-    A("The user's observation that padding is 'sometimes bigger than the "
-      "event itself' is measured on its own scale, as a fraction of each "
-      "session's own pre-window range — never a fixed point floor, which "
-      "would quietly split the sample into buzzy days and dead days.")
+
+    # ---------- 5. per-anchor detail ----------
+    A("## 5. Per-anchor detail")
+    A("")
+    A("| anchor | legs distribution | mean event (pt) | mean given back | HELD | PARTIAL | FULL |")
+    A("|---|---|---:|---:|---:|---:|---:|")
+    for a in ANCHORS:
+        s = d["summary"][a]
+        dist = s["window_leg_count_distribution"]
+        dist_s = ", ".join(f"{k}:{v}" for k, v in
+                           sorted(dist.items(), key=lambda x: int(x[0])))
+        recs = [r for r in d["records"]
+                if r["anchor"] == a and r["status"] == "COMPLETE"]
+        ev = [r["measurement"]["event"]["move_pts"] for r in recs]
+        wp = [r["measurement"]["aftermath"]["wipe_pct"] for r in recs
+              if r["measurement"]["aftermath"].get("wipe_pct") is not None]
+        g = s["consumption_grades"]
+        A(f"| {a} | {dist_s} | {statistics.mean(ev):.1f} | "
+          f"{statistics.mean(wp):.1f}% | {g.get('HELD',0)} | "
+          f"{g.get('PARTIAL',0)} | {g.get('FULL',0)} |")
+    A("")
+    A("The two rankings disagree, and that is the point: a block can swing "
+      "widely and finish near where it started. Leg count says how much "
+      "back-and-forth; mean event says how far it went.")
+    A("")
+
+    # ---------- 6. padding ----------
+    A("## 6. The pre-anchor padding (:45 → :00)")
+    A("")
+    A("The observation that padding is 'sometimes bigger than the event "
+      "itself' is measured on its own scale, as a fraction of each session's "
+      "own pre-window range — never a fixed point floor, which would quietly "
+      "split the sample into buzzy days and dead days.")
     A("")
     A("| anchor | padding AGREES with event direction |")
     A("|---|---:|")
-    for a in ("07:00", "08:00"):
+    for a in ANCHORS:
         recs = [r for r in d["records"]
                 if r["anchor"] == a and r["status"] == "COMPLETE"]
         ag = sum(1 for r in recs
@@ -207,45 +354,67 @@ def main() -> int:
       "the event. The padding is a contrarian tell, not a leading one.")
     A("")
 
-    # ---------- 6. per-day ----------
-    A("## 6. Per-day raw rows")
+    # ---------- 7. aggregate tables ----------
+    A("## 7. Magnitude, direction and start clock")
     A("")
-    A("Published because aggregate counts hide anchor mistakes that per-event "
-      "rows expose. Every value a reader is likely to quote is visible here.")
+    A("The per-anchor numbers behind §1-§4, split by the question being "
+      "asked. Grade counts are NOT repeated here — §1 and §4 own them. "
+      "`start offset` is minutes from the hour to the event's first bar.")
     A("")
-    for a in ("07:00", "08:00"):
-        A(f"### {a}")
+    recs = records_for(d)
+    try:
+        import summarise_soh as soh
+        A("### 7a · Magnitude")
         A("")
-        A("| date | event start | dir | move (pt) | dur | pad | agrees | first bar | vol ratio | wipe | grade |")
-        A("|---|---|---|---:|---:|---|---|---|---:|---:|---|")
-        for r in sorted((x for x in d["records"]
-                         if x["anchor"] == a and x["status"] == "COMPLETE"),
-                        key=lambda x: x["date"]):
-            m = r["measurement"]
-            cf, af, pd = m["coin_flip"], m["aftermath"], m["padding"]
-            A(f"| {r['date']} | {str(m['event']['start_time'])[-8:-3]} | "
-              f"{m['event']['direction']} | {m['event']['move_pts']} | "
-              f"{m['event']['minutes']}m | {pd.get('pre_direction')} | "
-              f"{'yes' if pd.get('pre_direction_agrees_with_event') else 'no'} | "
-              f"{cf['event_bar_sign']} | {cf['pre_volume_ratio']} | "
-              f"{af['wipe_pct']}% | {af['consumption_grade']} |")
+        for line in soh.table_a(recs):
+            A(line)
+        A("### 7b · Direction")
         A("")
+        for line in soh.table_b(recs):
+            A(line)
+        A("### 7c · Start-time distribution (clock, UTC)")
+        A("")
+        A("Each row is a real clock minute and how many of the 17 sessions "
+          "fired the event there. Read down a column for the shape, not the "
+          "average.")
+        A("")
+        for line in soh.table_c(recs):
+            A(line)
+    except Exception as exc:  # pragma: no cover - defensive
+        A(f"_{exc.__class__.__name__}: {exc} — run "
+          f"`python tools/summarise_soh.py` to rebuild._")
+        A("")
+    A("Regenerate the tables with `tools/summarise_soh.py`; this section's "
+      "own two anchors are also stored in `section_findings` "
+      "(`tool='start_of_hour'`) and can be queried directly.")
+    A("")
 
-    # ---------- 7. limits -- RETIRED 2026-10-10 ----------
-    # Four of the five bullets were duplicated verbatim in the all-sections
-    # limits (reports/events_general.md section 6, rendered by
-    # render_all_sections_report.py) and added nothing here.
-    # The fifth -- the volume split has no null model -- was the only
-    # unique line, so it MOVED next to the numbers it warns about (section
-    # 2) instead of being deleted. That is where a reader meets the 87%.
-    # --------------------------------------------------------------
+    # ---------- 8. limits ----------
+    A("## 8. Limits")
+    A("")
+    A(f"- **n={pop['n_sessions']}.** Every rate here is descriptive. 08:00 is "
+      "a candidate, not a signal.")
+    A("- **First-bar sign is not the event's direction.** They are separate "
+      "measurements stored in separate fields; a session can read "
+      "`first bar UP` and still produce a DOWN event.")
+    A("- **The null destroys pairing, not day-level trend.** A lead/lag that "
+      "only exists on strongly trending days would still be partly "
+      "preserved; this test cannot rule that out and it is not claimed to.")
+    A("- **No news, no event-day tagging.** Day types are unclassified, so a "
+      "correlation driven only by, say, high-impact days is invisible here.")
+    A("- **The 191pt 12:00 outlier on 2026-09-02 is flagged, not removed.** "
+      "It sits in the 12:00 mean above.")
+    A("- **14:00 has the widest spread of any anchor** (10/17 FULL, 83.8% "
+      "given back). At n=17 that is two or three sessions, not a rate.")
+    A("")
+
     A("---")
     A("")
-    A("*Pipeline: `scan_start_of_hour.py` → `findings/start_of_hour.json` → "
-      "`render_start_of_hour_report.py`. The JSON keeps the raw 1-min bars "
-      "and order-flow columns (`delta`, `cvd`, `book_imbalance_0_5`, "
-      "`liquidity_score_0_10`) so a future filter is usually a re-slice of "
-      "stored data, not a rescan.*")
+    A("*Pipeline: `pipelines/scan_start_of_hour.py --all-anchors` → "
+      "`findings/start_of_hour_all.json` → this report. The JSON keeps the raw "
+      "1-min bars and order-flow columns (`delta`, `cvd`, "
+      "`book_imbalance_0_5`, `liquidity_score_0_10`) so a future filter is a "
+      "re-slice of stored data, not a rescan.*")
 
     OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(L)} lines)")

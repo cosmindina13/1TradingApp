@@ -61,6 +61,17 @@ PROVENANCE_COLS: tuple[str, ...] = (
     "derived_at_utc",
 )
 
+#: ``(table, column)`` pairs where an EMPTY STRING is a value, not a missing key.
+#:
+#: ``section_findings.window_name`` is ``''`` for a session-level reading (every
+#: section that measures a whole session writes one row per day) and a window
+#: label for a window-grain reading (``shared_features`` measures the 15-window
+#: 30m grid). Treating ``''`` as "caller forgot the key" would reject every
+#: section but ``shared_features``.
+_EMPTY_PK_ALLOWED: frozenset[tuple[str, str]] = frozenset(
+    {("section_findings", "window_name")}
+)
+
 # A payload-bearing table = primary-key scalars + one JSON VARCHAR column.
 # The plan's rule: "store the tool output as a JSON VARCHAR column plus the
 # indexed scalar keys needed for their PK."
@@ -216,18 +227,32 @@ TABLES: dict[str, dict[str, Any]] = {
     # The ONLY table a section writes.  Grain: one section's reading of one tool
     # on one date.  ``section_id`` also names the section's directory stem
     # ("12-1pm" -> 12-1pm_open) and is a column, never a table name.
+    #
+    # ``window_name`` is the optional SECOND grain, not decoration:
+    #   * ''      -> a session-level reading; one row per day (every other section)
+    #   * 'HH:MM_HH:MM' -> a window-level reading inside that day
+    # ``shared_features`` measures the 15-window 30m grid, so it writes 15 rows a
+    # day (255 over 17 days). Without ``window_name`` in the key, windows 2..15
+    # of a day collide on (section_id, tool, session_date) -- measured 2026-11-22,
+    # which is how this table ended up holding 1 of the 255 coverage rows.
     "section_findings": {
-        "pk": ["section_id", "tool", "session_date"],
+        "pk": ["section_id", "tool", "session_date", "window_name"],
         "columns": _payload_table(
             [
                 ("section_id", "VARCHAR"),
                 ("tool", "VARCHAR"),
                 ("session_date", "DATE"),
+                ("window_name", "VARCHAR"),
             ]
         ),
     },
     "market_features": {
-        "pk": ["instrument", "session_date", "interval", "window_start_utc"],
+        # NOTE: ``feature_version`` is part of the key on purpose. Without it a
+        # ``market_features/2`` row upserts over the ``market_features_30m/1`` row
+        # at the same (instrument, date, interval, window) -- measured 2026-11-22:
+        # writing /2 silently collapsed /1 from 255 rows to 34. Two versions are
+        # two different definitions of the same window and must coexist.
+        "pk": ["instrument", "session_date", "interval", "window_start_utc", "feature_version"],
         "columns": _payload_table(
             [
                 ("instrument", "VARCHAR"),
@@ -254,6 +279,22 @@ TABLES: dict[str, dict[str, Any]] = {
                 ("strength", "VARCHAR"),
                 ("feature_version", "VARCHAR"),
                 ("built_at_utc", "TIMESTAMP"),
+                # --- market_features/2 columns (WP-1) ---
+                # These are NULL for /1 rows and populated for /2. They must be
+                # declared here or store.write_row raises ValueError on every /2
+                # row -- measured 2026-11-22, which is why build_all could never
+                # write /2 through the store and the migration wrote it by hand.
+                ("window_name", "VARCHAR"),
+                ("path_efficiency", "DOUBLE"),
+                ("close", "DOUBLE"),
+                ("day_open", "DOUBLE"),
+                ("dir_grade", "VARCHAR"),
+                ("act_grade", "VARCHAR"),
+                ("pos_grade", "VARCHAR"),
+                ("net_ratio", "DOUBLE"),
+                ("range_ratio", "DOUBLE"),
+                ("pos_ratio", "DOUBLE"),
+                ("ruler_days", "INTEGER"),
             ],
             json_col="bands",
         ),
@@ -369,11 +410,16 @@ def _ddl(table: str) -> str:
 #       instrument, session_date, measure, payload(JSON), <provenance>
 #       written by returns.
 #
-#   section_findings  grain 1 x section reading  PK (section_id, tool, session_date)
-#       section_id, tool, session_date, payload(JSON), <provenance>
+#   section_findings  grain 1 x section reading (x window)  PK (section_id, tool, session_date, window_name)
+#       section_id, tool, session_date, window_name, payload(JSON), <provenance>
 #       The ONLY table any section writes (through write_finding).
+#       window_name = '' for a session-level reading; a window label for a
+#       window-grain reading (shared_features: 15 windows x 17 days = 255 rows).
 #
-#   market_features   grain 1 x window x interval x date  PK (instrument, session_date, interval, window_start_utc) -- 30m + 1h rows, bands(JSON), written by shared/market_features; the market_features_30m VIEW is its 30m slice.
+#   market_features   grain 1 x window x interval x date x feature_version  PK
+#       (instrument, session_date, interval, window_start_utc, feature_version)
+#       -- 30m + 1h rows, bands(JSON), written by shared_features/features; the
+#       market_features_30m VIEW is its market_features_30m/1 slice.
 #
 # <provenance> = source_tool VARCHAR, tool_version VARCHAR, config_hash VARCHAR,
 #                derived_at_utc VARCHAR (ISO-8601 UTC, seconds precision).
@@ -433,7 +479,14 @@ def _prepare_row(table: str, row: dict[str, Any]) -> dict[str, Any]:
     unknown = sorted(set(row) - set(known))
     if unknown:
         raise ValueError(f"{table}: unknown column(s) {unknown}; known={known}")
-    missing_pk = [c for c in spec["pk"] if row.get(c) in (None, "")]
+    if table == "section_findings" and row.get("window_name") is None:
+        # Absent ``window_name`` means a session-level reading, not a mistake.
+        row = {**row, "window_name": ""}
+    missing_pk = [
+        c for c in spec["pk"]
+        if row.get(c) is None
+        or (row.get(c) == "" and (table, c) not in _EMPTY_PK_ALLOWED)
+    ]
     if missing_pk:
         raise ValueError(f"{table}: missing primary-key value(s) {missing_pk}")
 
@@ -504,14 +557,21 @@ def write_finding(
     source_tool: str,
     tool_version: str,
     derived_at_utc: str,
+    window_name: str = "",
 ) -> str:
-    """The section-facing write.  Touches ``section_findings`` and nothing else."""
+    """The section-facing write.  Touches ``section_findings`` and nothing else.
+
+    ``window_name`` defaults to ``''`` -- the session-level grain every section
+    but ``shared_features`` writes. A window-grain reader (the 15-window 30m
+    grid) passes the window label so its rows key apart from each other.
+    """
     return write_row(
         "section_findings",
         {
             "section_id": section_id,
             "tool": tool,
             "session_date": session_date,
+            "window_name": window_name,
             "payload": payload,
             "config_hash": config_hash,
             "source_tool": source_tool,

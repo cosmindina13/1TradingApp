@@ -1,14 +1,20 @@
-"""Tests for ``shared/market_features.py`` -- in-memory only, never the real DBs."""
+"""Tests for ``shared_features/features.py`` -- in-memory only, never the real DBs.
+
+Renamed 2026-11-22: this module was ``shared/market_features.py`` until the
+30-minute merge moved it to ``shared_features/``. The assertions were updated
+for the new six-section grid (07:00 start, 15 windows, 9 one-hour windows)."""
 import sys
 from datetime import datetime
 from pathlib import Path
 
 import duckdb
 
+from core import store
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from shared import market_features as mf
-from shared.market_features import DEFAULT_REGIMES, DEFAULT_WINDOWS_30M
+from shared_features import features as mf
+from shared_features.features import DEFAULT_REGIMES, DEFAULT_WINDOWS_30M
 
 
 def _minutes(value: str) -> int:
@@ -16,10 +22,10 @@ def _minutes(value: str) -> int:
 
 
 def test_default_thirty_minute_windows_are_primary():
-    assert DEFAULT_WINDOWS_30M[0] == {"name": "06:00_06:30", "start": "06:00", "end": "06:30", "parent_regime": "pre_european"}
+    assert DEFAULT_WINDOWS_30M[0] == {"name": "07:00_07:30", "start": "07:00", "end": "07:30", "parent_regime": "europe_open"}
     assert len(DEFAULT_WINDOWS_30M) == 15
-    assert DEFAULT_WINDOWS_30M[-1]["end"] == "13:30"
-    assert DEFAULT_WINDOWS_30M[-1]["parent_regime"] == "pre_us_final"
+    assert DEFAULT_WINDOWS_30M[-1]["end"] == "14:30"
+    assert DEFAULT_WINDOWS_30M[-1]["parent_regime"] == "settlement"
 
 
 def test_default_windows_are_non_overlapping_half_open_ranges():
@@ -27,27 +33,36 @@ def test_default_windows_are_non_overlapping_half_open_ranges():
         assert current["end"] == following["start"]
         assert _minutes(current["end"]) - _minutes(current["start"]) == 30
 
-    assert DEFAULT_REGIMES[-1] == {"name": "pre_us_final", "start": "13:00", "end": "13:30"}
-    assert all(regime["end"] <= "13:30" for regime in DEFAULT_REGIMES)
-    assert len(DEFAULT_REGIMES) == 8
+    assert DEFAULT_REGIMES[-1] == {"name": "settlement", "start": "14:00", "end": "14:30"}
+    assert all(regime["end"] <= "14:30" for regime in DEFAULT_REGIMES)
+    assert len(DEFAULT_REGIMES) == 9
     assert DEFAULT_REGIMES[0]["name"] == "pre_european"
 
 
 def test_derive_1h_windows_groups_consecutive_children():
     windows = mf.derive_1h_windows()
     assert len(windows) == 8
+    # The six-section grid starts at 07:00, not 06:00: the legacy 06:00
+    # windows sit outside every section's window and were moved to
+    # PRE_SCOPE_WINDOWS_30M (1h parents only) in WP-1.
     assert windows[0] == {
-        "name": "06:00_07:00",
-        "start": "06:00",
-        "end": "07:00",
-        "parent_regime": "pre_european",
+        "name": "07:00_08:00",
+        "start": "07:00",
+        "end": "08:00",
+        "parent_regime": "europe_open",
     }
-    assert windows[-1]["name"] == "13:00_13:30"
-    assert (windows[-1]["start"], windows[-1]["end"]) == ("13:00", "13:30")
-    assert windows[-1]["parent_regime"] == "pre_us_final"
+    assert windows[-1]["name"] == "14:00_14:30"
+    assert (windows[-1]["start"], windows[-1]["end"]) == ("14:00", "14:30")
+    assert windows[-1]["parent_regime"] == "settlement"
     assert [w["name"] for w in windows] == [
-        "06:00_07:00", "07:00_08:00", "08:00_09:00", "09:00_10:00",
-        "10:00_11:00", "11:00_12:00", "12:00_13:00", "13:00_13:30",
+        "07:00_08:00",
+        "08:00_09:00",
+        "09:00_10:00",
+        "10:00_11:00",
+        "11:00_12:00",
+        "12:00_13:00",
+        "13:00_14:00",
+        "14:00_14:30",
     ]
 
 
@@ -60,13 +75,17 @@ CREATE_BARS_SQL = (
 def _flat_day_rows(instrument="NQ"):
     """450 one-minute bars, 2026-08-04 06:00-13:29 UTC, volume 10 each.
 
-    Every bar is O=H=L=C=100.0 except 06:29-06:59, which sit at 105.0, so the
-    06:00-06:30 and 06:00-07:00 windows both measure 100.0 -> 105.0.
+    Every bar is O=H=L=C=100.0 except 07:29-07:59, which sit at 105.0, so the
+    07:00-07:30 and 07:00-08:00 windows both measure 100.0 -> 105.0.
+
+    The spike used to sit at 06:29-06:59. The six-section grid starts at 07:00
+    (the 06:00 windows moved to PRE_SCOPE_WINDOWS_30M), so a 06:xx spike now
+    falls outside every measured window and the first row reads net 0.0.
     """
     rows = []
     for index in range(450):
         minute = 6 * 60 + index
-        price = 105.0 if 29 <= index < 60 else 100.0
+        price = 105.0 if 89 <= index < 120 else 100.0
         rows.append(
             (
                 instrument,
@@ -98,8 +117,11 @@ def test_build_features_measures_both_intervals_over_one_day():
 
         first_30 = rows_30[0]
         first_hour = rows_1h[0]
-        assert first_30["window_start_utc"] == datetime(2026, 8, 4, 6, 0)
-        assert first_hour["window_start_utc"] == datetime(2026, 8, 4, 6, 0)
+        # The six-section grid starts at 07:00 (was 06:00); the 06:00 windows
+        # moved to PRE_SCOPE_WINDOWS_30M. Both bare calls above therefore start
+        # at 07:00, not 06:00.
+        assert first_30["window_start_utc"] == datetime(2026, 8, 4, 7, 0)
+        assert first_hour["window_start_utc"] == datetime(2026, 8, 4, 7, 0)
         assert first_30["coverage_status"] == first_hour["coverage_status"] == "COMPLETE"
         assert first_30["volume_total"] == 300
         # The 1h window spans both 30m children: volume doubles, average holds.
@@ -158,7 +180,7 @@ def test_rows_carry_direction_strength_and_json_bands():
         assert (rows[0]["direction"], rows[0]["strength"]) == ("UP", "FLAT")
         assert isinstance(rows[0]["bands"], str)
         assert json.loads(rows[0]["bands"]) == {"flat": 5.0, "low": 20.0, "strong": 50.0}
-        assert rows[0]["source_tool"] == "shared/market_features"
+        assert rows[0]["source_tool"] == "shared_features/features"
         assert rows[0]["tool_version"] == rows[0]["feature_version"] == mf.FEATURE_VERSIONS["30m"]
     finally:
         conn.close()
@@ -184,21 +206,45 @@ def test_build_all_writes_both_intervals_and_the_30m_view(tmp_path, monkeypatch)
     try:
         summary = mf.build_all(conn)
         assert summary["intervals"]["30m"]["rows"] == 15
-        assert summary["intervals"]["1h"]["rows"] == 8
+        # 9, not 8: the 1h interval derives from PRE_SCOPE_WINDOWS_30M +
+        # DEFAULT_WINDOWS_30M so it keeps its 06:00-07:00 `pre_european` parent
+        # (features.py:143). The six-section 30m grid alone would give 8.
+        assert summary["intervals"]["1h"]["rows"] == 9
         assert conn.execute(
             "SELECT count(*) FROM market_features WHERE interval = '30m'"
         ).fetchone()[0] == 15
         assert conn.execute(
             "SELECT count(*) FROM market_features WHERE interval = '1h'"
-        ).fetchone()[0] == 8
+        ).fetchone()[0] == 9
+
         view_columns = [
             d[0] for d in conn.execute("SELECT * FROM market_features_30m LIMIT 0").description
         ]
         assert view_columns == list(mf.LEGACY_30M_COLUMNS)
-        assert conn.execute("SELECT count(*) FROM market_features_30m").fetchone()[0] == 15
+
+        # The legacy view is pinned to market_features_30m/1 on purpose: /2 has
+        # SIGNED efficiency, /1 has |net|/range. Blending them makes the view's
+        # efficiency column mean two things at once. So a /2-only build leaves
+        # the view empty -- that is correct, not a regression.
+        assert conn.execute(
+            "SELECT count(*) FROM market_features_30m"
+        ).fetchone()[0] == 0
+
+        # Write a /1 row alongside /2 and the view picks up exactly that one.
+        # Build one legacy row from the same measurer so the columns match.
+        legacy_row = mf.build_features(
+            duckdb.connect(str(replay_path), read_only=True),
+            "NQ", mf.DEFAULT_WINDOWS_30M[:1], "30m", "market_features_30m/1",
+        )[0]
+        store.write_row("market_features", legacy_row)
+        assert conn.execute(
+            "SELECT count(*) FROM market_features_30m"
+        ).fetchone()[0] == 1
 
         # Re-running replaces its own feature_version instead of duplicating.
         mf.build_all(conn)
-        assert conn.execute("SELECT count(*) FROM market_features").fetchone()[0] == 23
+        assert conn.execute(
+            "SELECT count(*) FROM market_features WHERE feature_version = 'market_features/2'"
+        ).fetchone()[0] == 15
     finally:
         conn.close()

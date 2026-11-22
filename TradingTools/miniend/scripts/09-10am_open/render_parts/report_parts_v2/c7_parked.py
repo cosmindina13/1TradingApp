@@ -17,8 +17,16 @@ def render(ctx) -> list[str]:
 
     context = ctx["context"] or {}
     if context:
-        lines += ["### 7b. Prior-session / current-pattern association — LOW CONFIDENCE", "",
+        correlations = context.get("association_spearman", {}) or {}
+        lines += ["", "### 7b. Prior-session / current-pattern association — LOW CONFIDENCE", "",
                   "Immediate previous available replay session versus current 09:15–10:00 pattern. Descriptive only.", "",
                   "| Previous direction | Current direction | Pattern | Count |", "|---|---|---|---:|"]
         for row in context.get("association_table", []):
             lines.append(f"| `{row['previous_direction']}` | `{row['current_direction']}` | `{row['pattern']}` | {row['count']} |")
+        lines += ["", f"- Spearman previous/current direction: `{correlations.get('previous_vs_current')}`",
+                  f"- Spearman previous direction vs `A_TREND_CONTINUATION`: `{correlations.get('previous_up_vs_pattern_A')}`",
+                  "- Demoted, not deleted: with n=17 and a correlation near 0.1 this is indistinguishable "
+                  "from noise. It is reported so the reader can see why it is not promoted."]
+    else:
+        lines += ["", "### 7b. Prior-session association", "", "No context evidence was available for this run."]
+    return lines
