@@ -11,7 +11,12 @@
         "historical_database",
         "performance_database",
         "shared_features_tool",
-        "shared_features_report"
+        "shared_features_report",
+        "shared_measurements",
+        "shared_window_registry",
+        "tools_section_meta",
+        "core_store",
+        "charttools_registry"
       ]
     },
     "db-data-pipeline": {
@@ -106,6 +111,41 @@
       "required": true,
       "path": "TradingTools/miniend/scripts/shared_features/reports/market_view.md",
       "description": "canonical 30m view: grades, ruler, transitions, all-sections table"
+    },
+    "shared_measurements": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/shared/measurements.py",
+      "description": "THE measurement atom: segment_metrics/summary_stats every number descends from"
+    },
+    "shared_window_registry": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/shared/window_registry.py",
+      "description": "reads charttools registry.json; --check proves 6 windows contiguous 07:00-14:30"
+    },
+    "tools_section_meta": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/tools/section_meta.py",
+      "description": "measures section metadata -> section.meta.json; defines \"promoted\""
+    },
+    "core_store": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/core/store.py",
+      "description": "DuckDB writer + TABLES schema; write_row raises on unknown columns"
+    },
+    "charttools_registry": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/charttools/sections/registry.json",
+      "description": "the window registry both section_meta and window_registry read"
     }
   }
 }
