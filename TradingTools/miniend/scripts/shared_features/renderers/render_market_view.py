@@ -908,7 +908,7 @@ def _render(conn, focus_arg: str | None) -> str:
             _num(_mean_of(rows, "net_points"), "{:.2f}"),
             _num(_mean_of(rows, "range_points"), "{:.2f}"),
             _num(_mean_of(rows, "path_points"), "{:.2f}"),
-            _num(_mean_of(rows, "efficiency"), "{:.3f}"),
+            _num(_mean_value(rows, "efficiency"), "{:.3f}"),  # raw mean: _mean_of already rounds to 2dp
             _int(_mean_value(rows, "volume_total")),
             _direction_mix_of(rows),
             _act_mix_of(acts),
