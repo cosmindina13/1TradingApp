@@ -1,5 +1,9 @@
 # SECTION STATUS — `12-1pm_open` (restructure in progress)
 
+> **HISTORICAL — audited 2026-11-22.** This file predates the current build.
+> Live state: `section.meta.json`, `run_section.py --check`, `git log`. Do not
+> resume work from this file without re-measuring.
+
 **Section:** 12:00–13:00 UTC, NQ, replaydata.duckdb / bars_1min
 **Population:** 17 usable of 20 candidates (07-31, 08-05, 08-11 rollover days excluded)
 **Entrypoint:** `run_section.py` (only command — `--check`, `--date`, `--only`, `--reports-only`)

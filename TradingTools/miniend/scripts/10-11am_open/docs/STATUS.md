@@ -1,5 +1,9 @@
 # STATUS — NQ 09:50–10:20 UTC Movement-Shape Investigation
 
+> **HISTORICAL — audited 2026-11-22.** This file predates the current build.
+> Live state: `section.meta.json`, `run_section.py --check`, `git log`. Do not
+> resume work from this file without re-measuring.
+
 Last updated: 2026-09-24 UTC
 
 > The V1 scanner below is frozen and verified. Its original issue and next-step entries are preserved as historical context, not active implementation work.

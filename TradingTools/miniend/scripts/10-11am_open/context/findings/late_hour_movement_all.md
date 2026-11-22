@@ -1,6 +1,6 @@
 # NQ 10:20-11:15 UTC Late-Hour Movement
 
-Generated: 2026-11-22T22:28:44.710056Z
+Generated: 2026-11-22T22:39:09.558939Z
 Mode: all
 Discovery envelope: 10:15-11:15
 Data: E:\1TradingApp\TradingTools\data\replaydata.duckdb
