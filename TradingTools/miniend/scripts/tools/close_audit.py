@@ -207,9 +207,15 @@ def layer7_tests() -> tuple[str, list[str]]:
 def layer8_loose() -> tuple[str, list[str]]:
     """Session handoff files that outlived their truth."""
     out = []
+    #: A handoff/status file that has been explicitly CLOSED or marked HISTORICAL is
+    #: no longer a loose end -- flagging it forever trains the reader to ignore L8.
+    DONE_MARKERS = ("CLOSED", "HISTORICAL — audited")
     for name in ("NEXT_SESSION.md", "STATUS.md"):
         for p in SCRIPTS.rglob(name):
             if "__pycache__" in p.parts:
+                continue
+            head = "\n".join(p.read_text(encoding="utf-8", errors="ignore").splitlines()[:8])
+            if any(m in head for m in DONE_MARKERS):
                 continue
             head_mtime = subprocess.run(
                 ["git", "log", "-1", "--format=%ct", "--", str(p.relative_to(REPO))],
