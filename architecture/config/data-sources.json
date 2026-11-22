@@ -9,7 +9,9 @@
         "query_entrypoint",
         "replay_database",
         "historical_database",
-        "performance_database"
+        "performance_database",
+        "shared_features_tool",
+        "shared_features_report"
       ]
     },
     "db-data-pipeline": {
@@ -90,6 +92,20 @@
       "kind": "directory",
       "fingerprint": "directory",
       "required": true
+    },
+    "shared_features_tool": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/shared_features/features.py",
+      "description": "the ONE 30m measurer: 15 windows 07:00-14:30 -> market_features/2"
+    },
+    "shared_features_report": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/shared_features/reports/market_view.md",
+      "description": "canonical 30m view: grades, ruler, transitions, all-sections table"
     }
   }
 }
