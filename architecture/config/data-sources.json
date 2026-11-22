@@ -16,7 +16,11 @@
         "shared_window_registry",
         "tools_section_meta",
         "core_store",
-        "charttools_registry"
+        "charttools_registry",
+        "scripts_orchestrator",
+        "scripts_docs",
+        "scripts_tests",
+        "scripts_findings"
       ]
     },
     "db-data-pipeline": {
@@ -146,6 +150,34 @@
       "required": true,
       "path": "TradingTools/miniend/scripts/charttools/sections/registry.json",
       "description": "the window registry both section_meta and window_registry read"
+    },
+    "scripts_orchestrator": {
+      "path": "TradingTools/miniend/scripts/orchestrator/run_all.py",
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": true,
+      "description": "the ONLY root entrypoint: full rebuild / --check across all 7 sections"
+    },
+    "scripts_docs": {
+      "kind": "directory",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/docs",
+      "description": "canonical map of scripts/: SECTION_FILE_STRUCTURE, BLUEPRINT, INVENTORY, MANIFEST"
+    },
+    "scripts_tests": {
+      "kind": "directory",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/tests",
+      "description": "root-level pytest suite: contract validator, manifest, shared primitives"
+    },
+    "scripts_findings": {
+      "kind": "directory",
+      "fingerprint": "sha256",
+      "required": true,
+      "path": "TradingTools/miniend/scripts/findings",
+      "description": "research evidence output (volume_regime, orchestrator runs + manifest)"
     }
   }
 }
