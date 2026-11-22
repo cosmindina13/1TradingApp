@@ -166,12 +166,12 @@ Every section's own 30m windows, measured by the same measurer and graded by the
 
 | section | windows | n | net pts mean | range pts mean | path pts mean | efficiency mean | vol mean | direction mix | act mix |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `07-09am_open` | 4 | 68 | -1.03 | 54.25 | 323.44 | 0.010 | 142436 | UP:33 · FLAT:0 · DOWN:35 | 0:20 · 1:34 · 2:8 · 3:6 |
-| `09-10am_open` | 2 | 34 | -7.40 | 68.91 | 396.29 | -0.030 | 186767 | UP:16 · FLAT:1 · DOWN:17 | 0:14 · 1:9 · 2:3 · 3:8 |
+| `07-09am_open` | 4 | 68 | -1.03 | 54.25 | 323.44 | 0.013 | 142436 | UP:33 · FLAT:0 · DOWN:35 | 0:20 · 1:34 · 2:8 · 3:6 |
+| `09-10am_open` | 2 | 34 | -7.40 | 68.91 | 396.29 | -0.032 | 186767 | UP:16 · FLAT:1 · DOWN:17 | 0:14 · 1:9 · 2:3 · 3:8 |
 | `10-11am_open` | 2 | 34 | 1.18 | 53.04 | 320.97 | -0.010 | 130660 | UP:14 · FLAT:0 · DOWN:20 | 0:11 · 1:16 · 2:5 · 3:2 |
-| `11-12am_open` | 2 | 34 | 5.17 | 48.02 | 303.67 | 0.070 | 122471 | UP:20 · FLAT:0 · DOWN:14 | 0:10 · 1:16 · 2:7 · 3:1 |
-| `12-1pm_open` | 2 | 34 | -0.43 | 69.74 | 364.93 | 0.020 | 169755 | UP:16 · FLAT:0 · DOWN:18 | 0:14 · 1:12 · 2:3 · 3:5 |
-| `1-230pm_open` | 3 | 51 | 3.28 | 78.88 | 418.31 | -0.010 | 279134 | UP:26 · FLAT:0 · DOWN:25 | 0:19 · 1:19 · 2:9 · 3:4 |
+| `11-12am_open` | 2 | 34 | 5.17 | 48.02 | 303.67 | 0.069 | 122471 | UP:20 · FLAT:0 · DOWN:14 | 0:10 · 1:16 · 2:7 · 3:1 |
+| `12-1pm_open` | 2 | 34 | -0.43 | 69.74 | 364.93 | 0.025 | 169755 | UP:16 · FLAT:0 · DOWN:18 | 0:14 · 1:12 · 2:3 · 3:5 |
+| `1-230pm_open` | 3 | 51 | 3.28 | 78.88 | 418.31 | -0.014 | 279134 | UP:26 · FLAT:0 · DOWN:25 | 0:19 · 1:19 · 2:9 · 3:4 |
 
 *6 sections · 255 block-days · each cell is a mean over that section's own rows. `n` is rows, not sessions — a 4-window section has 4 rows per day.*
 

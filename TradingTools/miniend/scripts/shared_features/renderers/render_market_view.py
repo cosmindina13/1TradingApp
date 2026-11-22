@@ -908,7 +908,7 @@ def _render(conn, focus_arg: str | None) -> str:
             _num(_mean_of(rows, "net_points"), "{:.2f}"),
             _num(_mean_of(rows, "range_points"), "{:.2f}"),
             _num(_mean_of(rows, "path_points"), "{:.2f}"),
-            _num(_mean_value(rows, "efficiency"), "{:.3f}"),  # raw mean: _mean_of already rounds to 2dp
+            _num(_raw_mean(rows, "efficiency"), "{:.3f}"),
             _int(_mean_value(rows, "volume_total")),
             _direction_mix_of(rows),
             _act_mix_of(acts),
@@ -1043,6 +1043,14 @@ def _numbers(rows: Sequence[Mapping[str, Any]], field: str) -> list[float]:
         except (TypeError, ValueError):
             continue
     return values
+
+
+def _raw_mean(rows: Sequence[Mapping[str, Any]], field: str) -> float | None:
+    """Unrounded mean. ``summary_stats`` rounds ``mean`` to 2 decimals, which erases
+    a ratio in [-1, 1]: efficiency 0.0128 -> 0.01 -> prints as 0.010 for every
+    section. Use this only where the third decimal carries the signal."""
+    values = _numbers(rows, field)
+    return (sum(values) / len(values)) if values else None
 
 
 def _mean_of(rows: Sequence[Mapping[str, Any]], field: str, digits: int = 2) -> str:
