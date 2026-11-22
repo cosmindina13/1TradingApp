@@ -507,8 +507,15 @@ def _render(conn, focus_arg: str | None) -> str:
     observed_cell = _rate(null_row.get("numerator"), null_row.get("denominator"))
 
     # --- transitions -------------------------------------------------------
-    transition_counts = Counter(
-        str(row.get("transition")) for row in transition_rows)
+    # Each row is (session_date, transition, count): ``count`` is how many times
+    # that transition occurred in that session. Counting ROWS instead reported
+    # 93 (sessions-with-category) as if it were 93 pairs -- the real denominator
+    # is 238 (17 sessions x 14 adjacent pairs).
+    transition_counts: Counter[str] = Counter()
+    for row in transition_rows:
+        weight = row.get("count")
+        transition_counts[str(row.get("transition"))] += (
+            int(weight) if weight is not None else 1)
     transition_total = sum(transition_counts.values())
     transition_days = {_day(row.get("session_date")) for row in transition_rows}
 

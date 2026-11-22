@@ -85,16 +85,16 @@ Typical movement varies **2.57×** across the grid (11:00_11:30 12.8pt → 14:00
 
 ## 4. Transitions — the relationship measure
 
-Over **93 block-to-block pairs** across 17 sessions.
+Over **238 block-to-block pairs** across 17 sessions.
 
 | transition | count | share | meaning |
 |---|---:|---:|---|
-| `REVERSAL` | 16 | 16/93 (17.2%) | sign flipped — direction turned around |
-| `DIE` | 17 | 17/93 (18.3%) | signed → 0, the move expired |
-| `BUILD` | 17 | 17/93 (18.3%) | 0 → signed, direction appeared |
-| `UNCHANGED` | 17 | 17/93 (18.3%) | same signed score, magnitude held |
-| `DECEL` | 12 | 12/93 (12.9%) | same sign, smaller magnitude — slowing |
-| `ACCEL` | 14 | 14/93 (15.1%) | same sign, bigger magnitude — strengthening |
+| `REVERSAL` | 74 | 74/238 (31.1%) | sign flipped — direction turned around |
+| `DIE` | 39 | 39/238 (16.4%) | signed → 0, the move expired |
+| `BUILD` | 40 | 40/238 (16.8%) | 0 → signed, direction appeared |
+| `UNCHANGED` | 35 | 35/238 (14.7%) | same signed score, magnitude held |
+| `DECEL` | 26 | 26/238 (10.9%) | same sign, smaller magnitude — slowing |
+| `ACCEL` | 24 | 24/238 (10.1%) | same sign, bigger magnitude — strengthening |
 
 **No p-value is published for this table:** adjacent blocks share a session, so the pairs are not independent observations.
 
