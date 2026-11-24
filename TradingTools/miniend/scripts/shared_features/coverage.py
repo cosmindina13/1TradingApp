@@ -1,6 +1,6 @@
 """Expected vs observed bars for the shared 30m grid -- DATA + an EXIT CODE.
 
-WHAT THIS OWNS (WP-3 of ``shared_features/PLAN.md``)
+WHAT THIS OWNS
 ----------------------------------------------------
 Coverage measurement for ANY window list (default: the 15 windows
 ``07:00_07:30`` ... ``14:00_14:30``), generalised out of the section's

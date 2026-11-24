@@ -1,4 +1,4 @@
-"""The ONLY 30m/1h market-feature measurer (WP-1 of ``shared_features/PLAN.md``).
+"""The ONLY 30m/1h market-feature measurer.
 
 Copied from ``shared/market_features.py`` (deleted 2026-11-22 in WP-7) with
 the PLAN §3/§4-WP-1 changes applied:
@@ -44,7 +44,7 @@ from shared.trend import TrendConfig
 INTERVALS: tuple[str, ...] = ("30m", "1h")
 FEATURE_VERSIONS: dict[str, str] = {
     # /2 is the new authority (WP-1). /1 is the legacy pinned version and is
-    # never written by this module; see WP1_NOTES.md for the migration note.
+    # never written by this module; see DECISIONS.md for the migration note.
     "30m": "market_features/2",
     "1h": "market_features_1h/1",
 }

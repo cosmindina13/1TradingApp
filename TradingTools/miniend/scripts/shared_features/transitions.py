@@ -18,7 +18,7 @@ empty and ``pairs`` is 0 -- a rate is never invented.
 The note is deliberately ONE sentence. The prototype's published text had the
 sentence duplicated ("No p-value is published for this table. So no p-value is
 published for this table.."); the fix lives here only, the prototype folder
-stays untouched (see ``WP2_NOTES.md``).
+stays untouched (see ``DECISIONS.md``).
 """
 from __future__ import annotations
 
