@@ -25,6 +25,23 @@ check_registry.py judges contiguity + the 420..870 clock on the CORE window and
 validates bars == span + 2*buffer. REGISTRY OK. Future sections add buffer_min
 the same way; the Variant-1 premise is preserved.
 
+## Manual 8-layer pass — DONE 2026-11-25 (verified on disk, not self-reported)
+| layer | state | evidence |
+|---|---|---|
+| 1 gates | PASS | `run_section.py --check` exit 0 (coverage 17 sessions, 2550/2550 bars, 0 missing); `check_registry.py` REGISTRY OK; `section_meta.py --check` META OK 6/6 |
+| 2 docs | PASS | README + docs/REPORT_INDEX.md present; my earlier "REPORT_INDEX missing" was a wrong path (it is docs/, not reports/) |
+| 3 metadata | PASS | regenerated: window_min [420,540] core, bars 150, chart payload_emitter, 11 stages, docs missing [] |
+| 4 connections | PASS | no dead STAGE/evidence paths |
+| 5 parity | PASS (scoped) | the 1 REVIEW is 09-10am's Nov-22 mtime, not this section |
+| 6 uncommitted | CLEAN | 2 commits (0512a9b, 72a74a4); only pre-existing news_sentiment edits remain |
+| 7 tests | PASS | 65 passed (charttools 58 + section 7) |
+| 8 loose ends | named below | |
+
+census `report_files: 12` is CORRECT (10 .md + 2 .html), not drift.
+The 2 html (07-09am.html, section_overlay_..._avgvol.html) are NOT dead: still
+referenced by build_section1_marks.py, render_report.py, README, REPORT_INDEX.
+Left in place — deleting them is a separate call, not a close-time action.
+
 ## Uncommitted
-charttools/sections/registry.json, charttools/sections/check_registry.py,
-07-09am_open/section.meta.json, charttools/dev/CLOSE_STATE.md
+(none for this section — both commits landed; registry.json + section.meta.json
+are gitignored derived artifacts, regenerate with section_meta.py --write)
