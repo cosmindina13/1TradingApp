@@ -9,7 +9,11 @@ the claims that are checkable:
 
   1. every ``<section>_open`` directory on disk has an entry, and vice versa
   2. ``window_min`` is half-open and contiguous 07:00 -> 14:30 (the Variant 1
-     premise: the six windows abut gaplessly on one clock)
+     premise: the six CORE windows abut gaplessly on one clock). A section may
+     declare ``buffer_min`` — minutes of CHART-ONLY context drawn beyond its core
+     window (07-09am: 15 each side, 06:45-09:15). Contiguity and the 420..870
+     clock are judged on the CORE window; the buffer is additive and may overlap
+     a neighbour, because it is context, not section ownership.
   3. ``bars_per_date`` equals ``window_min[1] - window_min[0]``
   4. every feature declares ``id``, ``what`` and ``port`` — a feature with no
      stated port route is an opinion, not an inheritance plan
@@ -62,7 +66,10 @@ def check(path: Path = REGISTRY) -> list[str]:
     for name in sorted(declared - on_disk):
         problems.append("registry names a section that is not on disk: %s" % name)
 
-    # 2 + 3 — contiguous half-open windows, bars match the span
+    # 2 + 3 — contiguous half-open CORE windows, bars match the span.
+    # `buffer_min` is CHART-ONLY context beyond the core window: it is excluded
+    # from contiguity and from the 420..870 clock, so a section can widen what
+    # it DRAWS without claiming a neighbour's minutes.
     spans: list[tuple[int, int, str]] = []
     for name, sec in sections.items():
         window = sec.get("window_min")
@@ -73,10 +80,15 @@ def check(path: Path = REGISTRY) -> list[str]:
         if not (isinstance(lo, int) and isinstance(hi, int) and lo < hi):
             problems.append("%s: window_min must be two increasing ints (got %r)" % (name, window))
             continue
+        buf = sec.get("buffer_min") or 0
+        if not isinstance(buf, int) or buf < 0:
+            problems.append("%s: buffer_min must be a non-negative int (got %r)" % (name, buf))
+            buf = 0
         bars = sec.get("bars_per_date")
-        if bars != hi - lo:
+        if bars != (hi - lo) + 2 * buf:
             problems.append(
-                "%s: bars_per_date %r != window span %d" % (name, bars, hi - lo)
+                "%s: bars_per_date %r != core span %d + 2*buffer %d = %d"
+                % (name, bars, hi - lo, buf, (hi - lo) + 2 * buf)
             )
         spans.append((lo, hi, name))
 
