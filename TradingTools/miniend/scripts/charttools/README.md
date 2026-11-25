@@ -1,6 +1,6 @@
 # charttools/ — shared infrastructure for miniend's browser tools
 
-**Status:** Stage 4 prototype complete (2026-11-16). Two sections wired; four to go.
+**Status:** Stage 4 prototype complete (2026-11-16); 07-09am section wired end-to-end (2026-11-25) — per-pane add/remove, drag reorder, legend, hover tooltips, AVG + RATIO panes, widened 06:45–09:15 window with buffer dots. Four sections still to wire.
 **This is not a section.** It is the shared substrate every HTML tool in
 `miniend/scripts/` runs on. Sections own *data*; this owns *rendering*.
 
@@ -57,11 +57,13 @@ charttools/
   TOOLING.md                adding a 2nd tool without rewriting the first
 
   pages/                    SHIPPED pages
-    spike_chart.html          the tool
+    spike_chart.html          the tool (07-09am + 1-230pm payloads; ?section= loader)
+    all_sections.html         generated multi-section view (render.py)
     vendor_smoke_http.html    import/plugin gate (real NQ candles)
 
   dev/                      NOT shipped — diagnostic scaffolding
     probe_range9_real.html    the rAF/x-sync probe that proved the canvas works
+    ADJUST_PLAN.md            the 2026-11-25 adjustment plan (rounds 1-3, all shipped)
 
   vendor/                   third-party, vendored. Never edit by hand.
     lightweight-charts.production.mjs   5.3.0
@@ -86,6 +88,22 @@ charttools/
 
   state/                    POST /api/state target. gitignored.
 ```
+
+## 4b. The 07-09am payload (2026-11-25)
+
+`07-09am_open/chart/build_0700_payload.py` emits `0700_chart_payload.json`
+(window 06:45–09:15 UTC, 150 bars, half-open). Beyond the 10 required keys it
+carries three optional blocks, all registered in `contract/payload_contract.py`:
+
+| key | what | drawn as |
+|---|---|---|
+| `bands[]` | published clock windows (artifact kind excluded by decision) | vertical edge pairs |
+| `events[]` | scan-cluster dots {date,minute,family,kind} | family-shaped, size-coloured dots |
+| `ratio` | cross-day hour-slot spike ratio {max,median,min} | the RATIO pane (3 lines + band fill) |
+
+The AVG pseudo-day carries recurrence dots (minutes where >=2 sessions spiked).
+A single-session dot layer was tried and REVERTED — it covered 135/151 minutes
+and read as a rendering bug, not information.
 
 ## 4. Where the data lives (the boundary)
 

@@ -42,8 +42,13 @@ OPTIONAL_TOP_KEYS = (
     # 11-12am publishes its five detector families explicitly: what was measured,
     # how many rows each produced, and which sources were missing (never a silent 0).
     "families", "family_counts", "family_summary", "sources_missing",
+    # cross-day hour-slot spike-ratio layers {spike_x, baseline, minutes, max, median, min}
+    "ratio",
 )
 SERIES_KEYS = ("date", "bars", "close", "volume", "spike_minutes")
+#: Optional per-series keys. `spike_single` = minutes where exactly ONE session
+#: spiked (the AVG pane's dim-dot layer); absence is a measured zero, not an error.
+SERIES_OPTIONAL_KEYS = ("spike_single",)
 
 
 def payload_kb(payload: Any) -> float:
@@ -175,7 +180,7 @@ def validate(payload: Any) -> list[str]:
         # 4. exact series keys
         have = set(s)
         absent = [k for k in SERIES_KEYS if k not in have]
-        surplus = sorted(have - set(SERIES_KEYS))
+        surplus = sorted(have - set(SERIES_KEYS) - set(SERIES_OPTIONAL_KEYS))
         if absent:
             problems.append(f"{where} missing keys: {absent}")
         if surplus:
