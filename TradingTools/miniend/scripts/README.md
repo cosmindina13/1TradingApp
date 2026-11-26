@@ -42,6 +42,11 @@ The former root `ROADMAP.md` and `IMPLEMENTATION_PLAN.md` were retired at this c
 - `tests/` — shared, feature-table, query, baseline, manifest, and contract tests.
 - `orchestrator/` — control-layer coordination only.
 - `findings/` — generated study evidence, not source authority.
+- `shared_features/news_sentiment/` — **the news app.** "run the news app" / "news
+  tools" / "store news data" all mean this folder. `python run_daily.py` (today, 6
+  platforms) → `REPORT.md` + `news_sentiment.duckdb`; `run_historical.py --date
+  YYYY-MM-DD` for the 2 backfillable platforms. Its own `README.md` is the run
+  contract; see `architecture/INSTRUCTIONS.md` §C3.
 - ~~`30min_map_prototype/`~~ — **RETIRED 2026-11-22**, superseded by `shared_features/`. A three-axis
   30-minute grader (`DIR`/`ACT`/`POS`, per-clock-block leave-one-day-out
   calibration) plus an all-sessions baseline. It is a **ruler for

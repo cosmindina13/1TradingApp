@@ -220,8 +220,9 @@ def render(per: list[dict], sessions: list[str], prov: dict) -> str:
             f"| {name} | {window} | {_num(sum(c.values()))} | {_num(c[smc.BOX])} | "
             f"{_num(c[smc.V])} | {_num(c[smc.LADDER_STEP])} |"
         )
+    _win = f"{PHASES[0][1].split('-')[0]}-{PHASES[-1][1].split('-')[1]}"
     out.append(
-        f"| total | 06:45-09:14 | {_num(tot_phase)} | {_num(counts['box'])} | "
+        f"| total | {_win} | {_num(tot_phase)} | {_num(counts['box'])} | "
         f"{_num(counts['v'])} | {_num(counts['ladder_steps'])} |"
     )
     out.append("")
@@ -229,7 +230,90 @@ def render(per: list[dict], sessions: list[str], prov: dict) -> str:
         days = ", ".join(p["day"] for p in no_data)
         out.append(f"> {_num(len(no_data))} session(s) returned no structures: {days}.")
         out.append("")
+
+    # ---- parity tables -----------------------------------------------------
+    # `07-09am_spike_measurements.md` §1-§3 bin the same window into 6-minute
+    # ranges. These three tables are the SMC equivalent, shaped for STRUCTURE
+    # (BOX / V / LADDER) instead of volume, so the two reports can be read side
+    # by side. Same bins, same n/days, same denominator rule.
+    out += _parity_tables(per, sessions)
     return "\n".join(out)
+
+
+#: 6-minute bins, matching 07-09am_spike_measurements.md §1-§3 exactly.
+BINS: tuple[tuple[str, int, int], ...] = tuple(
+    (f"{m // 60:02d}:{m % 60:02d}", m, min(m + 6, 9 * 60 + 15))
+    for m in range(6 * 60 + 45, 9 * 60 + 15, 6)
+)
+
+
+def _bin_of(hm: str) -> str | None:
+    """'HH:MM' -> its 6-minute bin label, or None outside the window."""
+    try:
+        h, m = (int(x) for x in hm.split(":"))
+    except Exception:
+        return None
+    t = h * 60 + m
+    if not (6 * 60 + 45 <= t < 9 * 60 + 15):
+        return None
+    # Floor to the SAME grid BINS uses. BINS starts at 06:45 (405 min), which
+    # is NOT a multiple of 6 from midnight, so flooring to midnight multiples
+    # produced 06:48 for 06:53 -- a label that is not in BINS, so every cell
+    # missed and the whole table rendered as dashes.
+    b = 405 + ((t - 405) // 6) * 6
+    return f"{b // 60:02d}:{b % 60:02d}"
+
+
+def _parity_tables(per: list[dict], sessions: list[str]) -> list[str]:
+    n_sess = len(sessions)
+    # label -> {bin -> sessions-with-at-least-one}
+    seen: dict[str, dict[str, set[str]]] = {}
+    for p in per:
+        day = p["day"]
+        for s in p.get("structures", []):
+            leg = s.get("leg") or {}
+            if not leg.get("named"):
+                continue
+            b = _bin_of(leg.get("start_hm", ""))
+            if b is None:
+                continue
+            # ANY plus the leg's OWN structure only. An earlier version looped
+            # over all four keys and added the day to each, so BOX/V/LADDER
+            # came out identical to ANY -- three tables, one number.
+            seen.setdefault("ANY", {}).setdefault(b, set()).add(day)
+            kind = leg.get("structure")
+            if kind in (smc.BOX, smc.V, smc.LADDER_STEP):
+                seen.setdefault(kind, {}).setdefault(b, set()).add(day)
+
+    def _row(label: str, key: str) -> str:
+        cells = []
+        for b, _lo, _hi in BINS:
+            days = seen.get(key, {}).get(b, set())
+            cells.append(f"{len(days)}/{n_sess}" if days else "—")
+        return f"| {label} | " + " | ".join(cells) + " |"
+
+    out = ["", "## E · Parity with the spike report (6-minute bins)", "",
+           "Same bins, same population and same denominator rule as "
+           "`07-09am_spike_measurements.md` §1-§3 — but counted in STRUCTURES "
+           "rather than volume. A dash means no named structure started in that "
+           "bin on any session; it is a zero, not missing data.", "",
+           "**E1 · All named structures (the §1 equivalent)**", "",
+           "| structure | " + " | ".join(b for b, _, _ in BINS) + " |",
+           "|---|" + "---:|" * len(BINS),
+           _row("ANY", "ANY"), "",
+           "**E2 · BOX only (the §2 equivalent — the market accepts the move)**", "",
+           "| structure | " + " | ".join(b for b, _, _ in BINS) + " |",
+           "|---|" + "---:|" * len(BINS),
+           _row("BOX", smc.BOX), "",
+           "**E3 · V only (the §3 equivalent — the market rejects it)**", "",
+           "| structure | " + " | ".join(b for b, _, _ in BINS) + " |",
+           "|---|" + "---:|" * len(BINS),
+           _row("V", smc.V), "",
+           "Read across a row for the shape of the session, down a column for "
+           "what an hour does. `n/days` is sessions-with-at-least-one, so a "
+           "session with five BOX legs counts once — the same rule the spike "
+           "report uses.", ""]
+    return out
 
 
 def main() -> int:

@@ -184,3 +184,47 @@ delegation:
 - [ ] STATUS.md updated after last phase
 - [ ] No exploration tools used during resume
 - [ ] chunk_writer.py used for writes >6KB
+
+---
+
+## Section-close audit (`clean-section`) — the sentence that triggers it
+
+At the end of a working session, say **`clean-section`** (or "wrap check" / the old "close-check"). The agent then runs one consolidated audit covering EVERY layer a session can silently break — not just docs and metadata:
+
+1. **Gates** — every section's `run_section.py --check` + `tools/section_meta.py --check`, path-scoped, exit codes reported honestly
+2. **Docs** — every index/REPORT_INDEX/README regenerated or amended; stale numbers, deleted-file references, stale renderer/stage counts
+3. **Metadata** — `section.meta.json` regenerated from disk (`section_meta.py --write --only <sec>`), not hand-edited
+4. **Script connections** — every import of a deleted module; every `--output`/evidence path in `STAGES`/`STAGE_ARGS`/`REPORT_SOURCES` that points at a deleted or renamed file; dead renderer keys; docstring file lists
+5. **DB vs report parity** — every per-day table moved to `section_findings` has its aggregate still rendered, and no report prints rows the DB already holds
+6. **Uncommitted state** — `git status --porcelain <path>`, listing what is new/modified/deleted and whether anything is half-applied
+7. **Test suite** — `pytest` for the section, with failures triaged as new vs pre-existing (check `git stash` to prove pre-existing before blaming the session)
+8. **Loose ends named explicitly** — anything the agent touched but did NOT verify, stated as such rather than glossed
+
+Report as a table: layer | state | evidence. Never answer "done" without naming the layer that proves it.
+
+**Mechanical half (use it, don't hand-roll):**
+`python E:/1TradingApp/TradingTools/miniend/scripts/tools/close_audit.py --gates --delta`
+
+It runs layers 1, 2, 4, 5, 6, 7 deterministically and names layer 8; the judgement
+layers (3 metadata regeneration, "is this number plausible", "is this duplication
+correct") stay with the agent. `--delta` scopes layer 2 to files THIS session deleted
+or created — without it the doc scan reports cross-section historical drift (374 refs)
+instead of the session's 8 real ones.
+
+The trigger exists because a green `--check` proves a report is NEWER than its evidence, not that its numbers are real. The 2026-11-22 session shipped a section whose most important table printed "not found" through every prior build while `--check` stayed green, because the gate compares mtimes and never resolves a path.
+
+### Protocol: manual first, automate second (user-set 2026-11-25)
+
+`close_audit.py` is GLOBAL — it has no `--section` argument and enumerates every
+`scripts/*_open`, so "clean-section on 07-09am" and "clean-section on 12-1pm"
+return the same report. The section name never enters it. Therefore:
+
+1. **Manual pass first.** Walk all 8 layers by hand for the ONE section being
+   closed, against the template. Name the evidence per layer.
+2. **Fix what the manual pass finds** until the section is genuinely up to date.
+3. **Only then encode it** — add the section-scoped check to `close_audit.py`
+   (`--section <name>` filtering `sections()`, scoping layers 2/4/5 to that
+   section's paths, printing the section in the header).
+
+Never automate a check the manual pass has not already proved green. A global
+tool reporting PASS is not evidence that a specific section matches the template.

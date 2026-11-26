@@ -77,6 +77,21 @@ def _get(rows, platform, symbol=None):
     return {}
 
 
+def _crowd_label(st: dict) -> str:
+    """Human label for the crowd leg. Distinguishes the three different facts
+    that `None` used to collapse: blocked, too-few-tagged, and no data."""
+    if st.get("error"):
+        return f"UNAVAILABLE ({st['error']})"
+    if not st:
+        return "UNAVAILABLE (no row)"
+    n = st.get("tagged")
+    if n is None:
+        return "UNAVAILABLE (no tagged count)"
+    if n < 3:
+        return f"LOW_SAMPLE ({n} tagged, <3)"
+    return f"{st.get('bullish_pct')} ({n} tagged)"
+
+
 def write_report(date: str, rows: list[dict], status: list[tuple]) -> Path:
     df = _get(rows, "danelfin")
     st = _get(rows, "stocktwits", "QQQ")
@@ -104,7 +119,7 @@ def write_report(date: str, rows: list[dict], status: list[tuple]) -> Path:
           f"{scores.get('aiscore')} / {scores.get('technical')} / "
           f"{scores.get('fundamental')} / {scores.get('sentiment')} / "
           f"{scores.get('low_risk')} |",
-          f"| StockTwits | bullish% (QQQ) | {crowd} (tagged {st.get('tagged')}) |",
+          f"| StockTwits | bullish% (QQQ) | {_crowd_label(st)} |",
           f"| StockTwits | watchlist_count | {st.get('watchlist_count')} |",
           f"| Quotelinks | avg_score | {news} (n={ql.get('scored')}/{ql.get('articles')}) |",
           f"| TipRanks | sentiment / investorScore | {tr.get('sentiment')} / "
@@ -115,11 +130,17 @@ def write_report(date: str, rows: list[dict], status: list[tuple]) -> Path:
         if r.get("platform") == "marketaux":
             L.append(f"| Marketaux | {r.get('mode')} | found={r.get('found')} |")
     L += ["", "## DIVERGENCE (the edge)", "",
-          f"**Divergence = {divergence}** — max−min of AI({ai_n}) / crowd({crowd}) / "
-          f"news({news}). High = lenses disagree = signal.", "",
+          f"**Divergence = {divergence}** — max−min of AI({ai_n}) / "
+          f"crowd({_crowd_label(st)}) / news({news}). "
+          f"High = lenses disagree = signal.", "",
+          ("**Caveat:** a lens marked UNAVAILABLE or LOW_SAMPLE is MISSING from the "
+           "max−min, so divergence is computed on fewer lenses than the label implies. "
+           "Treat it as a 2-lens read until every leg reports a number.")
+          if len(vals) < 3 else
+          "All three lenses reported a number — this is a true 3-lens divergence.",
           "## Storage", "",
           f"- JSONL: `data/daily_{date}.jsonl` + per-platform `data/<platform>.jsonl`",
-          f"- DuckDB: `news_sentiment.duckdb` table `sentiment_daily` (upsert per date+platform)",
+          f"- DuckDB: `TradingTools/data/news_sentiment.duckdb` table `sentiment_daily` (upsert per date+platform)",
           f"- History-capable platforms only: {', '.join(sorted(HISTORY_CAPABLE))} "
           f"— the other 4 are today-only and must be logged forward.", ""]
     p = HERE / "REPORT.md"

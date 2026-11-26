@@ -17,31 +17,15 @@ def render(ctx) -> list[str]:
     opening = complete["0900_0910"]
 
     lines = ["", "## 2. 09:00 Opening", ""]
-    lines += ["### 2a. 09:00–09:10 shape", "", "| Pattern | Count | Rate |", "|---|---:|---:|"]
-    patterns = Counter(r.get("labels", {}).get("pattern", "UNKNOWN") for r in opening)
-    for label, count in patterns.most_common():
-        lines.append(f"| `{label}` | {count} | {pct(count, len(opening))} |")
-
-    fh_dirs = Counter(r.get("measurements", {}).get("fh_dir", "UNKNOWN") for r in opening)
-    lines += ["", "| First-half direction | Count | Rate |", "|---|---:|---:|"]
-    for label, count in fh_dirs.most_common():
-        lines.append(f"| `{label}` | {count} | {pct(count, len(opening))} |")
-
-    ratios = [r.get("measurements", {}).get("vol_ratio") for r in opening]
-    ratios = [float(x) for x in ratios if isinstance(x, (int, float))]
-    lines += ["", f"- SH/FH volume ratio: {json.dumps(numeric_summary(ratios))}",
-              "- Interpretation: the stored FH/SH split is descriptive; resistance/flow identity is not promoted to a universal signal."]
-
-    resistance_times = Counter(r.get("features", {}).get("resistance", {}).get("time")
-                               for r in opening if r.get("features", {}).get("resistance"))
-    flow_times = Counter(r.get("features", {}).get("flow", {}).get("time")
-                         for r in opening if r.get("features", {}).get("flow"))
-    lines += ["", "### 2b. Resistance and flow timing", "",
-              "| Evidence | Time | Count | Rate among complete opening records |",
-              "|---|---|---:|---:|"]
-    for label, counter in (("Resistance", resistance_times), ("Flow", flow_times)):
-        for time, count in sorted(counter.items(), key=lambda kv: str(kv[0])):
-            lines.append(f"| {label} | `{time}` | {count} | {pct(count, len(opening))} |")
+    # 2a (shape) and 2b (resistance/flow) were PROMOTED to the shared engine:
+    # they now live in `shared/opening_shape.py` and are published for all eight
+    # anchors in ../../07-09am_open/reports/report_start_of_hour.md §2b. This
+    # chapter keeps only what is genuinely 09:00-specific (15-sec resolution,
+    # the London-open engine), so nothing is measured twice.
+    lines += ["> **2a/2b moved.** Opening shape and resistance/flow timing are "
+              "now a shared measurement across every anchor — see "
+              "`../07-09am_open/reports/report_start_of_hour.md` §2b. They are "
+              "not repeated here.", ""]
 
     # 15-second normalized surge
     norm15 = complete["normalized_15s"]
@@ -49,6 +33,7 @@ def render(ctx) -> list[str]:
     windows = all_norm15[0].get("windows", {}) if all_norm15 else {}
     key = next(iter(windows), None)
     statuses = Counter(r.get("labels", {}).get(f"{key}_status", "MISSING") for r in all_norm15) if key else Counter()
+    ctx["surge_status_counts"] = dict(statuses)
     broke = [r for r in norm15 if (r.get("measurements", {}).get(key) or {}).get("broke_below_baseline")]
     within = [r for r in norm15
               if (r.get("measurements", {}).get(key) or {}).get("drop_pct_of_event") is not None and r not in broke]
@@ -58,12 +43,16 @@ def render(ctx) -> list[str]:
               if r.get("measurements", {}).get(key, {}).get("event_range_ticks") is not None]
     peak_times = [r.get("features", {}).get(key) for r in norm15 if key]
 
+    # The COMPLETE / MISSING_DATA / NO_SURGE table is an INTERNAL coverage
+    # check: its denominator is every date the 15-sec scanner saw (20), not the
+    # 17 usable sessions every other chapter uses. Putting it in the body made
+    # 2c look like it disagreed with the rest of the report, so it moved to the
+    # appendix (see c11_rules.py) and only the measurement stays here.
     lines += ["", "### 2c. 15-second normalized surge (08:58–09:15 UTC)", "",
-              "Baseline 0% = 08:58 close, peak = 100%. Produced by the reusable normalizer on `bars_15sec`.", "",
-              "| Status | Sessions |", "|---|---:|"]
-    for label, count in statuses.most_common():
-        lines.append(f"| `{label}` | {count} |")
-    lines += ["", f"- Event range (ticks): {json.dumps(numeric_summary(ranges))}",
+              "Baseline 0% = 08:58 close, peak = 100%. Produced by the reusable normalizer on `bars_15sec`.",
+              "",
+              f"- Sessions with a usable surge: **{len(norm15)}** of {len(all_norm15)} scanned",
+              f"- Event range (ticks): {json.dumps(numeric_summary(ranges))}",
               f"- Sessions that broke below the 08:58 baseline: **{len(broke)}/{len(norm15)}**",
               f"- Within-range drop only: {json.dumps(numeric_summary(drops))}",
               f"- Peak minute distribution: `{dict(Counter(t[:5] for t in peak_times if t))}`",

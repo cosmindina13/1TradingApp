@@ -87,13 +87,26 @@ def _hm_to_min(hm: str) -> int:
     return int(h) * 60 + int(m)
 
 
+#: Long-band threshold for the chart's 3-class thickness channel (short / medium /
+#: long). `kind == "tool"` windows are window DEFINITIONS, not events, so they stay
+#: thin -- see charttools/PLAN_leg_integration.md §3.
+BAND_LONG_MIN = 15
+
+
 def clock_bands() -> list:
     # artifact bands (the 07:00/08:00 round hours) are EXCLUDED by decision
     # 2026-11-25: they only add clutter; the honest cross-day rule already
     # shows the round hours fire ~0-1/17, so the control band is not needed.
+    def width_of(kind: str, start: str, end: str) -> int:
+        """1 = tool (exact window), 3 = long (> BAND_LONG_MIN), 2 = short/medium."""
+        if kind == "tool":
+            return 1
+        return 3 if (_hm_to_min(end) - _hm_to_min(start)) > BAND_LONG_MIN else 2
+
     return [
         {
             "start": s, "end": e, "label": label, "kind": kind,
+            "width": width_of(kind, s, e),
             "days": days, "of": of,
         }
         for s, e, label, kind, days, of in NAMED_WINDOWS

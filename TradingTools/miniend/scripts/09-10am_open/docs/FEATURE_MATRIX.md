@@ -31,7 +31,7 @@ event grammars — they are neighbours, not duplicates.
 | Causal prior-session query | SHARED | `shared/query_market_features_30m.py` | Serves `market_features_30m` only. `query_prior_session_rows` is kept for its no-self-in-baseline rule but has **no live caller**. |
 | Event phase decomposition | SHARED **+ BLOCKER** | `shared/event_phase.py` | **Blocked.** Hardcodes the 11:00 event (`flow_hi = 660`, `event_min = 660`, 10:40–11:00 windows). Must be parameterised before any other section reuses it. |
 | 30-min market features / regime baselines | READ-ONLY GLOBAL LAYER | `market_features_30m`, `market_regime_baselines_30m` | Read-only. This section's own 30-minute regime ratio is **RETIRED 2026-11-07**. |
-| 09:00–09:10 FH/SH grammar | SECTION-LOCKED | `tools/event_0900_0910_patterns.py` | Do not lift. The window *is* the grammar. |
+| 09:00–09:10 FH/SH grammar | **PROMOTED 2026-11-26** | `../shared/opening_shape.py` | Was section-locked; now runs on all 8 anchors. Published in `report_start_of_hour.md` §2b. |
 | 09:15–10:00 W1–W9 / A-B-C-D grammar | SECTION-LOCKED | `tools/event_0915_1000_patterns.py` | Do not lift. |
 | 09:19 drop scanner | SECTION-LOCKED | `tools/event_0919_drop_scanner.py` | Do not lift. |
 | BOX / FLAG scanner | SECTION-LOCKED | `tools/event_box_pattern_scanner.py` | Do not lift. |

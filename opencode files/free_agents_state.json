@@ -5,12 +5,11 @@
     "flint": "flint-40b-free",
     "hy4-flash": "hy4-flash-free",
     "iceman": "iceman-free",
-    "inkling-small": "inkling-2-small-free",
-    "longcat": "longcat-2.5-free",
     "mimo": "mimo-v2.6-flash-free",
     "nemotron-lightning": "nemotron-3.5-lightning-free",
     "nemotron-super-vl": "nemotron-3.5-super-vl-free",
     "pickle": "big-pickle",
+    "seaglass-alpha": "seaglass-alpha-free",
     "tidepool-alpha": "tidepool-alpha-free"
   },
   "slugs": [
@@ -20,13 +19,12 @@
     "flint-40b-free",
     "hy4-flash-free",
     "iceman-free",
-    "inkling-2-small-free",
-    "longcat-2.5-free",
     "mimo-v2.6-flash-free",
     "nemotron-3.5-lightning-free",
     "nemotron-3.5-super-vl-free",
+    "seaglass-alpha-free",
     "tidepool-alpha-free"
   ],
-  "stamp": "2026-11-19T04:31:13+00:00",
-  "roster_sha": "630457427"
+  "stamp": "2026-11-26T20:00:58+00:00",
+  "roster_sha": "4271199744"
 }

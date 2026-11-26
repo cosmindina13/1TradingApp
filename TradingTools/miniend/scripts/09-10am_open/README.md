@@ -59,9 +59,12 @@ Never hand-edit any of them.
 
 ## Modules (quick map — detail in `docs/LIST_OF_TOOLS.md`)
 
-**Detectors:** `tools/event_0900_0910_patterns.py`, `tools/event_0915_1000_patterns.py`,
-`tools/event_0919_drop_scanner.py`, `tools/event_box_pattern_scanner.py`,
-`tools/event_london_opening.py`.
+**Detectors:** `tools/event_0915_1000_patterns.py`, `tools/event_0919_drop_scanner.py`,
+`tools/event_box_pattern_scanner.py`, `tools/event_london_opening.py`.
+The 09:00–09:10 shape + resistance/flow detector was **promoted** out of this
+section: it now lives in `../shared/opening_shape.py` and is published for all
+eight anchors in `../07-09am_open/reports/report_start_of_hour.md` §2b. The
+section-local copy is retired at `tools/.retired_event_0900_0910_patterns.py`.
 
 **Additive evidence adapters:** `tools/consumption_0910.py`, `tools/phase_decompose.py`.
 

@@ -189,6 +189,21 @@ the coordinator-side rules they produced now live in `.opencode/team/contract.md
 
 ---
 
+## Provider-side limits — owned elsewhere
+
+These are ceilings imposed by a provider, not by opencode or Hermes. They present as failures
+mid-task, so they are indexed here rather than buried.
+
+- **OrcaRouter free tier** — `429 err_free_rate` / `400 err_free_prompt_cap` /
+  `402 err_free_used` taxonomy, the lifetime-spend tier ladder (50 vs 800 rpd), why
+  `/api/free-package/public` is a rate card and not your account, and measured
+  session-affinity/prompt-cache behaviour: [`ORCAROUTER_FREE_TIER.md`](./ORCAROUTER_FREE_TIER.md).
+- **Model context & display caps:** [`MODEL_LIMITS.md`](./MODEL_LIMITS.md) — the 128K display
+  fallback is not a cap (see B-6 above).
+- **Per-model quirks and notes:** [`MODEL_NOTES.md`](./MODEL_NOTES.md).
+
+---
+
 ## RESOLVED (2026-10-29)
 
 - KI-1..2 resolved earlier. B-1..B-6 resolved earlier.

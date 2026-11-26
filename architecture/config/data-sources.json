@@ -20,7 +20,9 @@
         "scripts_orchestrator",
         "scripts_docs",
         "scripts_tests",
-        "scripts_findings"
+        "scripts_findings",
+        "news_sentiment_tool",
+        "news_sentiment_store"
       ]
     },
     "db-data-pipeline": {
@@ -178,6 +180,20 @@
       "required": true,
       "path": "TradingTools/miniend/scripts/findings",
       "description": "research evidence output (volume_regime, orchestrator runs + manifest)"
+    },
+    "news_sentiment_tool": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": false,
+      "path": "TradingTools/miniend/scripts/shared_features/news_sentiment/run_daily.py",
+      "description": "news/sentiment app entrypoint: 6 platforms -> REPORT.md + news_sentiment.duckdb (run: python run_daily.py [--date YYYY-MM-DD])"
+    },
+    "news_sentiment_store": {
+      "kind": "file",
+      "fingerprint": "sha256",
+      "required": false,
+      "path": "TradingTools/miniend/scripts/shared_features/news_sentiment/store.py",
+      "description": "news_sentiment.duckdb reader/writer (table sentiment_daily); store.py --dump for summary + all rows"
     }
   }
 }

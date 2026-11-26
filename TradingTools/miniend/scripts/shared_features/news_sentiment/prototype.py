@@ -38,13 +38,42 @@ def danelfin(date):
     return [row]
 
 # ---------- StockTwits: crowd bullish% + watchers ----------
+# StockTwits publishes no rate-limit headers, so a transient 403/429 is the only
+# signal. Measured 2026-11-25: 12 rapid requests all 200 -> the limit is NOT
+# per-second, so no blanket sleep. Retry only on failure, with backoff.
+ST_RETRIES = (2, 5, 15)  # seconds between attempts (3 retries = 4 tries max)
+
+
+def _st_get(sym, timeout=20):
+    """GET one symbol stream, retrying transient blocks. Returns (obj, error)."""
+    last = None
+    for attempt in range(len(ST_RETRIES) + 1):
+        try:
+            r = requests.get(f"https://api.stocktwits.com/api/2/streams/symbol/{sym}.json",
+                             headers=H, timeout=timeout)
+            if r.status_code == 200:
+                return r.json(), None
+            last = f"HTTP {r.status_code}"
+            # 403/429 = transient block; anything else is a real answer, stop.
+            if r.status_code not in (403, 429):
+                return None, last
+        except Exception as e:
+            last = f"{type(e).__name__}: {str(e)[:60]}"
+        if attempt < len(ST_RETRIES):
+            time.sleep(ST_RETRIES[attempt])
+    return None, last
+
+
 def stocktwits(date):
     out = []
     for sym in ["QQQ", "NDX", "SPY"]:
-        r = requests.get(f"https://api.stocktwits.com/api/2/streams/symbol/{sym}.json", headers=H, timeout=20)
-        if r.status_code != 200:
+        j, err = _st_get(sym)
+        if err is not None:
+            # Loud, not silent: an empty list used to read as "no chatter".
+            out.append({"platform": "stocktwits", "symbol": sym, "date": date,
+                        "error": err})
             continue
-        j = r.json(); msgs = j.get("messages", [])
+        msgs = j.get("messages", [])
         bull = bear = 0
         for m in msgs:
             b = (m.get("entities", {}).get("sentiment") or {}).get("basic")
@@ -71,30 +100,45 @@ def quotelinks(date):
              "avg_score": round(sum(scores)/len(scores), 4) if scores else None,
              "publishers": pubs}]
 
-# ---------- Marketaux: index pulse + QQQ provenance (filtered) ----------
+# ---------- Marketaux: FULL daily sweep (all readable articles, paged) ----------
+def _ma_page(params, page):
+    params = dict(params); params["page"] = page
+    r = requests.get("https://api.marketaux.com/v1/news/all", params=params, timeout=30)
+    return r
+
+def _ma_full(base_params, max_pages=34):
+    """Page through all articles (3/call) up to max_pages. Returns (articles, calls, found)."""
+    arts = []; calls = 0; found = 0
+    for pg in range(1, max_pages + 1):
+        r = _ma_page(base_params, pg); calls += 1
+        if r.status_code != 200:
+            break
+        d = r.json(); found = d.get("meta", {}).get("found", found)
+        batch = d.get("data", [])
+        arts.extend(batch)
+        if len(batch) < 3:
+            break
+    return arts, calls, found
+
 def marketaux(date):
     out = []
-    # index pulse
-    r = requests.get("https://api.marketaux.com/v1/news/all", params={
+    # 1) FULL index sweep — all readable index news (entity_types=index + match80)
+    arts, calls, found = _ma_full({
         "api_token": MK, "must_have_entities": "true", "entity_types": "index",
-        "min_match_score": 80, "published_after": date, "language": "en", "limit": 3}, timeout=30)
-    d = r.json(); arts = d.get("data", [])
+        "min_match_score": 80, "published_after": date, "language": "en", "limit": 3})
     idx_scores = [e.get("sentiment_score") for a in arts for e in a.get("entities", []) if e.get("sentiment_score") is not None]
     out.append({"platform": "marketaux", "mode": "index_pulse", "date": date,
-                "found": d.get("meta", {}).get("found"), "returned": len(arts),
-                "avg_sentiment": round(sum(idx_scores)/len(idx_scores), 4) if idx_scores else None,
-                "usage_left": r.headers.get("x-usagelimit-remaining")})
-    # provenance: QQQ symbol (NOT domains — domains+symbol=0 bug), match80
-    r = requests.get("https://api.marketaux.com/v1/news/all", params={
+                "found": found, "returned": len(arts), "calls": calls,
+                "avg_sentiment": round(sum(idx_scores)/len(idx_scores), 4) if idx_scores else None})
+    # 2) FULL QQQ provenance — all readable QQQ articles
+    arts, calls2, found2 = _ma_full({
         "api_token": MK, "symbols": "QQQ", "min_match_score": 80, "filter_entities": "true",
-        "published_after": date, "language": "en", "limit": 3}, timeout=30)
-    d = r.json()
-    arts = d.get("data", [])
+        "published_after": date, "language": "en", "limit": 3})
     prov = [{"title": a["title"][:80], "source": a.get("source"),
              "entities": [(e.get("symbol"), e.get("sentiment_score")) for e in a.get("entities", [])]}
             for a in arts]
     out.append({"platform": "marketaux", "mode": "provenance", "date": date,
-                "found": d.get("meta", {}).get("found"), "articles": prov})
+                "found": found2, "returned": len(arts), "calls": calls2, "articles": prov})
     return out
 
 # ---------- TipRanks: analyst positioning (1 call) ----------
@@ -119,63 +163,55 @@ def tipranks(date):
         return [{"platform": "tipranks", "symbol": "QQQ", "date": date, "raw": txt[:200]}]
 
 # ---------- Sent-i-meter: Playwriter scrape (composite + trend) ----------
+SENTIMETER_URL = "https://sent-i-meter.com/asset/QQQ"
+PW = "C:/Users/cosmin/AppData/Roaming/npm/playwriter.cmd"
+
+
+def pw_session():
+    """Return a live playwriter session id, creating one if none exists.
+
+    The old code hard-coded `-s 3` and never navigated, so it silently
+    returned None whenever session 3 was absent or parked on the wrong page.
+    """
+    import re
+    import subprocess
+
+    def run(args, t=60):
+        return subprocess.run(["npx", "playwriter", *args], capture_output=True,
+                              text=True, timeout=t, shell=True)
+
+    out = run(["session", "list"])
+    m = re.search(r"Session\s+(\d+)\s+created|^\s*(\d+)\s", out.stdout, re.M)
+    ids = re.findall(r"Session\s+(\d+)", out.stdout) or re.findall(r"^\s*(\d+)\s+\S", out.stdout, re.M)
+    if ids:
+        return ids[-1]
+    # none -> create one against Chrome (Brave has no signed-in profile)
+    new = run(["session", "new", "--browser", "install:Chrome:1uglrip4sv587"], t=120)
+    m2 = re.search(r"Session\s+(\d+)\s+created", new.stdout)
+    if m2:
+        return m2.group(1)
+    raise RuntimeError("could not create a playwriter session")
+
+
 def sentimeter(date):
     import subprocess
-    js = ("const p=state.page; const r=await p.evaluate(()=>{const t=document.body.innerText;"
-          "const m=t.match(/Composite Sentiment[\\s\\S]{0,40}?(\\d+)\\s*\\n?\\s*(BULL|BEAR|NEUTRAL)/);"
-          "const tr=t.match(/TREND \\(180D\\)\\s*\\n?\\s*(-?\\d+\\.?\\d*)/);"
-          "return {composite:m?+m[1]:null,label:m?m[2]:null,trend:tr?+tr[1]:null};});console.log(JSON.stringify(r));")
+    js = ("const p=state.page;"
+          f"await p.goto({json.dumps(SENTIMETER_URL)},{{waitUntil:'domcontentloaded',timeout:45000}});"
+          "await p.waitForTimeout(5000);"
+          "const r=await p.evaluate(()=>{const t=document.body.innerText;"
+          "const m=t.match(/Composite Sentiment[\\s\\S]{0,60}?(\\d+)\\s*\\n?\\s*(BULL|BEAR|NEUTRAL)/i);"
+          "const tr=t.match(/TREND\\s*\\(180D\\)\\s*\\n?\\s*(-?\\d+\\.?\\d*)/i);"
+          "return {composite:m?+m[1]:null,label:m?m[2]:null,trend:tr?+tr[1]:null};});"
+          "console.log(JSON.stringify(r));")
     try:
-        out = subprocess.run(["C:/Users/cosmin/AppData/Roaming/npm/playwriter.cmd","-s","3","-e",js], capture_output=True, text=True, timeout=40, shell=True)
+        sid = pw_session()
+        out = subprocess.run([PW, "-s", sid, "-e", js], capture_output=True, text=True,
+                             timeout=90, shell=True)
         import re
         m = re.search(r'\{.*\}', out.stdout)
         d = json.loads(m.group(0)) if m else {}
-        return [{"platform": "sentimeter", "symbol": "^IXIC", "date": date, **d}]
+        if d.get("composite") is None:
+            d["error"] = "regex did not match page text"
+        return [{"platform": "sentimeter", "symbol": "QQQ", "date": date, **d}]
     except Exception as e:
-        return [{"platform": "sentimeter", "symbol": "^IXIC", "date": date, "error": str(e)[:120]}]
-
-def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--date", default="2026-09-15")
-    a = ap.parse_args(); date = a.date
-    print(f"PROTOTYPE for {date}\n")
-    allrows = []
-    for fn in (danelfin, stocktwits, quotelinks, marketaux, tipranks, sentimeter):
-        try:
-            rows = fn(date); allrows += rows; save(fn.__name__ + ".jsonl", rows)
-        except Exception as e:
-            print(f"  {fn.__name__} FAILED: {e}")
-        time.sleep(1)
-    # divergence metric
-    df = next((r for r in allrows if r["platform"] == "danelfin"), {})
-    st = next((r for r in allrows if r["platform"] == "stocktwits" and r["symbol"] == "QQQ"), {})
-    ql = next((r for r in allrows if r["platform"] == "quotelinks"), {})
-    tr = next((r for r in allrows if r["platform"] == "tipranks"), {})
-    ai = (df.get("scores") or {}).get("sentiment")
-    crowd = st.get("bullish_pct"); news = ql.get("avg_score")
-    # normalize all to 0..1 before comparing (Danelfin is 1-10)
-    ai_n = round(ai/10, 4) if ai is not None else None
-    vals = [v for v in (ai_n, crowd, news) if v is not None]
-    divergence = round(max(vals) - min(vals), 4) if len(vals) >= 2 else None
-    # report
-    L = [f"# Sentiment Prototype Report — {date}", "",
-         "## Raw metrics", "", "| Platform | Metric | Value |", "|---|---|---|",
-         f"| Danelfin | AI sentiment (1-10) | {ai} (norm {ai_n}) |",
-         f"| Danelfin | scores | {df.get('scores')} |",
-         f"| StockTwits | bullish% (QQQ) | {crowd} (tagged {st.get('tagged')}) |",
-         f"| StockTwits | watchlist | {st.get('watchlist_count')} |",
-         f"| Quotelinks | avg article score | {news} (n={ql.get('scored')}) |",
-         f"| Quotelinks | publishers | {ql.get('publishers')} |",
-         f"| TipRanks | analyst sentiment | {tr.get('sentiment')} |",
-         f"| Sent-i-meter | composite (^IXIC) | {next((r.get('composite') for r in allrows if r['platform']=='sentimeter'), None)} |", "",
-         "## DIVERGENCE (the edge)", "",
-         f"**Divergence = {divergence}** (max−min of AI/crowd/news).",
-         "High divergence = lenses disagree = signal. Low = consensus.", "",
-         "## Marketaux", ""]
-    for r in allrows:
-        if r["platform"] == "marketaux":
-            L.append(f"- {r['mode']}: found={r.get('found')} returned={r.get('returned', r.get('articles'))}")
-    (HERE / "REPORT.md").write_text("\n".join(L), encoding="utf-8")
-    print(f"\nREPORT.md written. Divergence = {divergence}")
-
-if __name__ == "__main__":
-    main()
+        return [{"platform": "sentimeter", "symbol": "QQQ", "date": date, "error": str(e)[:120]}]

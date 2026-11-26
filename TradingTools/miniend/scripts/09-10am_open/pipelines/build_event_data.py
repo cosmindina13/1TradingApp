@@ -24,7 +24,9 @@ DEFAULT_DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 CONTRACT = "miniend.result/1.0"
 
 SCANNERS = {
-    "0900_0910": "event_0900_0910_patterns",
+    # 0900_0910 shape moved to shared/opening_shape.py (all anchors).
+    # Kept as a label so existing event_data records still resolve, but
+    # no section-local module is loaded for it any more.
     "0915_1000": "event_0915_1000_patterns",
     "0919_drop": "event_0919_drop_scanner",
 }

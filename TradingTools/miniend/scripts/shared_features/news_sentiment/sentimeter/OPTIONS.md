@@ -18,7 +18,13 @@
 - **Forecast**: Claude Sonnet 4.5 AI outlook (1-4 weeks).
 - Data sources: yfinance + Google News + Claude Sonnet 4.5.
 
-## Quality verdict
+## Quality verdict — UPDATED 2026-11-25: now a working pipeline
+`prototype.py:sentimeter()` creates/reuses a Playwriter session, navigates to
+`https://sent-i-meter.com/asset/QQQ`, waits 5s, and scrapes composite + label + trend.
+Verified: QQQ = 40 NEUTRAL, trend -2.1. Standalone: `python run_sentimeter.py`.
+Requires Chrome open with the Playwriter extension connected — that is the only manual step.
+
+## Original verdict (pre-pipeline)
 RICH metric set (composite + 4 components + backtest + correlation) — arguably the most
 transparent general metric (you SEE the weights). BUT: no API = must scrape the SPA page
 per ticker, fragile, and 20-ticker universe only. Not suitable as a clean programmatic
@@ -29,5 +35,5 @@ source without a scraper. Best used as a REFERENCE/benchmark, not a data pipelin
 |---|---|---|---|---|
 | Danelfin | 5 scores + history | ✅ clean | QQQ | 500/mo |
 | StockTwits | 3 crowd | ✅ (unofficial) | QQQ/NDX | soft |
-| Sent-i-meter | composite + 4 parts + backtest | ❌ scrape only | QQQ(?) | free, 20 tickers |
+| Sent-i-meter | composite + 4 parts + backtest | ✅ via Playwriter (auto session) | QQQ | free, 20 tickers |
 | Marketaux | 1 computed | ✅ | no | 100×3/day |

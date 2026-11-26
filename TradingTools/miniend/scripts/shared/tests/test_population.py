@@ -40,12 +40,16 @@ SEPTEMBER = ("2026-09-01", "2026-09-02", "2026-09-15")
 #: They are no longer consumers, so they are not tested here.
 CONSUMERS = (
     "09-10am_open/tools/legs.py",   # C2: merged leg owner (both threshold sets)
-    "09-10am_open/tools/event_0900_0910_patterns.py",
+    # event_0900_0910_patterns.py was PROMOTED 2026-11-26 -> shared/opening_shape.py
+    # (all anchors). The shared module takes the anchor as a parameter and gets
+    # its dates from shared.population, so it is covered by the rglob sweep below
+    # rather than by an explicit entry here.
     "09-10am_open/tools/event_0915_1000_patterns.py",
     "09-10am_open/tools/event_0919_drop_scanner.py",
     "09-10am_open/tools/event_london_opening.py",
     "07-09am_open/pipelines/scan_07_00am_opening.py",
     "07-09am_open/pipelines/scan_07_09am.py",
+    "07-09am_open/pipelines/scan_opening_shape.py",
 )
 
 

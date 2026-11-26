@@ -19,11 +19,10 @@ only when the specialty matches the subtask · **?** = unrated (add a row to MOD
 | `pickle` | `opencode/big-pickle` | A | **Reliable long term.** Consistently good *because the model behind it rotates* — it is opencode's blind-test placeholder for an unreleased model, so quality is usually high but **identity changes under you**. Great for trying a hard task with a fresh mind; never demand byte-exact determinism, never cite its self-description ("what model are you"). |
 | `beam` | `opencode/beam-free` | TEMP | **Temporary — will probably be removed in less than one month.** 1M context: whole-repo or whole-document sweeps where the window is the actual constraint. Slower; don't use it for small tasks. |
 | `iceman` | `opencode/iceman-free` | TEMP | **Temporary — will probably be removed in less than one month.** general-purpose worker tasks. No idea what this model is. |
-| `inkling-small` | `opencode/inkling-2-small-free` | TEMP | **Temporary — will probably be removed in less than one month.** general-purpose worker tasks (unrated). |
-| `longcat` | `opencode/longcat-2.5-free` | TEMP | **Temporary — will probably be removed in less than one month.** general-purpose worker tasks (unrated). |
 | `flint` | `opencode/flint-40b-free` | SIT | **For kids / simple tasks.** Same fast/mechanical niche as mimo. Has 503'd in the past — if a spawn fails, fall back to mimo/dex instead of retrying. Good for simple, low-stakes work. |
 | `nemotron-lightning` | `opencode/nemotron-3.5-lightning-free` | SIT | Very large output budget; mechanical work at volume. Overlaps mimo/flint — pick one, not all three. |
 | `hy4-flash` | `opencode/hy4-flash-free` | ? | general-purpose worker tasks |
+| `seaglass-alpha` | `opencode/seaglass-alpha-free` | ? | general-purpose worker tasks |
 | `tidepool-alpha` | `opencode/tidepool-alpha-free` | ? | general-purpose worker tasks |
 
 ## Picking rules (apply these, not vibes)
@@ -36,4 +35,4 @@ only when the specialty matches the subtask · **?** = unrated (add a row to MOD
 5. ONE worker per subtask. Never spawn three overlapping models to compare.
 6. Never spawn a worker whose model is absent from this table.
 
-**Unrated live models (no MODEL_NOTES.md row):** hy4-flash-free, tidepool-alpha-free
+**Unrated live models (no MODEL_NOTES.md row):** hy4-flash-free, seaglass-alpha-free, tidepool-alpha-free

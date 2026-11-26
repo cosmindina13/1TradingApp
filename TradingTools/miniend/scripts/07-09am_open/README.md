@@ -73,7 +73,10 @@ cd E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open
 reports, plus the `coverage` stage, which writes `section_findings` rows and gates
 the build instead of printing a page (`shared_coverage.md` retired 2026-11-22).
 `report_start_of_hour.md` is now the ONE start-of-hour report at eight anchors
-07:00–14:00 — `events_general.md` was merged into it the same day.
+07:00–14:00 — `events_general.md` was merged into it the same day. Its §2b
+carries the **opening shape + resistance/flow** measurement, promoted out of
+`09-10am_open` on 2026-11-26 and now shared by every anchor
+(`shared/opening_shape.py`, stage `opening_shape`).
 A failed stage never hides the others.
 
 **Where things live.** `07-09am_open/findings/` holds the machine evidence — JSON,

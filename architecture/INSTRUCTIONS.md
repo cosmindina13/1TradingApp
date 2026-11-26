@@ -126,6 +126,31 @@ Cross-section runner: `TradingTools/miniend/scripts/orchestrator/run_all.py` /
 
 Order: 07-09am, 09-10am, 10-11am, 11-12am, 12-1pm.
 
+**Shared opening measurement.** `shared/opening_shape.py` classifies the
+first 10 minutes after any anchor (CONTINUATION / V_SHAPE / REV_V_SHAPE /
+flat-half) and locates the resistance (opposing) and flow (accepting) bar.
+It is clock-free — the anchor is a parameter — and is published for all
+eight anchors in `07-09am_open/reports/report_start_of_hour.md` §2b. The
+former section-local `09-10am_open/tools/event_0900_0910_patterns.py` is
+retired; do not re-add a per-section copy.
+
+## C3. News / sentiment data (shared_features)
+
+| Thing | Path | What it is |
+|---|---|---|
+| **App** | `TradingTools/miniend/scripts/shared_features/news_sentiment/` | 6-platform daily sentiment for NQ (QQQ proxy), ~31 metrics/day, UTC only |
+| **Daily trigger** | `run_daily.py` `[--date YYYY-MM-DD]` `[--no-store]` | all 6 platforms, today (UTC) → `REPORT.md` + DuckDB + `data/*.jsonl` |
+| **Historical trigger** | `run_historical.py --date YYYY-MM-DD` | Danelfin + Marketaux only (the only 2 that backfill) |
+| **Store** | `TradingTools/data/news_sentiment.duckdb` table `sentiment_daily` (via `store.py --dump`) | **central**, beside the other shared stores; upsert per date+platform; `raw_json` keeps the full row |
+| **Sent-i-meter only** | `run_sentimeter.py [--date D] [--check]` | standalone browser trigger — no AI, no other platforms |
+| **Authority** | `README.md` (run contract) · `META.json` (machine map) · `FINAL_METRICS.md` (metric decisions) | `REPORT.md` is OUTPUT, regenerated every run |
+
+**Trigger words → this section:** "run the news app", "news tools", "news data",
+"store news", "sentiment", "divergence". The product is the **divergence between
+lenses** (AI ÷ crowd ÷ news), not any single average. Registered in
+`architecture/config/data-sources.json` as `news_sentiment_tool` +
+`news_sentiment_store`, so `nav.py --section miniend` resolves it.
+
 **Adoption blueprint (canonical, live):** `SECTION_ORG_ASSESSMENT.md` Part II — the five phases,
 their mechanical gates, the R1–R9 production-readiness scorecard, the seven-verdict taxonomy, the
 `fp()` parity fingerprint, and the pre-answered questions. **Read it before restructuring any

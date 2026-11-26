@@ -62,6 +62,11 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
     "soh": ("pipelines/scan_start_of_hour.py",
             "start-of-hour, all eight anchors 07:00-14:00",
             ["findings/start_of_hour_all.json"]),
+    # opening shape + resistance/flow, all eight anchors. Promoted out of
+    # 09-10am_open (was section-local 2a/2b) so every anchor is comparable.
+    "opening_shape": ("pipelines/scan_opening_shape.py",
+                      "opening shape + resistance/flow, all eight anchors",
+                      ["findings/opening_shape_all.json"]),
     # the 07:00 opening shape ladder — its own window (06:55-07:15), its own
     # evidence file, and its own renderer. Kept separate from the section scan
     # because it measures a different question.
@@ -83,9 +88,6 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
     # They are also registered in RENDERERS below so `--reports-only`
     # regenerates them; a full rebuild therefore renders each one twice, which
     # is idempotent and costs a few seconds.
-    "window_registry": ("renderers/render_shared_window_registry.py",
-                        "window catalog, all six sections",
-                        ["reports/shared_window_registry.md"]),
     # --- data-quality gate (was a renderer; now measured + stored + gated) ---
         #
         # `coverage` used to be a renderer-only stage that printed a Markdown page
@@ -120,7 +122,8 @@ RENDERERS: dict[str, tuple[str, list[str]]] = {
     # descriptive reading; `events_general.md` and its renderer were merged
     # into it on 2026-11-22 (same scanner, same snapshot, duplicate tables).
     "render_soh": ("renderers/render_start_of_hour_report.py",
-                   ["findings/start_of_hour_all.json"]),
+                   ["findings/start_of_hour_all.json",
+                    "findings/opening_shape_all.json"]),
     # the raw dump is now GENERATED rather than hand-pasted, so it joins the
     # freshness rules instead of living forever as a stale copy on disk.
     # the raw pre-London dump is EVIDENCE, not a report: it moved out of
@@ -140,8 +143,6 @@ RENDERERS: dict[str, tuple[str, list[str]]] = {
     # the freshness gate cannot age them. Registering them here is what makes
     # `--reports-only` regenerate them; the matching STAGES entries give each
     # one a declared output and an `--only` handle.
-    "render_shared_window_registry": (
-            "renderers/render_shared_window_registry.py", []),
         # coverage is a GATE now, not a renderer -- it writes section_findings and
         # has no .md. See the STAGES entry; it must NOT be re-added here or the
         # build would render a page that no longer exists.

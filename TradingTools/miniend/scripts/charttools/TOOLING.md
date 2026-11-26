@@ -133,3 +133,24 @@ The corresponding data rule:
 8. Verify in a **visible** window, `raf > 0`
 
 Do **not** add a new server, a new contract file per tool, or a new page per section.
+
+## The leg-event layer (added 2026-11-26)
+
+A **population** layer, not a per-day one. `tools/build_leg_events.py` finds the
+6-minute bins where a named SMC structure started in **>= 75%** of usable sessions
+(13 bins for 07-09am) and writes `state/leg_events.json`.
+
+It is drawn **only on the AVG pane** — a population claim does not belong on 17
+individual days. Each line carries:
+
+| field | meaning |
+|---|---|
+| `label` | highest shape clearing 50% of sessions, else `ANY` |
+| `colour` | price-size tier by rank (small/medium/large thirds) |
+| `avg_len_min` / `max_len_min` | the hover box's solid fill and dotted frame |
+
+Hovering a line draws a full-height band on the chart at 65% opacity.
+
+**Do not** re-add per-day leg lines: they read as per-day facts and lie.
+
+`window.__leg` is a debug handle (`charts`, `events`, `at(minute)`, `moves`).

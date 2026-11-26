@@ -22,10 +22,10 @@ WHAT IS COMPARATIVE vs DESCRIPTIVE NOW
 --------------------------------------
 §1-§2 are comparative: eight anchors, one row each, so "is 09:00 more reliable
 than 11:00?" is answerable.
-§3-§7 are descriptive: the volume split and its tercile post-mortem, the
+§4-§8 are descriptive: the volume split and its tercile post-mortem, the
 consumption denominator warning, the leg distribution, the padding argument,
 and the per-anchor magnitude/direction/clock tables.
-§8 states the limits.
+§9 states the limits.
 
 OWNERSHIP
 ---------
@@ -54,6 +54,7 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 from shared.measurements import summary_stats  # noqa: E402
 
 SNAP = (HERE.parent / "findings") / "start_of_hour_all.json"
+SHAPE_SNAP = (HERE.parent / "findings") / "opening_shape_all.json"
 OUT = HERE.parent / "reports" / "report_start_of_hour.md"
 
 #: Every anchor the scanner can measure, 07:00 through 14:00 -- one per clock
@@ -133,6 +134,8 @@ def records_for(doc: dict, anchors=None) -> list[dict]:
 
 def main() -> int:
     d = json.loads(SNAP.read_text(encoding="utf-8"))
+    SHAPE = (json.loads(SHAPE_SNAP.read_text(encoding="utf-8"))
+             if SHAPE_SNAP.exists() else {"anchors": {}})
     pop = d["population"]
     L: list[str] = []
     A = L.append
@@ -155,7 +158,7 @@ def main() -> int:
     A("")
     A("**Cross-section in content, section-owned in location.** §1-§2 compare "
       "all eight anchors so \"is 09:00 more reliable than 11:00?\" is "
-      "answerable; §3-§7 are the descriptive reading of the same measurement. "
+      "answerable; §4-§8 are the descriptive reading of the same measurement. "
       "This is **not** a claim that any hour is tradeable at n=17.")
     A("")
 
@@ -177,8 +180,45 @@ def main() -> int:
       "missing and nothing was dropped to make a table look better.")
     A("")
 
+    # ---------- 2b. opening shape + resistance/flow (promoted from 09-10am) ----------
+    A("## 2b. Opening shape and resistance/flow timing")
+    A("")
+    A("The opening window split at the halfway mark. **Promoted from "
+      "`09-10am_open` 2a/2b** — the measurement now lives in "
+      "`shared/opening_shape.py` and runs on every anchor below, so the "
+      "question \"does this hour open the same way?\" is answerable across "
+      "sections instead of only at 09:00.")
+    A("")
+    A("| anchor | n | CONTINUATION | V_SHAPE | REV_V_SHAPE | flat FH | flat SH | "
+      "FH dir UP | resistance peak | flow peak |")
+    A("|---|---:|---:|---:|---:|---:|---:|---:|---|---|")
+    for a in ANCHORS:
+        s = SHAPE["anchors"].get(a) or {}
+        n = s.get("n", 0)
+        if not n:
+            A(f"| **{a}** | 0 | — | — | — | — | — | — | — | — |")
+            continue
+        pd = s.get("pattern_distribution", {})
+        fh = s.get("fh_direction", {})
+        rt = s.get("resistance_timing") or {}
+        ft = s.get("flow_timing") or {}
+        rtop = f"{max(rt, key=rt.get)} ({max(rt.values())})" if rt else "—"
+        ftop = f"{max(ft, key=ft.get)} ({max(ft.values())})" if ft else "—"
+        A(f"| **{a}** | {n} | {pd.get('CONTINUATION',0)} | {pd.get('V_SHAPE',0)} "
+          f"| {pd.get('REV_V_SHAPE',0)} | {pd.get('FH_FLAT_SH_MOVE',0)} "
+          f"| {pd.get('FH_MOVE_SH_FLAT',0)} | {fh.get('UP',0)}/{n} "
+          f"| {rtop} | {ftop} |")
+    A("")
+    A("`resistance` is the second-half bar with the **largest range moving "
+      "AGAINST** the first half — where the market fights the opening move. "
+      "`flow` is the same bar moving **WITH** it — where the move is accepted. "
+      "A dash means no bar qualified in any session, which is a measurement, "
+      "not missing data. Denominator is measured sessions (n), never 17 by "
+      "assumption.")
+    A("")
+
     # ---------- 2. tolerance ladder ----------
-    A(f"## 2. The anchor-tolerance ladder — the load-bearing result")
+    A(f"## 3. The anchor-tolerance ladder — the load-bearing result")
     A("")
     A("The event is sometimes 2–4 minutes late, so the search window is "
       "widened around the anchor. **A signal that exists at one rung and not "
@@ -233,7 +273,7 @@ def main() -> int:
     A("")
 
     # ---------- 3. volume ----------
-    A("## 3. Linking the coin flip to volume — the surviving form")
+    A("## 4. Linking the coin flip to volume — the surviving form")
     A("")
     A("Pooled, the first bar is a coin flip, as it has been three separate "
       "times before in this project. The hypothesis is that **conditioning on "
@@ -282,7 +322,7 @@ def main() -> int:
     A("")
 
     # ---------- 4. consumption ----------
-    A("## 4. What happens after the event")
+    A("## 5. What happens after the event")
     A("")
     A("| anchor | HELD (<50%) | PARTIAL (50–99%) | FULL (≥100%) | mean leg given back |")
     A("|---|---:|---:|---:|---:|")
@@ -309,7 +349,7 @@ def main() -> int:
     A("")
 
     # ---------- 5. per-anchor detail ----------
-    A("## 5. Per-anchor detail")
+    A("## 6. Per-anchor detail")
     A("")
     A("| anchor | legs distribution | mean event (pt) | mean given back | HELD | PARTIAL | FULL |")
     A("|---|---|---:|---:|---:|---:|---:|")
@@ -334,7 +374,7 @@ def main() -> int:
     A("")
 
     # ---------- 6. padding ----------
-    A("## 6. The pre-anchor padding (:45 → :00)")
+    A("## 7. The pre-anchor padding (:45 → :00)")
     A("")
     A("The observation that padding is 'sometimes bigger than the event "
       "itself' is measured on its own scale, as a fraction of each session's "
@@ -355,10 +395,10 @@ def main() -> int:
     A("")
 
     # ---------- 7. aggregate tables ----------
-    A("## 7. Magnitude, direction and start clock")
+    A("## 8. Magnitude, direction and start clock")
     A("")
-    A("The per-anchor numbers behind §1-§4, split by the question being "
-      "asked. Grade counts are NOT repeated here — §1 and §4 own them. "
+    A("The per-anchor numbers behind §1-§5, split by the question being "
+      "asked. Grade counts are NOT repeated here — §1 and §5 own them. "
       "`start offset` is minutes from the hour to the event's first bar.")
     A("")
     recs = records_for(d)
@@ -390,7 +430,7 @@ def main() -> int:
     A("")
 
     # ---------- 8. limits ----------
-    A("## 8. Limits")
+    A("## 9. Limits")
     A("")
     A(f"- **n={pop['n_sessions']}.** Every rate here is descriptive. 08:00 is "
       "a candidate, not a signal.")

@@ -123,6 +123,14 @@ def validate(payload: Any) -> list[str]:
                 if k in band and _as_minute(band[k]) is None:
                     problems.append("bands[%d].%s is not HH:MM: %r"
                                     % (i, k, band.get(k)))
+            # `width` is the renderer's 3-class thickness channel: 1 tool /
+            # 2 short-medium / 3 long. OPTIONAL -- older payloads predate it and
+            # stay valid; when present it must be an int in {1,2,3}.
+            if "width" in band:
+                w = band.get("width")
+                if not isinstance(w, int) or isinstance(w, bool) or w not in (1, 2, 3):
+                    problems.append(
+                        f"bands[{i}].width must be 1..3, got {band.get('width')!r}")
 
     events = payload.get("events")
     if events is not None:

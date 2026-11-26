@@ -60,3 +60,14 @@ A failed retro step warns and skips the row; it never alters a dispatch's exit c
 2026-11-19 | Build shared-tool reports for 07-09am | supervisor | 93 | 3 | 0 | 0 | .opencode/team/runs/20261119-0432-shared-tool-reports/retro.md
 2026-11-19 | Building 07-09am shared reports batch 2 | supervisor | 0 | 0 | 0 | 0 | .opencode/team/runs/retro-20261119-044851/retro.md
 2026-11-19 | Execute batch-2 task with three brief answers | supervisor | 127 | 2 | 1 | 1 | .opencode/team/runs/20261119-0450-shared-tool-batch2/retro.md
+2026-11-22 | Consolidating 30m market measurement into shared_features (W | supervisor | 95 | 1 | 0 | 0 | .opencode/team/runs/20261122-2015-30m-shared-features/retro.md
+2026-11-22 | WP-4 runner infrastructure for shared_features | supervisor | 58 | 2 | 0 | 0 | .opencode/team/runs/20261122-2031-wp4-shared-features-runner/retro.md
+2026-11-22 | WP-5 renderers for shared_features module | supervisor | 50 | 5 | 0 | 4 | .opencode/team/runs/retro-20261122-204019/retro.md
+2026-11-22 | Migrate shared_features tables into DuckDB | supervisor | 43 | 0 | 0 | 0 | .opencode/team/runs/retro-20261122-204303/retro.md
+2026-11-22 | Populate DuckDB shared_features tables | supervisor | 48 | 11 | 3 | 1 | .opencode/team/runs/retro-20261122-204911/retro.md
+2026-11-22 | WP-6: migrate 07-09am to shared_features runner | supervisor | 59 | 7 | 7 | 1 | .opencode/team/runs/retro-20261122-204911/retro.md
+2026-11-25 | Adjust miniend spike_chart per plan | supervisor | 175 | 3 | 0 | 4 | .opencode/team/runs/20261125-0122-spike-chart-adjust/retro.md
+2026-11-25 | Miniend chart round-2 cosmetic fixes | supervisor | 19 | 2 | 0 | 3 | .opencode/team/runs/20261125-0149-round2-chart-cosmetics/retro.md
+2026-11-26 | Band lookup and AVG pane band label/width | supervisor | 104 | 5 | 2 | 2 | .opencode/team/runs/20261126-2003-band-lookup/retro.md
+2026-11-26 | Spike-chart band integration steps 5-8 | supervisor | 98 | 4 | 0 | 1 | .opencode/team/runs/20261126-2054-band-integration/retro.md
+2026-11-26 | Spike chart dots and hover volume updates | supervisor | 4 | 0 | 0 | 1 | .opencode/team/runs/retro-20261126-212736/retro.md

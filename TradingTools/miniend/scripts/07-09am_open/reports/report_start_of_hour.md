@@ -6,7 +6,7 @@
 
 Every rate carries numerator **and** denominator. All times UTC. Prices in POINTS.
 
-**Cross-section in content, section-owned in location.** §1-§2 compare all eight anchors so "is 09:00 more reliable than 11:00?" is answerable; §3-§7 are the descriptive reading of the same measurement. This is **not** a claim that any hour is tradeable at n=17.
+**Cross-section in content, section-owned in location.** §1-§2 compare all eight anchors so "is 09:00 more reliable than 11:00?" is answerable; §4-§8 are the descriptive reading of the same measurement. This is **not** a claim that any hour is tradeable at n=17.
 
 ## 1. Coverage
 
@@ -23,7 +23,24 @@ Every rate carries numerator **and** denominator. All times UTC. Prices in POINT
 
 Every anchor produced a complete event on every session. Nothing is missing and nothing was dropped to make a table look better.
 
-## 2. The anchor-tolerance ladder — the load-bearing result
+## 2b. Opening shape and resistance/flow timing
+
+The opening window split at the halfway mark. **Promoted from `09-10am_open` 2a/2b** — the measurement now lives in `shared/opening_shape.py` and runs on every anchor below, so the question "does this hour open the same way?" is answerable across sections instead of only at 09:00.
+
+| anchor | n | CONTINUATION | V_SHAPE | REV_V_SHAPE | flat FH | flat SH | FH dir UP | resistance peak | flow peak |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| **07:00** | 17 | 5 | 4 | 3 | 1 | 4 | 9/17 | 07:09 (5) | 07:06 (5) |
+| **08:00** | 17 | 6 | 4 | 5 | 0 | 2 | 10/17 | 08:05 (5) | 08:08 (5) |
+| **09:00** | 17 | 7 | 3 | 5 | 1 | 1 | 9/17 | 09:06 (10) | 09:07 (5) |
+| **10:00** | 17 | 9 | 1 | 3 | 1 | 3 | 7/17 | 10:05 (5) | 10:06 (6) |
+| **11:00** | 17 | 3 | 4 | 4 | 2 | 4 | 8/17 | 11:07 (6) | 11:08 (5) |
+| **12:00** | 17 | 7 | 5 | 3 | 1 | 0 | 7/17 | 12:07 (4) | 12:06 (5) |
+| **13:00** | 17 | 6 | 5 | 3 | 2 | 1 | 8/17 | 13:08 (6) | 13:05 (5) |
+| **14:00** | 17 | 10 | 1 | 4 | 1 | 1 | 11/17 | 14:07 (8) | 14:05 (5) |
+
+`resistance` is the second-half bar with the **largest range moving AGAINST** the first half — where the market fights the opening move. `flow` is the same bar moving **WITH** it — where the move is accepted. A dash means no bar qualified in any session, which is a measurement, not missing data. Denominator is measured sessions (n), never 17 by assumption.
+
+## 3. The anchor-tolerance ladder — the load-bearing result
 
 The event is sometimes 2–4 minutes late, so the search window is widened around the anchor. **A signal that exists at one rung and not another is a strong but infrequent event, not a frequent one** — the two support completely different decisions, so all three rungs are published and none is chosen silently.
 
@@ -42,7 +59,7 @@ The event is sometimes 2–4 minutes late, so the search window is widened aroun
 
 **Only 08:00 moves.** Every other hour wanders around chance in both directions as the window widens — 10:00 even drops to 23.5% at ±2m then recovers to 47.1% at ±4m. A measurement that changes sign with the tolerance is measuring the tolerance, not the market.
 
-## 3. Linking the coin flip to volume — the surviving form
+## 4. Linking the coin flip to volume — the surviving form
 
 Pooled, the first bar is a coin flip, as it has been three separate times before in this project. The hypothesis is that **conditioning on volume** gives it an edge. That is tested as a two-way split on the event bar's volume relative to the **15-minute pre-window mean**, published as a threshold ladder because the cutoff is not a measured quantity.
 
@@ -89,7 +106,7 @@ Pooled, the first bar is a coin flip, as it has been three separate times before
 
 The first implementation bucketed the event bar into **volume terciles of the session**. That split is structurally incapable of discriminating: the event bar is by definition the heaviest bar around the anchor, so it landed in the top tercile on **14 of 17** sessions. A flag that fires on ~85% of its own population carries no information — and it is the quieter, more dangerous twin of a dead field, because the number looks reasonable. A **threshold** on the ratio splits the sample; terciles do not.
 
-## 4. What happens after the event
+## 5. What happens after the event
 
 | anchor | HELD (<50%) | PARTIAL (50–99%) | FULL (≥100%) | mean leg given back |
 |---|---:|---:|---:|---:|
@@ -106,7 +123,7 @@ Consumption is anchored on **the event's own move**, not on price and not on the
 
 Most hours give back 66–74%. **14:00 is the exception at 83.8% with ten of seventeen FULL** — the move usually is *not* given back there, which is a different animal from every other anchor and should not be read as noise.
 
-## 5. Per-anchor detail
+## 6. Per-anchor detail
 
 | anchor | legs distribution | mean event (pt) | mean given back | HELD | PARTIAL | FULL |
 |---|---|---:|---:|---:|---:|---:|
@@ -121,7 +138,7 @@ Most hours give back 66–74%. **14:00 is the exception at 83.8% with ten of sev
 
 The two rankings disagree, and that is the point: a block can swing widely and finish near where it started. Leg count says how much back-and-forth; mean event says how far it went.
 
-## 6. The pre-anchor padding (:45 → :00)
+## 7. The pre-anchor padding (:45 → :00)
 
 The observation that padding is 'sometimes bigger than the event itself' is measured on its own scale, as a fraction of each session's own pre-window range — never a fixed point floor, which would quietly split the sample into buzzy days and dead days.
 
@@ -138,9 +155,9 @@ The observation that padding is 'sometimes bigger than the event itself' is meas
 
 Roughly two sessions in three load in the **opposite** direction to the event. The padding is a contrarian tell, not a leading one.
 
-## 7. Magnitude, direction and start clock
+## 8. Magnitude, direction and start clock
 
-The per-anchor numbers behind §1-§4, split by the question being asked. Grade counts are NOT repeated here — §1 and §4 own them. `start offset` is minutes from the hour to the event's first bar.
+The per-anchor numbers behind §1-§5, split by the question being asked. Grade counts are NOT repeated here — §1 and §5 own them. `start offset` is minutes from the hour to the event's first bar.
 
 ### 7a · Magnitude
 
@@ -318,7 +335,7 @@ On the hour 8/17; 9 session(s) started late, latest 14:05.
 
 Regenerate the tables with `tools/summarise_soh.py`; this section's own two anchors are also stored in `section_findings` (`tool='start_of_hour'`) and can be queried directly.
 
-## 8. Limits
+## 9. Limits
 
 - **n=17.** Every rate here is descriptive. 08:00 is a candidate, not a signal.
 - **First-bar sign is not the event's direction.** They are separate measurements stored in separate fields; a session can read `first bar UP` and still produce a DOWN event.

@@ -126,7 +126,7 @@ exclusion reason
 
 The normalized repository carries eight measured module families:
 
-1. `0900_0910` — `tools/event_0900_0910_patterns.py`
+1. `0900_0910` — **RETIRED 2026-11-26**, superseded by `../shared/opening_shape.py` (all anchors). Historical `event_data/normalized/0900_0910/` records remain readable.
 2. `0915_1000` — `tools/event_0915_1000_patterns.py`
 3. `0919_drop` — `tools/event_0919_drop_scanner.py`
 4. `box_flag` — `tools/event_box_pattern_scanner.py`

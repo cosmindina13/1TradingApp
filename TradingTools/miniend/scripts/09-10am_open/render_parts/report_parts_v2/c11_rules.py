@@ -45,3 +45,4 @@ def render(ctx) -> list[str]:
         "they are never hand-edited. Fix the generator and re-run it.",
         "- Nothing in this report is a predictive claim or a trading instruction.",
     ]
+    return lines

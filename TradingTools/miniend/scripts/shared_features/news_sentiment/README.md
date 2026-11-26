@@ -9,6 +9,7 @@ so **QQQ is the shared proxy** (NDX/SPY as backup). UTC only. The product is the
 | Trigger | Command | Platforms | Writes |
 |---|---|---|---|
 | **Daily** | `python run_daily.py` | all 6, today (UTC) | `data/daily_<date>.jsonl` + `data/<platform>.jsonl`, `REPORT.md`, DuckDB |
+| **Sent-i-meter only** | `python run_sentimeter.py [--date D] [--check]` | 1 (browser) | `data/sentimeter.jsonl`, DuckDB |
 | **Historical** | `python run_historical.py --date 2026-09-15` | Danelfin + Marketaux only | `data/historical_<date>.jsonl`, `HISTORICAL_<date>.md`, DuckDB |
 
 ```bash
@@ -34,7 +35,9 @@ divergence; the full 3-lens (AI/crowd/news) accumulates forward from `run_daily.
 
 ## Storage
 
-**DuckDB** `news_sentiment.duckdb`, table `sentiment_daily` (append + upsert):
+**DuckDB** `TradingTools/data/news_sentiment.duckdb` (central, beside `global_processed`,
+`replaydata`, `historicaldata`), table `sentiment_daily` (append + upsert). Override the
+path with `NEWS_SENTIMENT_DB` (tests). A pre-2026-11-25 local copy is migrated once.
 
 | column | type | note |
 |---|---|---|

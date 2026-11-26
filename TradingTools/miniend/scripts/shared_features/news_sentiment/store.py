@@ -15,6 +15,8 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,8 +25,37 @@ import duckdb
 HERE = Path(__file__).parent
 DATA = HERE / "data"
 DATA.mkdir(exist_ok=True)
-DB_PATH = HERE / "news_sentiment.duckdb"
+
+# Central store: every other shared tool keeps its DuckDB in TradingTools/data/
+# (global_processed, replaydata, historicaldata). News was the odd one out, so it
+# now lives there too. Override with NEWS_SENTIMENT_DB for tests.
+# One-time migration: an older local copy is moved up on first connect.
+_CENTRAL = Path(__file__).resolve().parents[4] / "data" / "news_sentiment.duckdb"
+_LEGACY = HERE / "news_sentiment.duckdb"
+DB_PATH = Path(os.environ.get("NEWS_SENTIMENT_DB") or _CENTRAL)
 TABLE = "sentiment_daily"
+
+
+def _migrate_legacy() -> None:
+    """Move a pre-centralisation local DB into TradingTools/data/ once.
+
+    Handles the case where an empty central DB already exists (a connect()
+    creates the schema before the data arrives): the legacy file wins.
+    """
+    if not _LEGACY.exists() or _LEGACY == DB_PATH:
+        return
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if DB_PATH.exists():
+        try:
+            n = duckdb.connect(str(DB_PATH)).execute(
+                f"SELECT count(*) FROM {TABLE}").fetchone()[0]
+        except Exception:
+            n = 0
+        if n:
+            return  # central already has real data -- leave legacy alone
+        DB_PATH.unlink()  # empty shell, safe to replace
+    shutil.move(str(_LEGACY), str(DB_PATH))
+    print(f"store: migrated {_LEGACY.name} -> {DB_PATH}")
 
 SCHEMA = f"""CREATE TABLE IF NOT EXISTS {TABLE} (
     date        VARCHAR NOT NULL,

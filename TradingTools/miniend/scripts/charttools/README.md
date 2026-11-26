@@ -156,3 +156,15 @@ Built 2026-11-16 against `plans/ROADMAP.md` Phase 4 and
 where it diverges from that plan, is recorded in
 `Restructure 2.0/runs/proto-stage4/PLAN_UPDATE.md` and
 `.../PROTOTYPE_ACCEPTANCE.md`.
+
+## Analysis tools (`tools/`)
+
+| script | what it answers |
+|---|---|
+| `build_leg_events.py` | which 6-min bins are high-probability leg events (>=75% of sessions) |
+| `build_band_lookup.py` | joins the three 07-09am reports into one per-bin lookup for the hover |
+| `compare_smc_spike.py` | do spike dots and SMC structure land in the same minutes? |
+| `recurring_spans.py` | how many spans would a threshold need? (killed the span proposal) |
+| `cdp_eval.py` / `cdp_probe.py` | Chrome DevTools probes for the served page |
+
+All read-only; each prints its own numbers. `state/` holds their JSON output.

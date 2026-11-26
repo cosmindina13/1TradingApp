@@ -44,6 +44,9 @@ class Window:
     end_min: int             # 660
     bars_per_date: int | None
     chart_status: str | None
+    #: minutes of context kept on EACH side of the nominal window. The chart
+    #: shows the buffer; the registry's window_min stays nominal.
+    buffer_min: int = 0
 
     @property
     def half_open(self) -> bool:
@@ -53,6 +56,15 @@ class Window:
     @property
     def bar_count(self) -> int:
         return self.end_min - self.start_min
+
+    @property
+    def buffered_bar_count(self) -> int:
+        """Bars actually rendered: the nominal window plus the buffer on BOTH sides.
+
+        07-09am is the only section that declares one (buffer_min=15), so
+        120 + 15 + 15 = 150 -- which is exactly what it renders.
+        """
+        return self.bar_count + 2 * self.buffer_min
 
     @property
     def label(self) -> str:
@@ -84,6 +96,7 @@ def load() -> list[Window]:
             end_min=int(span[1]),
             bars_per_date=spec.get("bars_per_date"),
             chart_status=(spec.get("chart") or {}).get("status"),
+            buffer_min=int(spec.get("buffer_min") or 0),
         ))
     return sorted(out, key=lambda w: w.start_min)
 
@@ -154,9 +167,18 @@ def check() -> int:
             problems.append("day ends at %s, expected %s"
                             % (minutes(windows[-1].end_min), minutes(DAY_END_MIN)))
     for win in windows:
-        if win.bars_per_date is not None and win.bars_per_date != win.bar_count:
-            problems.append("%s declares bars_per_date=%s but its window is %d minutes"
-                            % (win.section_id, win.bars_per_date, win.bar_count))
+        if win.bars_per_date is None:
+            continue
+        # bars_per_date is what the section RENDERS, so the buffer counts. An
+        # earlier version compared it to the nominal window and called 07-09am
+        # broken for declaring 150 over a 120-minute window -- the 150 was
+        # right, the check was wrong.
+        expected = win.buffered_bar_count
+        if win.bars_per_date != expected:
+            problems.append(
+                "%s declares bars_per_date=%s but renders %d (%d nominal + %d buffer each side)"
+                % (win.section_id, win.bars_per_date, expected,
+                   win.bar_count, win.buffer_min))
     if problems:
         for problem in problems:
             print("FAIL " + problem)
@@ -180,8 +202,10 @@ def main(argv=None) -> int:
         return 0
     if args.list:
         for w in load():
-            print("%-14s %s  %3d min  bars=%-3s chart=%s"
-                  % (w.window_id, w.label, w.bar_count, w.bars_per_date, w.chart_status))
+            print("%-14s %s  %3d min  bars=%-3s%s chart=%s"
+                  % (w.window_id, w.label, w.bar_count, w.bars_per_date,
+                     " (+%d each side)" % w.buffer_min if w.buffer_min else "",
+                     w.chart_status))
         return 0
     return check()
 
