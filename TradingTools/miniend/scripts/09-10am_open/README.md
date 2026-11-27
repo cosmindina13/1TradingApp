@@ -49,8 +49,13 @@ is cross-session, so a one-date rebuild would replace the denominator with n=1.
 |---|---|
 | `reports/09-10am.md` | 11 chapters, rendered by `renderers/compose_report.py` |
 | `reports/09-10am_spike_measurements.md` | separate spike-measurements report, rebuilt by `pipelines/spike_measurements.py` then `renderers/render_spike_measurements.py` (NOT part of `run_section.py`) |
-| `reports/09-10am.html` | **LEGACY** entry page, rendered by `chart/render_report_html.py`; retired after charttools step B1 lands |
-| `reports/09-10am_chart.html` | **LEGACY** chart-only page, `chart/build_0910_chart.py` (standalone); retired after charttools step B1 lands |
+
+**This section produces NO html.** The two legacy pages (the browser entry page and the
+chart-only page) were **deleted 2026-11-27**, together with the `_prev/` copy and all
+four writers: `render_report_html.py`, `build_0910_chart.py`, `build_section_chart.py`,
+`report_parser.py`. The chart is the global page:
+`charttools/pages/spike_chart.html?section=09-10am_open`, fed by
+`chart/0910_chart_payload.json` from `chart/build_0910_payload.py`.
 
 Never hand-edit any of them. `docs/REPORT_INDEX.md` is the authoritative row-by-row
 index, including the four `shared_*` reports.

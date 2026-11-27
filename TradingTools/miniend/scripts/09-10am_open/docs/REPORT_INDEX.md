@@ -30,24 +30,24 @@ python run_section.py --check         # verify only; writes nothing
 | # | file | question it answers | evidence source | regenerate command |
 |---|---|---|---|---|
 | 1 | [`09-10am.md`](../reports/09-10am.md) | What happened in the 09:00–10:00 window — the 11-chapter per-session and cross-day report | `global_processed.duckdb` → `section_findings` (`section_id='09-10am_open'`, one `tool` per family) + `findings/context_diagnostics.json` | `python run_section.py --reports-only` (full chain: `python run_section.py`) |
-| 2 | [`09-10am.html`](../reports/09-10am.html) | **LEGACY** browser entry page — the same 11 chapters plus the old chart | rendered from `reports/09-10am.md` | `python run_section.py --reports-only` (renderer `report_html`) — **retire after charttools step B1** |
+| 2 | ~~`09-10am.html`~~ | **DELETED 2026-11-27** — the entry page is now the global chart (`charttools/pages/spike_chart.html?section=09-10am_open`); `chart/render_report_html.py` was deleted with it | — | — |
 | 3 | [`09-10am_spike_measurements.md`](../reports/09-10am_spike_measurements.md) | Where do price+volume spikes coincide with structure breaks, and how much of the move survives? | `findings/spike_measurements_0910.json` ← `pipelines/spike_measurements.py` (built from `bars_1min`) | `python pipelines/spike_measurements.py && python renderers/render_spike_measurements.py` |
-| 4 | [`09-10am_chart.html`](../reports/09-10am_chart.html) | **LEGACY** standalone chart-only page | `bars_1min` (`replaydata.duckdb`) + `charttools/sections/registry.json` | `python chart/build_0910_chart.py` — **retire after charttools step B1** |
+| 4 | ~~`09-10am_chart.html`~~ | **DELETED 2026-11-27** — chart-only page replaced by `chart/0910_chart_payload.json` + the global page; `build_0910_chart.py`, `build_section_chart.py` and `report_parser.py` were deleted with it | `section_findings` (payload emitter) | `python chart/build_0910_payload.py` |
 | 5 | [`09-10am Explained.md`](../reports/09-10am%20Explained.md) | Plain-language answers to the standing questions (shape, COMPLETE, London peak, drop, consumption, resolution) | **hand-maintained** — not a projection of evidence | n/a (edit by hand; it is the one hand-maintained report) |
 | 6 | [`shared_event_phase.md`](../reports/shared_event_phase.md) | How does the 09:00 event decompose into FLOW → PRIMING → SPIKE → POST → RESIDUAL? | `bars_1min` 08:45–10:15 via `shared/event_phase.decompose` (renderer-only; no JSON evidence) | `python renderers/render_shared_event_phase.py` |
 | 7 | [`shared_legs.md`](../reports/shared_legs.md) | What legs does the 09:00–10:15 tape contain, under both leg grammars? | `bars_1min` 08:45–10:15 via `shared/structure.detect_legs` + `shared/event_zigzag.detect_zigzag` (renderer-only) | `python renderers/render_shared_legs.py` |
 | 8 | [`shared_smc_events.md`](../reports/shared_smc_events.md) | Where are the BOS/CHoCH structure events in the buffered window? | `bars_1min` 08:45–10:15 via `shared/smc_events.analyse` (renderer-only) | `python renderers/render_shared_smc_events.py` |
 | 9 | [`shared_spike_recurrence.md`](../reports/shared_spike_recurrence.md) | Which clock minutes recur as volume spikes across sessions? | full-session `bars_1min` via `shared/spike_recurrence.build` (renderer-only) | `python renderers/render_shared_spike_recurrence.py` |
 
-**Totals:** 9 files — **2 generated Markdown reports** (`09-10am.md`,
+**Totals:** 7 live files — **2 generated Markdown reports** (`09-10am.md`,
 `09-10am_spike_measurements.md`), **4 renderer-only Markdown reports**
-(`shared_*`), **2 legacy HTML** (`09-10am.html`, `09-10am_chart.html`), and
-**1 hand-maintained note** (`09-10am Explained.md`).
+(`shared_*`), and **1 hand-maintained note** (`09-10am Explained.md`).
+**Rows 2 and 4 are DELETED, not on disk** — see §5.
 
-**Two legacy pages are still on disk on purpose.** `09-10am.html` and
-`09-10am_chart.html` are superseded by the charttools payload emitter, but they are
-**not deleted until charttools step B1 lands** (without B1 the hover box is empty for
-09:10–10:15 — 66 of 90 bars). Do not hand-edit either.
+**Zero HTML.** Both legacy pages and their writers were deleted 2026-11-27; the chart
+is the global page `charttools/pages/spike_chart.html?section=09-10am_open`. Hover
+coverage for 09:10–10:15 still needs charttools step B1 (`band_grid` in the payload) —
+that is a chart-side gap now, not a section file.
 
 ---
 
@@ -59,7 +59,6 @@ pipelines/build_event_data.py
                                     | event_length | london_open | phase)
        london_open payload also carries the 15-second slice (normalized_15s)
     -> renderers/compose_report.py -> reports/09-10am.md
-                                    -> reports/09-10am.html   (LEGACY)
 
 pipelines/volume_context.py
     -> findings/context_diagnostics.json        (section-wide, not per date)
@@ -81,7 +80,8 @@ shared/smc_events.py + bars_1min
 shared/spike_recurrence.py + bars_1min
     -> renderers/render_shared_spike_recurrence.py -> reports/shared_spike_recurrence.md
 
-chart/build_0910_chart.py (standalone) -> reports/09-10am_chart.html  (LEGACY)
+chart/build_0910_payload.py -> chart/0910_chart_payload.json
+    -> charttools/pages/spike_chart.html?section=09-10am_open   (the only page)
 ```
 
 The per-date family tree is no longer a directory of JSON files: each family is one
@@ -116,10 +116,9 @@ metadata and is gone.
 
 | file | why | consequence |
 |---|---|---|
-| `09-10am.html` | not in `ALL_REPORTS`; rendered from the `.md` in the same run | in practice it moves with `09-10am.md`, but an interrupted run could leave them disagreeing with `--check` still green |
 | `09-10am_spike_measurements.md` | produced by standalone scripts, not `run_section.py` | re-run both commands when `bars_1min` changes |
 | the four `shared_*` reports | renderer-only — they read `bars_1min` directly and have no JSON evidence to age against | re-run their renderers when the shared engine or bars change |
-| `09-10am_chart.html` | produced by a `chart/` script, not a `RENDERERS` key | can sit stale while every report is fresh; it is legacy anyway |
+| `chart/0910_chart_payload.json` | emitted by `chart/build_0910_payload.py`, not a `RENDERERS` key | re-run the emitter when `section_findings` changes; the global page then picks it up |
 
 ---
 

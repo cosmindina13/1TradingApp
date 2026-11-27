@@ -102,13 +102,12 @@ OPTIONAL_STAGES: dict[str, tuple[str, str, list[str]]] = {
 
 #: renderer -> (module, the evidence it regenerates from)
 #: Renderers only read evidence; they never write JSON.
-#: ORDER MATTERS: `report_html` builds the entry page FROM the markdown report,
-#: so it must run last (dict insertion order).
+#: ONE renderer: the markdown report. There is no HTML in this section — the
+#: global chart page (charttools/pages/spike_chart.html?section=09-10am_open)
+#: replaced the entry page, and the section contributes only a payload emitter.
 RENDERERS: dict[str, tuple[str, list[str]]] = {
     "report": ("renderers/compose_report.py",
                ["section_findings", "findings/context_diagnostics.json"]),
-    "report_html": ("chart/render_report_html.py",
-                    ["reports/09-10am.md"]),
 }
 
 #: Per-session renderers are NOT part of the chain: they need a date argument.
@@ -235,12 +234,11 @@ def run_stages(only: str | None = None) -> None:
 # --------------------------------------------------------------------------
 
 def render_one(name: str) -> list[Path]:
-    """Render one output to reports/ (and mirror it where the module does).
+    """Render one output to reports/.
 
-    V2: there are TWO renderers. `report` writes the markdown report;
-    `report_html` then renders it into the entry page `reports/09-10am.html`
-    (HTML is not an `ALL_REPORTS` member). The runner delegates the whole write
-    to the module instead of re-writing files itself.
+    ONE renderer: `report` writes the markdown report. The section writes no
+    HTML — the global chart page reads `chart/0910_chart_payload.json` instead,
+    so there is nothing here to render into a page.
     """
     if name not in RENDERERS:  # pragma: no cover - guarded by RENDERERS
         raise SystemExit(f"unknown renderer {name}")

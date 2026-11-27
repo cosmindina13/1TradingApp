@@ -1,7 +1,8 @@
 # PLAN — flatten `09-10am_open`
 
-**Written:** 2026-11-26 · **Revised:** 2026-11-26 — **D-A / D-B+C / D-D RESOLVED**
-**Status:** ready for Phase 0 · **Sequence:** first section flattened, before the charttools restructure.
+**Written:** 2026-11-26 · **Revised:** 2026-11-27 — **Phases 0,2,3,5 + emitter done**
+**Status:** **flat except the chart handoff** · Phase 4's deletion half is blocked on charttools B1.
+**Sequence:** first section flattened, before the charttools restructure.
 **Procedure:** `scripts/docs/SECTION_RESTRUCTURE_PLAYBOOK.md` — this plan fills that
 playbook's per-section slots. Do not re-derive the sequence; run the playbook.
 **Source:** `docs/PLAN_flatten_09-10am.md` (SUPERSEDED; kept as the *why*).
@@ -137,13 +138,24 @@ deleted — except where a generated artifact already supersedes them.
 
 ## 3. Phase 0 — baseline (read-only, do first)
 
+**RUN 2026-11-27, recorded here as the plan requires:**
+
+| gate | baseline exit | note |
+|---|---|---|
+| `run_section.py --check` | **0** | reports matched evidence |
+| `pytest 09-10am_open/tests/ -q` | **1** | ONE pre-existing failure: `test_normalize_result_separates_measurements_and_labels`, `KeyError: '0900_0910'` at `pipelines/build_event_data.py:148` |
+
+A pre-existing red stays pre-existing — it is not repaired by this restructure, and
+acceptance was therefore **no NEW failures**, not exit 0.
+
 ```bash
 cd TradingTools/miniend/scripts
 ../../.venv/Scripts/python.exe 09-10am_open/run_section.py --check > "$TMPDIR/b_check.log" 2>&1; echo "CHECK_EXIT=$?"
 ../../.venv/Scripts/python.exe -m pytest 09-10am_open/tests/ -q   > "$TMPDIR/b_test.log"  2>&1; echo "TEST_EXIT=$?"
 ```
 
-Record both exit codes here. A pre-existing red stays pre-existing — captured, not repaired.
+Note for the next section: the venv is at the REPO root, so from `scripts/` it is
+`../../../.venv/Scripts/python.exe`, not `../../`.
 
 ---
 
@@ -225,13 +237,17 @@ Without B1 the hover box is empty for **09:10–10:15 — 66 of 90 bars**. There
 
 | file | verdict |
 |---|---|
-| `tools/event_london_opening.py` | **KEEP — it is the engine behind §2c AND §2d.** Local, 15-sec default. Optimise: out of the rebuild path (a deliberate measurement, not a stage), aggregate run cached, invoked **once** per rebuild rather than once per family. Retire only if the aggregate proves valueless. |
-| `tools/.retired_event_0900_0910_patterns.py` | **MOVE** into `.retired/` — already named retired, wrong folder |
-| `tools/check_doc_claims.py` | **LIFT** to `scripts/tools/` — a doc auditor with no section coupling |
-| `tools/consumption_0910.py` | boundary test |
-| `tools/event_0915_1000_patterns.py` | boundary test |
-| `tools/event_0919_drop_scanner.py` | boundary test |
-| `tools/legs.py` | boundary test — possible duplicate of `render_shared_legs.py` / shared legs |
+| `tools/event_london_opening.py` | **KEEP — it is the engine behind §2c AND §2d.** Local, 15-sec default. Anchor: 08:45–09:35 (WINDOW_START/END + sell scan). Optimise: out of the rebuild path (a deliberate measurement, not a stage), aggregate run cached, invoked **once** per rebuild rather than once per family. Retire only if the aggregate proves valueless. |
+| `tools/.retired_event_0900_0910_patterns.py` | **MOVED** into `.retired/retired_event_0900_0910_patterns.py` — already named retired, wrong folder. **RETIRED.** |
+| `tools/check_doc_claims.py` | **LIFTED** to `scripts/tools/check_doc_claims.py` — a doc auditor with no section coupling. |
+| `tools/consumption_0910.py` | **KEEP.** Windows at L47–53: SCAN 540–630, SEARCH 540–585, PRE 510–540, RES 585–630, FETCH 510–630. Not all anchors fall inside 540..600, but it is **imported by a live pipeline** (`pipelines/outcomes.py:53`), and it is an EXTENSION (imports `shared.consumption.detect_event7` at L42 and supplies this section's windows at L93–99), not a comparison. Its window escape is a **latent boundary defect, flagged not fixed** — do not retire it. |
+| `tools/event_0915_1000_patterns.py` | **KEEP — retired in error once, restored byte-identical to HEAD.** Anchors 09:00–10:00 (fetch L69, early trend L81–83, 5-min windows from 09:15 L89) are inside 540..600. It has **zero `import` statements pointing at it** — and it is still live: `build_event_data.SCANNERS["0915_1000"]` loads it by `importlib.util.spec_from_file_location`. A grep for imports CANNOT see that; do not retire on a grep. |
+| `tools/event_0919_drop_scanner.py` | **KEEP — same trap.** Anchors 09:15–09:21 (TARGET_MIN 09:19 L63, PRE 09:15 L64, POST 09:21 L65; early trend L95–97), all inside 540..600. Zero importers, but live via `SCANNERS["0919_drop"]` + `spec_from_file_location`. Imports only `shared.measurements.segment_metrics` (L49). |
+| `tools/legs.py` | **KEEP — live leg owner behind two families.** WINDOW_START/END 09:00:00/10:00:00 (L67), SCAN 525–600 (L77), EARLY 540–564 (L78), LATE 565–599 (L79). Imported via `EVENT_MODULES` as both `event_length` and `phase`, loaded by `spec_from_file_location`. **Duplicate check MEASURED:** vs `renderers/render_shared_legs.py` there is **zero shared function name** (that renderer has only `_num/_share/_hm/_spread/_pair/_band_threshold/_status/render/main`; `legs.py` has `detect_events/measure_session/build_aggregate/fetch_bars/build_event/detect_legs/classify_start/is_persistent/classify_session`) — it is a consumer of the same shared primitive, a different layer. Arithmetic is delegated to `shared.measurements.segment_metrics` (L101, L337), so nothing is duplicated. |
+
+**Verdicts: 5 KEEP · 1 RETIRED · 0 DELETED.** The lesson this section paid for: **grep for
+`spec_from_file_location` before retiring any tool** — `build_event_data` loads three of
+these by path, so "zero importers" is not evidence of being unused.
 
 Boundary test per file, **before** writing anything: is every anchor inside
 `window_min [540, 600]`; and is it an *extension* (imports a shared tool, runs it on this

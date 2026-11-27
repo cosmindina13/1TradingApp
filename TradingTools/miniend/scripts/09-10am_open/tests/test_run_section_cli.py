@@ -72,11 +72,10 @@ def test_stages_cover_the_two_build_steps():
 
 
 def test_renderers_are_separate_from_per_session_renderers():
-    # D: ONE markdown renderer plus the entry-page HTML renderer (R5).
-    assert set(runner.RENDERERS) == {"report", "report_html"}
-    # R5: the HTML page is built FROM the markdown report, so it runs last.
-    assert list(runner.RENDERERS)[-1] == "report_html"
-    assert runner.RENDERERS["report_html"][0].endswith("render_report_html.py")
+    # ONE renderer: the markdown report. A section owns no page — the global
+    # chart (charttools/pages/spike_chart.html) replaced the entry-page HTML.
+    assert set(runner.RENDERERS) == {"report"}
+    assert runner.RENDERERS["report"][0].endswith("compose_report.py")
     # compose_event_report needs a date, so it must NOT be in the chain
     assert "render_event" in runner.PER_SESSION_RENDERERS
     assert "render_event" not in runner.RENDERERS
