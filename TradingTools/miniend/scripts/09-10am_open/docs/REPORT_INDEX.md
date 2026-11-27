@@ -32,7 +32,7 @@ python run_section.py --check         # verify only; writes nothing
 | 1 | [`09-10am.md`](../reports/09-10am.md) | What happened in the 09:00–10:00 window — the 11-chapter per-session and cross-day report | `global_processed.duckdb` → `section_findings` (`section_id='09-10am_open'`, one `tool` per family) + `findings/context_diagnostics.json` | `python run_section.py --reports-only` (full chain: `python run_section.py`) |
 | 2 | ~~`09-10am.html`~~ | **DELETED 2026-11-27** — the entry page is now the global chart (`charttools/pages/spike_chart.html?section=09-10am_open`); `chart/render_report_html.py` was deleted with it | — | — |
 | 3 | [`09-10am_spike_measurements.md`](../reports/09-10am_spike_measurements.md) | Where do price+volume spikes coincide with structure breaks, and how much of the move survives? | `findings/spike_measurements_0910.json` ← `pipelines/spike_measurements.py` (built from `bars_1min`) | `python pipelines/spike_measurements.py && python renderers/render_spike_measurements.py` |
-| 4 | ~~`09-10am_chart.html`~~ | **DELETED 2026-11-27** — chart-only page replaced by `chart/0910_chart_payload.json` + the global page; `build_0910_chart.py`, `build_section_chart.py` and `report_parser.py` were deleted with it | `section_findings` (payload emitter) | `python chart/build_0910_payload.py` |
+| 4 | ~~`09-10am_chart.html`~~ | **DELETED 2026-11-27** — chart-only page replaced by `../charttools/sections/09-10am_open/0910_chart_payload.json` + the global page; `build_0910_chart.py`, `build_section_chart.py` and `report_parser.py` were deleted with it | `section_findings` (payload emitter) | `python ../charttools/sections/09-10am_open/build_0910_payload.py` |
 | 5 | [`09-10am Explained.md`](../reports/09-10am%20Explained.md) | Plain-language answers to the standing questions (shape, COMPLETE, London peak, drop, consumption, resolution) | **hand-maintained** — not a projection of evidence | n/a (edit by hand; it is the one hand-maintained report) |
 | 6 | [`shared_event_phase.md`](../reports/shared_event_phase.md) | How does the 09:00 event decompose into FLOW → PRIMING → SPIKE → POST → RESIDUAL? | `bars_1min` 08:45–10:15 via `shared/event_phase.decompose` (renderer-only; no JSON evidence) | `python renderers/render_shared_event_phase.py` |
 | 7 | [`shared_legs.md`](../reports/shared_legs.md) | What legs does the 09:00–10:15 tape contain, under both leg grammars? | `bars_1min` 08:45–10:15 via `shared/structure.detect_legs` + `shared/event_zigzag.detect_zigzag` (renderer-only) | `python renderers/render_shared_legs.py` |
@@ -118,7 +118,7 @@ metadata and is gone.
 |---|---|---|
 | `09-10am_spike_measurements.md` | produced by standalone scripts, not `run_section.py` | re-run both commands when `bars_1min` changes |
 | the four `shared_*` reports | renderer-only — they read `bars_1min` directly and have no JSON evidence to age against | re-run their renderers when the shared engine or bars change |
-| `chart/0910_chart_payload.json` | emitted by `chart/build_0910_payload.py`, not a `RENDERERS` key | re-run the emitter when `section_findings` changes; the global page then picks it up |
+| `../charttools/sections/09-10am_open/0910_chart_payload.json` | emitted by `../charttools/sections/09-10am_open/build_0910_payload.py`, not a `RENDERERS` key | re-run the emitter when `section_findings` changes; the global page then picks it up |
 
 ---
 

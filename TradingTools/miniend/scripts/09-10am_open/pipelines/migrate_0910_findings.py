@@ -23,7 +23,7 @@ in one run (plan D-B/C). So the 15-second evidence is nested INSIDE the
 per-date file is absent). Every other record key stays at the top level of the
 payload, so a reader of ``london_open`` sees the JSON file's shape plus one
 nested key. This is what `pipelines/build_event_data.py` writes going forward and
-what `render_parts/report_parts_v2/common.py` reads back.
+what `render_parts/report_parts/common.py` reads back.
 
 Usage:
     python migrate_0910_findings.py --dry-run     # print; write nothing

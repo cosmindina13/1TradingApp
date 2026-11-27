@@ -58,10 +58,10 @@ import sys
 from datetime import time
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent                 # .../09-10am_open/chart
-SECTION = HERE.parent                                  # .../09-10am_open
-# scripts/ lives two levels up from chart/: .../scripts  (shared + core live here)
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+HERE = Path(__file__).resolve().parent     # .../charttools/sections/09-10am_open
+# scripts/ lives three levels up: charttools/sections/09-10am_open -> scripts
+SCRIPTS = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(HERE))
 
 import duckdb  # noqa: E402
@@ -418,8 +418,12 @@ def measured_events(by_tool: dict[str, dict]) -> list[dict]:
             })
     dedup = {(e["date"], e["minute"], e["kind"]) for e in out}
     out = [e for e in out if (e["date"], e["minute"], e["kind"]) in dedup]
+    # Sort by EVERY field: `out` came out of a set, whose iteration order varies
+    # per process (string hash randomisation), and (date, minute, family) can tie
+    # when two kinds share a minute. Without `kind` in the key those ties were
+    # broken by set order, so two runs emitted different byte orders.
     out = [dict(t) for t in {tuple(sorted(e.items())) for e in out}]
-    out.sort(key=lambda e: (e["date"], e["minute"], e["family"]))
+    out.sort(key=lambda e: (e["date"], e["minute"], e["family"], e["kind"]))
     return out
 
 

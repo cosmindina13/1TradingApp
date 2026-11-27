@@ -19,7 +19,7 @@ from typing import Any
 #: 09-10am_open/ -- the section root that owns `findings/`.
 SECTION = Path(__file__).resolve().parents[2]
 SECTION_ID = "09-10am_open"
-# `core/` lives in scripts/, four levels up (report_parts_v2 -> render_parts ->
+# `core/` lives in scripts/, four levels up (report_parts -> render_parts ->
 # 09-10am_open -> scripts), and `shared/` lives beside it.
 SCRIPTS = Path(__file__).resolve().parents[3]
 if str(SCRIPTS) not in sys.path:

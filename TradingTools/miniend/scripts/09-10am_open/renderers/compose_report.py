@@ -30,7 +30,7 @@ REPORTS = SECTION / "reports"
 # `render_parts/` holds the chapter package; load it as a package, not by file path.
 if str(SECTION / "render_parts") not in sys.path:
     sys.path.insert(0, str(SECTION / "render_parts"))
-# ``report_parts_v2/common`` imports ``shared.measurements``; ``shared`` lives one
+# ``report_parts/common`` imports ``shared.measurements``; ``shared`` lives one
 # level above the section, in scripts/. Without this the renderer dies with
 # ModuleNotFoundError: No module named 'shared' (pre-existing, not from the merge).
 if str(SECTION.parent) not in sys.path:
@@ -42,11 +42,11 @@ if str(_SCRIPTS) not in sys.path:
 
 from core.store import read_rows  # noqa: E402
 
-from report_parts_v2 import (  # noqa: E402
+from report_parts import (  # noqa: E402
     c1_scope, c2_opening, c3_legs, c4_drop, c5_volume, c6_cross, c7_parked,
     c8_consumption, c9_resolution, c10_roster, c11_rules,
 )
-from report_parts_v2 import common  # noqa: E402
+from report_parts import common  # noqa: E402
 
 #: THE order. Chapter modules are additive: drop one here to drop it from the report.
 #: Chapters 1-7 are the original event chapters; 8-10 are the merged outcomes

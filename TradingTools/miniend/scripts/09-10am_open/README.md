@@ -55,7 +55,8 @@ chart-only page) were **deleted 2026-11-27**, together with the `_prev/` copy an
 four writers: `render_report_html.py`, `build_0910_chart.py`, `build_section_chart.py`,
 `report_parser.py`. The chart is the global page:
 `charttools/pages/spike_chart.html?section=09-10am_open`, fed by
-`chart/0910_chart_payload.json` from `chart/build_0910_payload.py`.
+`../charttools/sections/09-10am_open/0910_chart_payload.json` from
+`../charttools/sections/09-10am_open/build_0910_payload.py`.
 
 Never hand-edit any of them. `docs/REPORT_INDEX.md` is the authoritative row-by-row
 index, including the four `shared_*` reports.
