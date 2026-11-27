@@ -1,5 +1,11 @@
 # PLAN — flatten 09-10am_open the way 07-09am was flattened
 
+> **SUPERSEDED FOR EXECUTION by `docs/PLAN_restructure_0910am.md`** (2026-11-26).
+> Kept because it is the *why*: the measured starting state, Phase 1's result (the 5
+> shared reports), and the four standing rules. The build order, the file disposition
+> tables and the acceptance ticks live in the new plan, which follows
+> `scripts/docs/SECTION_RESTRUCTURE_PLAYBOOK.md`. Do not execute from this file.
+
 Date: 2026-11-25 (UTC). Mode: **PLANNING** — no edits until reports are compared.
 Status: Phase 1 DONE (5 shared reports generated). Phases 2-5 pending a user decision.
 

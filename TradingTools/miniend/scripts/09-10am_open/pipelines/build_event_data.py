@@ -1,12 +1,14 @@
-"""Normalize 09–10am legacy scanner results for the event_data repository.
+"""Normalize 09–10am legacy scanner results into `section_findings`.
 
 This adapter does not change detector logic. It calls existing scanner
 functions in memory, maps their outputs into the common envelope, and writes
-one JSON record per module/session plus a manifest.
+one `section_findings` row per module/session (payload nested in full) through
+`core.store.write_finding`. There is no per-date JSON tree and no manifest.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import sys
@@ -18,10 +20,16 @@ from typing import Any, Callable
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT.parent))          # scripts/ — shared/ lives there
+from core import store  # noqa: E402
 from shared.coverage import coverage_from_counts  # noqa: E402
 from shared.measurements import normalize_surge  # noqa: E402
 DEFAULT_DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 CONTRACT = "miniend.result/1.0"
+
+#: Evidence now lives in `section_findings`, one row per (tool, session_date).
+SECTION_ID = "09-10am_open"
+SOURCE_TOOL = "pipelines/build_event_data.py"
+TOOL_VERSION = "0910/1"
 
 SCANNERS = {
     # 0900_0910 shape moved to shared/opening_shape.py (all anchors).
@@ -348,33 +356,55 @@ def markdown_for_record(record: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_day(result: dict[str, Any], repository: Path) -> list[Path]:
-    normalized = repository / "normalized"
-    reports = repository / "reports"
-    normalized.mkdir(parents=True, exist_ok=True)
-    reports.mkdir(parents=True, exist_ok=True)
-    written = []
+def _config_hash(records: list[dict[str, Any]]) -> str:
+    """sha256 over each record's config identity (matches the migration)."""
+    blobs = sorted(
+        json.dumps(
+            {key: rec.get(key) for key in ("module_version", "coverage", "windows")},
+            sort_keys=True,
+            separators=(",", ":"),
+            default=str,
+        )
+        for rec in records
+    )
+    return hashlib.sha256("|".join(blobs).encode("utf-8")).hexdigest()
+
+
+def _rows_for_day(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """One row per (tool, session_date). The 15-sec evidence nests in london_open.
+
+    This is the SAME payload shape `pipelines/migrate_0910_findings.py` writes:
+    `normalized_15s` is not a 9th tool, it is a key inside the `london_open`
+    payload (the same engine run produces both).
+    """
     day = result["session_date"]
+    norm15 = result.get("normalized_15s")
+    rows: list[dict[str, Any]] = []
     for module_key, record in result["records"].items():
-        # JSON is the authority. Per-day Markdown is NOT generated: 8 modules x
-        # 20 sessions = 160 near-duplicate files that drift from the JSON and
-        # from each other. Rolled-up reports are rendered from the JSON on
-        # demand by compose_*_report.py instead.
-        path = normalized / module_key / f"{day}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(record, indent=2, default=str) + "\n", encoding="utf-8")
-        written.append(path)
-    normalized_15s = result.get("normalized_15s")
-    if normalized_15s:
-        res15 = repository / "normalized_15s"
-        res15.mkdir(parents=True, exist_ok=True)
-        path = res15 / f"{day}.json"
-        path.write_text(json.dumps(normalized_15s, indent=2, default=str) + "\n", encoding="utf-8")
-        written.append(path)
-    manifest = repository / "manifest.json"
-    manifest.write_text(json.dumps({"schema": "miniend.event_data/1", "sessions": [day], "generated_at_utc": result["generated_at_utc"], "modules": list(SCANNERS)}, indent=2) + "\n", encoding="utf-8")
-    written.append(manifest)
-    return written
+        payload = record
+        if module_key == "london_open":
+            payload = {**record, "normalized_15s": norm15}
+        rows.append({"tool": module_key, "session_date": day, "payload": payload})
+    return rows
+
+
+def write_day(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Write one session's rows to `section_findings` (no files, no manifest)."""
+    rows = _rows_for_day(result)
+    cfg_hash = _config_hash([row["payload"] for row in rows])
+    now = store.now_utc()
+    for row in rows:
+        store.write_finding(
+            SECTION_ID,
+            row["tool"],
+            row["session_date"],
+            row["payload"],
+            cfg_hash,
+            SOURCE_TOOL,
+            TOOL_VERSION,
+            now,
+        )
+    return rows
 
 
 def available_days(db_path: Path = DEFAULT_DB) -> list[date]:
@@ -398,18 +428,11 @@ def run_all_days(db_path: Path = DEFAULT_DB) -> dict[str, Any]:
     }
 
 
-def write_all_days(result: dict[str, Any], repository: Path) -> list[Path]:
-    written: list[Path] = []
+def write_all_days(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Write every session's rows to `section_findings`."""
+    written: list[dict[str, Any]] = []
     for session in result["sessions"]:
-        written.extend(write_day(session, repository))
-    manifest = repository / "manifest.json"
-    manifest.write_text(json.dumps({
-        "schema": "miniend.event_data/1",
-        "sessions": result["candidate_dates"],
-        "generated_at_utc": result["sessions"][-1]["generated_at_utc"] if result["sessions"] else None,
-        "modules": list(SCANNERS),
-    }, indent=2) + "\n", encoding="utf-8")
-    written.append(manifest)
+        written.extend(write_day(session))
     return written
 
 
@@ -418,13 +441,25 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--date", type=date.fromisoformat)
     group.add_argument("--all-dates", action="store_true")
-    parser.add_argument("--repository", type=Path, default=ROOT / "event_data")
     args = parser.parse_args()
     if args.all_dates:
-        written = write_all_days(run_all_days(), args.repository)
+        written = write_all_days(run_all_days())
+        print(json.dumps(
+            {"written": [f"{row['tool']} {row['session_date']}" for row in written]},
+            indent=2,
+        ))
     else:
-        written = write_day(run_day(args.date), args.repository)
-    print(json.dumps({"written": [str(path) for path in written]}, indent=2))
+        # --date is a READ: measure one session in memory and print it. Writing
+        # one date would replace the cross-session denominator with n=1.
+        result = run_day(args.date)
+        print(f"[date] {result['session_date']}: read-only, nothing written")
+        for key, record in result["records"].items():
+            coverage = record.get("coverage") or {}
+            print(f"  {key:<14s} {str(coverage.get('status')):<8s} "
+                  f"{coverage.get('observed_bars')}/{coverage.get('expected_bars')} bars")
+        norm15 = result.get("normalized_15s") or {}
+        print(f"  {'normalized_15s':<14s} "
+              f"{(norm15.get('coverage') or {}).get('status', 'n/a')}")
     return 0
 
 

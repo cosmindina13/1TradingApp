@@ -60,19 +60,32 @@ def test_normalizer_distinguishes_no_surge_from_missing_data():
     assert normalizer.normalize_surge(flat, start_utc="10:20", end_utc="10:30")["status"] == "NO_SURGE"
 
 
-def test_every_available_session_builds_and_validates(tmp_path):
+def test_every_available_session_builds_and_validates():
+    """Every available session builds, and every row carries a valid contract.
+
+    The per-date JSON tree is gone, so this validates the ROWS that
+    `core.store.write_finding` would receive instead of validating files.
+    """
     days = available_days()
     assert days, "no available replay sessions"
     result = builder.run_all_days()
     assert result["candidate_dates"] == [day.isoformat() for day in days]
-    written = builder.write_all_days(result, tmp_path)
-    assert (tmp_path / "manifest.json").exists()
-    for module in set(builder.SCANNERS) | set(builder.EVENT_MODULES):
-        for day in days:
-            path = tmp_path / "normalized" / module / f"{day.isoformat()}.json"
-            assert path.exists(), f"missing {module}/{day}"
-            assert validator.validate_file(path) == [], f"invalid {module}/{day}"
-    assert len(written) > len(days)
+
+    expected = set(builder.SCANNERS) | set(builder.EVENT_MODULES)
+    seen: set[str] = set()
+    total = 0
+    for session in result["sessions"]:
+        rows = builder._rows_for_day(session)
+        assert rows, f"no rows for {session['session_date']}"
+        for row in rows:
+            assert row["session_date"] == session["session_date"]
+            payload = row["payload"]
+            assert payload.get("contract") == "miniend.result/1.0", row["tool"]
+            assert payload.get("coverage"), f"{row['tool']}/{row['session_date']} has no coverage"
+            seen.add(row["tool"])
+            total += 1
+    assert seen == expected, f"tools with no rows: {sorted(expected - seen)}"
+    assert total >= len(days), "fewer rows than sessions"
 
 
 def test_context_diagnostics_cover_all_sessions():
@@ -83,7 +96,7 @@ def test_context_diagnostics_cover_all_sessions():
 
 
 def test_primary_report_renders_all_sections(tmp_path):
-    text = report.render(SECTION / "event_data")
+    text = report.render()
     # D3: ONE report, 11 chapters (the 8 of V2_DESIGN.md section 4 + 3 merged
     # outcomes chapters), in ORDER.
     for heading in ("## 1. Scope & Coverage", "## 2. 09:00 Opening", "## 3. Legs & Phase",
@@ -104,7 +117,7 @@ def test_secondary_report_renders_all_secondary_modules():
     # The secondary analyzers no longer have their own document; their numbers live
     # inside chapters 2d (London) and 3b/3c (legs + phase). Chapter 5 is now a
     # pointer to the companion spike-measurements report.
-    text = report.render(SECTION / "event_data")
+    text = report.render()
     for marker in ("Sustained legs — 15-tick set", "Phase classifier — 20-tick set",
                    "London-open engine", "Volume detail lives in"):
         assert marker in text

@@ -12,8 +12,11 @@ Three blocks per usable session, all measured on the same 1-min bar set:
      arrived relative to the leg extreme.
 
 Writes ONLY evidence (never a report):
-    findings/outcomes_0910.json
-    event_data/normalized/outcomes/<day>.json   (one per usable session)
+    findings/outcomes_0910.json                       (the roll-up, stays a file)
+    DuckDB section_findings rows                      (one per usable session)
+
+Per-session evidence goes through `core.store.write_finding`
+(`section_id='09-10am_open'`, `tool='outcomes'`); there is no per-date JSON tree.
 
 Population comes from `shared.population.usable_sessions` — never an inline
 date range. Called as `module.main()` by run_section.py: no argparse, no
@@ -34,15 +37,27 @@ from typing import Any
 
 import duckdb
 
+#: Evidence lives in `section_findings` (one row per tool/session); only the
+#: roll-up stays a file.
+SECTION_ID = "09-10am_open"
+TOOL = "outcomes"
+SOURCE_TOOL = "pipelines/outcomes.py"
+TOOL_VERSION = "0910/1"
+
 # `shared/` sits beside the section folders (scripts/shared).
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from shared.consumption import FULL_PCT, NOTABLE_PCT, detect_event7  # noqa: E402
 from shared.population import ROLLOVER_SESSIONS, usable_sessions  # noqa: E402
 
+# `core.store` is the single writer for section_findings; core/ lives in scripts/.
+SCRIPTS_ROOT = Path(__file__).resolve().parents[2]
+if str(SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_ROOT))
+from core import store  # noqa: E402
+
 DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 DB = DB_PATH  # run_section.check_consistency() imports this name
 SECTION = Path(__file__).resolve().parent.parent
-NORMALIZED = SECTION / "event_data" / "normalized" / "outcomes"
 FINDINGS = SECTION / "findings" / "outcomes_0910.json"
 
 SCHEMA = "miniend.outcomes_0910/1"
@@ -405,13 +420,42 @@ def main() -> int:
     FINDINGS.write_text(json.dumps(rollup, indent=2, default=str) + "\n",
                         encoding="utf-8")
 
-    NORMALIZED.mkdir(parents=True, exist_ok=True)
-    written = 0
+    import hashlib
+
+    # One row per session in `section_findings` (no per-date JSON tree).
+    def _config_hash(records: list[dict[str, Any]]) -> str:
+        """sha256 over each record's config identity (same shape as build_event_data)."""
+        blobs = sorted(
+            json.dumps(
+                {key: rec.get(key) for key in ("schema", "module", "session_date")},
+                sort_keys=True,
+                separators=(",", ":"),
+                default=str,
+            )
+            for rec in records
+        )
+        return hashlib.sha256("|".join(blobs).encode("utf-8")).hexdigest()
+
+    cfg_hash = _config_hash(records)
+    derived_at = store.now_utc()
     for record in records:
-        path = NORMALIZED / f"{record['session_date']}.json"
-        path.write_text(json.dumps(record, indent=2, default=str) + "\n",
-                        encoding="utf-8")
-        written += 1
+        store.write_finding(
+            SECTION_ID,
+            TOOL,
+            record["session_date"],
+            record,
+            cfg_hash,
+            SOURCE_TOOL,
+            TOOL_VERSION,
+            derived_at,
+        )
+
+    # Gate: what we wrote must come back, one row per session.
+    rows = store.read_rows("section_findings", section_id=SECTION_ID, tool=TOOL)
+    assert len(rows) == len(records), (
+        f"expected {len(records)} '{TOOL}' rows in section_findings, got {len(rows)}"
+    )
+    written = len(rows)
 
     s = rollup["summary"]
     print(f"outcomes: {len(records)} sessions -> {FINDINGS}")
@@ -423,7 +467,7 @@ def main() -> int:
     print(f"  giveback n_with_leg {s['giveback']['n_with_leg']}"
           f"  median clock {s['giveback']['median_clock_utc']}"
           f"  median lag {s['giveback']['median_lag_min']}")
-    print(f"  normalized files: {written} -> {NORMALIZED}")
+    print(f"  section_findings: {written} rows (tool={TOOL}) -> section_findings")
     return 0
 
 

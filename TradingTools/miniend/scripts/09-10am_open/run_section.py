@@ -52,8 +52,23 @@ from pathlib import Path
 from typing import Any, Callable
 
 HERE = Path(__file__).resolve().parent
-EVENT_DATA = HERE / "event_data"
+sys.path.insert(0, str(HERE.parent))  # scripts/ -> core.store
 REPORTS = HERE / "reports"
+SECTION_ID = "09-10am_open"
+
+from core.store import read_rows  # noqa: E402
+
+
+def _parse_iso(value: str | None) -> datetime | None:
+    """Parse an ISO-8601 UTC stamp (`...Z` accepted); None when unparseable."""
+    if not value:
+        return None
+    text = str(value).strip().replace("Z", "+00:00")
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 # ONE report (V2 Phase D + 2026-11-07 merge): the outcomes layer is now chapters
 # 8-10 of `09-10am.md`; chapter 11 is the reading-rules appendix and stays last.
@@ -66,14 +81,14 @@ ALL_REPORTS = (REPORT,)
 STAGES: dict[str, tuple[str, str, list[str]]] = {
     "build": ("pipelines/build_event_data.py",
               "normalized per-session evidence for every module",
-              ["event_data/normalized", "event_data/manifest.json"]),
+              ["section_findings (section_id=09-10am_open, 8 tools)"]),
     "volume_context": ("pipelines/volume_context.py",
                        "volume stage: retained context (prior-day associations)",
-                       ["event_data/context_diagnostics.json"]),
+                       ["findings/context_diagnostics.json"]),
     "outcomes": ("pipelines/outcomes.py",
                  "outcomes stage: consumption grade, post-09:35 resolution, give-back timing",
                  ["findings/outcomes_0910.json",
-                  "event_data/normalized/outcomes"]),
+                  "section_findings (tool=outcomes)"]),
 }
 
 #: OPTIONAL stages are NOT part of the default chain. They are run by name
@@ -82,7 +97,7 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
 OPTIONAL_STAGES: dict[str, tuple[str, str, list[str]]] = {
     "buffer": ("pipelines/build_context_buffer.py",
                "read-only 08:45-10:15 context buffer (never feeds a detector or a rate)",
-               ["event_data/context_buffer.json"]),
+               ["findings/context_buffer.json"]),
 }
 
 #: renderer -> (module, the evidence it regenerates from)
@@ -91,17 +106,17 @@ OPTIONAL_STAGES: dict[str, tuple[str, str, list[str]]] = {
 #: so it must run last (dict insertion order).
 RENDERERS: dict[str, tuple[str, list[str]]] = {
     "report": ("renderers/compose_report.py",
-               ["event_data/normalized", "event_data/context_diagnostics.json"]),
+               ["section_findings", "findings/context_diagnostics.json"]),
     "report_html": ("chart/render_report_html.py",
                     ["reports/09-10am.md"]),
 }
 
 #: Per-session renderers are NOT part of the chain: they need a date argument.
 #: `--date` uses them in print-only mode so the read path still shows the
-#: per-session projection without touching `reports/` or `event_data/`.
+#: per-session projection without touching `reports/`.
 PER_SESSION_RENDERERS: dict[str, tuple[str, list[str]]] = {
     # former compose_event_report.py -- now a mode of the ONE renderer
-    "render_event": ("renderers/compose_report.py", ["event_data/normalized"]),
+    "render_event": ("renderers/compose_report.py", ["section_findings"]),
 }
 
 
@@ -131,7 +146,7 @@ def load_stage(filename: str):
 def stage_build(day: _date | None = None) -> None:
     """Write the normalized per-session JSON authority for every module."""
     build = load_stage("build_event_data.py")
-    build.write_all_days(build.run_all_days(), EVENT_DATA)
+    build.write_all_days(build.run_all_days())
     print("[build] build: all available days")
 
 
@@ -230,8 +245,8 @@ def render_one(name: str) -> list[Path]:
     if name not in RENDERERS:  # pragma: no cover - guarded by RENDERERS
         raise SystemExit(f"unknown renderer {name}")
     module = load_stage(RENDERERS[name][0])
-    report = module.render(EVENT_DATA)
-    written = module.write(report, REPORTS, EVENT_DATA)
+    report = module.render()
+    written = module.write(report, REPORTS)
     for path in written:
         print(f"[report] {path.relative_to(HERE)}")
     return written
@@ -256,42 +271,55 @@ def check_consistency() -> list[str]:
     # Every folder under normalized/ is a per-session module folder carrying a
     # `coverage` block. The retired cross-day aggregate (spike_recurrence/) and
     # its artifact are gone, so no exemption set is needed.
-    modules = [p for p in (EVENT_DATA / "normalized").iterdir() if p.is_dir()]
-    for module_dir in modules:
-        for path in sorted(module_dir.glob("*.json")):
-            try:
-                record = json.loads(path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError as exc:
-                problems.append(f"{path.name}: invalid JSON ({exc})")
-                continue
-            coverage = record.get("coverage") or {}
-            status = coverage.get("status")
-            if status not in {"COMPLETE", "PARTIAL", "MISSING"}:
-                problems.append(f"{module_dir.name}/{path.name}: bad coverage status {status!r}")
-            if status == "COMPLETE" and coverage.get("observed_bars") != coverage.get("expected_bars"):
-                problems.append(
-                    f"{module_dir.name}/{path.name}: COMPLETE but "
-                    f"{coverage.get('observed_bars')}/{coverage.get('expected_bars')} bars"
-                )
-            # London-open specific invariants.
-            if module_dir.name == "london_open":
-                sell = (record.get("measurements") or {}).get("sell") or {}
-                if sell.get("bar_utc") and sell.get("sell_pct_of_buildup") is not None:
-                    if abs(float(sell["sell_pct_of_buildup"])) > 250:
-                        problems.append(f"{path.name}: sell_pct_of_buildup exceeds 250% cap")
-                if "bar_utc" in sell and not sell.get("end_reason"):
-                    problems.append(f"{path.name}: sell record missing end_reason")
-    # Report freshness: a report older than the newest JSON is stale.
-    # The optional context buffer is context, not evidence any report quotes, so a
-    # fresh `--only buffer` run must not mark the reports stale.
-    newest_json = max((p.stat().st_mtime for p in EVENT_DATA.rglob("*.json")
-                       if p.name != "context_buffer.json"), default=0)
+    # Every row in section_findings for this section is one (tool, session_date)
+    # per-session record carrying a `coverage` block in its JSON payload.
+    rows = read_rows("section_findings", section_id=SECTION_ID)
+    for row in rows:
+        module = row.get("tool") or "?"
+        day = row.get("session_date") or "?"
+        payload = row.get("payload")
+        if not payload:
+            problems.append(f"{module}/{day}: empty payload")
+            continue
+        try:
+            record = json.loads(payload) if isinstance(payload, str) else payload
+        except json.JSONDecodeError as exc:
+            problems.append(f"{module}/{day}: invalid JSON ({exc})")
+            continue
+        coverage = record.get("coverage") or {}
+        status = coverage.get("status")
+        if status not in {"COMPLETE", "PARTIAL", "MISSING"}:
+            problems.append(f"{module}/{day}: bad coverage status {status!r}")
+        if status == "COMPLETE" and coverage.get("observed_bars") != coverage.get("expected_bars"):
+            problems.append(
+                f"{module}/{day}: COMPLETE but "
+                f"{coverage.get('observed_bars')}/{coverage.get('expected_bars')} bars"
+            )
+        # London-open specific invariants.
+        if module == "london_open":
+            sell = (record.get("measurements") or {}).get("sell") or {}
+            if sell.get("bar_utc") and sell.get("sell_pct_of_buildup") is not None:
+                if abs(float(sell["sell_pct_of_buildup"])) > 250:
+                    problems.append(f"{day}: sell_pct_of_buildup exceeds 250% cap")
+            if "bar_utc" in sell and not sell.get("end_reason"):
+                problems.append(f"{day}: sell record missing end_reason")
+    # Report freshness: a report older than the newest derived_at_utc is stale.
+    stamps = [_parse_iso(r.get("derived_at_utc")) for r in rows]
+    stamps = [s for s in stamps if s is not None]
+    if not stamps:
+        problems.append(
+            f"section_findings: no rows for section_id={SECTION_ID!r} — evidence "
+            "missing, cannot verify report freshness")
+        newest_ts = None
+    else:
+        newest_ts = max(stamps)
     for name in ALL_REPORTS:
         path = REPORTS / name
         if not path.exists():
             problems.append(f"{name}: missing")
-        elif path.stat().st_mtime < newest_json:
-            problems.append(f"{name}: older than the newest evidence JSON (stale)")
+        elif newest_ts is not None and datetime.fromtimestamp(
+                path.stat().st_mtime, tz=timezone.utc) < newest_ts:
+            problems.append(f"{name}: older than the newest evidence row (stale)")
     return problems
 
 
@@ -343,7 +371,7 @@ def run_single_session(day: str) -> int:
     # Per-session projection, printed not written (see PER_SESSION_RENDERERS).
     try:
         composer = load_stage(PER_SESSION_RENDERERS["render_event"][0])
-        records = composer.read_day(EVENT_DATA, day)
+        records = composer.read_day(day)
         text = composer.render_report(day, records)
         print()
         print(text)

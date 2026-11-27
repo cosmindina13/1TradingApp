@@ -50,27 +50,35 @@ def normalized_fixture(day):
     }
 
 
-def test_write_all_days_keeps_manifest_sessions(tmp_path):
+def test_rows_cover_every_session_and_tool(tmp_path):
+    """Evidence is rows in `section_findings`, not a per-date JSON tree.
+
+    `write_day`/`write_all_days` no longer take an output directory: they build
+    rows and hand them to `core.store.write_finding`. The row builder is tested
+    directly so the assertion never mutates the production database.
+    """
     result = {"candidate_dates": ["2026-08-07", "2026-08-10"], "sessions": [
         {"session_date": "2026-08-07", "generated_at_utc": "a", "records": {k: normalized_fixture("2026-08-07") for k in ("0900_0910", "0915_1000", "0919_drop", "box_flag")}},
         {"session_date": "2026-08-10", "generated_at_utc": "b", "records": {k: normalized_fixture("2026-08-10") for k in ("0900_0910", "0915_1000", "0919_drop", "box_flag")}},
     ]}
-    module.write_all_days(result, tmp_path)
-    manifest = json.loads((tmp_path / "manifest.json").read_text())
-    assert manifest["sessions"] == ["2026-08-07", "2026-08-10"]
-    assert (tmp_path / "normalized" / "0900_0910" / "2026-08-07.json").exists()
-    assert (tmp_path / "normalized" / "0900_0910" / "2026-08-10.json").exists()
+    rows = []
+    for session in result["sessions"]:
+        rows.extend(module._rows_for_day(session))
 
-    result = {"session_date": "2026-08-10", "generated_at_utc": "2026-08-10T00:00:00Z", "records": {
+    assert {row["session_date"] for row in rows} == {"2026-08-07", "2026-08-10"}
+    assert {row["tool"] for row in rows} == {"0900_0910", "0915_1000", "0919_drop", "box_flag"}
+    assert len(rows) == 8  # 4 modules x 2 sessions, one row each
+    for row in rows:
+        assert set(row) == {"tool", "session_date", "payload"}
+        assert row["payload"]["session_date"] == row["session_date"]
+        assert row["payload"]["contract"] == "miniend.result/1.0"
+
+    single = {"session_date": "2026-08-10", "generated_at_utc": "2026-08-10T00:00:00Z", "records": {
         "0900_0910": normalized_fixture("2026-08-10"),
         "0915_1000": normalized_fixture("2026-08-10"),
         "0919_drop": normalized_fixture("2026-08-10"),
         "box_flag": normalized_fixture("2026-08-10"),
     }}
-    written = module.write_day(result, tmp_path)
-    # JSON is the authority; per-day Markdown is no longer generated, so a day
-    # with 4 modules and no normalized_15s payload writes 4 JSON + 1 manifest.
-    assert len(written) == 5
-    assert (tmp_path / "normalized" / "0900_0910" / "2026-08-10.json").exists()
-    assert not (tmp_path / "reports" / "0900_0910" / "2026-08-10.md").exists()
-    assert (tmp_path / "manifest.json").exists()
+    day_rows = module._rows_for_day(single)
+    assert len(day_rows) == 4
+    assert all(row["session_date"] == "2026-08-10" for row in day_rows)

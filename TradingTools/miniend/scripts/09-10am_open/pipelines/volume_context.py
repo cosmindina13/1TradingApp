@@ -22,7 +22,7 @@ The 1.3x review boundary now lives only in the spike-measurements pipeline,
 never in `shared/`.
 
 Outputs (one file):
-    event_data/context_diagnostics.json
+    findings/context_diagnostics.json
 
     python volume_context.py [--output PATH]
 """
@@ -32,6 +32,7 @@ import argparse
 import json
 import math
 import statistics
+import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -39,10 +40,14 @@ from typing import Any
 
 import duckdb
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # scripts/ -- core/
+from core import store  # noqa: E402
+
 DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 DB = DB_PATH  # run_section.check_consistency() imports this name
 SECTION = Path(__file__).resolve().parent.parent
-REPOSITORY = SECTION / "event_data"
+SECTION_ID = "09-10am_open"
+REPOSITORY = SECTION / "findings"
 
 
 # ---------------------------------------------------------------------------

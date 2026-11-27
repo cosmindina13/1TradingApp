@@ -21,7 +21,6 @@ import pytest
 
 SECTION = Path(__file__).resolve().parents[1]
 RUN_SECTION = SECTION / "run_section.py"
-EVENT_DATA = SECTION / "event_data"
 
 
 def load_runner():
@@ -33,11 +32,19 @@ def load_runner():
 
 
 def evidence_digest() -> dict[str, str]:
-    """md5 of every file under event_data/, keyed by relative path."""
+    """md5 of every file in the section, keyed by relative path.
+
+    Evidence now lives in DuckDB, so this watches the whole section (reports,
+    findings files, code) rather than a per-date folder: any file a `--date`
+    run writes shows up here.
+    """
     out = {}
-    for path in sorted(EVENT_DATA.rglob("*")):
-        if path.is_file():
-            out[str(path.relative_to(EVENT_DATA))] = hashlib.md5(path.read_bytes()).hexdigest()
+    for path in sorted(SECTION.rglob("*")):
+        if not path.is_file():
+            continue
+        if "__pycache__" in path.parts or ".retired" in path.parts:
+            continue
+        out[str(path.relative_to(SECTION))] = hashlib.md5(path.read_bytes()).hexdigest()
     return out
 
 
@@ -114,17 +121,20 @@ def test_only_volume_context_runs_for_real():
 # --date is read-only
 # --------------------------------------------------------------------------
 
-def test_date_leaves_event_data_byte_identical():
+def test_date_writes_nothing():
     before = evidence_digest()
-    assert before, "event_data/ is empty — build the section before running tests"
+    assert before, "section is empty — nothing to snapshot"
 
     exit_code = runner.main(["--date", "2026-08-12"])
 
     after = evidence_digest()
     assert exit_code == 0
     assert after == before, (
-        "run_section.py --date wrote evidence; --date must be a READ "
+        "run_section.py --date wrote a file; --date must be a READ "
         f"(changed: {sorted(set(after.items()) ^ set(before.items()))[:5]})"
+    )
+    assert not (SECTION / "event_data").exists(), (
+        "event_data/ must stay retired: per-date evidence lives in section_findings"
     )
 
 

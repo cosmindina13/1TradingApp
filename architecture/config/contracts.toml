@@ -63,14 +63,20 @@ note = "ADOPTED 2026-11-18 - 11/11 valid across 9 shapes; ids pinned per filenam
 # Fill in evidence_dir + glob when adding a section. Do not guess paths.
 
 [sections."09-10am"]
-evidence_dir = "TradingTools/miniend/scripts/09-10am_open/event_data"
-glob = "normalized/*/*.json"
-# envelope files carry NO `schema` key: the id is auto-detected from `contract`
-note = "ADOPTED - 2 locations (normalized 157 + normalized_15s 20 = 177); the 2 findings JSON files are NOT covered yet"
-evidence = [
-  # 15-second variant of the same envelope (result_type=normalized_measurement, no excluded_* keys)
-  { dir = "TradingTools/miniend/scripts/09-10am_open/event_data/normalized_15s", glob = "*.json" },
-]
+# RETIRED 2026-11-27: this section has NO JSON evidence folder any more. The per-date
+# families (157 normalized + 20 normalized_15s = 177 files) moved into DuckDB
+# `section_findings` (one row per tool/session, payload nested) and `event_data/` was
+# deleted. The 4 section-wide aggregates that remain under findings/ are NOT adopted:
+# context_buffer.json and context_diagnostics.json self-declare ids that no schema file
+# registers (miniend.09_10_context_buffer/1, miniend.09_10_context/1),
+# spike_measurements_0910.json declares no schema at all, and outcomes_0910.json is the
+# ROLL-UP — outcomes_0910.schema.json describes the per-SESSION record that used to live
+# at event_data/normalized/outcomes/<date>.json, so it fails that schema by design.
+# Drafting those 4 schemas is the remaining contract work; until then this section is
+# deliberately UNADOPTED rather than pointed at a folder that no longer exists.
+evidence_dir = ""
+glob = "*.json"
+note = "UNADOPTED 2026-11-27 - evidence moved to DuckDB section_findings; 4 findings/ aggregates still need schemas before re-adoption"
 
 [sections."09-10am".ids]
 

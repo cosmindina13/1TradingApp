@@ -1,5 +1,11 @@
 """event_0900_0910_patterns.py — Classify 09:00-09:10 UTC event patterns + volume/resistance/flow.
 
+RETIRED 2026-11-27 — moved out of `09-10am_open/tools/` into `09-10am_open/.retired/`.
+    Reason: SUPERSEDED. The 09:00-09:10 shape now comes from
+    `shared/opening_shape.py`, and `pipelines/build_event_data.py:SCANNERS` keeps
+    the `0900_0910` label only so old records still resolve. Kept for the audit
+    trail; not imported by any live module.
+
 Splits the 10-minute window at the 5-minute mark (the "halfway" point).
 Classifies each session into:
   CONTINUATION  — FH and SH same direction (momentum keeps going)

@@ -24,10 +24,13 @@ import pytest
 
 SECTION = Path(__file__).resolve().parents[1]
 SCRIPTS = SECTION.parent  # scripts/ — holds shared/
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+from core import store  # noqa: E402
 OUTCOMES_PIPELINE = SECTION / "pipelines" / "outcomes.py"
 CONSUMPTION_TOOL = SECTION / "tools" / "consumption_0910.py"
 FINDINGS = SECTION / "findings" / "outcomes_0910.json"
-NORMALIZED = SECTION / "event_data" / "normalized" / "outcomes"
+SECTION_ID = "09-10am_open"
 
 #: overnight-rollover days: no session exists for them, so they must not appear
 ROLLOVER_DAYS = ("2026-07-31", "2026-08-05", "2026-08-11")
@@ -153,14 +156,18 @@ def test_every_published_rate_carries_a_denominator():
     assert re.fullmatch(r"\d{2}:\d{2}", giveback["median_clock_utc"])
 
     # --- per-session evidence: coverage named, not implied ----------------
-    files = sorted(NORMALIZED.glob("*.json"))
-    assert files, f"no per-session records under {NORMALIZED}"
-    for path in files:
-        coverage = json.loads(path.read_text(encoding="utf-8"))["coverage"]
-        assert coverage["expected_bars"] == 120, path.name
-        assert coverage["status"] in COVERAGE_STATES, path.name
+    # Evidence is one `section_findings` row per session (tool='outcomes'),
+    # payload nested; the old per-date JSON tree under event_data/ is retired.
+    rows = store.read_rows("section_findings", section_id=SECTION_ID, tool="outcomes")
+    assert rows, "no outcomes rows in section_findings"
+    assert len(rows) == 17, f"expected 17 outcome rows, got {len(rows)}"
+    for row in rows:
+        record = json.loads(row["payload"]) if isinstance(row["payload"], str) else row["payload"]
+        coverage = record["coverage"]
+        assert coverage["expected_bars"] == 120, row["session_date"]
+        assert coverage["status"] in COVERAGE_STATES, row["session_date"]
         if coverage["status"] == "COMPLETE":
-            assert coverage["observed_bars"] == coverage["expected_bars"], path.name
+            assert coverage["observed_bars"] == coverage["expected_bars"], row["session_date"]
 
     # --- rollover days are excluded, not silently "missing" ---------------
     sessions = set(population["sessions"])

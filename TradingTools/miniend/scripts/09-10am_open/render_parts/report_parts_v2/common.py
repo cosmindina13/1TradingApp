@@ -2,16 +2,29 @@
 
 Rule (taken from 07–09am): **parts = wording, `common.py` = numbers, `ORDER` = order.**
 Nothing in this module formats prose; nothing in the parts recomputes a statistic.
-Every value here is read from, or aggregated out of, the same evidence JSON the
-v1 report read (`event_data/normalized/**` + `event_data/context_diagnostics.json`).
+Every value here is read from, or aggregated out of, `section_findings` rows for
+this section (one row per tool/session, payload nested in full) plus the
+section-wide context files under `findings/`. The `repository` arguments are kept
+only so existing callers keep working; per-date evidence is no longer a folder.
 """
 from __future__ import annotations
 
 import json
 import statistics
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+#: 09-10am_open/ -- the section root that owns `findings/`.
+SECTION = Path(__file__).resolve().parents[2]
+SECTION_ID = "09-10am_open"
+# `core/` lives in scripts/, four levels up (report_parts_v2 -> render_parts ->
+# 09-10am_open -> scripts), and `shared/` lives beside it.
+SCRIPTS = Path(__file__).resolve().parents[3]
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+from core import store  # noqa: E402
 
 #: primary detectors, in report order
 MODULES = ("0900_0910", "0915_1000", "0919_drop",
@@ -48,33 +61,62 @@ from shared.measurements import (  # noqa: E402
 # ---------------------------------------------------------------------------
 # loading
 # ---------------------------------------------------------------------------
-def load_records(repository: Path) -> dict[str, list[dict[str, Any]]]:
+def _payloads(tool: str) -> list[dict[str, Any]]:
+    """Every `section_findings` payload for one tool, sorted by session date.
+
+    `payload` is stored as a JSON string (VARCHAR column), so each row is
+    decoded here and callers keep receiving plain dicts -- the same shape the
+    per-date JSON files used to have.
+    """
+    rows = store.read_rows("section_findings", section_id=SECTION_ID, tool=tool)
+    output: list[dict[str, Any]] = []
+    for row in rows:
+        payload = row.get("payload")
+        if isinstance(payload, str):
+            payload = json.loads(payload) if payload else {}
+        if payload:
+            output.append(payload)
+    return sorted(output, key=lambda record: record.get("session_date") or "")
+
+
+def load_records(repository: Path | None = None) -> dict[str, list[dict[str, Any]]]:
+    """Per-family records from `section_findings`, one list per report module.
+
+    `normalized_15s` is NOT its own tool: `tools/event_london_opening.py` emits
+    the 15-second slice in the same run as `london_open`, so it is nested inside
+    that payload under ``normalized_15s`` (plan D-B/C). `repository` is accepted
+    and ignored -- per-date evidence is no longer a folder.
+    """
     output: dict[str, list[dict[str, Any]]] = {}
     for module in MODULES:
-        base = repository / "normalized_15s" if module == "normalized_15s" else repository / "normalized" / module
-        output[module] = [json.loads(path.read_text(encoding="utf-8"))
-                          for path in sorted(base.glob("*.json"))]
+        if module == "normalized_15s":
+            output[module] = [record["normalized_15s"]
+                              for record in _payloads("london_open")
+                              if record.get("normalized_15s")]
+        else:
+            output[module] = _payloads(module)
     return output
 
 
-def load_context(repository: Path) -> dict[str, Any]:
-    path = repository / "context_diagnostics.json"
+def _finding_file(name: str) -> Path:
+    return SECTION / "findings" / name
+
+
+def load_context(repository: Path | None = None) -> dict[str, Any]:
+    """`findings/context_diagnostics.json` -- section-wide, not per-session."""
+    path = _finding_file("context_diagnostics.json")
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def load_outcomes(repository: Path) -> dict[str, Any]:
+def load_outcomes(repository: Path | None = None) -> dict[str, Any]:
     """The outcomes roll-up (`findings/outcomes_0910.json`), empty when absent."""
-    path = repository.parent / "findings" / "outcomes_0910.json"
+    path = _finding_file("outcomes_0910.json")
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def load_outcome_sessions(repository: Path) -> list[dict[str, Any]]:
+def load_outcome_sessions(repository: Path | None = None) -> list[dict[str, Any]]:
     """The per-session outcomes records, sorted by session date."""
-    folder = repository / "normalized" / "outcomes"
-    records = [json.loads(path.read_text(encoding="utf-8"))
-               for path in sorted(folder.glob("*.json"))]
-    return sorted(records, key=lambda record: record.get("session_date")
-                  or record["consumption"]["date"])
+    return _payloads("outcomes")
 
 
 def dash_text(value: Any) -> str:
@@ -92,8 +134,12 @@ def complete_of(records: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict
             for module, values in records.items()}
 
 
-def bundle(repository: Path) -> dict[str, Any]:
-    """Everything a chapter needs, computed once."""
+def bundle(repository: Path | None = None) -> dict[str, Any]:
+    """Everything a chapter needs, computed once.
+
+    `repository` is accepted and ignored: every loader reads the DB or
+    `findings/` and no longer needs a per-date folder.
+    """
     records = load_records(repository)
     context = load_context(repository)
     complete = complete_of(records)

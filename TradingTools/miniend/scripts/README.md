@@ -132,8 +132,10 @@ Outputs, both at the section root for discoverability:
 See `09-10am_open/README.md` for the module inventory, calibration constants, and
 interpretation limits.
 
-Storage contract: normalized per-session JSON under `09-10am_open/event_data/normalized/`
-is the **authority**. Markdown is generated output and must never be hand-edited.
+Storage contract: per-date family payloads in `global_processed.duckdb` →
+`section_findings` (`section_id='09-10am_open'`), plus section-wide aggregates in
+`09-10am_open/findings/`, are the **authority**. Markdown is generated output and must
+never be hand-edited. See `docs/SHARED_DATA_SCHEMA.md`.
 Do not invoke `build_event_data.py` or the `compose_*_report.py` stages directly —
 that separation is what previously allowed the reports to go stale.
 

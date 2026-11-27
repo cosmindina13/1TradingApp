@@ -9,7 +9,7 @@ window — the 15 minutes before it and the 15 minutes after it.
 WHAT THIS IS NOT
 ----------------
 It does **not** widen, resize, feed, or gate any existing detector. It writes its
-own evidence file (`event_data/context_buffer.json`), it is NOT part of the default
+own evidence file (`findings/context_buffer.json`), it is NOT part of the default
 `run_section.py` chain, it is NOT read by any of the 8 report chapters, and no
 published rate or denominator is derived from it. Every detector keeps its own
 fixed window: this section's rates stay `n/17` on those windows.
@@ -17,7 +17,7 @@ fixed window: this section's rates stay `n/17` on those windows.
 Coverage comes from `shared/coverage.py` (half-open UTC), segment arithmetic from
 `shared/measurements.py`. Nothing here re-derives either.
 
-    python build_context_buffer.py [--output event_data/context_buffer.json]
+    python build_context_buffer.py [--output findings/context_buffer.json]
 """
 from __future__ import annotations
 
@@ -37,7 +37,9 @@ from shared.measurements import segment_metrics  # noqa: E402
 
 DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
 SECTION = Path(__file__).resolve().parent.parent
-REPOSITORY = SECTION / "event_data"
+#: Section-wide context is not per-date evidence, so it lives in `findings/`
+#: beside the other section-wide artifacts -- not in the retired `event_data/`.
+REPOSITORY = SECTION / "findings"
 
 #: Half-open UTC window: 08:45:00 <= bucket < 10:15:00 -> 90 one-minute bars.
 BUFFER_START, BUFFER_END = time(8, 45), time(10, 15)
