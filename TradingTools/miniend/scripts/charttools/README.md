@@ -61,9 +61,13 @@ charttools/
     all_sections.html         generated multi-section view (render.py)
     vendor_smoke_http.html    import/plugin gate (real NQ candles)
 
-  dev/                      NOT shipped — diagnostic scaffolding
+  dev/                      NOT shipped — plan, rationale and diagnostic scaffolding
+    PLAN_restructure.md       PLAN OF RECORD — the four phases A-E and their gates
+    ARCHITECTURE_long_term.md the target + rationale PLAN_restructure.md cites
+    REVIEW_restructure_plan.md the assessment that produced the plan's correction log
+    POTENTIAL_CHANGES.md      measured 07-09am choices worth revisiting later
+    check_band_hover.mjs      the band-hover check (B4 turns it into a real import)
     probe_range9_real.html    the rAF/x-sync probe that proved the canvas works
-    ADJUST_PLAN.md            the 2026-11-25 adjustment plan (rounds 1-3, all shipped)
 
   vendor/                   third-party, vendored. Never edit by hand.
     lightweight-charts.production.mjs   5.3.0
