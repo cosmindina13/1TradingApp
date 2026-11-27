@@ -1,5 +1,10 @@
 # REVIEW — `spike_chart.html` restructure proposal (§3 of NEXT_SESSION_PLAN.md)
 
+> **STATUS: assessment only — SUPERSEDED FOR EXECUTION by `PLAN_restructure.md`.**
+> This file is the *audit trail* (what was measured, what was wrong, why). The
+> authoritative build order, gates and prerequisites live in `PLAN_restructure.md`.
+> Keep this one for the correction log; do not execute from it.
+
 **Reviewed:** 2026-11-26, against the file as it stands on disk (not the plan's own
 claims). **Reviewer verdict: direction right, TARGET wrong.** The plan proposes a
 file split where the problem is a *function* split. Four changes before we start.
@@ -232,3 +237,137 @@ changes one of its own assumptions (`band_lookup` as a single global file).
 into eight bins without ever taking the lid off the one bin that is 62% full and smells.
 Open that one first — and do it before the new tenant (09-10am) moves in, or you'll be
 re-sorting the same garbage twice.*
+
+---
+
+# Addendum A — file counts: original vs this review (measured)
+
+The original proposal names its targets explicitly in §3's table. Counted literally:
+
+## Original proposal — 9 JS modules + 1 Python
+
+| dir | files | contents named in the plan |
+|---|---|---|
+| `chart/core/` | **3** | `buildPane` (whole, 1105 lines), `state`, `init` |
+| `chart/layers/` | **5** | `bands`, `markers`, `spikes`, `legEvents`, `hover` |
+| `chart/` | **1** | `palette.js` |
+| `shared/` | **1** | `phases.py::phases_for(window)` (Python, not JS) |
+| **total** | **10 files** | |
+
+## This review — 11 JS modules + 1 Python
+
+| dir | files | contents |
+|---|---|---|
+| `chart/core/` | **4** | `buildPane` (**shell only**, ~250 lines), `state`, `init`, **`registry`** (the `LAYERS` array) |
+| `chart/layers/` | **6** | `bands`, `markers`, `spikes`, `legEvents`, `hover`, **`ratio`** |
+| `chart/` | **1** | `palette.js` |
+| `shared/` | **1** | `phases.py::phases_for(anchor)` (Python) |
+| **total** | **12 files** | |
+
+**So mine is 2 files MORE, not fewer.** That is the honest answer, and the extra two are:
+
+- `registry.js` — the `LAYERS` array. It is what makes a layer *data* instead of a call
+  site inside a 1105-line function. Without it there is no seam and the split achieves
+  nothing.
+- `ratio.js` — `buildRatioPane` is 66 lines with its own max/median/min series; it does
+  not belong inside a pane-construction function that also builds 17 panes.
+
+File **count** is not the metric. The metric that matters:
+
+| | Original | This review |
+|---|---|---|
+| largest single file | **~1105 lines** (`buildPane.js`, untouched) | **~250 lines** |
+| add a new layer | edit the 1105-line function | add a file + 1 array entry |
+| add a new section | edit 2 hardcoded constants + add a lookup file | add a payload emitter; page unchanged |
+| test one layer in isolation | impossible — whole pane must render | `import` it, assert its count |
+
+The proposal produces nine files and one of them is still the monolith. This produces
+eleven files and none of them is.
+
+---
+
+# Addendum B — modularity: what it buys, proven on an existing file
+
+`charttools/dev/check_band_hover.mjs` (36 lines, already in the tree) is the best argument
+for the split, because it shows what monolithic code *costs* right now:
+
+```js
+const html = fs.readFileSync('charttools/pages/spike_chart.html', 'utf8');
+const m = html.match(/function bandTipRows\(date, minute\) \{[\s\S]*?\r?\n\}\r?\n/);
+...
+const BAND_BIN_START = 6 * 60 + 45;   // 2 MORE copies of the grid constant
+const BAND_BIN_END   = 9 * 60 + 9;
+```
+
+Three separate sins, all caused by the monolith:
+
+1. **Source-scraped by regex.** The test cannot `import` the function, so it regexes the
+   function text out of the HTML. Rename a parameter, change indentation, reformat the
+   closing brace — the regex silently matches nothing and the test reports **FAIL** for a
+   non-bug (or worse, matches a truncated body).
+2. **A 5th and 6th copy of the band grid.** The page holds `6*60+45` / `9*60+9`; this
+   harness holds two more. Change the window for 09-10am and the harness keeps testing
+   07-09am's grid, green, forever.
+3. **No isolation.** It must stub `AVG_DATE`, `MIN`, `BAND_LOOKUP`, `bandLookupState` by
+   hand into `new Function(...)` to get the function to run.
+
+After the split, that same check becomes:
+
+```js
+import { bandTipRows, setBandGrid } from '../chart/layers/hover.js';
+import { payload } from '../chart/core/state.js';
+setBandGrid(payload.band_grid);
+```
+
+No regex, no duplicated constants, no stubbing. **That is the flexibility argument in one
+diff** — the modularity is not aesthetic, it retires a brittle test harness and two more
+copies of a constant that the 09-10am work would otherwise leave lying around.
+
+## What modularity additionally enables
+
+- **Layer toggling per section.** `registry.json` already carries a `features` list per
+  section. Once `LAYERS` is an array, `LINES.filter(l => payload.features?.includes(l.id))`
+  lets a future section draw bands but not leg events — config, not code.
+- **Lazy load.** A section whose payload has no `ratio` block never fetches `ratio.js`.
+- **`render.py` reuse.** It can `import` the same layer modules instead of shipping a
+  second bootstrap (Improvement 4) — the only path that actually removes duplication.
+- **Per-layer golden counts** (Improvement 5) become possible at all: you cannot count
+  what a layer drew if the layer is not a callable unit.
+
+## The `file://` question — SETTLED, and there is no cost
+
+`spike_chart.html:268` carries a stale comment: *"one artifact, no fetch needed on
+`file://`."* It is a fossil. **`file://` stopped working on 2026-11-16**, ten days before
+this restructure was proposed, and the reason is already written down in `serve.py`'s own
+docstring:
+
+> "An ES module `import` of a `file://` URL is blocked by Chrome with *'Cross origin
+> requests are only supported for protocol schemes: chrome, ..., http, https'* (measured
+> 2026-11-16, origin `null`). Vendored ESM therefore cannot load from a double-clicked
+> page. Serving over http:// is the fix."
+
+The killing line is `spike_chart.html:434`, which predates any of this planning:
+
+```js
+const { VerticalLine } = await import('/charttools/vendor/vertical-line.js');
+```
+
+Top-level await, module scope, **root-absolute** — and `buildPane` needs it at load time.
+Measured `spike_chart.html` importmap (lines 32–33) and `render.py`'s `IMPORT_MAP`
+(line 49, commented *"ROOT-RELATIVE ABSOLUTE"*) are root-absolute too. So the page cannot
+resolve its own dependencies from `file://` today — before one file is split.
+
+**Consequence: the restructure costs zero additional capability.** The correct action is
+one line of cleanup (replace the stale comment with "requires `serve.py`"), not a
+mitigation. Multi-section viewing was never available on `file://` either —
+`spike_chart.html:283` says so explicitly: *"section: X needs http (file:// cannot fetch)"*.
+
+If the double-click **UX** is wanted, the answer is a launcher, not a bundler:
+`charttools/open_chart.py` (~15 lines) starts `serve.py` on a free port and
+`webbrowser.open(...?section=07-09am_open)`. That is strictly better than `file://` ever
+was: `?section=` works, payload fetch works, `POST /api/state` works.
+
+
+**Checkpoint for this work:** commit `968a19c`, tag `pre-charttools-restructure`, tree
+clean. Rollback: `git reset --hard pre-charttools-restructure`.
+
