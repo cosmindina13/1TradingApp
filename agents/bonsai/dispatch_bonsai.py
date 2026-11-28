@@ -9,7 +9,7 @@ Hermes agent on the local model (all tools, optional skills) and returns its exi
 Usage
     python agents/bonsai/dispatch_bonsai.py --check
     python agents/bonsai/dispatch_bonsai.py "Reproduce the failing test and report the diff"
-    python agents/bonsai/dispatch_bonsai.py --skills project-structure --tools file,shell "..."
+    python agents/bonsai/dispatch_bonsai.py --skills project-structure --tools file,terminal "..."
     python agents/bonsai/dispatch_bonsai.py --no-start "..."      # fail fast, do not launch
     python agents/bonsai/dispatch_bonsai.py --dry-run "..."       # print, touch nothing
 
