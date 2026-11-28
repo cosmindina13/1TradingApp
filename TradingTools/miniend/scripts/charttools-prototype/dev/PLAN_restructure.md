@@ -26,7 +26,7 @@ charttools-prototype  ->  charttools     (+ update section.meta.json chart.sourc
 |---|---|---|
 | A2 configs | ✅ | 07-09am + 09-10am only — other sections' data is not ready (scope cut 2026-11-28) |
 | A3 typecheck | ⛔ blocked | `tsc` not installed; npx resolves the wrong `tsc@2.0.4` |
-| A4 goldens | 🟡 | **in flight (Bonsai)** — `dev/check_core.mjs` covering `ids.js` + `sync-x.js` with fakes. **`node --test` remains a false gate** (0 tests discovered); the real suite is pytest (`charttools/tests/`) |
+| A4 goldens | ✅ | **DONE — 120 asserting checks over 8 modules, every suite proven to fail under mutation.** `check_core.mjs` (ids, sync-x — 13) · `check_features.mjs` (lines, create, save — 37) · `check_panes.mjs` (pane helpers, pane manage, menu — 70). Still uncovered: `toolbar.js`, `templates.js`, `panes/wire.js`. **`node --test` remains a false gate** (0 tests discovered) |
 | **B1 payload lookup** | ✅ | **DONE** — `band_grid` + `band_lookup` now emitted by BOTH sections; page lost `SECTION_LOOKUPS`, `bandLookupUrl()`, the fetch and the hardcoded `BAND_BIN_START/_END`. 09-10am had **neither** key before (the two payloads did not share a contract) |
 | **B2 split `buildPane`** | ✅ | `drawBands()` + `drawMarkers()`; counts identical |
 | **B3 file split** | ✅ | **DONE** — `chart/core` + `chart/features` + `chart/panes`, 11 modules; page **2,046 → 1,449 lines**; relative specifiers verified |
