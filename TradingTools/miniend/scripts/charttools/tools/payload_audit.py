@@ -3,8 +3,8 @@
 Built for the restructure's last gate. It does not look at the page -- it reads the
 payload the page reads, and asserts the numbers that used to be eyeballed.
 
-  python tools/close_audit.py --section 07-09am_open
-  python tools/close_audit.py --all
+  python tools/payload_audit.py --section 07-09am_open
+  python tools/payload_audit.py --all
 
 Every payload is self-describing (schema + section), so no registry lookup is needed:
 this finds them by content, which also catches a payload filed under the wrong section.

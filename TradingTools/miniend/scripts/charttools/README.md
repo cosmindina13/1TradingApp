@@ -37,7 +37,7 @@ liveness means replacing the payload fetch, not the renderer.
 | `chart/features/` | 528 | `templates.js` 147 · `toolbar.js` 114 · `menu.js` 93 · `save.js` 74 · `bandtip.js` 38 · `create.js` 37 · `lines.js` 25 |
 | `chart/panes/` | 197 | `manage.js` 112 · `wire.js` 60 · `helpers.js` 25 |
 | `sections/` | — | `registry.json` + per-section payloads and emitters |
-| `tools/close_audit.py` | — | payload self-consistency gate (§5) |
+| `tools/payload_audit.py` | — | payload self-consistency gate (§5) |
 | `contract/` | — | payload schema + `payload_contract.py` |
 | `vendor/` | — | Lightweight Charts ESM (**no CDN ever** — cdn.plot.ly is blocked here) |
 | `dev/` | — | plans, session logs, `check_*.mjs` suites (168 assertions) |
@@ -71,7 +71,7 @@ Anything you add must arrive through that contract, or it does not exist.
 3. Draw it in the page/module that owns the matching pane type.
 4. **A missing layer must render a visible in-pane NOTE** (`"bands: MISSING in payload"`),
    never an empty chart that reads as a measured zero.
-5. Gate: `close_audit.py --all` + the `dev/check_*.mjs` suite + a visible-browser check.
+5. Gate: `payload_audit.py --all` + the `dev/check_*.mjs` suite + a visible-browser check.
 
 ### Recipe B — add a section
 1. `build_<sec>_payload.py` emitting `miniend.chart_payload/1` from `global_processed`.
@@ -95,7 +95,7 @@ live binding rather than a copied value (`bandtip.js` shows the pattern).
 
 | gate | command | proves |
 |---|---|---|
-| payload consistency | `python charttools/tools/close_audit.py --all` | sessions/series, grid tiles, `band_lookup` keys == bins, markers on axis, goldens |
+| payload consistency | `python charttools/tools/payload_audit.py --all` | sessions/series, grid tiles, `band_lookup` keys == bins, markers on axis, goldens |
 | module behaviour | `node charttools/dev/check_core.mjs` (and `_features`, `_panes`, `_remaining`, `_band_hover`) | 168 real assertions |
 | section end-to-end | `python <section>/run_section.py --check` | reports match evidence |
 | browser | open it, drag an axis | x-sync, hover, panes, templates |

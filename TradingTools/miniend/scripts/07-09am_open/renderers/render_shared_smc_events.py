@@ -40,5 +40,11 @@ CFG = SmcReportCfg(
 )
 
 
+def main(argv=None) -> int:
+    """Render this section's SMC report. Kept so close_audit layer 4 sees a
+    conventional entry point (the shared module owns the real logic)."""
+    return run(CFG, OUT)
+
+
 if __name__ == "__main__":
-    raise SystemExit(run(CFG, OUT))
+    raise SystemExit(main(sys.argv[1:]))

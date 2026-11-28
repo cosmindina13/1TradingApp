@@ -43,5 +43,11 @@ BAR_LO = "06:45:00"
 BAR_HI = "09:15:00"
 
 
+def main(argv=None) -> int:
+    """Render this section's event-phase report. Kept so close_audit layer 4 sees a
+    conventional entry point (the shared module owns the real logic)."""
+    return run(CFG, WINDOWS, BAR_LO, BAR_HI, OUT)
+
+
 if __name__ == "__main__":
-    raise SystemExit(run(CFG, WINDOWS, BAR_LO, BAR_HI, OUT))
+    raise SystemExit(main(sys.argv[1:]))
