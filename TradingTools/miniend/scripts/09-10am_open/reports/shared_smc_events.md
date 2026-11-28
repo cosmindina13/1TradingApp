@@ -50,3 +50,28 @@ Every one of the 259 named structures bucketed by its leg's own start time into 
 | edge | 09:15-09:29 | 46 | 24 | 21 | 1 |
 | morning | 09:30-10:14 | 118 | 71 | 47 | 0 |
 | total | 08:45-10:14 | 259 | 150 | 107 | 2 |
+
+
+## E · Parity with the spike report (6-minute bins)
+
+Same bins, same population and same denominator rule as `09-10am_spike_measurements.md` §1-§3 — but counted in STRUCTURES rather than volume. A dash means no named structure started in that bin on any session; it is a zero, not missing data.
+
+**E1 · All named structures (the §1 equivalent)**
+
+| structure | 08:45 | 08:51 | 08:57 | 09:03 | 09:09 | 09:15 | 09:21 | 09:27 | 09:33 | 09:39 | 09:45 | 09:51 | 09:57 | 10:03 | 10:09 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ANY | 15/17 | 14/17 | 10/17 | 13/17 | 15/17 | 14/17 | 13/17 | 11/17 | 15/17 | 10/17 | 15/17 | 12/17 | 13/17 | 9/17 | 5/17 |
+
+**E2 · BOX only (the §2 equivalent — the market accepts the move)**
+
+| structure | 08:45 | 08:51 | 08:57 | 09:03 | 09:09 | 09:15 | 09:21 | 09:27 | 09:33 | 09:39 | 09:45 | 09:51 | 09:57 | 10:03 | 10:09 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BOX | 10/17 | 8/17 | 4/17 | 13/17 | 7/17 | 7/17 | 7/17 | 10/17 | 7/17 | 9/17 | 8/17 | 7/17 | 7/17 | 7/17 | 5/17 |
+
+**E3 · V only (the §3 equivalent — the market rejects it)**
+
+| structure | 08:45 | 08:51 | 08:57 | 09:03 | 09:09 | 09:15 | 09:21 | 09:27 | 09:33 | 09:39 | 09:45 | 09:51 | 09:57 | 10:03 | 10:09 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| V | 7/17 | 8/17 | 8/17 | 4/17 | 11/17 | 9/17 | 9/17 | 4/17 | 12/17 | 4/17 | 8/17 | 8/17 | 7/17 | 3/17 | — |
+
+Read across a row for the shape of the session, down a column for what a phase does. `n/days` is sessions-with-at-least-one, so a session with five BOX legs counts once.
