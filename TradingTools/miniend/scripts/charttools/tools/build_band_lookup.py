@@ -430,11 +430,23 @@ def summarise(lookup: dict, crosscheck: list) -> None:
 
 
 def main() -> int:
+    global GRID_START_MIN, N_BINS, REPORTS, SMC_REPORT, SPIKE_REPORT, HOUR_REPORT
     ap = argparse.ArgumentParser(
         description="Join the 07-09am reports into charttools/state/band_lookup.json")
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="output JSON path")
     ap.add_argument("--quiet", action="store_true", help="write the file, print nothing")
+    ap.add_argument("--grid-start", type=int, default=GRID_START_MIN, dest="grid_start", help="first bin minute (default 06:45)")
+    ap.add_argument("--bins", type=int, default=N_BINS, dest="bins", help="number of 6-minute bins (default 25)")
+    ap.add_argument("--reports", default=str(REPORTS), help="reports directory (default 07-09am_open/reports)")
+    ap.add_argument("--spike-report", default=SPIKE_REPORT.name, dest="spike_report", help="spike measurements filename inside --reports")
     args = ap.parse_args()
+
+    GRID_START_MIN = args.grid_start
+    N_BINS = args.bins
+    REPORTS = Path(args.reports)
+    SMC_REPORT = REPORTS / "shared_smc_events.md"
+    SPIKE_REPORT = REPORTS / args.spike_report
+    HOUR_REPORT = REPORTS / "report_start_of_hour.md"
 
     lookup, crosscheck = build()
 

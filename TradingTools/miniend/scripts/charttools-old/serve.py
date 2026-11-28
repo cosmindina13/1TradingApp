@@ -76,11 +76,6 @@ async def receive_state(request):
     )
 
 
-async def healthz(request):
-    """Liveness probe: always {"ok": true}; does not touch the static mount."""
-    return JSONResponse({"ok": True})
-
-
 async def index(request):
     """Landing page so the root URL says what is actually on disk."""
     rows = []
@@ -105,7 +100,6 @@ def build_app() -> Starlette:
         routes=[
             Route("/", index, methods=["GET"]),
             Route("/api/state", receive_state, methods=["POST"]),
-            Route("/healthz", healthz, methods=["GET"]),
             # whole miniend scripts tree at the root: one origin for every tool
             Mount("/", app=StaticFiles(directory=SCRIPTS, html=True), name="scripts"),
         ],

@@ -42,8 +42,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent.parent  # .../miniend/scripts
 sys.path.insert(0, str(SCRIPTS))
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # folder-name agnostic
-from contract import measure as m  # noqa: E402
+from charttools.contract import measure as m  # noqa: E402
 
 PAYLOADS = (
     SCRIPTS / "1-230pm_open" / "chart" / "1230_chart_payload.json",

@@ -46,7 +46,7 @@ The payload is reduced BY DESIGN, never truncated: window minutes are stored
 once (top-level `minutes`) and open/high/low are dropped, because no panel
 draws them.
 
-Bars come from `TradingTools/data/replaydata.duckdb`, opened READ-ONLY;
+Bars come from `TradingTools/data/global_processed.duckdb` (the `bars` table);
 section evidence comes from `TradingTools/data/global_processed.duckdb`
 through `core.store` (also read-only).
 """
@@ -69,7 +69,7 @@ import duckdb  # noqa: E402
 from shared import population  # noqa: E402
 from shared.spike_builder import SPIKE_X, build_spike_events  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools/data/global_processed.duckdb"
 PAYLOAD = HERE / "0910_chart_payload.json"
 
 #: The CHART window, one pair for this file: [08:45, 10:15] UTC.
@@ -92,20 +92,6 @@ BUFFER_MIN = 15
 PAYLOAD_SCHEMA = "miniend.chart_payload/1"
 PAYLOAD_WARN_KB = 250.0        # target
 PAYLOAD_FAIL_KB = 400.0        # hard fail
-
-#: The 6-minute band-lookup grid for THIS section. Absolute path on purpose:
-#: the emitter may be run from any working directory.
-BAND_LOOKUP_0910 = "E:/1TradingApp/TradingTools/miniend/scripts/charttools-prototype/state/band_lookup_0910.json"
-
-
-def band_grid() -> dict:
-    """The hover-bin grid for this section, derived from its own lookup file."""
-    with open(BAND_LOOKUP_0910, encoding="utf-8") as fh:
-        keys = sorted(json.load(fh).keys())
-    minutes = [int(k.split(":")[0]) * 60 + int(k.split(":")[1]) for k in keys]
-    bin_min = minutes[1] - minutes[0]
-    return {"start_min": minutes[0], "end_min": minutes[-1], "bin_min": bin_min,
-            "bins": list(range(minutes[0], minutes[-1] + 1, bin_min))}
 
 #: Recorded in the payload so a reader never wonders what reduction happened.
 DROPPED = [
@@ -302,7 +288,7 @@ def load_bars(conn, dates):
         "SELECT strftime(bucket, '%Y-%m-%d') AS session_date, bucket, "
         "CAST(hour(bucket) * 60 + minute(bucket) AS INTEGER) AS minute, "
         "open, high, low, close, coalesce(volume, 0) AS volume "
-        "FROM bars_1min WHERE instrument = 'NQ' "
+        "FROM bars WHERE instrument = 'NQ' "
         f"AND strftime(bucket, '%Y-%m-%d') IN ({','.join(['?'] * len(dates))}) "
         "ORDER BY bucket"
     )
@@ -387,10 +373,46 @@ def build_payload(all_bars, focus: str, built, bands: list[dict],
         "series": series,
         "bands": bands,
         "band_grid": band_grid(),
+        "band_lookup": band_lookup(),
     }
     if events:                                   # absent key = MISSING, never []
         out["events"] = events
     return out
+
+
+BAND_LOOKUP = (HERE.parent.parent.parent / "charttools-prototype" / "state" / "band_lookup_0910.json")
+
+
+def _hm_to_min(key: str) -> int:
+    h, m = str(key).split(":")
+    return int(h) * 60 + int(m)
+
+
+def band_grid() -> dict:
+    """The 6-minute band grid, derived from this section's lookup keys (B1)."""
+    try:
+        keys = sorted(json.loads(BAND_LOOKUP.read_text(encoding="utf-8")).keys())
+    except (OSError, ValueError):
+        return {}
+    minutes = [_hm_to_min(k) for k in keys]
+    if len(minutes) < 2:
+        return {}
+    bin_min = minutes[1] - minutes[0]
+    return {
+        "start_min": minutes[0],
+        "end_min": minutes[-1],
+        "bin_min": bin_min,
+        "bins": list(range(minutes[0], minutes[-1] + 1, bin_min)),
+    }
+
+
+def band_lookup() -> dict:
+    """B1: per-bin hover statistics emitted into the payload (no page fetch)."""
+    try:
+        data = json.loads(BAND_LOOKUP.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 # ---------------------------------------------------------------- measured events
@@ -493,7 +515,7 @@ def emit(cfg=None) -> dict:
 
     conn = duckdb.connect(DB, read_only=True)
     try:
-        dates, _provenance = population.usable_sessions(conn)
+        dates, _provenance = population.usable_sessions(conn, table="bars")
         dates = sorted(str(d) for d in dates)
         all_bars = load_bars(conn, dates)
     finally:
