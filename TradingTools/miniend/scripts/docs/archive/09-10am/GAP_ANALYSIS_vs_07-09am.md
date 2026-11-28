@@ -1,3 +1,8 @@
+<!-- doc-ref-status: historical -->
+> **Historical document.** File references here describe a layout that no longer exists and are
+> kept as written. Do not update them to match the current tree; see
+> `agents/bonsai/evidence/doc-ref-provenance.json` for when each cited file was removed.
+
 # GAP ANALYSIS — 09–10am Open vs 07–09am Open
 
 **STATUS: CLOSED 2026-11-07 — historical comparison of the 2026-11-05 tree.** Paths quoted below in the *old docs* column are evidence of what those docs claimed, not current paths. Current tree: `README.md` + `INVENTORY.md`.

@@ -31,7 +31,7 @@ python run_section.py --reports-only   # re-render from existing evidence
 | 3 | [`07-09am_large_event_french_market_v4.md`](../reports/07-09am_large_event_french_market_v4.md) | 16,014 B | `renderers/render_tools_report.py` (key `render_tools`) | `findings/07-09am_tools_study.json` ← stage `study_tools`, **plus** `findings/0716_spike_event.json` + `findings/event_extension_0830.json` (manual) | ✅ guarded, **only against the tools study** |
 | 4 | `07_00am_opening_index.md` | — | `renderers/render_07_00am_opening_index.py` | — | ⛔ **RETIRED 2026-11-18** — moved to `.retired/`; see §5 |
 | 5 | [`report_start_of_hour.md`](../reports/report_start_of_hour.md) | 16,876 B | `renderers/render_start_of_hour_report.py` (key `render_soh`) | `findings/start_of_hour_all.json` — **all eight anchors**, one scan shared with `events_general.md`'s data until that file was merged in (2026-11-22) | ✅ guarded |
-| 7 | [`shared_window_registry.md`](../reports/shared_window_registry.md) | 1,748 B | `renderers/render_shared_window_registry.py` (key `window_registry`) | none — renderer-only; `charttools/sections/registry.json` via `shared/window_registry.py` | ⚠️ **not in `REPORT_SOURCES`** — existence-gated via `STAGES` |
+| 7 | [`shared_window_registry.md`](../reports/shared_window_registry.md) | 1,748 B | ~~`renderers/render_shared_window_registry.py`~~ (key `window_registry`) | none — renderer-only; `charttools/sections/registry.json` via `shared/window_registry.py` | ⚠️ **not in `REPORT_SOURCES`** — existence-gated via `STAGES` |
 | 8 | `shared_coverage.md` | — | `pipelines/coverage_check.py` (key `coverage`) — **report deleted, now a gate** | `global_processed.section_findings` (`section_id=07-09am`, `tool=coverage`) | ✅ **GATE** — writes no report; `--check` fails the build on any missing/duplicate bar |
 | 9 | [`shared_market_features.md`](../reports/shared_market_features.md) | 2,574 B | `renderers/render_shared_market_features.py` (adapter, key `market_features`) | none — renderer-only; delegates to `shared_features/renderers/render_section_view.py` | ⚠️ **not in `REPORT_SOURCES`** — existence-gated via `STAGES` | **— DELETED 2026-11-22 by the shared_features merge**
 | 10 | [`shared_spike_recurrence.md`](../reports/shared_spike_recurrence.md) | 3,023 B | `renderers/render_shared_spike_recurrence.py` (key `spike_recurrence`) | none — renderer-only; **full-session** `bars_1min` via `shared/spike_recurrence.build` | ⚠️ **not in `REPORT_SOURCES`** — existence-gated via `STAGES` |
@@ -110,14 +110,14 @@ pipelines/scan_start_of_hour.py --all-anchors      # ONE scan, eight anchors
     -> renderers/render_start_of_hour_report.py -> reports/report_start_of_hour.md
        (ONE report: §1-§2 comparative across eight anchors, §3-§7 descriptive)
 
-The old `findings/start_of_hour.json` (two anchors, 1.2 MB) was a byte-identical
+The old ~~`findings/start_of_hour.json`~~ (two anchors, 1.2 MB) was a byte-identical
 subset of the all-anchors snapshot -- verified 2026-11-22, 34 shared records and
 0 differing. `events_general.md` and its renderer `render_all_sections_report.py`
 were the same measurement under a second name; both deleted 2026-11-22, leaving
 one report and one renderer.
 
 shared/window_registry.py (reads charttools/sections/registry.json)
-    -> renderers/render_shared_window_registry.py -> reports/shared_window_registry.md
+    -> ~~renderers/render_shared_window_registry.py~~ -> reports/shared_window_registry.md
 shared/coverage.py + bars_1min
     -> pipelines/coverage_check.py               -> section_findings (tool='coverage')
     -> run_section.py --check                    -> GATE (no report)
@@ -203,8 +203,8 @@ the *field names* both emit; the algorithms stay distinct by design.
 | path | fate |
 |---|---|
 | `reports/07-09am_tool_volume_filter_scanner__cross_day_volume.md` | **RETIRED 2026-10-02** — redundant with `07-09am_spike_measurements.md` §3b |
-| `reports/07-09am_pre_london.md` | **REMOVED 2026-10-01** — a JSON fence nobody read; now `findings/pre_london_latest.json` |
-| `reports/07_00am_opening.md` + `docs/07_00AM_OPENING_INDEX.md` | **MERGED 2026-10-01** into `07_00am_opening_index.md` |
+| ~~`reports/07-09am_pre_london.md`~~ | **REMOVED 2026-10-01** — a JSON fence nobody read; now `findings/pre_london_latest.json` |
+| ~~`reports/07_00am_opening.md`~~ + ~~`docs/07_00AM_OPENING_INDEX.md`~~ | **MERGED 2026-10-01** into `07_00am_opening_index.md` |
 | `reports/sections/` (+ `render_pending_sections.py`) | **REMOVED 2026-10-10** — a pure projection (0 unique lines across 21 sections) |
 | `reports/events_general.md` + `renderers/render_all_sections_report.py` | **MERGED 2026-11-22** into `report_start_of_hour.md` — same scanner, same snapshot, duplicate tables. One report, one name. | **— DELETED 2026-11-22 by the shared_features merge**
 | `render_parts/report_parts_main/start_of_hour.py` | **REMOVED 2026-11-22** — it rendered the 07:00/08:00 anchor table into §1, which is now owned by `report_start_of_hour.md`. The R10 volume caution it also held moved to §3b-ii. |
@@ -325,3 +325,16 @@ by the renderer. Compare nominal vs measured, not "wrong vs right".
 | `../docs/FEATURE_MATRIX.md` | canonical cross-section shared-vs-owned classification |
 | `../docs/RESULT_CONTRACT.md` | artifact contract for evidence JSON |
 | `../docs/SECTION_FILE_STRUCTURE.md` | the canonical per-section layout |
+
+<!-- doc-ref-status: live -->
+## Dead reference status
+
+Generated by `tools/apply_doc_ref_status.py`. These referenced files no longer exist.
+
+| reference | status |
+|---|---|
+| `docs/07_00AM_OPENING_INDEX.md` | never existed in any commit |
+| `findings/start_of_hour.json` | never existed in any commit |
+| `renderers/render_shared_window_registry.py` | retired in `968a19c` (2026-11-26) |
+| `reports/07-09am_pre_london.md` | retired in `5a3ccbc` (2026-10-29) |
+| `reports/07_00am_opening.md` | never existed in any commit |

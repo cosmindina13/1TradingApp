@@ -1,3 +1,8 @@
+<!-- doc-ref-status: historical -->
+> **Historical document.** File references here describe a layout that no longer exists and are
+> kept as written. Do not update them to match the current tree; see
+> `agents/bonsai/evidence/doc-ref-provenance.json` for when each cited file was removed.
+
 # 09–10am Open — V2 DESIGN (report + script consolidation)
 
 **NOTE: design record — module names below are PROPOSALS from design time.** Several were never created under those names (the shipped tree is described in `INVENTORY.md`).

@@ -1,3 +1,8 @@
+<!-- doc-ref-status: historical -->
+> **Historical document.** File references here describe a layout that no longer exists and are
+> kept as written. Do not update them to match the current tree; see
+> `agents/bonsai/evidence/doc-ref-provenance.json` for when each cited file was removed.
+
 # PHASE 1 — Code-level tool verdicts, `10-11am_open`
 
 **Status:** read-only verdict pass. No `.py`, no `shared/`, no JSON, no `findings/` and no

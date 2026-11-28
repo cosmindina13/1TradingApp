@@ -66,10 +66,10 @@ Rule: **`shared/` owns the HOW (a measurement with parameters); the section owns
 | situation | goes to | test outcome | measured example |
 |---|---|---|---|
 | shared measurement math (net/range/path, coverage, phase, consumption, volume) | `scripts/shared/` | No - no perspective, pure parameters | `shared/measurements.py::segment_metrics`, `shared/coverage.py::coverage`, `shared/event_phase.py::{PhaseWindows,decompose}`, `shared/consumption.py::detect_event7`, `shared/volume.py::DEFAULT_WINDOWS_30M`, `shared/spike_recurrence.py`, `shared/population.py::usable_sessions` |
-| window/anchor-specific scanner | `<section>/tools/` | Yes - the 09:00 anchor or 09:19 window is the perspective | `tools/event_0900_0910_patterns.py`, `tools/event_0919_drop_scanner.py`, `tools/legs.py` (supplies thresholds, calls `shared/event_phase`) |
+| window/anchor-specific scanner | `<section>/tools/` | Yes - the 09:00 anchor or 09:19 window is the perspective | ~~`tools/event_0900_0910_patterns.py`~~, `tools/event_0919_drop_scanner.py`, `tools/legs.py` (supplies thresholds, calls `shared/event_phase`) |
 | stage that writes evidence | `<section>/pipelines/` | n/a - it is an IO boundary, not math | `pipelines/build_event_data.py` writes `event_data/normalized/<module>/<day>.json`; `pipelines/volume_context.py` writes the volume/spike evidence |
 | prose / chapter | `render_parts/report_parts_v2/cN_*.py` | n/a - reads evidence, formats only | `c1_scope.py` .. `c8_rules.py`, assembled by `renderers/compose_report.py` in `ORDER` |
-| chart builder | `<section>/chart/`, output into `reports/` | n/a - a projection of the report | `chart/build_0910_chart.py` writes `reports/09-10am.html`; previous page kept at `chart/_prev/09-10am.html` |
+| chart builder | `<section>/chart/`, output into `reports/` | n/a - a projection of the report | ~~~~`chart/build_0910_chart.py`~~~~ writes `reports/09-10am.html`; previous page kept at `chart/_prev/09-10am.html` |
 | one-off print script | promote to a stage input, or retire to `.retired/<ts>/` | n/a - no contract, no output path | 9 v1 detectors now sit in `.retired/20260930_153617_*.py`; nothing in `.retired/` may be imported |
 
 Two placement traps, both measured: `tools/consumption_0910.py` and `tools/phase_decompose.py` stay section-local precisely because they are ADAPTERS (they pass 09-10am windows into `shared/consumption` and `shared/event_phase`), and the surge normalizer, promoted out of the old root-level module, now lives in `shared/measurements.py` as `normalize_surge` - if a target section wants the surge math, it imports it, it does not copy it (its previous home, `shared/price_normalizer.py`, was retired 2026-11-17 into `shared/.retired/20261117_price_normalizer/`).
@@ -78,7 +78,7 @@ Two placement traps, both measured: `tools/consumption_0910.py` and `tools/phase
 
 ## Report structure contract
 
-One section, one 8-chapter report plus one 5-block outcomes companion. `reports/09-10am.md` is assembled by `renderers/compose_report.py`, which walks `ORDER` over `render_parts/report_parts_v2/c1..c8`; the chapter order in the file IS the `ORDER` list, so renumbering a chapter means editing both the part module and `ORDER`. The companion `reports/09-10am_outcomes.md` is assembled by `renderers/compose_outcomes.py` from the outcomes stage's evidence.
+One section, one 8-chapter report plus one 5-block outcomes companion. `reports/09-10am.md` is assembled by `renderers/compose_report.py`, which walks `ORDER` over `render_parts/report_parts_v2/c1..c8`; the chapter order in the file IS the `ORDER` list, so renumbering a chapter means editing both the part module and `ORDER`. The companion ~~`reports/09-10am_outcomes.md`~~ is assembled by ~~~~`renderers/compose_outcomes.py`~~~~ from the outcomes stage's evidence.
 
 | # | chapter heading (verbatim, `## ` stripped) | line in `reports/09-10am.md` | absorbs (V2_DESIGN section 4) | rule |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ Contract:
 | `event_data/normalized_15s/<day>.json` | 15-second overlay, 20 day files | `pipelines/build_event_data.py` | renderers (opening / London chapters) | 15s is an overlay, never a replacement for the 1-min basis |
 | `event_data/manifest.json` | the index | `pipelines/build_event_data.py` (stage `build`) | `--check`, renderers, downstream consumers | exactly four top-level keys: `schema` (`miniend.event_data/1`), `sessions`, `generated_at_utc`, `modules` |
 | `event_data/context_buffer.json` (33045 B), `event_data/context_diagnostics.json` (29308 B) | optional 08:45-10:15 context buffer evidence | `pipelines/build_context_buffer.py` via `OPTIONAL_STAGES["buffer"]` | volume/context chapters | OPTIONAL stage - not in the default chain, never a widened detector |
-| `reports/09-10am.md`, `reports/09-10am.html` | published projections | `renderers/compose_report.py` / `chart/build_0910_chart.py` | humans | output-only |
+| `reports/09-10am.md`, `reports/09-10am.html` | published projections | `renderers/compose_report.py` / ~~~~`chart/build_0910_chart.py`~~~~ | humans | output-only |
 | `event_data/reports/09-10am.md` | mirror of the markdown projection | the same renderer | humans, freshness check | identical content; never a second source |
 
 Rules:
@@ -168,7 +168,7 @@ python <section>/run_section.py --check                             # exit 0
 |---|---|---|
 | `STAGES` | `build` -> `pipelines/build_event_data.py`; `volume_context` -> `pipelines/volume_context.py`; `outcomes` -> `pipelines/outcomes.py` | stages WRITE evidence, in dependency order |
 | `OPTIONAL_STAGES` | `buffer` -> `pipelines/build_context_buffer.py` | declared, NOT in the default chain |
-| `RENDERERS` | `report` -> `renderers/compose_report.py`; `outcomes_report` -> `renderers/compose_outcomes.py`; `report_html` -> `chart/render_report_html.py` (LAST) | renderers READ evidence, write prose |
+| `RENDERERS` | `report` -> `renderers/compose_report.py`; `outcomes_report` -> ~~~~`renderers/compose_outcomes.py`~~~~; `report_html` -> `chart/render_report_html.py` (LAST) | renderers READ evidence, write prose |
 | `PER_SESSION_RENDERERS` | `render_event` -> same renderer, print-only | one day, no file written |
 | header constants | `REPORT = "09-10am.md"`, `OUTCOMES_REPORT = "09-10am_outcomes.md"`, `ALL_REPORTS = (REPORT, OUTCOMES_REPORT)` | two markdown reports per section |
 
@@ -203,13 +203,13 @@ The acceptance envelope is a real JSON Schema in `architecture/contracts/schemas
 Do the steps in order. Each line names the file to edit and the literal to change. Do not start a step before the previous one is green.
 
 1. **Create the skeleton.** In `TradingTools/miniend/scripts/<target>/` create `tools/`, `pipelines/`, `renderers/`, `render_parts/report_parts_v2/`, `chart/`, `findings/`, `event_data/`, `reports/`, `docs/`, `tests/`, and copy `run_section.py` + `renderers/compose_report.py`. Do not create `render_parts/report_parts/` (v1, empty) and do not copy `.retired/`.
-2. **Replace the prefix literals.** `run_section.py`: `REPORT = "09-10am.md"`, `OUTCOMES_REPORT = "09-10am_outcomes.md"` and `ALL_REPORTS = (REPORT, OUTCOMES_REPORT)`. Then the embedded prefix in `chart/build_0910_chart.py` (filename), `tools/consumption_0910.py` (module name), the `event_data/normalized/<module>/` directory names (`0900_0910`, `0915_1000`, `0919_drop`, `box_flag`, `event_length`, `london_open`, `outcomes`, `phase`, `spike_recurrence`), and the `## 1..8` chapter titles where the target's events differ.
+2. **Replace the prefix literals.** `run_section.py`: `REPORT = "09-10am.md"`, `OUTCOMES_REPORT = "09-10am_outcomes.md"` and `ALL_REPORTS = (REPORT, OUTCOMES_REPORT)`. Then the embedded prefix in ~~~~`chart/build_0910_chart.py`~~~~ (filename), `tools/consumption_0910.py` (module name), the `event_data/normalized/<module>/` directory names (`0900_0910`, `0915_1000`, `0919_drop`, `box_flag`, `event_length`, `london_open`, `outcomes`, `phase`, `spike_recurrence`), and the `## 1..8` chapter titles where the target's events differ.
 3. **Move the window/anchor constants.** Change only what the target's events move: the opening anchor (09:00), the drop anchor (09:19), the leg window (09:00-10:00), the London window (08:45-09:15, sell to 09:35) live in the section's own `tools/*` and `pipelines/*`. `shared/anchors.py`, `shared/event_phase.py`, `shared/measurements.py` do NOT change - if a shared file must change, the port is wrong (V2_DESIGN section 8).
 4. **Rewrite the chapter titles in the parts, not the renderer.** `render_parts/report_parts_v2/c1_scope.py` .. `c8_rules.py`: the heading string inside each part. Keep chapters 7 and 8 present and last; keep the count+denominator rule in any chapter that states a rate.
 5. **Set the report filenames and register them once.** `run_section.py`: `REPORT`, `OUTCOMES_REPORT`, and `ALL_REPORTS = (REPORT, OUTCOMES_REPORT)`. Nothing else may carry the report name; a second hardcoded filename is a bug the freshness check catches.
-6. **Set the chart window.** `chart/build_0910_chart.py:24` on disk is `X0_MIN, X1_MIN = 495, 615   # 08:15-10:15 UTC, minutes of day`. Row 24 encodes minutes-of-day: `08:15 = 8*60+15 = 495`, `10:15 = 10*60+15 = 615`. For the target, take its context window from the target's own `docs/EVENT_INVENTORY.md` and recompute `hour*60+min` for both ends; do not copy 495/615 and do not add a second pair of constants.
+6. **Set the chart window.** ~~~~`chart/build_0910_chart.py~~~~:24` on disk is `X0_MIN, X1_MIN = 495, 615   # 08:15-10:15 UTC, minutes of day`. Row 24 encodes minutes-of-day: `08:15 = 8*60+15 = 495`, `10:15 = 10*60+15 = 615`. For the target, take its context window from the target's own `docs/EVENT_INVENTORY.md` and recompute `hour*60+min` for both ends; do not copy 495/615 and do not add a second pair of constants.
 7. **Register the stages and renderers.** `run_section.py`: `STAGES` (evidence writers, dependency order), optional `OPTIONAL_STAGES` (never in the default chain), `RENDERERS` (map key -> renderer module), `PER_SESSION_RENDERERS` if a per-day view is wanted. 09-10am = **3 default stages + 1 optional + 3 renderers**.
-8. **Update the section docs.** `docs/INVENTORY.md` (what exists, thresholds, fixed defects) and `docs/FEATURE_MATRIX.md` (feature -> owner -> shared-vs-local verdict) are mandatory per `SECTION_TEMPLATE.md`. Then `docs/DATA_CONTRACT.md` (the `<module>` list and manifest keys) and `docs/LIST_OF_TOOLS.md` (regenerate the tool table from `tools/` on disk, never copy another section's table).
+8. **Update the section docs.** `docs/INVENTORY.md` (what exists, thresholds, fixed defects) and `docs/FEATURE_MATRIX.md` (feature -> owner -> shared-vs-local verdict) are mandatory per `SECTION_TEMPLATE.md`. Then ~~`docs/DATA_CONTRACT.md`~~ (the `<module>` list and manifest keys) and ~~`docs/LIST_OF_TOOLS.md`~~ (regenerate the tool table from `tools/` on disk, never copy another section's table).
 9. **Prove it green.** `run_section.py --check` exit 0, then `pytest tests/ -q` passing, then `git status` showing only intended files. Do not accept "it wrote the report" as evidence - read the report and confirm 8 headings and chapters 7 + 8 present.
 9b. **Register the contract.** Follow `## Artifact contract layer` above: schema (+ `REGISTRY`), `contracts.toml` entry, the `--check` hook, the writer, and the index row. A port that renders but is not registered has no gate behind it.
 10. **Only then delete.** A superseded file may be removed only when the replacement import is wired, output is byte-identical, and step 9 is green - and in the SAME commit as the replacement (V2_DESIGN section 9). Parked work (BOX/FLAG) is never deleted.
@@ -227,7 +227,7 @@ Verdict vocabulary: **keep** = stays the owner as-is; **supersede** = a new arti
 | the 8 reports in `07-09am_open/reports/` (`07_00am_opening_index.md`, `07-09am.html`, `07-09am_large_event_french_market_v4.md`, `07-09am_spike_measurements.md`, `List of info for trading.md`, `report_start_of_hour.md`, `report_start_of_hour_all_sections.md`, `section_overlay_2026-09-15_avgvol.html`) vs the 1 merged `09-10am` report | the 07-09am question, at 8 different granularities | merge | 16 sections collapsed to 8 chapters with zero measurement loss (V2_DESIGN section 4, section 5); 07-09am keeps its 5 renderers until it is ported | `09-10am_open/renderers/compose_report.py` -> `reports/09-10am.md` |
 | `07-09am_open/reports/report_start_of_hour_all_sections.md` | start-of-hour comparison ACROSS sections | link-only | the measurement is global (`shared/start_of_hour.py`); a section that re-derives it creates a second denominator | `07-09am_open/renderers/render_all_sections_report.py` (unchanged) |
 | `07-09am_open/tools/volume_filter_scanner.py` | which bars pass a volume filter | supersede | V2 removed the duplicate volume owner: 09-10am's volume evidence is `pipelines/volume_context.py`, which merges the regime ratio, the 1-min episodes and the recurrence (`SPIKE_RATIO = 1.3` stays caller-side). The 07-09am copy survives only until 07-09am is ported | `pipelines/volume_context.py` per section; `07-09am_open/findings/07-09am_volume_scanner.json` retires with it |
-| `09-10am_open/tools/consumption_0910.py` | how much of the 09:10 move was given back | merge | the CAPABILITY is unpublished, not duplicated: `grep -ci consum reports/09-10am.md` = 0, so the measurement never reached a chapter. It merges into a new outcomes stage + renderer as the window ADAPTER that supplies 09-10am windows to `shared/consumption.detect_event7` (V2_DESIGN section 8 keeps it an adapter, not a re-implementation) | `<section>/pipelines/outcomes.py` + `renderers/compose_outcomes.py` (new companion report, never an edit to `reports/09-10am.md`) |
+| `09-10am_open/tools/consumption_0910.py` | how much of the 09:10 move was given back | merge | the CAPABILITY is unpublished, not duplicated: `grep -ci consum reports/09-10am.md` = 0, so the measurement never reached a chapter. It merges into a new outcomes stage + renderer as the window ADAPTER that supplies 09-10am windows to `shared/consumption.detect_event7` (V2_DESIGN section 8 keeps it an adapter, not a re-implementation) | `<section>/pipelines/outcomes.py` + ~~~~`renderers/compose_outcomes.py`~~~~ (new companion report, never an edit to `reports/09-10am.md`) |
 | `09-10am_open/tools/event_london_opening.py` (+ the v1 copy in `.retired/20260930_153617_*.py`) | London-open surge 08:45-09:15, sell to 09:35, 15s bars | keep | window/anchor-specific: the 08:45 anchor and the sell-to-09:35 tail differ per section, so it stays local. The design name `london_open.py` (V2_DESIGN section 2a) does NOT exist on disk (`test -e tools/london_open.py` fails) - a rename, not a replacement, and it is not a port blocker | each `<section>/tools/` (rename to `london_open.py` at port time, same body) |
 | chart: cross-day overlay vs per-session page | one day's shape vs all days at once | keep | keep BOTH - different questions. Combined as panels on one page, not two entrypoints: `chart/build_section_chart.py` (one session) and `build_0910_chart.py` (section view) feed the single `reports/09-10am.html`; the cross-day overlay precedent is `07-09am_open/reports/section_overlay_2026-09-15_avgvol.html` | `<section>/chart/`, one page per section |
 | `09-10am_open/reports/09-10am.html` | the plotly page of the section's shape | supersede | 3888 lines of plotly with `<title>plotly-logomark` and zero "Reading Rules": it is a chart page, not the report entrypoint. Superseded by a full-markup report HTML (chapters + chart panel) - DEFERRED until the user approves the combined version, per the plan checkpoint | `<section>/renderers/` (report HTML) fed by `<section>/chart/` |
@@ -249,20 +249,20 @@ Baseline = commit `1c5215f`. Everything below is from `git log --oneline 1c5215f
 5e56ea0 chore(repo): drop scratch tooling file from the stable commit
 ```
 
-Three commits carry measured section stats. Measured totals: `12dbc88` = **53 files changed, 11942 insertions(+), 2148 deletions(-)**; `5d6adf5` = **1 file** (`07-09am_open/reports/07-09am_pre_london.md | 2 +-`); `6c4e4c9` = **2 files** (`docs/GAP_ANALYSIS_vs_07-09am.md | 74 +`, `docs/LIST_OF_TOOLS.md | 5 +-`, both under `09-10am_open/`).
+Three commits carry measured section stats. Measured totals: `12dbc88` = **53 files changed, 11942 insertions(+), 2148 deletions(-)**; `5d6adf5` = **1 file** (`07-09am_open/reports/07-09am_pre_london.md | 2 +-`); `6c4e4c9` = **2 files** (`docs/GAP_ANALYSIS_vs_07-09am.md | 74 +`, ~~`docs/LIST_OF_TOOLS.md~~ | 5 +-`, both under `09-10am_open/`).
 
 Material changes, with the verbatim stat line (`git show --stat 12dbc88`):
 
 - **8 chapters, one markdown report.** `reports/09-10am.md | 366 +`, `reports/09-10am.html | 3888 ++++`, `event_data/reports/09-10am.md | 366 ++`.
-- **Legacy report aliases removed.** `reports/report_09am_30days_part1.md | 214 -`, `reports/report_09am_30days_part2.md | 84 -`, plus the `event_data/reports/` twins (`214 -`, `84 -`).
-- **3 renderers -> 1.** `renderers/compose_all_days_report.py | 213 -`, `renderers/compose_secondary_report.py | 226 -`, `renderers/compose_event_report.py | 87 -`, `renderers/compose_report.py | 180 +`; new package `render_parts/report_parts_v2/{__init__,c1_scope..c8_rules,common}.py (10 files)`.
-- **3 pipelines -> 2.** `pipelines/build_spike_recurrence.py | 145 -`, `pipelines/build_context_buffer.py | 142 +`, `pipelines/build_event_data.py | 37 +-`, `pipelines/{analyze_context_diagnostics.py => volume_context.py} | 174 +-`.
-- **2 leg tools -> 1.** `tools/event_directional_run_counter.py | 334 -`, `tools/event_leg_segmenter.py | 314 -`, `tools/legs.py | 575 +`.
+- **Legacy report aliases removed.** ~~`reports/report_09am_30days_part1.md~~ | 214 -`, ~~`reports/report_09am_30days_part2.md~~ | 84 -`, plus the `event_data/reports/` twins (`214 -`, `84 -`).
+- **3 renderers -> 1.** ~~`renderers/compose_all_days_report.py~~ | 213 -`, ~~`renderers/compose_secondary_report.py~~ | 226 -`, ~~`renderers/compose_event_report.py~~ | 87 -`, `renderers/compose_report.py | 180 +`; new package `render_parts/report_parts_v2/{__init__,c1_scope..c8_rules,common}.py (10 files)`.
+- **3 pipelines -> 2.** ~~`pipelines/build_spike_recurrence.py~~ | 145 -`, `pipelines/build_context_buffer.py | 142 +`, `pipelines/build_event_data.py | 37 +-`, `pipelines/{analyze_context_diagnostics.py => volume_context.py} | 174 +-`.
+- **2 leg tools -> 1.** ~~`tools/event_directional_run_counter.py~~ | 334 -`, ~~`tools/event_leg_segmenter.py~~ | 314 -`, `tools/legs.py | 575 +`.
 - **New section tools.** `tools/consumption_0910.py | 210 +`, `tools/phase_decompose.py | 148 +`, `tools/event_london_opening.py | 11 +`.
 - **Shared dedupe.** `shared/coverage.py | 10 +`, `shared/event_phase.py | 78 +-`, `shared/{utility_price_normalizer.py => price_normalizer.py} | 2 +-` (retired 2026-11-17 - `normalize_surge` now in `shared/measurements.py`), `shared/tests/test_event_phase.py | 105 +`, `shared/tests/test_population.py | 18 +-`.
 - **Entrypoint + guards.** `run_section.py | 155 +-`, `tests/test_all_available_days.py | 33 +-`, `tests/test_analyzer_regressions.py | 2 +-`, `tests/test_run_section_cli.py | 21 +-`.
 - **Docs.** `docs/V2_DESIGN.md | 192 +`, `docs/V2_MIGRATION_PLAN.md | 107 +`, `docs/BOX_FLAG_VARIANTS.md | 89 +`, `chart/README_HOW_TO_EDIT.md | 20 +`; `09-10am_open/TOMORROW_TODO.md | 81 -`.
-- **07-09am side of the same commit.** `docs/TICKET_hardcoded_date_range.md | 45 +`.
+- **07-09am side of the same commit.** ~~`docs/TICKET_hardcoded_date_range.md~~ | 45 +`.
 
 Commit-message claims vs measured-from-disk:
 
@@ -273,4 +273,27 @@ Commit-message claims vs measured-from-disk:
 | "3 pipelines -> 2 (build, volume_context)" | message of `12dbc88` | MEASURED as 2 default stages + 1 optional (`build_context_buffer.py`); `STAGES` = `build`, `volume_context`, `OPTIONAL_STAGES["buffer"]` |
 | "verified: run_section --check 0, 27 section tests" | message of `12dbc88` | 27 CONFIRMED from disk (6+10+3+8 across 4 files); `--check` NOT re-run here (forbidden in this task) |
 | "332 tests passed, run_section.py --check OK" | message of `5d6adf5` | NOT re-run; only the 1-file stat is measured |
-| "fix LIST_OF_TOOLS drift" | message of `6c4e4c9` | PARTIAL, measured from disk 2026-11-05: `docs/LIST_OF_TOOLS.md` still names `tools/event_leg_segmenter.py`, `tools/event_directional_run_counter.py` and the three pre-v2 renderers, all deleted per the stat lines above. A port must regenerate that table from `tools/`, not trust it |
+| "fix LIST_OF_TOOLS drift" | message of `6c4e4c9` | PARTIAL, measured from disk 2026-11-05: ~~`docs/LIST_OF_TOOLS.md`~~ still names ~~`tools/event_leg_segmenter.py`~~, ~~`tools/event_directional_run_counter.py`~~ and the three pre-v2 renderers, all deleted per the stat lines above. A port must regenerate that table from `tools/`, not trust it |
+
+<!-- doc-ref-status: live -->
+## Dead reference status
+
+Generated by `tools/apply_doc_ref_status.py`. These referenced files no longer exist.
+
+| reference | status |
+|---|---|
+| `chart/build_0910_chart.py` | retired in `5a94400` (2026-11-27) |
+| `docs/DATA_CONTRACT.md` | retired in `ff5d41a` (2026-11-27) |
+| `docs/LIST_OF_TOOLS.md` | retired in `ff5d41a` (2026-11-27) |
+| `docs/TICKET_hardcoded_date_range.md` | retired in `8306029` (2026-11-19) |
+| `pipelines/build_spike_recurrence.py` | retired in `12dbc88` (2026-11-05) |
+| `renderers/compose_all_days_report.py` | retired in `12dbc88` (2026-11-05) |
+| `renderers/compose_event_report.py` | retired in `12dbc88` (2026-11-05) |
+| `renderers/compose_outcomes.py` | retired in `db29fde` (2026-11-07) |
+| `renderers/compose_secondary_report.py` | retired in `12dbc88` (2026-11-05) |
+| `reports/09-10am_outcomes.md` | retired in `db29fde` (2026-11-07) |
+| `reports/report_09am_30days_part1.md` | retired in `12dbc88` (2026-11-05) |
+| `reports/report_09am_30days_part2.md` | retired in `12dbc88` (2026-11-05) |
+| `tools/event_0900_0910_patterns.py` | retired in `968a19c` (2026-11-26) |
+| `tools/event_directional_run_counter.py` | retired in `12dbc88` (2026-11-05) |
+| `tools/event_leg_segmenter.py` | retired in `12dbc88` (2026-11-05) |
