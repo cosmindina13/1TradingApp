@@ -20,6 +20,7 @@ Exit 2 when any layer FAILS. Never claims "done" — it names the layer.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -176,6 +177,24 @@ def layer4_connections() -> tuple[str, list[str]]:
             if tok.endswith(".py") and "def main(" not in target.read_text(
                     encoding="utf-8", errors="ignore"):
                 problems.append(f"{sec.name}: {tok} exposes no main()")
+
+    # opencode auto-loads opencode.json instructions[]; a missing entry starves the worker of
+    # its rules with no error anywhere (this is how AGENTS.md went unnoticed for weeks).
+    chk = SCRIPTS / "tools" / "check_instructions.py"
+    if chk.exists():
+        venv = REPO / ".venv" / "Scripts" / "python.exe"
+        py = str(venv) if venv.exists() else sys.executable
+        rr = subprocess.run([py, str(chk), "--json"], capture_output=True, text=True, cwd=SCRIPTS)
+        try:
+            rep = json.loads(rr.stdout or "{}")
+        except json.JSONDecodeError:
+            rep = {"ok": False, "missing": [], "error": "unparseable output"}
+        if not rep.get("ok"):
+            for miss in (rep.get("missing") or []):
+                problems.append(f"opencode.json instructions: {miss} MISSING")
+            if rep.get("error"):
+                problems.append(f"opencode.json instructions: {rep['error']}")
+
     return ("PASS" if not problems else f"FAIL ({len(problems)})"), problems
 
 
