@@ -456,3 +456,36 @@ to be the one who is wrong.
   erroring is worse than a crash — brief those yourself.
 
 See `reference/BONSAI_RUNBOOK.md` for machine facts and `evidence/` for dispatch receipts.
+
+---
+
+## 18. Two deployment modes (2026-11-28)
+
+Bonsai can be run as a **Hermes child** or as a **full Hermes agent**. Same weights, different
+supervision and different danger.
+
+| | A. `delegate_task` child | B. `hermes -z` full agent |
+|---|---|---|
+| launch | `delegate_task(tasks=[{goal, context}])` | `hermes -z "<task>" --provider bonsai -m bonsai-2.5-27b --yolo` |
+| tools | Hermes toolset, auto-approved | same, plus `--skills`, minus whatever `-t` removes |
+| limits | 13 iterations / 300 s / 1 child | `agent.max_turns` (13), no delegation timeout |
+| quota | none (local) | none (local) |
+| returns | structured summary | stdout + exit code |
+| supervised | you | whoever shelled out — maybe nobody |
+
+Provider wiring (already in `config.yaml` as `providers.bonsai`):
+`base_url http://127.0.0.1:8080/v1`, `api_mode openai`, any dummy api_key.
+
+**Measured:** a Mode-B probe (`echo BONSAI_HERMES_OK`) used the real shell tool and returned in
+**68 s, exit 0**. Cost is $0 in tokens; the bill is wall-clock and, if a Hermes coordinator is
+waiting, its own context.
+
+**Prefer A** when a coordinator is present to review the gate — no nested loop, cheaper to
+supervise, and the 300 s cap bounds the damage.
+**Prefer B** only for unattended runs that need a local fallback after a free-tier hard cut.
+
+**Mode B trust delta.** The raw child is trusted for read-only work and *additive* single-file
+writes, and is not trusted for deletion or in-place edits of live code. A Hermes-wrapped Bonsai
+has `rm`, `patch` and `git`, so it is strictly more capable and no more reliable. Consequences:
+pin `-t file,shell`; keep the "never `rm`" clause; budget 10–15 minutes for real work; and never
+give it a brief that relies on judgement it has repeatedly failed (see §17).

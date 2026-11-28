@@ -12,6 +12,24 @@ cd /e/models/Bonsai-demo && ./bin/cuda/llama-server.exe \
 ```
 Verify: `/slots` → 200 **and** one real completion. Kill the process to stop; no state.
 
+## Or run it as a FULL agent (Mode B)
+Same model, but wrapped in Hermes so it gets every tool and can load skills:
+```bash
+hermes -z "<task + acceptance command>" \
+  --provider bonsai -m bonsai-2.5-27b -t file,shell --yolo
+# + --skills project-structure     to inject a skill
+# + --in E:/1TradingApp            to set the working dir
+```
+Verified 2026-11-28: shell tool worked, `BONSAI_HERMES_OK`, 68 s, exit 0.
+
+**Use it when** nobody is watching — e.g. an opencode worker whose free-tier steps got cut can
+shell out to this. **Do not use it** when you (a Hermes coordinator) are in the loop: a
+`delegate_task` child is cheaper to supervise and has no nested agent loop.
+
+**The trust trap:** Mode B has `rm`, `patch`, `git`. That does NOT make it more trustworthy
+than a raw child — it makes it more capable. Always pin `-t`, keep "never `rm`" in the task,
+and expect 10–15 min for real work (`-np 1`, one slot).
+
 ## Limits (these are the constraint, not context)
 `13` tool calls · `300 s` · `1` concurrent · 90,112 ctx (avg use ~15 K)
 GPU budget: stay under **9,800 / 10,240 MiB**.

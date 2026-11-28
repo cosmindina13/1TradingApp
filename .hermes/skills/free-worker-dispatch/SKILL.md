@@ -63,6 +63,26 @@ The worker does NOT share your conversation. The brief must include:
 - Reasoning-heavy + context needed → consider native subagent.
 - Real positions / proprietary logic → do NOT use `*-free`; use paid model.
 
+## When the free tier cuts you off — the local fallback
+
+`*-free` slugs have a daily step budget and a run can die mid-task with no REVIEW at all.
+Two moves, in this order:
+
+1. **Check the work before re-dispatching.** `git status` + run the acceptance command. A cut
+   run often leaves a usable partial (measured: 2 of 5 truncations were salvageable).
+2. **Hand the remainder to the local model** — it has no daily quota:
+   ```bash
+   hermes -z "<task + acceptance command>" --provider bonsai -m bonsai-2.5-27b -t file,shell --yolo
+   ```
+   A full Hermes agent on the local 27B: every tool, `--skills` to inject a skill, `-t` to
+   restrict the surface. Verified 2026-11-28 — shell tool, 68 s, exit 0.
+
+   **Pin `-t` and keep "never `rm`" in the task.** Mode B is more *capable* than a delegate
+   child, not more trustworthy. Expect 10–15 min for real work (`-np 1`, one slot).
+
+Do NOT hand it judgement work — deletion, in-place edits of live code, anything whose failure
+is silent. That is coordinator work: `E:/1TradingApp/agents/bonsai/BONSAI_OPERATIONS.md` §17.
+
 ## Known issues reference
 
 - Worker-experience / briefing / deliverable frictions → consult
