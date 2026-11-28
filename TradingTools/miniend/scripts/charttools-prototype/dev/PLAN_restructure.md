@@ -27,12 +27,26 @@ charttools-prototype  ->  charttools     (+ update section.meta.json chart.sourc
 | A2 configs | ✅ | 07-09am + 09-10am only — other sections' data is not ready (scope cut 2026-11-28) |
 | A3 typecheck | ⛔ blocked | `tsc` not installed; npx resolves the wrong `tsc@2.0.4` |
 | A4 goldens | ⚠️ | **`node --test` is a false gate** — 0 tests discovered; the suite is pytest (`charttools/tests/`) |
-| B3 relative specifiers | ✅ | 12 root-absolute `/charttools/…` paths → relative; verified HTTP 200 |
-| B4 `check_band_hover` | ❌ | delegated twice, **rejected**: it hardcoded a stub so the test could never fail. Do it by hand |
+| **B1 payload lookup** | ✅ | **DONE** — `band_grid` + `band_lookup` now emitted by BOTH sections; page lost `SECTION_LOOKUPS`, `bandLookupUrl()`, the fetch and the hardcoded `BAND_BIN_START/_END`. 09-10am had **neither** key before (the two payloads did not share a contract) |
+| **B2 split `buildPane`** | ✅ | `drawBands()` + `drawMarkers()`; counts identical |
+| **B3 file split** | ✅ | **DONE** — `chart/core` + `chart/features` + `chart/panes`, 11 modules; page **2,046 → 1,449 lines**; relative specifiers verified |
+| **B4 `check_band_hover`** | ✅ | **DONE by hand** — `bandTipRows` → `chart/features/bandtip.js`; the test now **imports** the module and asserts (12/12), instead of scraping the page and printing rows |
+| C1 shared emitter | 🟡 | partial — `_shared/payload_core.py` (DB, size gate, `dumps_payload`) adopted by 4 of 6 emitters; `emit(cfg)` itself not built |
 | C2 `gen_registry.py` | ✅ | `tools/gen_registry.py`, `--dry-run`/`--check`, gate proven to fail on drift |
+| C3 delete emitter bodies | ⏭️ | not started (follows C1) |
 | D1 09-10am config | ✅ | `[525,615]`, `phase_anchor 09:00`, 5 layers — matches emitter `X0_MIN/X1_MIN` |
 | D2 registry status | ✅ | 09-10am → `payload_emitter`, 1-line diff, `check_registry` exit 0 |
-| B1, B2, C1, C3, D3–D5, E1–E3 | ⏭️ | not started |
+| D3 09-10am band lookup | ✅ | own grid, 15 bins, read from the payload |
+| D4 legEvents AVG-only | ✅ | already live (Rev 3.5) |
+| D5 delete legacy chart files | ⏭️ | after the global chart renders 09-10am |
+| E1–E3 retire duplicates | ⏭️ | not started — **Phase E is what makes this real** |
+
+**Phase B is COMPLETE** (tag `b3-b1-b4`, commit `880491c`). Next: A1/A4, then C1+C3, D5, then Phase E + the folder swap.
+
+**Known transitional duplication:** the 09-10am emitter writes
+`charttools/sections/09-10am_open/0910_chart_payload.json` while the page reads
+`charttools-prototype/sections/…`. Both copies were synced; **the folder swap in the
+handoff is what permanently removes the second tree.**
 
 **New finding that changes A2:** `registry.json` is **stale** vs the emitters (07-09am
 `[420,540]` vs `405,555`; 09-10am `[540,600]` vs `[525,615]`) and carries `buffer_min` for only
