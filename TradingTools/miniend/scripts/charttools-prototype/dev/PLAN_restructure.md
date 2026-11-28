@@ -26,7 +26,7 @@ charttools-prototype  ->  charttools     (+ update section.meta.json chart.sourc
 |---|---|---|
 | A2 configs | ✅ | 07-09am + 09-10am only — other sections' data is not ready (scope cut 2026-11-28) |
 | A3 typecheck | ⛔ blocked | `tsc` not installed; npx resolves the wrong `tsc@2.0.4` |
-| A4 goldens | ⚠️ | **`node --test` is a false gate** — 0 tests discovered; the suite is pytest (`charttools/tests/`) |
+| A4 goldens | 🟡 | **in flight (Bonsai)** — `dev/check_core.mjs` covering `ids.js` + `sync-x.js` with fakes. **`node --test` remains a false gate** (0 tests discovered); the real suite is pytest (`charttools/tests/`) |
 | **B1 payload lookup** | ✅ | **DONE** — `band_grid` + `band_lookup` now emitted by BOTH sections; page lost `SECTION_LOOKUPS`, `bandLookupUrl()`, the fetch and the hardcoded `BAND_BIN_START/_END`. 09-10am had **neither** key before (the two payloads did not share a contract) |
 | **B2 split `buildPane`** | ✅ | `drawBands()` + `drawMarkers()`; counts identical |
 | **B3 file split** | ✅ | **DONE** — `chart/core` + `chart/features` + `chart/panes`, 11 modules; page **2,046 → 1,449 lines**; relative specifiers verified |
@@ -42,6 +42,23 @@ charttools-prototype  ->  charttools     (+ update section.meta.json chart.sourc
 | E1–E3 retire duplicates | ⏭️ | not started — **Phase E is what makes this real** |
 
 **Phase B is COMPLETE** (tag `b3-b1-b4`, commit `880491c`). Next: A1/A4, then C1+C3, D5, then Phase E + the folder swap.
+
+## Delegation doctrine — batch, don't babysit
+
+**Measured over 12 slices: review overhead was ~3 coordinator steps per 4–6 step worker job.**
+That ratio is backwards. The worker is free; the coordinator is the bill. Fix the cadence, not
+the worker.
+
+- **One dispatch = 4–6 steps of work.** If a brief has fewer than 3 steps you should have done
+  it yourself or folded it into the next one.
+- **Review ONCE, at the slice boundary, against a machine gate** (`node dev/check_x.mjs`,
+  `node --check`, a counts gate). Never review mid-run, never re-read the transcript.
+- **The gate is what makes batching safe**, not supervision. A brief with a hard acceptance
+  command can absorb a much larger scope than a brief without one — so *invest in the acceptance
+  command*, then let the worker run.
+- **Verify, don't re-run.** Re-run the gate and read the diff. Do not replay the worker's
+  internal checks; it self-verifies and hands back a receipt.
+- **Re-dispatch only on a failed gate**, with the failing output pasted into the new brief.
 
 **Known transitional duplication:** the 09-10am emitter writes
 `charttools/sections/09-10am_open/0910_chart_payload.json` while the page reads
