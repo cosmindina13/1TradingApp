@@ -1,0 +1,327 @@
+# BONSAI OPERATIONS — how to run and delegate to the local 27B worker
+
+**Scope:** the *operating* manual — server, briefing, gates, failure modes.
+**Companion:** `/e/models/BONSAI_RUNBOOK.md` — hardware + model facts (cross-project, portable).
+**Evidence:** every number below was measured on this machine, mostly during the
+`charttools` modular refactor (2026-11-28, 12 gated slices).
+
+---
+
+## 1. What it is, and why it exists
+
+| | |
+|---|---|
+| Model | **Ternary Bonsai 2.5 27B**, PTQ1_0 + MTP (multi-token prediction) draft head |
+| Quant | ternary (`PTQ1_0`) — weights near {−1, 0, +1}, which is what makes 27B fit in 10 GB |
+| Server | `llama-server` (llama.cpp), OpenAI-compatible `/v1`, port **8080** |
+| Where | `E:/models/Bonsai-demo/` |
+
+**Why local matters:** nothing leaves the machine. `.hermes.md` bars real positions,
+account data and proprietary trading logic from every `*-free` cloud slug — a local model
+is the only worker allowed to see them. That is the whole reason this exists.
+
+**What it is not:** not a reasoning model. It does not plan, and it will not tell you your
+plan is wrong. It executes a precise brief. Pair it with a coordinator that does the thinking.
+
+---
+
+## 2. Start it
+
+```bash
+cd /e/models/Bonsai-demo && ./bin/cuda/llama-server.exe \
+  -m "E:/models/Bonsai-demo/models/bonsai25-gguf/27B/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf" \
+  -ngl 99 -c 90112 -fa on --jinja -np 1 \
+  --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0.1 \
+  --reasoning-budget 0 --reasoning-format none \
+  --cache-type-k q4_0 --cache-type-v q4_0 \
+  --host 127.0.0.1 --port 8080
+```
+
+**Always launch it as a background process.** A foreground launch with a long timeout
+parks the coordinator for minutes and looks like a hang. (Learned the hard way.)
+
+Flag notes worth keeping:
+- `-c 90112` — total context. `.hermes.md` gates on 64K minimum; this clears it with slack.
+- `-np 1` — **one** KV slot. Concurrency is not possible without changing this.
+- `--cache-type-k/v q4_0` — quantized KV cache. This is what keeps VRAM at ~9.8 GB.
+- `--reasoning-budget 0 --reasoning-format none` — no chain-of-thought preamble. Bonsai will
+  still occasionally emit `<think></think>`; harmless, just noise in the output.
+- `--spec-type draft-mtp` — MTP draft head; roughly doubles decode throughput on this model.
+
+### Verify before trusting it (3 checks, ~5 s)
+
+```bash
+curl -s http://127.0.0.1:8080/slots        # expect n_ctx 90112, speculative true
+nvidia-smi --query-gpu=memory.used --format=csv,noheader   # expect ~9,6xx-9,8xx MiB
+curl -s -X POST http://127.0.0.1:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"messages":[{"role":"user","content":"reply with one word: alive"}],"max_tokens":8,"temperature":0}'
+```
+A `200` from `/slots` proves the server is listening. **Only a real completion proves it can
+generate.** Check both.
+
+### Known start-up noise (ignore it)
+```
+W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+```
+This means a **second** process tried to load while the first owned the VRAM. It exits
+cleanly and takes nothing down. Confirm with `/slots` + `nvidia-smi`; if one healthy server
+is up and `:8080` answers, you are fine.
+
+---
+
+## 3. Hardware budget
+
+| | |
+|---|---|
+| GPU | RTX 3080, **10,240 MiB** |
+| Model loaded | **9,588 – 9,822 MiB** (varies with fragmentation / other apps) |
+| Headroom | ~400–650 MiB |
+
+**Never plan to exceed ~9,800 MiB.** Above that Windows starts paging to system RAM and
+throughput collapses — it does not error, it just becomes unusably slow, which is worse.
+
+Concurrency: `-np 1` means one sequence. A second request **queues**, it does not run in
+parallel. To get two slots you would run `-np 2` on `-c 90112`, which gives each slot
+**45,056** tokens — still 2.4× the observed peak, so it is safe on context. The real cost is
+time: llama.cpp interleaves decode on one GPU, so expect **~1.5–1.7×** aggregate, not 2×.
+Only worth it for genuinely independent work (e.g. one read-only audit beside one edit slice).
+
+---
+
+## 4. Model behaviour — measured
+
+**Context usage** (53 requests measured):
+
+| | tokens | of 90,112 |
+|---|---|---|
+| average per request | **~14.9 K** | 16.5 % |
+| peak single request | **~18.6 K** | 20.6 % |
+
+**Context is never the constraint.** Do not shrink a brief to save context — you will
+under-specify it and that is what actually breaks the run.
+
+**Speed:** ~143 tok/s decode, 297–669 tok/s prefill. A small slice brief runs 25–60 s;
+a large multi-edit slice 100–130 s.
+
+**Hard caps** (`AppData/Local/hermes/config.yaml`):
+
+```yaml
+delegation:
+  max_iterations: 13            # HARD cap on tool-turns
+  child_timeout_seconds: 300
+  max_concurrent_children: 1
+```
+`max_iterations` is the binding limit. When a child hits it, the run is **truncated** — it
+returns a partial report with `TRUNCATED: hit max_iterations`. **Exit status is not
+"success"**; treat the work as suspect and verify from disk.
+
+---
+
+## 5. What it is trusted for
+
+✅ **Trusted**
+- Read-only measurement, greps, counts, file inspection
+- Single-file edits where **each edit is quoted line-by-line** in the brief
+- Additive writes whose values are copied programmatically
+- Running a machine gate and pasting its raw output
+- Reporting mismatches honestly (it does this well — see §8)
+
+⛔ **Not trusted**
+- **Deletions of any kind** without an exact line range and a boundary echo
+- Multi-file refactors in one brief
+- Deciding *what* to change — it will follow a wrong instruction perfectly
+- Judging success: its `PASS` is a claim, not a verification
+- Anything needing judgement about scope, architecture, or intent
+
+---
+
+## 6. The brief format (CONTRACT v4)
+
+Every brief has the same skeleton. Deviating costs iterations.
+
+```
+CONTEXT
+  - what slice this is, what already exists and passes
+  - the module path, its export signature, its CTX keys, its return shape
+  - the exact file and its line count
+  - which lines MUST SURVIVE (name them)
+  - shell: bash on Windows, no build step
+
+GOAL — numbered STEP 1..N
+  1. READ the boundaries first (give both line ranges)
+  2. ADD the import (quote the anchor line to insert after)
+  3. DELETE <range> and replace with exactly these N lines (quote them verbatim)
+  4. Repoint sites (quote old -> new, one per line)
+  5. VERIFY — paste RAW output of these exact commands
+  6. SYNTAX GATE — mandatory, paste exit code
+
+CONTRACT v4 (mandatory)
+  - SCOPE: edit ONLY <file>. Do not touch other dirs. No backups.
+  - PATHS: literal absolute. Do not list directories.
+  - DEGRADE: boundary mismatch -> report BLOCKED with what you found and STOP.
+  - FINAL MESSAGE: mandatory. Never return an empty response.
+  - OUTPUT: under N words.
+```
+
+### Rules that measurably reduced iterations
+
+1. **Never hand-predict `grep -c` counts.** Inline comments contain the identifier and
+   inflate them. Say *"I believe roughly N, but report the ACTUAL numbers and do not adjust
+   them."* A wrong expectation + an obedient child = a false `BLOCKED`.
+2. **Name the lines that must survive.** "Line 1373 is `const roleSel = …` — it must not be
+   touched." Without that, an over-wide range silently eats neighbouring code.
+3. **Quote old → new for every repoint.** Never say "replace all occurrences of X".
+4. **Make the syntax gate a literal command in the brief** (§7).
+5. **Ask for the boundary echo** after a deletion: `sed -n 'A,Bp' <file>`.
+6. **State why**, in the brief, when an ordering is unusual: *"initialise AFTER TOOLBAR
+   because it depends on it"*. A child that knows the constraint does not "fix" it.
+
+---
+
+## 7. The gates (this is where quality actually comes from)
+
+### 7a. Pre-flight, before dispatch (coordinator's job)
+- **Block size must equal extraction size.** If the page block is 12 lines and you extracted
+  15, your boundaries are wrong. This caught a 12-vs-15 over-wide block that would have eaten
+  two comment lines belonging to the next function.
+- **Earliest call site < declaration point?** If a function is called *before* its
+  dependencies exist, you need late binding (§9), not a straight move.
+- **Audit every repoint target** for shorthand object syntax (§9).
+
+### 7b. Syntax gate, in the brief (child's job)
+```bash
+node -e "const fs=require('fs');const h=fs.readFileSync('PAGE.html','utf8');\
+const m=h.match(/<script type=\"module\">([\\s\\S]*?)<\\/script>/);\
+fs.writeFileSync('_probe.mjs',m[1]);" && node --check _probe.mjs; echo "SYNTAX_EXIT=$?"; rm -f _probe.mjs
+```
+**This is the single highest-value gate.** One syntax error cost six debugging rounds because
+the browser showed only "page did not boot" — twice misdiagnosed as a dead server and a stale
+cache. One second of `node --check` would have named the line immediately.
+
+### 7c. Behaviour, after review (coordinator's job)
+Counts matching is **not** proof. Call the feature:
+- create → does it appear, in the right order?
+- remove → does it go, and do the counts return to baseline?
+- the extracted function → invoke it through the real UI path, not a hook you assume exists
+
+A duplicated event listener, a frozen `let`, and a stale index all pass a count gate.
+
+---
+
+## 8. Failure modes, decoded
+
+| Output | What it actually means |
+|---|---|
+| `PASS` | A claim. Verify from disk; never accept it as done. |
+| `PASS_WITH_DISCREPANCY` | It did the work and your expected numbers were wrong. **The work is usually right.** |
+| `BLOCKED` + counts | Almost always **your** expectation was wrong. Read the counts before re-dispatching. |
+| `{}` (empty JSON) | You passed `output_schema={}`. **Omit `output_schema` entirely** and add "never return an empty response". |
+| `TRUNCATED: hit max_iterations` | Brief too big or too many edits. Split it. |
+| `ReferenceError: X is not defined` | A name in the CTX object is not a page binding (often a *local* that looks top-level). |
+| `SyntaxError: Unexpected token '.'` | A shorthand property got a dotted value — see §9. |
+| Scratch-file write refusal | It tried to write a result file. Irrelevant; the work is unaffected. |
+
+**Behavioural notes:** the child is obedient to a fault. It will produce invalid JavaScript
+because your brief said to. It also *argues with the brief* when your quoted anchor is
+slightly off — recent runs corrected indentation, brace lines and expected counts
+unprompted. Treat its objections as signal, not noise.
+
+---
+
+## 9. Two patterns that make extractions safe
+
+### 9a. Shorthand trap
+If you repoint an identifier that sits in destructuring position:
+```js
+const o = { a, someFn, b };        // shorthand
+// WRONG:  { a, OBJ.someFn, b }   -> SyntaxError
+// RIGHT:  { a, someFn: OBJ.someFn, b }
+```
+Same for an argument list: `initMenu({ addPane, removePane })` → `addPane: PANES.addPane`.
+
+### 9b. Late binding for anything declared later
+A bare `let` cannot cross a module boundary (a destructured copy freezes), and a `const`
+declared after the module's init throws on reference. Two fixes:
+
+```js
+// owning module (a counter shared by two features)
+export function makeLineIds() {
+  let seq = 0;
+  return { next: () => 'L' + (++seq), reset: () => { seq = 0; } };
+}
+
+// getters (deps declared later in the page, used only from event handlers)
+initWirePane({ log, getPanes: () => PANES, getCreate: () => CREATE })
+```
+Getters are safe **only if every use is inside a handler that runs after load.** Check that
+before relying on it.
+
+---
+
+## 10. Task sizing — what the evidence says
+
+Twelve slices were run on this worker in one session. Iteration counts:
+
+| slice size | calls used | outcome |
+|---|---|---|
+| 3 small functions, 12 lines, 4 repoints | 16 | pass |
+| 1 function, 23 lines, 7 repoints | 14 | pass (2 of my expectations wrong) |
+| 98 lines, 8 sites, ambiguous boundaries | 15 | **broke the page** (my brief) |
+| 130 lines, 6 sites, all quoted | 13 | pass first try |
+| 95 lines, 6 sites, 2 shorthand warnings | 12 | pass first try |
+| 1 function + init relocation | 11 | pass first try |
+
+**Rule of thumb: keep a slice under ~15 explicit edits.** Beyond that it hits
+`max_iterations` and returns truncated. The 98-line slice that failed had **ambiguous
+boundaries**, not too many lines — clarity beats size.
+
+**Best-performing briefs** quoted every old→new line, named the surviving boundary lines,
+and included the syntax gate. **Worst-performing** said "replace all occurrences" and left
+the boundary to inference.
+
+---
+
+## 11. Cost model
+
+The worker is free; **the coordinator is the bill.** Cost ≈ your tool calls × your context.
+
+- Read only the final report, never the intermediate transcript.
+- Dispatch, then stop. Do not poll.
+- Never send the whole skill library in `instructions[]` — point at the one skill needed.
+- Batch verification into the same turn as the review.
+
+---
+
+## 12. Pre-dispatch checklist
+
+- [ ] Server verified: `/slots` 200 **and** a real completion returned
+- [ ] Module exists, `node --check` passes
+- [ ] Context block lists path, export, CTX keys, return shape
+- [ ] Block boundaries read from disk **this turn** (not remembered)
+- [ ] Extraction size == block size
+- [ ] Every line that must survive is named
+- [ ] Every repoint quoted old → new; shorthand sites given explicit keys
+- [ ] Earliest-call-site check done; late binding chosen if needed
+- [ ] `grep` expectations stated as estimates, "report actual"
+- [ ] Syntax gate command included
+- [ ] `output_schema` omitted
+- [ ] "Never return an empty response" present
+
+## Post-review checklist
+
+- [ ] `git status` — only the expected files changed
+- [ ] Syntax gate run **by you**, exit 0
+- [ ] Counts gate (the baseline that has never moved)
+- [ ] **Behaviour exercised** through the real path
+- [ ] Commit per gated slice, tag at each cluster boundary
+- [ ] If it reported BLOCKED/PASS_WITH_DISCREPANCY: read the numbers before blaming the child
+
+---
+
+## 13. Stopping it
+
+Kill the `llama-server` process. There is no graceful shutdown needed and no state to flush —
+all state is on disk. Before restarting, confirm VRAM is actually released
+(`nvidia-smi --query-gpu=memory.used`), otherwise the new instance aborts with
+`failed to fit params to free device memory`.
