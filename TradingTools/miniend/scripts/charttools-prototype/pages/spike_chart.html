@@ -235,6 +235,7 @@
 import { initSave } from '../chart/features/save.js';
 import { initSyncX } from '../chart/core/sync-x.js';
 import { initMenu } from '../chart/features/menu.js';
+import { initLines } from '../chart/features/lines.js';
 const logEl = document.getElementById('log');
 const metaEl = document.getElementById('meta');
 const noteEl = document.getElementById('note');
@@ -1346,27 +1347,16 @@ try {
     return rec;
   }
 
-  function removeLine(rec) {
-    const i = lines.indexOf(rec);
-    if (i >= 0) lines.splice(i, 1);
-    lineById.delete(rec.id);
-    for (const inst of rec.instances) {
-      try {
-        inst.line.timeChanged().destroy();
-        inst.chart.__close.detachPrimitive(inst.line);
-      } catch (e) { /* already detached */ }
-    }
-    rec.instances = [];
-    rebuildLineSelect();
-    scheduleState();
-  }
+  // ---- line removal ----------------------------------------------------------
+  // Moved to chart/features/lines.js (B3 slice 4).
+  const LINES = initLines({ lines, lineById, rebuildLineSelect, scheduleState });
 
   // ---- template loading: REPLACE, never merge -------------------------------
   // Clearing first is the whole point: two lines on the same minute make "which
   // peak did you mean" unanswerable, so a load always starts from an empty store.
   function clearAll() {
     const n = lines.length;
-    for (const rec of lines.slice()) removeLine(rec);
+    for (const rec of lines.slice()) LINES.removeLine(rec);
     lineSeq = 0;              // id space is free again -> a reload is reproducible
     scheduleState();
     return n;
@@ -1503,7 +1493,7 @@ try {
   document.getElementById('remove-line').addEventListener('click', () => {
     const rec = lineById.get(lineSelectEl.value);
     if (!rec) { log('remove: no line selected', 'warn'); return; }
-    removeLine(rec);
+    LINES.removeLine(rec);
     log('removed ' + rec.id, 'ok');
   });
   if (lineSelectEl) lineSelectEl.addEventListener('change', scheduleState);
@@ -1714,7 +1704,7 @@ try {
     lines: () => lines.map(l => ({ id: l.id, t: l.t, role: l.role, label: l.label })),
     add: (t, role, label) => { const r = createLine({ t, role, label }); return { id: r.id, t: r.t }; },
     move: (id, t) => { const rec = lineById.get(id); if (!rec) return null; applyMinute(rec, typeof t === 'string' ? minuteOfHHMM(t) : t); return rec.t; },
-    remove: id => { const rec = lineById.get(id); if (rec) { removeLine(rec); return true; } return false; },
+    remove: id => { const rec = lineById.get(id); if (rec) { LINES.removeLine(rec); return true; } return false; },
     save: SAVE.save,                        // W6b: save() is exposed here, after __miniend exists
     lastSave: () => window.__lastSave || null,
     // templates (W7): a load REPLACES the line set, it never merges into it
@@ -1747,7 +1737,7 @@ try {
     removeLine: id => {
       const rec = lineById.get(id);
       if (!rec) return false;
-      removeLine(rec);
+      LINES.removeLine(rec);
       return true;
     },
   };
