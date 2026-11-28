@@ -17,6 +17,28 @@ def find_free_port() -> int:
         return s.getsockname()[1]
 
 
+#: The page path depends on whether the folder swap has happened yet, so ask the server
+#: instead of guessing: the prototype path first, then the post-swap canonical one.
+PAGE_CANDIDATES = (
+    "/charttools-prototype/pages/spike_chart.html",
+    "/charttools/pages/spike_chart.html",
+)
+
+
+def resolve_page(port: int) -> str:
+    """Return the first candidate page the running server actually serves."""
+    import urllib.error
+    import urllib.request
+    for path in PAGE_CANDIDATES:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=2) as r:
+                if r.status == 200:
+                    return path
+        except (urllib.error.URLError, OSError):
+            break          # server not up: fall through to the canonical path
+    return PAGE_CANDIDATES[0]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--section", default=DEFAULT_SECTION)
@@ -34,7 +56,7 @@ def main(argv=None) -> int:
     else:
         port = args.port
 
-    url = f"http://127.0.0.1:{port}/charttools/pages/spike_chart.html?section={args.section}"
+    url = f"http://127.0.0.1:{port}{resolve_page(port)}?section={args.section}"
 
     if args.dry_run:
         if args.json:
