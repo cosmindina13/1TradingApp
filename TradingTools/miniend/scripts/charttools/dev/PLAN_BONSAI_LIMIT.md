@@ -1,3 +1,7 @@
+> **Path note (2026-11-28):** this document predates the folder swap. `charttools-prototype/`
+> is now `charttools/` (the official tool), and the former `charttools/` is `charttools-old/`.
+> Paths below are historical and were NOT rewritten, so the record stays honest.
+
 # PLAN — finding the local worker's ceiling on the restructure
 
 **Written:** 2026-11-28 · **Companion to:** `PLAN_restructure.md` (plan of record) ·

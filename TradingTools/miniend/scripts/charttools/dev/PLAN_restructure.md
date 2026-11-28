@@ -1,3 +1,7 @@
+> **Path note (2026-11-28):** this document predates the folder swap. `charttools-prototype/`
+> is now `charttools/` (the official tool), and the former `charttools/` is `charttools-old/`.
+> Paths below are historical and were NOT rewritten, so the record stays honest.
+
 # PLAN — charttools restructure + all sections  **PLAN OF RECORD**
 
 **Written:** 2026-11-26 · **Status:** ready for phase A · **Supersedes for execution:**

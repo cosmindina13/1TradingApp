@@ -1,3 +1,7 @@
+> **Path note (2026-11-28):** this document predates the folder swap. `charttools-prototype/`
+> is now `charttools/` (the official tool), and the former `charttools/` is `charttools-old/`.
+> Paths below are historical and were NOT rewritten, so the record stays honest.
+
 # PLAN_MODULAR.md — the restructure of the restructure (B3)
 
 **Created 2026-11-28.** Supersedes the B3 row in `PLAN_restructure.md`.
