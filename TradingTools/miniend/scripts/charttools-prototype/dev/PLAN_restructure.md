@@ -25,7 +25,7 @@ charttools-prototype  ->  charttools     (+ update section.meta.json chart.sourc
 | step | status | note |
 |---|---|---|
 | A2 configs | ✅ | 07-09am + 09-10am only — other sections' data is not ready (scope cut 2026-11-28) |
-| A3 typecheck | ⛔ blocked | `tsc` not installed; npx resolves the wrong `tsc@2.0.4` |
+| A3 typecheck | ❌ **DROPPED** | **Scope creep, not a blocker.** Verified 2026-11-28: no `tsc` on PATH, `npm ls -g typescript` empty, no `node_modules`, **no `tsconfig.json` and zero `.ts`/`.d.ts` files in the repo**. `npx tsc` does not even fetch TypeScript — the npm package named `tsc@2.0.4` is an abandoned squatter; the real one is `typescript`. Adding a compiler + a generated `.d.ts` + a new file type to a *restructure* is a new feature, not a refactor. A4's behavioural checks verify more (they run the real modules) and cost nothing at runtime |
 | A4 goldens | ✅ | **DONE — 120 asserting checks over 8 modules, every suite proven to fail under mutation.** `check_core.mjs` (ids, sync-x — 13) · `check_features.mjs` (lines, create, save — 37) · `check_panes.mjs` (pane helpers, pane manage, menu — 70). Still uncovered: `toolbar.js`, `templates.js`, `panes/wire.js`. **`node --test` remains a false gate** (0 tests discovered) |
 | **B1 payload lookup** | ✅ | **DONE** — `band_grid` + `band_lookup` now emitted by BOTH sections; page lost `SECTION_LOOKUPS`, `bandLookupUrl()`, the fetch and the hardcoded `BAND_BIN_START/_END`. 09-10am had **neither** key before (the two payloads did not share a contract) |
 | **B2 split `buildPane`** | ✅ | `drawBands()` + `drawMarkers()`; counts identical |
@@ -41,7 +41,7 @@ charttools-prototype  ->  charttools     (+ update section.meta.json chart.sourc
 | D5 delete legacy chart files | ⏭️ | after the global chart renders 09-10am |
 | E1–E3 retire duplicates | ⏭️ | not started — **Phase E is what makes this real** |
 
-**Phase B is COMPLETE** (tag `b3-b1-b4`, commit `880491c`). Next: A1/A4, then C1+C3, D5, then Phase E + the folder swap.
+**Phase B is COMPLETE** (tag `b3-b1-b4`, commit `880491c`). Next: **C1+C3** (the growth axis — biggest remaining piece), then A1 and D5, then Phase E + the folder swap. A3 is dropped, A4 is done.
 
 ## Delegation doctrine — batch, don't babysit
 
@@ -222,7 +222,7 @@ Gate style: **G** = must pass; each phase ends green before the next starts.
 |---|---|---|---|
 | A1 | `shared/phases.py::phases_for(anchor)`; collapse **4** copies (07-09 & 09-10 × `event_phase.py` + `smc_events.py`) | `pytest shared/tests/`; both sections `--check` exit 0 | low |
 | A2 | `sections/<name>.json` for the 5 payload_emitter sections — **transcription only**, derived from today's constants | generated fields match today's `registry.json` field-for-field | low |
-| A3 | `payload_contract.py` → `chart/types/payload.d.ts`; `tsc --noEmit --allowJs --checkJs` gate (**step 0 of the tooling decision**) | `tsc` exits 0 on today's JS | low |
+| A3 | ~~`payload_contract.py` → `chart/types/payload.d.ts`; `tsc --noEmit --allowJs --checkJs`~~ **DROPPED 2026-11-28** — nothing to typecheck (no TS in the repo), new toolchain in a refactor, and the `.d.ts` would be *generated from the emitters*, so it checks the JS against its own generator: a tautology gate, the same disease as the old `check_band_hover`. Behavioural node checks are the gate instead | — | — |
 | A4 | `_layers` counters exposed (`window.__layers = {bands:n, markers:n, …}`) + `node --test` golden files from **today's** build | goldens written, every count non-zero | low |
 
 ### Phase B — the seam (the actual restructure)
@@ -266,7 +266,7 @@ Gate style: **G** = must pass; each phase ends green before the next starts.
 
 | item | cost | status |
 |---|---|---|
-| **Module specifiers become a runtime contract** (no bundler to catch a moved file) | real, new | mitigated: `node --test` imports every module → build-time catch; relative specifiers in B3 |
+| **Module specifiers become a runtime contract** (no bundler to catch a moved file) | real, new | mitigated: **`dev/check_*.mjs` imports every module** → build-time catch (NOT `node --test`, which discovers 0 tests and catches nothing); relative specifiers in B3 |
 | **`check_band_hover.mjs` breaks** (regex-scrapes the monolith) | real, known | fixed in B4 — becomes a plain `import` |
 | **`file://` double-click** | **0 — already dead since 2026-11-16** | not a cost; comment fixed, launcher in E2 |
 | 11 HTTP requests vs 1 inline script | ~0 on localhost | ignored |
@@ -305,9 +305,13 @@ build** (rejected unless a portable artifact becomes a requirement — breaks ed
 
 ## 10. Acceptance — the whole thing is done when
 
-1. `pytest shared/tests/` green; `charttools/tests/` green; `node --test` green.
+1. `pytest shared/tests/` green; `charttools/tests/` green; **every `dev/check_*.mjs` suite
+   green** — and each one proven to fail under mutation. (`node --test` discovers **0** tests:
+   it is a false gate, not a criterion.)
 2. `python tools/gen_registry.py --check` exits 0 (no drift).
-3. `tsc --noEmit` exits 0 against the generated `payload.d.ts`.
+3. ~~`tsc --noEmit` exits 0 against the generated `payload.d.ts`.~~ **DROPPED** — no TypeScript
+   in the repo and no compiler installed; the behavioural suites cover this and verify more.
+   A generated `.d.ts` checked against the code that generated it proves nothing.
 4. Every `payload_emitter` section loads via `?section=` from the **one** page.
 5. 09-10am hover is non-empty across all 90 bars; 07-09am hover pixel-identical to `968a19c`.
 6. Golden per-layer counts match `968a19c` for 07-09am and 1-230pm.
