@@ -242,6 +242,7 @@ import { initCreateLine } from '../chart/features/create.js';
 import { initTemplates } from '../chart/features/templates.js';
 import { initPaneHelpers } from '../chart/panes/helpers.js';
 import { initPaneManage } from '../chart/panes/manage.js';
+import { initWirePane } from '../chart/panes/wire.js';
 const logEl = document.getElementById('log');
 const metaEl = document.getElementById('meta');
 const noteEl = document.getElementById('note');
@@ -1099,6 +1100,9 @@ function buildPane(session, paneIndex) {
 }
 
 try {
+  // ---- pane interactions ------------------------------------------------------
+  // Initialised before the boot loop that calls it; the deps arrive as getters.
+  const WIRE = initWirePane({ log, getPanes: () => PANES, getCreate: () => CREATE, getMinuteOf: () => minuteOf, getRoleSel: () => roleSel });
   // Revision 3.5: AVG is the DEFAULT FIRST pane, built by construction.
   // The old runtime addPane(AVG) needed a scope that could see addPane, raced
   // the build and threw; putting avgSeries first in the list needs none of that.
@@ -1107,7 +1111,7 @@ try {
     charts.push(c);
     window.dispatchEvent(new Event('legpaneschanged'));   // invalidate any box
     drawLegEvents();   // a pane added AFTER the build has no lines otherwise
-    wirePane(c);
+    WIRE.wirePane(c);
   });
 
   const FULL = { from: 0, to: N - 1 };
@@ -1273,57 +1277,11 @@ try {
   // Moved to chart/panes/helpers.js (B3 slice 9a).
   const PANE_HELPERS = initPaneHelpers({ lines, charts });
 
-  // Every pane gets the same three interactions, whether it was built at load or
-  // added later: × removes it, dragging its head reorders it, dblclick places a line.
-  function wirePane(chart) {
-    const head = chart.__head;
-    const sectionEl = chart.__sectionEl;
-    if (!head || !sectionEl) return;
-
-    const xBtn = head.querySelector('.pane-x');
-    if (xBtn) xBtn.addEventListener('click', ev => {
-      ev.preventDefault();
-      ev.stopPropagation();          // the head is also a drag handle: the × is a button, not a drag
-      PANES.removePane(chart.__date);
-    });
-
-    head.draggable = true;
-    head.addEventListener('dragstart', ev => {
-      if (!ev.dataTransfer) return;
-      ev.dataTransfer.setData('text/plain', chart.__date);
-      ev.dataTransfer.effectAllowed = 'move';
-      sectionEl.classList.add('dragging');
-    });
-    head.addEventListener('dragend', () => sectionEl.classList.remove('dragging'));
-    head.addEventListener('dragover', ev => {
-      ev.preventDefault();           // required: without it the drop never fires
-      if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
-    });
-    head.addEventListener('drop', ev => {
-      ev.preventDefault();
-      const from = ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '';
-      PANES.reorderPane(from, chart.__date);
-    });
-
-    // double-click a pane to place a line at that exact minute
-    chart.__el.addEventListener('dblclick', ev => {
-      try {
-        const ts = chart.timeScale();
-        const rect = chart.__el.getBoundingClientRect();
-        const x = ev.clientX - rect.left - chart.priceScale('left').width();
-        if (x < 0 || x > ts.width()) return;
-        const sec = ts.coordinateToTime(x);
-        if (sec === null) return;
-        CREATE.createLine({ t: minuteOf(sec), role: roleSel.value, label: '' });
-      } catch (e) {
-        log('dblclick: ' + ((e && e.message) || e), 'warn');
-      }
-    });
-  }
+  // wirePane moved to chart/panes/wire.js (B3 slice 9b) - initialised above the boot loop.
 
   // ---- panes on demand: add / remove / reorder -------------------------------
   // Moved to chart/panes/manage.js (B3 slice 9c).
-  const PANES = initPaneManage({ charts, paneByDate, log, buildPane, AVG_DATE, drawLegEvents, panesEl, wirePane, lines, TOOLBAR, timeOfMinute, SYNC, fitAll, FULL, PANE_HELPERS, scheduleState });
+  const PANES = initPaneManage({ charts, paneByDate, log, buildPane, AVG_DATE, drawLegEvents, panesEl, wirePane: WIRE.wirePane, lines, TOOLBAR, timeOfMinute, SYNC, fitAll, FULL, PANE_HELPERS, scheduleState });
 
   // ---- header menu: section switch + newest-first day checkboxes ---------------
   // Moved to chart/features/menu.js (B3 slice 3).
