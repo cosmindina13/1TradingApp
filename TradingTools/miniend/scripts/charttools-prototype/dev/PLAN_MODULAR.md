@@ -171,3 +171,47 @@ Baseline hashes and the layer-count baseline are recorded in §5.
 - Every feature in its own module, importable in isolation.
 - Adding a tool = one new file + one `init` call. No edit inside a 950-line scope.
 - The layer-count gate still reads 18 / 209 / 324 / 25 / 15.
+
+---
+
+## OUTCOME — 2026-11-28 (slices 1-9b/9c complete)
+
+`pages/spike_chart.html` **2,046 → 1,479 lines**. Eleven modules, 766 lines.
+
+| module | lines |
+|---|---|
+| `chart/core/ids.js` | 17 |
+| `chart/core/sync-x.js` | 62 |
+| `chart/features/create.js` | 37 |
+| `chart/features/lines.js` | 25 |
+| `chart/features/menu.js` | 93 |
+| `chart/features/save.js` | 74 |
+| `chart/features/templates.js` | 147 |
+| `chart/features/toolbar.js` | 114 |
+| `chart/panes/helpers.js` | 25 |
+| `chart/panes/manage.js` | 112 |
+| `chart/panes/wire.js` | 60 |
+
+### Gates that never moved
+- 07-09am: 18 panes · 324 band lines · 209 events · 25 bins
+- 09-10am: 18 panes · 180 band lines · 189 events · 15 bins · grid 525/609/6
+- All five payload sha256 unchanged through the entire refactor.
+
+### Three techniques that made it safe
+1. **Late binding for anything declared after its first call.** `lastPushed` (getter),
+   `LINE_IDS` (owning module), `wirePane`'s four deps (`getPanes/getCreate/getMinuteOf/
+   getRoleSel`). Check the earliest call site BEFORE choosing where to initialise.
+2. **Pre-flight the block against the extraction.** Page block lines must equal extracted
+   lines. A mismatch means the boundaries are wrong (caught a 12 vs 15 over-wide block).
+3. **Syntax gate every slice.** Extract the inline `<script type="module">`, `node --check`
+   it. A missing gate let a shorthand-syntax break reach the browser once; after that it
+   became step 6 of every brief.
+
+### Deliberately NOT extracted
+`window.__miniend` (lines 1300-1479, ~179 lines) is the test-hook facade. It deliberately
+reads everything, so extracting it means a ~40-key CTX for zero modularity gain. It stays
+in the page: it is the page's public API surface, not a feature.
+
+### Rule learned the hard way
+When repointing an identifier inside a destructured object, write `key: OBJ.key`. A bare
+`OBJ.key` in shorthand position is a syntax error.
