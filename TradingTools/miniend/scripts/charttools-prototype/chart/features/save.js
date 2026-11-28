@@ -6,19 +6,19 @@
 export function initSave(CTX) {
   const { payload, stateObject, log, scheduleState } = CTX;
 
-// ---- save ----------------------------------------------------------------
-// Two paths, both must work (proven in Restructure 2.0/chart_test/file_write_test.html):
-//   1. POST http://127.0.0.1:8765/api/state -> charttools/state/state.json, no click
-//   2. on any failure (server not running, file://, CORS) -> Blob + a[download]
-// The server is optional, not required: double-clicking the page still saves.
-// Idempotent by construction: the same lines produce byte-identical JSON.
-let saveSeq = 0;
-function fileName() {
+  // ---- save ----------------------------------------------------------------
+  // Two paths, both must work (proven in Restructure 2.0/chart_test/file_write_test.html):
+  //   1. POST http://127.0.0.1:8765/api/state -> charttools/state/state.json, no click
+  //   2. on any failure (server not running, file://, CORS) -> Blob + a[download]
+  // The server is optional, not required: double-clicking the page still saves.
+  // Idempotent by construction: the same lines produce byte-identical JSON.
+  let saveSeq = 0;
+  function fileName() {
   const d = new Date().toISOString().slice(0, 10);
   return 'state_' + (payload.section || 'chart') + '_' + d + '.json';
-}
+  }
 
-async function save() {
+  async function save() {
   const s = stateObject();
   s.saved_at_utc = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const text = JSON.stringify(s, null, 2);
@@ -65,11 +65,10 @@ async function save() {
   saveSeq++;
   setTimeout(() => { if (btn) btn.textContent = label; }, 1600);
   scheduleState();
-}
-const saveBtn = document.getElementById('save-state');
-if (saveBtn) saveBtn.addEventListener('click', save);
-// NOTE: attached to window.__miniend below -- that object is built after this block.
-
+  }
+  const saveBtn = document.getElementById('save-state');
+  if (saveBtn) saveBtn.addEventListener('click', save);
+  // NOTE: attached to window.__miniend below -- that object is built after this block.
 
   return { save, fileName };
 }

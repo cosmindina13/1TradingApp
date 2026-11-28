@@ -233,6 +233,7 @@
 
 <script type="module">
 import { initSave } from '../chart/features/save.js';
+import { initSyncX } from '../chart/core/sync-x.js';
 const logEl = document.getElementById('log');
 const metaEl = document.getElementById('meta');
 const noteEl = document.getElementById('note');
@@ -1119,52 +1120,9 @@ try {
   fitAll();
   window.addEventListener('resize', fitAll);
 
-  // Shared-x propagation.
-  //
-  // MEASURED (2026-11-16): LWC applies a visible-logical-range change inside a
-  // requestAnimationFrame chain. In a real visible window that runs (122 frames per
-  // 500ms) and this sync works -- probe_range9_real prints SYNC ALIGNED 4/4. Under
-  // `--headless=new` rAF never fires (0-1 frames), so every deferred range change is
-  // silently dropped and the sync LOOKS broken. It is not. Verify motion in a headed
-  // window; headless is for imports/DOM/console only.
-  //
-  // The loop guard is deliberately minimal: ignore an echo whose endpoints already
-  // match what we last pushed. No time-based suppression -- a suppression window
-  // silently swallows a real second drag that lands inside it, and a tool that
-  // ignores input is worse than one that echoes.
-  let lastPushed = null;
-  const sameRange = (a, b) =>
-    !!a && !!b && Math.abs(a.from - b.from) < 1e-6 && Math.abs(a.to - b.to) < 1e-6;
-
-  function applyRange(range) {
-    lastPushed = { from: range.from, to: range.to };
-    for (const c of charts) c.timeScale().setVisibleLogicalRange(range);
-  }
-
-  // One subscription per VISIBLE chart; attached at build time and for every pane
-  // added later (addPane). A removed chart may still fire one last deferred event,
-  // so the body is guarded twice: the chart must still be in `charts[]`, and any
-  // throw is a WARN, never a dead page.
-  function subscribeRange(chart) {
-    chart.timeScale().subscribeVisibleLogicalRangeChange(range => {
-      if (!range) return;
-      try {
-        if (!charts.includes(chart)) return;        // pane was removed
-        if (sameRange(range, lastPushed)) return;   // our own echo, already applied
-        applyRange(range);                          // a real user change -> follow it
-      } catch (e) {
-        log('sync: ' + ((e && e.message) || e), 'warn');
-      }
-    });
-  }
-
-  for (const c of charts) subscribeRange(c);
-
-  // Arm only after first layout, so an early pane's late FULL resolution cannot
-  // land on top of the user's first drag.
-  requestAnimationFrame(() => requestAnimationFrame(() => applyRange(FULL)));
-
-  document.getElementById('reset-x').addEventListener('click', () => applyRange(FULL));
+  // ---- shared-x propagation --------------------------------------------------
+  // Moved to chart/core/sync-x.js (B3 slice 2). initSyncX() attaches and arms it.
+  const SYNC = initSyncX({ charts, log, FULL });
   // R3: legend box toggle (replaces the old delimiter/marker/reference swatches)
   {
     const lg = document.getElementById('legendbox');
@@ -1654,9 +1612,9 @@ try {
       const inst = attachInstance(charts.length - 1, rec, timeOfMinute(rec.minute));
       if (inst) rec.instances.push(inst);
     }
-    subscribeRange(chart);
+    SYNC.subscribeRange(chart);
     fitAll();
-    applyRange(lastPushed || FULL);
+    SYNC.applyRange(SYNC.getLastPushed() || FULL);
     setPaneChecked(date, true);
     scheduleState();
     log('pane added ' + date + ' (' + charts.length + ' visible)', 'ok');
@@ -1685,7 +1643,7 @@ try {
     if (el && el.parentNode) el.parentNode.removeChild(el);
     reindexInstances();
     fitAll();
-    applyRange(lastPushed || FULL);
+    SYNC.applyRange(SYNC.getLastPushed() || FULL);
     setPaneChecked(date, false);
     scheduleState();
     log('pane removed ' + date + ' (' + charts.length + ' visible)', 'ok');
@@ -1707,7 +1665,7 @@ try {
     }
     reindexInstances();
     fitAll();
-    applyRange(lastPushed || FULL);
+    SYNC.applyRange(SYNC.getLastPushed() || FULL);
     scheduleState();
     log('panes reordered: ' + charts.map(c => c.__date).join(' > '), 'ok');
     return true;
@@ -1932,7 +1890,7 @@ try {
   // Timings sit after the x-sync assertion above so the two tests do not fight.
   if (location.search.includes('selftest')) {
     setTimeout(() => {
-      applyRange(FULL);                       // every one of the 91 minutes visible in every pane
+      SYNC.applyRange(FULL);                       // every one of the 91 minutes visible in every pane
       const L1 = createLine({ t: '13:20', role: 'delimiter', label: 'leg start' });
       createLine({ t: '13:40', role: 'delimiter', label: 'leg end' });
       createLine({ t: '13:30', role: 'marker', label: 'peak' });
