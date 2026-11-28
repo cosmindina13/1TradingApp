@@ -30,6 +30,9 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parents[1]
 REPO = SCRIPTS.parents[2]
 HISTORY_MARKERS = ("retired", "deleted", "~~", "superseded", "no longer")
+#: Written by tools/apply_doc_ref_status.py -- a whole-file or from-here-on exemption.
+HIST_MARKER = "<!-- doc-ref-status: historical -->"
+LIVE_MARKER = "<!-- doc-ref-status: live -->"
 
 # a doc reference looks like one of these relative to a section or to scripts/
 PATH_RE = re.compile(r"[`\"'\s(]([\w./-]+\.(?:py|md|json|duckdb))[`\"')\s,.]")
@@ -110,7 +113,18 @@ def layer2_docs(focus: set[str] | None = None) -> tuple[str, list[str]]:
                 continue
             if DOC_SKIP.search(fp.name):
                 continue
-            for lineno, line in enumerate(fp.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            text = fp.read_text(encoding="utf-8", errors="ignore")
+            rel = fp.as_posix()
+            if "/archive/" in rel or "/charttools-old/" in rel:
+                continue          # archives + the retired tree are history, not current claims
+            if HIST_MARKER in text:
+                continue          # explicitly marked historical: citations were true when written
+            generated = False
+            for lineno, line in enumerate(text.splitlines(), 1):
+                if line.strip() == LIVE_MARKER:
+                    generated = True
+                if generated:
+                    continue      # generated provenance table -- derived data, not a claim
                 for tok in PATH_RE.findall(line):
                     if not tok.startswith(PREFIXES):
                         continue
