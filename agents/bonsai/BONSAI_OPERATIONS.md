@@ -1,7 +1,7 @@
 # BONSAI OPERATIONS — how to run and delegate to the local 27B worker
 
 **Scope:** the *operating* manual — server, briefing, gates, failure modes.
-**Companion:** `/e/models/BONSAI_RUNBOOK.md` — hardware + model facts (cross-project, portable).
+**Companion:** ``agents/bonsai/reference/BONSAI_RUNBOOK.md`` — hardware + model facts (cross-project, portable).
 **Evidence:** every number below was measured on this machine, mostly during the
 `charttools` modular refactor (2026-11-28, 12 gated slices).
 
@@ -209,6 +209,48 @@ A duplicated event listener, a frozen `let`, and a stale index all pass a count 
 
 ---
 
+### 7.4 A gate that cannot fail is not a gate
+
+The single most expensive defect in this project's history: a test that **printed** correct
+values and asserted nothing. It passed for two rounds against a stub. Every checklist above
+now ends with the same question — *would this go red if the code were wrong?*
+
+**Prove it once, cheaply:**
+```bash
+cp chart/core/ids.js /tmp/ids.bak
+sed -i 's|next: () => .L. + (++seq),|next: () => "X" + (++seq),|' chart/core/ids.js
+node dev/check_core.mjs; echo "EXIT=$?"     # must be 1, with FAIL lines
+cp /tmp/ids.bak chart/core/ids.js
+node dev/check_core.mjs; echo "EXIT=$?"     # must be 0
+git status --porcelain chart/               # must print nothing
+```
+Measured on `check_core.mjs`: the mutation produced **4 FAIL lines and exit 1**; after restore
+13/13 PASS, exit 0. That is what makes the suite worth having.
+
+Put the mutation proof **in the brief** as a numbered step, not in your review — the worker
+runs it, and you only re-run the two ends. It costs the worker two commands and saves you a
+whole review cycle.
+
+---
+
+### 7.5 Review cadence — batch, don't babysit
+
+**Measured across 12 slices: review overhead ran ~3 coordinator steps per 4–6 step worker job.**
+
+- **One dispatch = 4–6 steps.** Fewer than 3 steps: do it yourself or fold it into the next one.
+- **Review once, at the boundary, against the machine gate.** Never mid-run; never re-read the
+  transcript. `run`-style children deliver one report — that is the review boundary.
+- **The gate is what makes batching safe**, not supervision. So *invest in the acceptance
+  command* — it buys you scope. A brief with a hard `exit 0` criterion can absorb far more work
+  than one without.
+- **Verify, don't replay.** Re-run the gate and read the diff; skip re-running the worker's
+  internal checks.
+- **Re-dispatch only on a failed gate**, with the failing output pasted into the new brief.
+- **Give the worker an escape hatch**: *"if a dependency resists for more than 2 attempts, skip
+  it and report the gap."* A smaller green suite plus an honest gap beats a truncated run.
+
+---
+
 ## 8. Failure modes, decoded
 
 | Output | What it actually means |
@@ -320,51 +362,97 @@ The worker is free; **the coordinator is the bill.** Cost ≈ your tool calls ×
 
 ---
 
-## 7d. A gate that cannot fail is not a gate
-
-The single most expensive defect in this project's history: a test that **printed** correct
-values and asserted nothing. It passed for two rounds against a stub. Every checklist above
-now ends with the same question — *would this go red if the code were wrong?*
-
-**Prove it once, cheaply:**
-```bash
-cp chart/core/ids.js /tmp/ids.bak
-sed -i 's|next: () => .L. + (++seq),|next: () => "X" + (++seq),|' chart/core/ids.js
-node dev/check_core.mjs; echo "EXIT=$?"     # must be 1, with FAIL lines
-cp /tmp/ids.bak chart/core/ids.js
-node dev/check_core.mjs; echo "EXIT=$?"     # must be 0
-git status --porcelain chart/               # must print nothing
-```
-Measured on `check_core.mjs`: the mutation produced **4 FAIL lines and exit 1**; after restore
-13/13 PASS, exit 0. That is what makes the suite worth having.
-
-Put the mutation proof **in the brief** as a numbered step, not in your review — the worker
-runs it, and you only re-run the two ends. It costs the worker two commands and saves you a
-whole review cycle.
-
----
-
-## 7e. Review cadence — batch, don't babysit
-
-**Measured across 12 slices: review overhead ran ~3 coordinator steps per 4–6 step worker job.**
-
-- **One dispatch = 4–6 steps.** Fewer than 3 steps: do it yourself or fold it into the next one.
-- **Review once, at the boundary, against the machine gate.** Never mid-run; never re-read the
-  transcript. `run`-style children deliver one report — that is the review boundary.
-- **The gate is what makes batching safe**, not supervision. So *invest in the acceptance
-  command* — it buys you scope. A brief with a hard `exit 0` criterion can absorb far more work
-  than one without.
-- **Verify, don't replay.** Re-run the gate and read the diff; skip re-running the worker's
-  internal checks.
-- **Re-dispatch only on a failed gate**, with the failing output pasted into the new brief.
-- **Give the worker an escape hatch**: *"if a dependency resists for more than 2 attempts, skip
-  it and report the gap."* A smaller green suite plus an honest gap beats a truncated run.
-
----
-
 ## 13. Stopping it
 
 Kill the `llama-server` process. There is no graceful shutdown needed and no state to flush —
 all state is on disk. Before restarting, confirm VRAM is actually released
 (`nvidia-smi --query-gpu=memory.used`), otherwise the new instance aborts with
 `failed to fit params to free device memory`.
+
+---
+
+## 14. Iteration budget — measured 2026-11-28
+
+`max_iterations: 13`, `child_timeout: 300 s`. Those are the real ceiling, not context.
+
+| task shape | outcome |
+|---|---|
+| 363-line emitter → `SectionCfg` + `emit(cfg)`, gated by a payload hash | **SUCCESS** — reproduced the payload byte-for-byte |
+| 3 JS test modules in one brief | died at the cap, three times over |
+| 2 JS test modules in one brief | green |
+| large task that must also *self-verify* | never reached verification |
+
+**A large task succeeds when the GATE is external and cheap.** The worker can carry big
+mechanical scope; it cannot carry its own verification as well.
+
+**Budget template for 13 calls:** 3 reads · 1 write · 2–3 fix/run cycles · 2 mutation ·
+1 restore · 1 run · 1 report. Anything that needs more reads than that is over-scoped.
+
+**Escalation ladder when a worker truncates:** narrow the module count first, then drop the
+mutation proof (do it yourself), then split into two dispatches. Never re-run the same brief
+that already truncated.
+
+**Give it the floor rule, verbatim:** *"if you are low on iterations, stop adding checks and
+make the file RUN CLEAN — 12 passing checks on disk beats 40 that crash."* Workers obey this
+and it converts a total loss into a partial win.
+
+---
+
+## 15. Environment traps
+
+These cost real hours. Each one produced a convincing wrong answer.
+
+**`PYTHONPATH` inheritance (the big one).** `execute_code` subprocesses inherit Hermes's
+`PYTHONPATH`, so a child `python.exe` imports **Hermes's own numpy** (2.5.4, wrong ABI) instead
+of the project's 2.4.6 — surfacing as `No module named 'numpy._core._multiarray_umath'` from
+deep inside DuckDB. It passes in `terminal` and fails in `execute_code` for identical commands.
+Never conclude "the venv is broken" from this; run project Python from `terminal`, or pass
+`env=` with `PYTHONPATH` removed.
+
+**The write guard.** A worker that deletes a file to escape "read before overwrite" loses the
+turn AND the file. State it in the brief: *never `rm`; read it, merge, write.*
+
+**`output_schema={}` returns an empty `{}`.** Omit `output_schema` entirely and require a
+plain-text final message.
+
+**Dataclasses.** A `tuple` field defaulted to a `list` raises `mutable default ... use
+default_factory` — and fields **with** defaults cannot precede fields without. Both were hit
+in one 13-call run.
+
+**"The constant lives somewhere else."** Twice a table name that looked local came from a
+shared default (`population.usable_sessions(table=...)`). Grep the *caller chain*, not just
+the file.
+
+**Git is not a byte baseline.** `git show HEAD:file` normalises CRLF→LF, so comparing against
+it reports phantom diffs. Copy the working-tree file first, then `md5sum` both.
+
+---
+
+## 16. When the worker argues with the brief — believe it
+
+Measured over one session, the worker corrected the coordinator **four times**, and was right
+every time:
+
+- `removeLine(rec)` takes a *record*, returns `undefined` — not an id and a boolean
+- `0` lines renders **1** disabled placeholder option, not 0
+- `_shared/payload_core.py` lives at `scripts/_shared/`, not `shared/emitters/`
+- two renderers differed in a prose sentence the brief never mentioned
+
+So the brief must say: *"derive every expectation from the SOURCE; if it contradicts this
+brief, assert the real behaviour and say so."* A worker that obeys a wrong brief produces
+confidently wrong code; one that is licensed to object becomes a reviewer you don't pay for.
+
+Corollary for the coordinator: **verify its contradiction before accepting it** — but expect
+to be the one who is wrong.
+
+---
+
+## 17. What the worker is NOT for (confirmed)
+
+- **Deletion.** It will remove a range and report success while the range was wrong.
+- **Self-verification.** Its `PASS` is a claim; the mutation proof is the only evidence.
+- **Deciding what to change.** It executes a wrong plan perfectly.
+- **Anything whose failure is silent.** A half-applied refactor that renders dashes instead of
+  erroring is worse than a crash — brief those yourself.
+
+See `reference/BONSAI_RUNBOOK.md` for machine facts and `evidence/` for dispatch receipts.

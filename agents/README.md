@@ -15,7 +15,8 @@
 - **Use it for** mechanical, precisely-briefed single-file work with a machine gate.
 - **Do not use it for** decisions, multi-file refactors, or anything requiring judgement.
 
-Full procedure — server startup, hardware budget, brief format, gates, failure modes, task
-sizing — is in `agents/bonsai/BONSAI_OPERATIONS.md`.
+**Start at `agents/bonsai/README.md`** — it routes by task type. Then `CHEATSHEET.md` (one
+page) before dispatching, `BONSAI_OPERATIONS.md` (§1-§17) when debugging, and
+`evidence/` to see what it actually did last time.
 
-Hardware/model facts (portable across projects) stay at `/e/models/BONSAI_RUNBOOK.md`.
+Hardware/model facts live in `agents/bonsai/reference/BONSAI_RUNBOOK.md`.
