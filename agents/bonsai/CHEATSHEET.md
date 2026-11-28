@@ -12,23 +12,30 @@ cd /e/models/Bonsai-demo && ./bin/cuda/llama-server.exe \
 ```
 Verify: `/slots` → 200 **and** one real completion. Kill the process to stop; no state.
 
-## Or run it as a FULL agent (Mode B)
-Same model, but wrapped in Hermes so it gets every tool and can load skills:
+## Or dispatch with the wrapper (Mode B — starts the server for you)
 ```bash
-hermes -z "<task + acceptance command>" \
-  --provider bonsai -m bonsai-2.5-27b -t file,shell --yolo
-# + --skills project-structure     to inject a skill
-# + --in E:/1TradingApp            to set the working dir
-```
-Verified 2026-11-28: shell tool worked, `BONSAI_HERMES_OK`, 68 s, exit 0.
+E:/1TradingApp/.venv/Scripts/python.exe agents/bonsai/dispatch_bonsai.py \
+  "<task + acceptance command>"
 
-**Use it when** nobody is watching — e.g. an opencode worker whose free-tier steps got cut can
-shell out to this. **Do not use it** when you (a Hermes coordinator) are in the loop: a
-`delegate_task` child is cheaper to supervise and has no nested agent loop.
+#   --skills project-structure   inject a skill
+#   --tools file,terminal        pin the toolset (DEFAULT; note: 'shell' is NOT a toolset name)
+#   --check                      is the server up?  (exit 0 up / 2 down)
+#   --start-only                 ensure the server, run no task
+#   --no-start                   fail fast instead of launching llama-server
+#   --dry-run                    print the commands, touch nothing
+```
+It probes `:8080`, **starts llama-server if it is down** and waits for readiness, then runs a
+full Hermes agent on the local 27B (all tools, `--skills`, no daily quota).
+Verified 2026-11-28: `WRAPPER_OK`, exit 0 — **17 s pinned**, 68 s unpinned.
+
+**Why a wrapper and not the raw command:** `hermes -z --provider bonsai` against a stopped
+server only returns a connection error, and the server is a 12-flag command (`reference/BONSAI_RUNBOOK.md` §1).
+Never retype it from memory. If you must call `hermes -z` directly, use
+`-t file,terminal`, never `-t file,shell` (`invalid_params`).
 
 **The trust trap:** Mode B has `rm`, `patch`, `git`. That does NOT make it more trustworthy
-than a raw child — it makes it more capable. Always pin `-t`, keep "never `rm`" in the task,
-and expect 10–15 min for real work (`-np 1`, one slot).
+than a raw child — it makes it more capable. Keep the pinned toolset, keep "never `rm`" in the
+task, and expect 10–15 min for real work (`-np 1`, one slot).
 
 ## Limits (these are the constraint, not context)
 `13` tool calls · `300 s` · `1` concurrent · 90,112 ctx (avg use ~15 K)

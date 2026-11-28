@@ -52,7 +52,7 @@ account info, or proprietary trading logic through it — use a paid model for t
 > `opencode.json`. That is the whole opencode hand-off from this file.
 >
 > **Local fallback when the free tier cuts you off.** Any worker with a shell can run:
-> `hermes -z "<task + acceptance command>" --provider bonsai -m bonsai-2.5-27b -t file,shell --yolo`
+> `hermes -z "<task + acceptance command>" --provider bonsai -m bonsai-2.5-27b -t file,terminal --yolo`
 > — a full Hermes agent on the local 27B (all tools, `--skills`, no daily quota; verified
 > 68 s, exit 0). Pin `-t` and keep "never `rm`" in the task: it is more *capable* than a
 > delegate child and no more trustworthy. Expect 10–15 min. Docs: `agents/bonsai/`.

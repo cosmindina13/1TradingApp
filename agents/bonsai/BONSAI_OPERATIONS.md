@@ -480,6 +480,16 @@ Provider wiring (already in `config.yaml` as `providers.bonsai`):
 **68 s, exit 0**. Cost is $0 in tokens; the bill is wall-clock and, if a Hermes coordinator is
 waiting, its own context.
 
+**The server is a prerequisite, not a detail.** `hermes -z --provider bonsai` against a
+stopped llama-server returns only a connection error, and the launch is a twelve-flag command
+(`reference/BONSAI_RUNBOOK.md` §1). `agents/bonsai/dispatch_bonsai.py` exists for exactly that:
+it probes `:8080` via `/v1/models`, starts the server detached when it is down, polls until it
+answers (measured: ready in ~1 s for the mock, tens of seconds for the real 27B), then runs the
+agent. Use `--check` to ask the question without dispatching, and `--no-start` to fail fast.
+
+Toolset names are `hermes tools list` values — `file`, `terminal`, `web`, `skills`... There is
+**no `shell` toolset**; passing it yields `Error: invalid_params` in ~4 s.
+
 **Prefer A** when a coordinator is present to review the gate — no nested loop, cheaper to
 supervise, and the 300 s cap bounds the damage.
 **Prefer B** only for unattended runs that need a local fallback after a free-tier hard cut.
@@ -487,5 +497,5 @@ supervise, and the 300 s cap bounds the damage.
 **Mode B trust delta.** The raw child is trusted for read-only work and *additive* single-file
 writes, and is not trusted for deletion or in-place edits of live code. A Hermes-wrapped Bonsai
 has `rm`, `patch` and `git`, so it is strictly more capable and no more reliable. Consequences:
-pin `-t file,shell`; keep the "never `rm`" clause; budget 10–15 minutes for real work; and never
+pin `-t file,terminal`; keep the "never `rm`" clause; budget 10–15 minutes for real work; and never
 give it a brief that relies on judgement it has repeatedly failed (see §17).

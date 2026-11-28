@@ -20,7 +20,7 @@ dispatching; open `BONSAI_OPERATIONS.md` when something goes wrong.
 | mode | launch | use when |
 |---|---|---|
 | **A. child** | `delegate_task(tasks=[{goal, context}])` | a coordinator is in the loop and will review the gate |
-| **B. full agent** | `hermes -z "<task>" --provider bonsai -m bonsai-2.5-27b -t file,shell --yolo` | unattended; a free-tier worker got cut and needs a local fallback |
+| **B. full agent** | `python agents/bonsai/dispatch_bonsai.py "<task>"` (starts llama-server if down) | unattended; a free-tier worker got cut and needs a local fallback |
 
 Mode B gives it every Hermes tool and `--skills`. That is capability, not trustworthiness —
 see `BONSAI_OPERATIONS.md` §18 before using it.

@@ -72,7 +72,7 @@ Two moves, in this order:
    run often leaves a usable partial (measured: 2 of 5 truncations were salvageable).
 2. **Hand the remainder to the local model** — it has no daily quota:
    ```bash
-   hermes -z "<task + acceptance command>" --provider bonsai -m bonsai-2.5-27b -t file,shell --yolo
+   hermes -z "<task + acceptance command>" --provider bonsai -m bonsai-2.5-27b -t file,terminal --yolo
    ```
    A full Hermes agent on the local 27B: every tool, `--skills` to inject a skill, `-t` to
    restrict the surface. Verified 2026-11-28 — shell tool, 68 s, exit 0.
