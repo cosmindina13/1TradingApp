@@ -238,6 +238,7 @@ import { initMenu } from '../chart/features/menu.js';
 import { initLines } from '../chart/features/lines.js';
 import { makeLineIds } from '../chart/core/ids.js';
 import { initToolbar } from '../chart/features/toolbar.js';
+import { initCreateLine } from '../chart/features/create.js';
 const logEl = document.getElementById('log');
 const metaEl = document.getElementById('meta');
 const noteEl = document.getElementById('note');
@@ -1230,29 +1231,9 @@ try {
   // Moved to chart/features/toolbar.js (B3 slice 6).
   const TOOLBAR = initToolbar({ ROLES, ROLE_STYLE, clampIdx, hhmmOfMinute, lineById, lines, minuteOf, minuteOfHHMM, scheduleState, SPIKE, VerticalLine, charts, noteEl, stateCountEl, stateEl, stateObject, timeOfMinute });
 
-  function createLine({ t, role, label }) {
-    const minute = typeof t === 'number' ? X0 + clampIdx(t - X0) : minuteOfHHMM(t);
-    const rec = {
-      id: LINE_IDS.next(),
-      t: hhmmOfMinute(minute),
-      minute,
-      role: ROLES.includes(role) ? role : 'delimiter',
-      label: label || '',
-      instances: [],
-    };
-    const time = timeOfMinute(rec.minute);
-    for (let ci = 0; ci < charts.length; ci++) {
-      const inst = TOOLBAR.attachInstance(ci, rec, time);
-      if (inst) rec.instances.push(inst);
-    }
-    lines.push(rec);
-    lineById.set(rec.id, rec);
-    TOOLBAR.rebuildLineSelect();
-    scheduleState();
-    log('line ' + rec.id + ' ' + rec.role + ' @ ' + rec.t + ' on ' + rec.instances.length + '/' + charts.length + ' panes' +
-        (rec.label ? ' · ' + rec.label : ''), 'ok');
-    return rec;
-  }
+  // ---- create a line ---------------------------------------------------------
+  // Moved to chart/features/create.js (B3 slice 7). Needs TOOLBAR, so it is initialised after it.
+  const CREATE = initCreateLine({ X0, clampIdx, minuteOfHHMM, LINE_IDS, hhmmOfMinute, ROLES, timeOfMinute, charts, lines, lineById, scheduleState, log, TOOLBAR });
 
   // ---- line removal ----------------------------------------------------------
   // Moved to chart/features/lines.js (B3 slice 4).
@@ -1274,7 +1255,7 @@ try {
     const made = [];
     for (const spec of (lineSpecs || [])) {
       if (!spec || spec.t === undefined) continue;
-      made.push(createLine({ t: spec.t, role: spec.role, label: spec.label }));
+      made.push(CREATE.createLine({ t: spec.t, role: spec.role, label: spec.label }));
     }
     scheduleState();
     log('loadLines: replaced ' + cleared + ' line(s) -> ' + made.length + ' (' +
@@ -1392,7 +1373,7 @@ try {
   const roleSel = document.getElementById('role');
   document.getElementById('add-line').addEventListener('click', () => {
     // newest line gets placed at the middle minute, visibly on every pane
-    createLine({ t: X0 + Math.round((N - 1) / 2), role: roleSel.value, label: '' });
+    CREATE.createLine({ t: X0 + Math.round((N - 1) / 2), role: roleSel.value, label: '' });
   });
   // Remove = "the line picked in #line-select" (Remove last / Clear lines are gone;
   // clearAll() itself stays -- loadLines and __miniend.clear still need it).
@@ -1466,7 +1447,7 @@ try {
         if (x < 0 || x > ts.width()) return;
         const sec = ts.coordinateToTime(x);
         if (sec === null) return;
-        createLine({ t: minuteOf(sec), role: roleSel.value, label: '' });
+        CREATE.createLine({ t: minuteOf(sec), role: roleSel.value, label: '' });
       } catch (e) {
         log('dblclick: ' + ((e && e.message) || e), 'warn');
       }
@@ -1609,7 +1590,7 @@ try {
     state: stateObject,
     json: () => JSON.stringify(stateObject()),
     lines: () => lines.map(l => ({ id: l.id, t: l.t, role: l.role, label: l.label })),
-    add: (t, role, label) => { const r = createLine({ t, role, label }); return { id: r.id, t: r.t }; },
+    add: (t, role, label) => { const r = CREATE.createLine({ t, role, label }); return { id: r.id, t: r.t }; },
     move: (id, t) => { const rec = lineById.get(id); if (!rec) return null; TOOLBAR.applyMinute(rec, typeof t === 'string' ? minuteOfHHMM(t) : t); return rec.t; },
     remove: id => { const rec = lineById.get(id); if (rec) { LINES.removeLine(rec); return true; } return false; },
     save: SAVE.save,                        // W6b: save() is exposed here, after __miniend exists
@@ -1711,9 +1692,9 @@ try {
   if (location.search.includes('selftest')) {
     setTimeout(() => {
       SYNC.applyRange(FULL);                       // every one of the 91 minutes visible in every pane
-      const L1 = createLine({ t: '13:20', role: 'delimiter', label: 'leg start' });
-      createLine({ t: '13:40', role: 'delimiter', label: 'leg end' });
-      createLine({ t: '13:30', role: 'marker', label: 'peak' });
+      const L1 = CREATE.createLine({ t: '13:20', role: 'delimiter', label: 'leg start' });
+      CREATE.createLine({ t: '13:40', role: 'delimiter', label: 'leg end' });
+      CREATE.createLine({ t: '13:30', role: 'marker', label: 'peak' });
 
       // DRAG PATH: pointermove -> timeScale().coordinateToTime(x) -> line.setTime(raw).
       // x is deliberately fractional (logical 22.4) so the raw second is off-grid and
