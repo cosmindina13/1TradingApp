@@ -240,6 +240,7 @@ import { makeLineIds } from '../chart/core/ids.js';
 import { initToolbar } from '../chart/features/toolbar.js';
 import { initCreateLine } from '../chart/features/create.js';
 import { initTemplates } from '../chart/features/templates.js';
+import { initPaneHelpers } from '../chart/panes/helpers.js';
 const logEl = document.getElementById('log');
 const metaEl = document.getElementById('meta');
 const noteEl = document.getElementById('note');
@@ -1267,18 +1268,9 @@ try {
   // must always equal it. Every chart carries __date / __sectionEl / __section, so a
   // pane can be identified without trusting an array index.
   // ===============================================================================
-  function paneCheckbox(date) {
-    return document.querySelector('#pane-list input[type="checkbox"][data-date="' + String(date) + '"]');
-  }
-  function setPaneChecked(date, on) {
-    const box = paneCheckbox(date);
-    if (box) box.checked = !!on;
-  }
-  function reindexInstances() {
-    for (const rec of lines) {
-      for (const inst of rec.instances) inst.chartIndex = charts.indexOf(inst.chart);
-    }
-  }
+  // ---- pane helpers: checkbox lookup + instance reindex -----------------------
+  // Moved to chart/panes/helpers.js (B3 slice 9a).
+  const PANE_HELPERS = initPaneHelpers({ lines, charts });
 
   // Every pane gets the same three interactions, whether it was built at load or
   // added later: × removes it, dragging its head reorders it, dblclick places a line.
@@ -1368,7 +1360,7 @@ try {
     SYNC.subscribeRange(chart);
     fitAll();
     SYNC.applyRange(SYNC.getLastPushed() || FULL);
-    setPaneChecked(date, true);
+    PANE_HELPERS.setPaneChecked(date, true);
     scheduleState();
     log('pane added ' + date + ' (' + charts.length + ' visible)', 'ok');
     return String(chart.__date);
@@ -1394,10 +1386,10 @@ try {
     try { chart.remove(); } catch (e) { /* already removed */ }
     const el = chart.__sectionEl;
     if (el && el.parentNode) el.parentNode.removeChild(el);
-    reindexInstances();
+    PANE_HELPERS.reindexInstances();
     fitAll();
     SYNC.applyRange(SYNC.getLastPushed() || FULL);
-    setPaneChecked(date, false);
+    PANE_HELPERS.setPaneChecked(date, false);
     scheduleState();
     log('pane removed ' + date + ' (' + charts.length + ' visible)', 'ok');
     return true;
@@ -1416,7 +1408,7 @@ try {
       if (next && next.__sectionEl) panesEl.insertBefore(fromEl, next.__sectionEl);
       else panesEl.appendChild(fromEl);
     }
-    reindexInstances();
+    PANE_HELPERS.reindexInstances();
     fitAll();
     SYNC.applyRange(SYNC.getLastPushed() || FULL);
     scheduleState();
