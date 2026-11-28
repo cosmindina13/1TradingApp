@@ -1,3 +1,7 @@
+> **RETIRED 2026-11-28.** This tree is history, not the tool. The live chart is
+> `../charttools/` (see its README). Kept only for rollback reference; do not edit,
+> do not serve it, do not import from it.
+
 # charttools/ — shared infrastructure for miniend's browser tools
 
 **Status:** Stage 4 prototype complete (2026-11-16); 07-09am section wired end-to-end (2026-11-25) — per-pane add/remove, drag reorder, legend, hover tooltips, AVG + RATIO panes, widened 06:45–09:15 window with buffer dots. Four sections still to wire.

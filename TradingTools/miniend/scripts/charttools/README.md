@@ -1,174 +1,115 @@
-# charttools/ — shared infrastructure for miniend's browser tools
+# charttools — the official chart tool
 
-**Status:** Stage 4 prototype complete (2026-11-16); 07-09am section wired end-to-end (2026-11-25) — per-pane add/remove, drag reorder, legend, hover tooltips, AVG + RATIO panes, widened 06:45–09:15 window with buffer dots. Four sections still to wire.
-**This is not a section.** It is the shared substrate every HTML tool in
-`miniend/scripts/` runs on. Sections own *data*; this owns *rendering*.
-
-Read ONE of the others depending on what you are doing:
-
-| you want to… | read |
-|---|---|
-| **run** the chart, or debug why it will not open | `SERVE.md` |
-| **edit** the chart, add a tool, or change a schema | `EDITING.md` |
-| see the **contract** between page, state and Python | `CONTRACT.md` |
+**Status: OFFICIAL as of 2026-11-28.** This tree replaced the previous `charttools`
+(now `charttools-old/`, read-only history) via the B3→E restructure. Everything below
+describes the shipped tool. Nothing here is a prototype any more.
 
 ---
 
 ## 1. What it is
 
-One HTML page (`pages/spike_chart.html`) that turns a section's chart payload into a
-measuring instrument:
-
-- **N stacked panes**, one per session date, on a **shared time x-axis**
-- **independent y per pane** — each session autoscales to its own price range
-- **draggable vertical lines** that land on the **same clock minute in every pane**
-- **roles** on each line (`delimiter` / `marker` / `reference`) so a machine can tell
-  "these two bound an interval" from "this is the extremum inside it"
-- **templates** — save a line set, reload it exactly
-- **save** — writes `miniend.state/1` JSON to disk, with or without the server
-- **Python does the arithmetic** (`contract/measure.py`) so every number has exactly
-  one implementation
-
-The page is the artifact. **The JSON is the interface.** A canvas asserts nothing; the
-payload and state files are what tests assert against.
-
-## 2. Why it exists at all
-
-Chrome refuses ES-module imports of `file://` URLs:
+A static, browser-based chart for NQ session data: 18 synchronized panes per section, each
+pane one trading session, all sharing one x-axis. A **batch** pipeline. There is no backend
+at runtime — the page is HTML + vendored ES modules reading one JSON payload.
 
 ```
-Access to script at 'file:///…mjs' from origin 'null' has been blocked by CORS policy:
-Cross origin requests are only supported for protocol schemes: chrome, …, http, https
+DuckDB (global_processed.duckdb)
+      │   build_<section>_payload.py        ← python, run by hand or by run_section.py
+      ▼
+section payload JSON  (miniend.chart_payload/1)
+      │   served over http:// by serve.py   ← no build step, no bundler, no CDN
+      ▼
+pages/spike_chart.html  ──►  chart/**/*.js   ← 12 modules, 804 lines
+      │
+      ▼
+18 Lightweight-Charts panes · band grid · spike markers · hover rows
 ```
 
-So a page built on vendored ESM needs an `http://` origin. That is `serve.py`'s whole
-job — and the reason this directory exists rather than each section carrying its own
-copy of the server.
+**Real data: yes** (genuine 1-minute bars). **Real time: no** — the chain is batch. Adding
+liveness means replacing the payload fetch, not the renderer.
 
-## 3. File structure
+## 2. What it contains
 
-```
-charttools/
-  serve.py                  the ONE server + state sink. Serves scripts/ as root.
-  README.md                 this file — what it is, when to use which doc
-  SERVE.md                  how to run it, and why the page is always http://
-  EDITING.md                how to change the page, add a tool, add a section
-  CONTRACT.md               schemas: payload, state, template, measurement
-  TOOLING.md                adding a 2nd tool without rewriting the first
-
-  pages/                    SHIPPED pages
-    spike_chart.html          the tool (07-09am + 1-230pm payloads; ?section= loader)
-    all_sections.html         generated multi-section view (render.py)
-    vendor_smoke_http.html    import/plugin gate (real NQ candles)
-
-  dev/                      NOT shipped — plan, rationale and diagnostic scaffolding
-    PLAN_restructure.md       PLAN OF RECORD — the four phases A-E and their gates
-    ARCHITECTURE_long_term.md the target + rationale PLAN_restructure.md cites
-    REVIEW_restructure_plan.md the assessment that produced the plan's correction log
-    POTENTIAL_CHANGES.md      measured 07-09am choices worth revisiting later
-    check_band_hover.mjs      the band-hover check (B4 turns it into a real import)
-    probe_range9_real.html    the rAF/x-sync probe that proved the canvas works
-
-  vendor/                   third-party, vendored. Never edit by hand.
-    lightweight-charts.production.mjs   5.3.0
-    vertical-line.js                    1.0.1
-    fancy-canvas.mjs + 6 sub-modules    2.1.0
-    README.md                            versions, URLs, SHA256
-
-  contract/                 the Python half — authoritative for every number
-    payload_contract.py       validate(payload) -> [problems]
-    measure.py                measure_interval(bars, lines, spec) -> dict
-
-  templates/                miniend.state/1 files (positions, never data)
-    open_drive_1320.json  midday_peak.json  settlement_ramp.json
-
-  tests/                    58 tests
-    test_payload_contract.py  13
-    test_measure.py           45
-
-  tools/                    the agent's own instruments
-    cdp_eval.py               read a live page over CDP (stdlib only)
-    cdp_probe.py              launch a visible Chrome with a debug port
-
-  state/                    POST /api/state target. gitignored.
-```
-
-## 4b. The 07-09am payload (2026-11-25)
-
-`07-09am_open/chart/build_0700_payload.py` emits `0700_chart_payload.json`
-(window 06:45–09:15 UTC, 150 bars, half-open). Beyond the 10 required keys it
-carries three optional blocks, all registered in `contract/payload_contract.py`:
-
-| key | what | drawn as |
+| path | lines | what |
 |---|---|---|
-| `bands[]` | published clock windows (artifact kind excluded by decision) | vertical edge pairs |
-| `events[]` | scan-cluster dots {date,minute,family,kind} | family-shaped, size-coloured dots |
-| `ratio` | cross-day hour-slot spike ratio {max,median,min} | the RATIO pane (3 lines + band fill) |
+| `pages/spike_chart.html` | 1,448 | composition root: HTML/CSS/template + **1,213 lines of inline module JS** |
+| `chart/core/` | 79 | `ids.js` (17) · `sync-x.js` (62) — shared x-axis |
+| `chart/features/` | 528 | `templates.js` 147 · `toolbar.js` 114 · `menu.js` 93 · `save.js` 74 · `bandtip.js` 38 · `create.js` 37 · `lines.js` 25 |
+| `chart/panes/` | 197 | `manage.js` 112 · `wire.js` 60 · `helpers.js` 25 |
+| `sections/` | — | `registry.json` + per-section payloads and emitters |
+| `tools/close_audit.py` | — | payload self-consistency gate (§5) |
+| `contract/` | — | payload schema + `payload_contract.py` |
+| `vendor/` | — | Lightweight Charts ESM (**no CDN ever** — cdn.plot.ly is blocked here) |
+| `dev/` | — | plans, session logs, `check_*.mjs` suites (168 assertions) |
 
-The AVG pseudo-day carries recurrence dots (minutes where >=2 sessions spiked).
-A single-session dot layer was tried and REVERTED — it covered 135/151 minutes
-and read as a rendering bug, not information.
+Read next: **`CONTRACT.md`** (the payload schema) · **`EDITING.md`** (how not to break it) ·
+**`SERVE.md`** (running it) · **`TOOLING.md`** (adding tool #2) ·
+**`dev/ARCHITECTURE_long_term.md`** (where this goes next).
 
-## 4. Where the data lives (the boundary)
-
-**The tool reads payloads. It never owns them.**
-
-```
-miniend/scripts/
-  charttools/                                  ← everything above
-  1-230pm_open/chart/1230_chart_payload.json     ← section-owned data
-  12-1pm_open/chart/1200_chart_payload.json      ← section-owned data
-  12-1pm_open/chart/build_1200_payload.py        ← its emitter
-```
-
-A new section needs an **emitter**, not a fork of the page. A section owns its window,
-its bars and its spike evidence; `charttools/` owns rendering and measurement.
-
-## 5. The rules (short form — detail in the other docs)
-
-1. **Canvas behaviour is verified in a VISIBLE window only.** `requestAnimationFrame`
-   does not fire in a hidden or headless page, so LWC silently drops every deferred
-   range/line change and the chart *looks* broken. See `SERVE.md`.
-2. **Import specifiers are root-relative absolute** — `/charttools/vendor/…`, never
-   `./vendor/…`. A relative path breaks the moment a page moves.
-3. **Never `JSON.stringify()` a plugin return value.** `timeChanged()` returns a
-   Delegate; `.subscribe(fn)` it. Serialising throws *Converting circular structure*.
-4. **No time-based suppression windows in sync code.** A 120 ms window silently
-   swallows a real second drag. Guard on "does this equal what we just pushed?"
-5. **The JSON is the test.** Assert schema, row counts, byte size, and that every
-   line's `t` resolves to a real bar.
-6. **Nothing here is a section's property.** No section may import another section's
-   files; both go through `shared/` or `contract/`.
-
-## 6. Quick start
+## 3. How to run it
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts
-python charttools/serve.py
-# open http://127.0.0.1:8765/charttools/pages/spike_chart.html
+# 1. server (keep it running) — python http.server equivalent, root = scripts/
+E:/1TradingApp/.venv/Scripts/python.exe charttools/serve.py --port 8797
+# 2. open in a REAL VISIBLE browser (rAF does not fire in a hidden/headless window)
+E:/1TradingApp/.venv/Scripts/python.exe charttools/open_chart.py --section 07-09am_open
 ```
 
-```bash
-# tests (no server needed)
-python -m pytest charttools/tests/ -q
-```
+`open_chart.py` probes for whichever page path the server actually serves, so the launcher
+survives folder renames. **Never open the page as `file://`** — the import map and fetches
+both break.
 
-## 7. Provenance
+## 4. How to build on it — and stay modular
 
-Built 2026-11-16 against `plans/ROADMAP.md` Phase 4 and
-`Restructure 2.0/plans/retired/PLAN7_PROTOTYPE_IMPLEMENTATION.md`. What actually shipped, and
-where it diverges from that plan, is recorded in
-`Restructure 2.0/runs/proto-stage4/PLAN_UPDATE.md` and
-`.../PROTOTYPE_ACCEPTANCE.md`.
+**The one rule:** *the payload is the only contract.* The page knows nothing about DuckDB,
+sections or scans; it reads a JSON document that validates against `miniend.chart_payload/1`.
+Anything you add must arrive through that contract, or it does not exist.
 
-## Analysis tools (`tools/`)
+### Recipe A — add a layer to the existing chart
+1. Add the data to the payload in `build_<section>_payload.py` (never to the HTML).
+2. Extend `contract/payload_contract.py` so the schema validates it.
+3. Draw it in the page/module that owns the matching pane type.
+4. **A missing layer must render a visible in-pane NOTE** (`"bands: MISSING in payload"`),
+   never an empty chart that reads as a measured zero.
+5. Gate: `close_audit.py --all` + the `dev/check_*.mjs` suite + a visible-browser check.
 
-| script | what it answers |
+### Recipe B — add a section
+1. `build_<sec>_payload.py` emitting `miniend.chart_payload/1` from `global_processed`.
+2. One entry in `sections/registry.json`: `payload_emitter`, `buffer_min`, payload path.
+3. Nothing else. The page loads any registered section; no per-section code.
+
+### Recipe C — change the page
+Split first, edit second. New behaviour goes in a module under `chart/{core,features,panes}/`;
+the page only composes. If your change needs a new global, prefer a getter that reads the
+live binding rather than a copied value (`bandtip.js` shows the pattern).
+
+### Recipe D — refactor safely (this is how the restructure was done)
+- Collapse duplicates into a **config-driven shared module + thin shims**; never a rewrite.
+- Prove it with a **byte hash** of the output before and after (`md5sum`, not `git show` —
+  git normalises CRLF and lies).
+- Every gate must be **proven capable of failing**: mutate a real literal, see red, restore,
+  expect the identical hash.
+- Two modules per worker dispatch; three always dies.
+
+## 5. The gates
+
+| gate | command | proves |
+|---|---|---|
+| payload consistency | `python charttools/tools/close_audit.py --all` | sessions/series, grid tiles, `band_lookup` keys == bins, markers on axis, goldens |
+| module behaviour | `node charttools/dev/check_core.mjs` (and `_features`, `_panes`, `_remaining`, `_band_hover`) | 168 real assertions |
+| section end-to-end | `python <section>/run_section.py --check` | reports match evidence |
+| browser | open it, drag an axis | x-sync, hover, panes, templates |
+
+**Documented gap:** `chart/panes/wire.js` has no unit coverage — its dependencies are
+Lightweight-Charts primitives with no honest fake. It is verified in the browser only.
+
+## 6. What was retired
+
+| retired | why |
 |---|---|
-| `build_leg_events.py` | which 6-min bins are high-probability leg events (>=75% of sessions) |
-| `build_band_lookup.py` | joins the three 07-09am reports into one per-bin lookup for the hover |
-| `compare_smc_spike.py` | do spike dots and SMC structure land in the same minutes? |
-| `recurring_spans.py` | how many spans would a threshold need? (killed the span proposal) |
-| `cdp_eval.py` / `cdp_probe.py` | Chrome DevTools probes for the served page |
+| `charttools-old/` (the previous tree) | replaced by this one; kept for rollback reference only |
+| `render.py` (766 lines) | a third shell with its own duplicate bootstrap |
+| `pages/all_sections.html` (547) | its output; a second implementation of the same chart |
+| `m.mjs` (1,780) | dead near-copy of the page JS; 0 references |
 
-All read-only; each prints its own numbers. `state/` holds their JSON output.
+Rollback point: tag `pre-charttools-restructure` (`968a19c`).
