@@ -24,7 +24,7 @@ charttools-prototype  ->  charttools     (+ update section.meta.json chart.sourc
 
 | step | status | note |
 |---|---|---|
-| A1 phase renderers | 🟡 | **MEASURED, not started.** The "4 copies" are 4 renderers at **90%/93% identical**; `shared/event_phase.py` + `shared/smc_events.py` are already shared (0 duplication). Diff is config + prose only → one config-driven renderer + 2 shims. Its stated gate (`pytest shared/tests/`) **does not exist** — real gate is both sections `--check` exit 0 + byte-identical reports |
+| A1 phase renderers | ✅ | **DONE 2026-11-28.** All four renderers collapsed to one module per concern + shims, BYTE-IDENTICAL on both sections: event_phase 0700 `9d88f5ba` / 0910 `f5b39dba`; smc_events 0700 `7ece4e0f` / 0910 `f083a3a5`. 512+666 lines → 234+46+46 plus one shared module and two shims. Two real per-section differences found by measurement and moved to config: the parity-doc filename and the zone-caption sentence. Gate used: working-tree md5 (git show is invalid — CRLF normalisation) |
 | A2 configs | ✅ | 07-09am + 09-10am only — other sections' data is not ready (scope cut 2026-11-28) |
 | A3 typecheck | ❌ **DROPPED** | **Scope creep, not a blocker.** Verified 2026-11-28: no `tsc` on PATH, `npm ls -g typescript` empty, no `node_modules`, **no `tsconfig.json` and zero `.ts`/`.d.ts` files in the repo**. `npx tsc` does not even fetch TypeScript — the npm package named `tsc@2.0.4` is an abandoned squatter; the real one is `typescript`. Adding a compiler + a generated `.d.ts` + a new file type to a *restructure* is a new feature, not a refactor. A4's behavioural checks verify more (they run the real modules) and cost nothing at runtime |
 | A4 goldens | ✅ | **DONE — 120 asserting checks over 8 modules, every suite proven to fail under mutation.** `check_core.mjs` (ids, sync-x — 13) · `check_features.mjs` (lines, create, save — 37) · `check_panes.mjs` (pane helpers, pane manage, menu — 70). Still uncovered: `toolbar.js`, `templates.js`, `panes/wire.js`. **`node --test` remains a false gate** (0 tests discovered) |
@@ -32,7 +32,7 @@ charttools-prototype  ->  charttools     (+ update section.meta.json chart.sourc
 | **B2 split `buildPane`** | ✅ | `drawBands()` + `drawMarkers()`; counts identical |
 | **B3 file split** | ✅ | **DONE** — `chart/core` + `chart/features` + `chart/panes`, 11 modules; page **2,046 → 1,449 lines**; relative specifiers verified |
 | **B4 `check_band_hover`** | ✅ | **DONE by hand** — `bandTipRows` → `chart/features/bandtip.js`; the test now **imports** the module and asserts (12/12), instead of scraping the page and printing rows |
-| C1 shared emitter | 🟡 | partial — `_shared/payload_core.py` (DB, size gate, `dumps_payload`) adopted by 4 of 6 emitters; `emit(cfg)` itself not built |
+| C1 shared emitter | 🟡→ | **`emit(cfg)` PROVEN on 07-09am**: `shared/emitters/spike_section_payload.py` (SectionCfg + emit, reusing `_shared.payload_core`) reproduces `3058df8942482c219f38df67ff855971` EXACTLY, reading `global_processed.bars`. The DB is a config field (`cfg.db`/`cfg.bars_table`) on purpose — `payload_core.DB` feeds FIVE emitters, so a global switch would break 10-11/11-12/12-1. Remaining: 09-10am emitter, then C3 for the other sections |
 | C2 `gen_registry.py` | ✅ | `tools/gen_registry.py`, `--dry-run`/`--check`, gate proven to fail on drift |
 | C3 delete emitter bodies | ⏭️ | not started (follows C1) |
 | D1 09-10am config | ✅ | `[525,615]`, `phase_anchor 09:00`, 5 layers — matches emitter `X0_MIN/X1_MIN` |

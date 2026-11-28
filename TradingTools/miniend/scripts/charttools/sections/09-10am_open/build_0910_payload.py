@@ -46,7 +46,7 @@ The payload is reduced BY DESIGN, never truncated: window minutes are stored
 once (top-level `minutes`) and open/high/low are dropped, because no panel
 draws them.
 
-Bars come from `TradingTools/data/replaydata.duckdb`, opened READ-ONLY;
+Bars come from `TradingTools/data/global_processed.duckdb` (the `bars` table);
 section evidence comes from `TradingTools/data/global_processed.duckdb`
 through `core.store` (also read-only).
 """
@@ -69,7 +69,7 @@ import duckdb  # noqa: E402
 from shared import population  # noqa: E402
 from shared.spike_builder import SPIKE_X, build_spike_events  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools/data/global_processed.duckdb"
 PAYLOAD = HERE / "0910_chart_payload.json"
 
 #: The CHART window, one pair for this file: [08:45, 10:15] UTC.
@@ -288,7 +288,7 @@ def load_bars(conn, dates):
         "SELECT strftime(bucket, '%Y-%m-%d') AS session_date, bucket, "
         "CAST(hour(bucket) * 60 + minute(bucket) AS INTEGER) AS minute, "
         "open, high, low, close, coalesce(volume, 0) AS volume "
-        "FROM bars_1min WHERE instrument = 'NQ' "
+        "FROM bars WHERE instrument = 'NQ' "
         f"AND strftime(bucket, '%Y-%m-%d') IN ({','.join(['?'] * len(dates))}) "
         "ORDER BY bucket"
     )
@@ -515,7 +515,7 @@ def emit(cfg=None) -> dict:
 
     conn = duckdb.connect(DB, read_only=True)
     try:
-        dates, _provenance = population.usable_sessions(conn)
+        dates, _provenance = population.usable_sessions(conn, table="bars")
         dates = sorted(str(d) for d in dates)
         all_bars = load_bars(conn, dates)
     finally:
