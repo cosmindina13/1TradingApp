@@ -22,10 +22,10 @@ from shared import population as population  # noqa: E402
 from shared.event_phase import PhaseWindows, decompose  # noqa: E402
 from shared.measurements import summary_stats  # noqa: E402
 
-DB_DEFAULT = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_DEFAULT = Path("E:/1TradingApp/TradingTools/data/global_processed.duckdb")
 
 SQL_BARS = (
-    "SELECT bucket, open, high, low, close, volume FROM bars_1min "
+    "SELECT bucket, open, high, low, close, volume FROM bars "
     "WHERE instrument='NQ' AND CAST(bucket AS DATE)=CAST(? AS DATE) "
     "AND CAST(bucket AS TIME)>=? AND CAST(bucket AS TIME)<? ORDER BY bucket"
 )
@@ -213,7 +213,7 @@ def run(cfg: PhaseReportCfg, windows: PhaseWindows, bar_lo: str, bar_hi: str,
     """Measure every usable session and write the report. The shim supplies the config."""
     conn = duckdb.connect(str(db or DB_DEFAULT), read_only=True)
     try:
-        sessions, prov = population.usable_sessions(conn)
+        sessions, prov = population.usable_sessions(conn, table="bars")
         ok: list[dict] = []
         statuses: Counter = Counter()
         for day in sessions:

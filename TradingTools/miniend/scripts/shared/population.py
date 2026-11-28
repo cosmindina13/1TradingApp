@@ -37,7 +37,7 @@ INSTRUMENT = "NQ"
 
 #: The only session tables a roster may be read from. The table name is
 #: interpolated into SQL, so it is whitelisted here instead of trusted.
-ALLOWED_TABLES = ("bars_1min", "bars_15sec")
+ALLOWED_TABLES = ("bars_1min", "bars_15sec", "bars")  # "bars" = global_processed mirror
 
 
 def usable_sessions(conn, table: str = "bars_1min", instrument: str = INSTRUMENT, *,
