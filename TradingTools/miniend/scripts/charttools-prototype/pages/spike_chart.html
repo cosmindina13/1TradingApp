@@ -237,6 +237,7 @@ import { initSyncX } from '../chart/core/sync-x.js';
 import { initMenu } from '../chart/features/menu.js';
 import { initLines } from '../chart/features/lines.js';
 import { makeLineIds } from '../chart/core/ids.js';
+import { initToolbar } from '../chart/features/toolbar.js';
 const logEl = document.getElementById('log');
 const metaEl = document.getElementById('meta');
 const noteEl = document.getElementById('note');
@@ -1169,7 +1170,6 @@ try {
   const lines = [];                       // [{id, t:'HH:MM', minute, role, label, instances}]
   const lineById = new Map();
   const LINE_IDS = makeLineIds();
-  let applying = 0;                       // >0 while we are pushing a time into instances
 
   const clampIdx = i => Math.max(0, Math.min(N - 1, i));
   const minuteOf = sec => X0 + clampIdx(Math.round((sec - BASE) / 60));   // UTC sec -> minute-of-day
@@ -1199,7 +1199,7 @@ try {
   function scheduleState() {
     if (stateQueued) return;
     stateQueued = true;
-    requestAnimationFrame(() => { stateQueued = false; renderState(); });
+    requestAnimationFrame(() => { stateQueued = false; TOOLBAR.renderState(); });
   }
 
   function stateObject() {
@@ -1226,103 +1226,9 @@ try {
     };
   }
 
-  // ---- toolbar line picker: LAST LINE ON TOP ---------------------------------
-  // Rebuilt from lines[] (never from the DOM), so the picker cannot drift from the
-  // store. Called synchronously by createLine/removeLine as well as from
-  // renderState(), so a hook that adds a line and immediately reads the <select>
-  // still sees it (rAF alone would not have fired yet).
-  function rebuildLineSelect() {
-    const sel = document.getElementById('line-select');
-    if (!sel) return;
-    const keep = sel.value;
-    sel.textContent = '';
-    const ordered = lines.slice().reverse();           // newest line at index 0
-    for (const rec of ordered) {
-      const opt = document.createElement('option');
-      opt.value = rec.id;
-      opt.textContent = rec.id + ' · ' + rec.role + ' · ' + rec.t + (rec.label ? ' · ' + rec.label : '');
-      sel.appendChild(opt);
-    }
-    if (ordered.some(r => r.id === keep)) sel.value = keep;      // keep a live selection
-    else if (ordered.length) sel.value = ordered[0].id;          // else the newest line
-    else {
-      const opt = document.createElement('option');
-      opt.value = '';
-      opt.textContent = '— no lines —';
-      opt.disabled = true;
-      opt.selected = true;
-      sel.appendChild(opt);
-    }
-  }
-
-  function renderState() {
-    const s = stateObject();
-    window.__miniendState = s;
-    stateEl.textContent = JSON.stringify(s, null, 2);
-    stateCountEl.textContent = lines.length + ' line' + (lines.length === 1 ? '' : 's') + ' · ' + charts.length + ' panes';
-    rebuildLineSelect();
-    document.body.dataset.panes = String(charts.length);
-    if (noteEl) noteEl.textContent = 'x is shared across all ' + charts.length + ' panes · y is autoscaled per pane · spikes = ' + SPIKE;
-  }
-
-  // Push one canonical minute to every pane's instance of this line.
-  function applyMinute(rec, minute) {
-    rec.minute = minute;
-    rec.t = hhmmOfMinute(minute);
-    const t = timeOfMinute(minute);
-    if (t === null) { scheduleState(); return; }
-    applying++;
-    try {
-      for (const inst of rec.instances) {
-        if (inst.line.time() !== t) inst.line.setTime(t);   // fires timeChanged -> guarded below
-      }
-    } finally {
-      applying--;
-    }
-    scheduleState();
-  }
-
-  function attachInstance(chartIndex, rec, time) {
-    const chart = charts[chartIndex];
-    const series = chart.__close;
-    if (!series || time === null) return null;
-    const style = ROLE_STYLE[rec.role];
-    const line = new VerticalLine(time, {
-      id: rec.id,
-      color: style.color,
-      width: style.width,
-      lineStyle: style.lineStyle,
-      draggable: true,
-      snap: 'exact',                 // our times are always exact bar times
-      showLabel: true,
-      tickVisible: true,
-      hitTestTolerance: 6,
-      labelTextColor: '#ffffff',
-      labelBackgroundColor: style.color,
-      labelFormatter: sec => hhmmOfMinute(minuteOf(sec)) + ' · ' + rec.id,
-      badge: {
-        text: rec.label ? rec.id + ' ' + rec.label : rec.id,
-        color: '#ffffff', backgroundColor: style.color,
-        horizontalAlign: 'right', verticalAlign: 'top', padding: 3, borderRadius: 3,
-      },
-    });
-    series.attachPrimitive(line);
-
-    // THE sync channel: a drag (or our own push) lands here. `applying` drops the
-    // echoes we generated, so exactly one broadcast happens per user gesture.
-    line.timeChanged().subscribe(sec => {
-      if (applying) return;
-      const m = minuteOf(sec);
-      // canonicalise the dragged instance itself (a drag lands on a fractional pixel)
-      if (line.time() !== timeOfMinute(m)) {
-        applying++;
-        try { line.setTime(timeOfMinute(m)); } finally { applying--; }
-      }
-      if (rec.minute !== m) applyMinute(rec, m);
-      else scheduleState();
-    });
-    return { chartIndex, chart, line };
-  }
+  // ---- toolbar line picker: LAST LINE ON TOP ----------------------------------
+  // Moved to chart/features/toolbar.js (B3 slice 6).
+  const TOOLBAR = initToolbar({ ROLES, ROLE_STYLE, clampIdx, hhmmOfMinute, lineById, lines, minuteOf, minuteOfHHMM, scheduleState, SPIKE, VerticalLine, charts, noteEl, stateCountEl, stateEl, stateObject, timeOfMinute });
 
   function createLine({ t, role, label }) {
     const minute = typeof t === 'number' ? X0 + clampIdx(t - X0) : minuteOfHHMM(t);
@@ -1336,12 +1242,12 @@ try {
     };
     const time = timeOfMinute(rec.minute);
     for (let ci = 0; ci < charts.length; ci++) {
-      const inst = attachInstance(ci, rec, time);
+      const inst = TOOLBAR.attachInstance(ci, rec, time);
       if (inst) rec.instances.push(inst);
     }
     lines.push(rec);
     lineById.set(rec.id, rec);
-    rebuildLineSelect();
+    TOOLBAR.rebuildLineSelect();
     scheduleState();
     log('line ' + rec.id + ' ' + rec.role + ' @ ' + rec.t + ' on ' + rec.instances.length + '/' + charts.length + ' panes' +
         (rec.label ? ' · ' + rec.label : ''), 'ok');
@@ -1350,7 +1256,7 @@ try {
 
   // ---- line removal ----------------------------------------------------------
   // Moved to chart/features/lines.js (B3 slice 4).
-  const LINES = initLines({ lines, lineById, rebuildLineSelect, scheduleState });
+  const LINES = initLines({ lines, lineById, rebuildLineSelect: TOOLBAR.rebuildLineSelect, scheduleState });
 
   // ---- template loading: REPLACE, never merge -------------------------------
   // Clearing first is the whole point: two lines on the same minute make "which
@@ -1601,7 +1507,7 @@ try {
     wirePane(chart);
     // the new pane must carry every line that already exists
     for (const rec of lines) {
-      const inst = attachInstance(charts.length - 1, rec, timeOfMinute(rec.minute));
+      const inst = TOOLBAR.attachInstance(charts.length - 1, rec, timeOfMinute(rec.minute));
       if (inst) rec.instances.push(inst);
     }
     SYNC.subscribeRange(chart);
@@ -1704,7 +1610,7 @@ try {
     json: () => JSON.stringify(stateObject()),
     lines: () => lines.map(l => ({ id: l.id, t: l.t, role: l.role, label: l.label })),
     add: (t, role, label) => { const r = createLine({ t, role, label }); return { id: r.id, t: r.t }; },
-    move: (id, t) => { const rec = lineById.get(id); if (!rec) return null; applyMinute(rec, typeof t === 'string' ? minuteOfHHMM(t) : t); return rec.t; },
+    move: (id, t) => { const rec = lineById.get(id); if (!rec) return null; TOOLBAR.applyMinute(rec, typeof t === 'string' ? minuteOfHHMM(t) : t); return rec.t; },
     remove: id => { const rec = lineById.get(id); if (rec) { LINES.removeLine(rec); return true; } return false; },
     save: SAVE.save,                        // W6b: save() is exposed here, after __miniend exists
     lastSave: () => window.__lastSave || null,
@@ -1744,7 +1650,7 @@ try {
   };
   window.__paneCount = () => charts.length;
 
-  renderState();
+  TOOLBAR.renderState();
   log('lines armed: roles=' + ROLES.join('|') + ' · snap=1min · ' + charts.length + ' panes · dbl-click a pane to place, drag to move', 'ok');
 
   // size of the RESOLVED payload (the inline one is 1-230pm's; ?section= may swap it)
@@ -1847,7 +1753,7 @@ try {
           r.id + ' ' + r.role + ' ' + r.t + ' on ' + r.panes + ' panes, x=' + (r.xs[0] === null ? 'null' : r.xs[0])).join(' · '),
           bad.length ? 'bad' : 'ok');
         console.log(verdict);
-        renderState();
+        TOOLBAR.renderState();
       }, 900);
     }, 250);
   }
