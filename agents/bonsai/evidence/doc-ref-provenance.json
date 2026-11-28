@@ -1,0 +1,397 @@
+{
+  "generated_utc": "2026-11-28T22:02:59Z",
+  "targets": [
+    {
+      "target": "shared/contest_shape.py",
+      "refs": 8,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "shared/pivot_separation.py",
+      "refs": 7,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "shared/smc_structure.py",
+      "refs": 7,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "shared/volume.py",
+      "refs": 7,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "context/late_hour_core.py",
+      "refs": 6,
+      "deleted_commit": "68df931",
+      "deleted_date": "2026-11-09",
+      "subject": "restructure(10-11am): section standard, shared-tool integration, spike report"
+    },
+    {
+      "target": "findings/start_of_hour.json",
+      "refs": 5,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "reports/11-12am_spike_measurements.md",
+      "refs": 5,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "docs/LIST_OF_TOOLS.md",
+      "refs": 4,
+      "deleted_commit": "ff5d41a",
+      "deleted_date": "2026-11-27",
+      "subject": "refactor(09-10am): flatten the section \u2014 evidence into DuckDB, docs to 2, chart to an emitter"
+    },
+    {
+      "target": "chart/build_0910_chart.py",
+      "refs": 3,
+      "deleted_commit": "5a94400",
+      "deleted_date": "2026-11-27",
+      "subject": "refactor(09-10am): delete the section's html and its four writers"
+    },
+    {
+      "target": "findings/spike_measurements_1201.json",
+      "refs": 3,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "renderers/compose_outcomes.py",
+      "refs": 3,
+      "deleted_commit": "db29fde",
+      "deleted_date": "2026-11-07",
+      "subject": "refactor(09-10am): one report, one spike builder, duplicated volume mechanisms retired"
+    },
+    {
+      "target": "reports/12-1pm_spike_measurements.md",
+      "refs": 3,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "docs/PLAN.md",
+      "refs": 2,
+      "deleted_commit": "365a4ec",
+      "deleted_date": "2026-11-24",
+      "subject": "chore(news_sentiment): log 2026-11-24 daily run (6 platforms, 41 metrics)"
+    },
+    {
+      "target": "pipelines/build_spike_recurrence.py",
+      "refs": 2,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "renderers/compose_all_days_report.py",
+      "refs": 2,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "renderers/late_hour_report.py",
+      "refs": 2,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "renderers/render_shared_window_registry.py",
+      "refs": 2,
+      "deleted_commit": "968a19c",
+      "deleted_date": "2026-11-26",
+      "subject": "checkpoint: pre-charttools restructure"
+    },
+    {
+      "target": "reports/event_1100_ladder_BASELINE.md",
+      "refs": 2,
+      "deleted_commit": "54384b8",
+      "deleted_date": "2026-11-10",
+      "subject": "refactor(11-12am): clean reports to one worked example; retire ladder_BASELINE"
+    },
+    {
+      "target": "reports/report_09am_30days_part1.md",
+      "refs": 2,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "reports/report_09am_30days_part2.md",
+      "refs": 2,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "shared/emitters/spike_payload.py",
+      "refs": 2,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "shared/zigzag.py",
+      "refs": 2,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "tools/event_0900_0910_patterns.py",
+      "refs": 2,
+      "deleted_commit": "968a19c",
+      "deleted_date": "2026-11-26",
+      "subject": "checkpoint: pre-charttools restructure"
+    },
+    {
+      "target": "chart/build_chart.py",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "context/Untitled-1.md",
+      "refs": 1,
+      "deleted_commit": "68df931",
+      "deleted_date": "2026-11-09",
+      "subject": "restructure(10-11am): section standard, shared-tool integration, spike report"
+    },
+    {
+      "target": "docs/07_00AM_OPENING_INDEX.md",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "docs/DATA_CONTRACT.md",
+      "refs": 1,
+      "deleted_commit": "ff5d41a",
+      "deleted_date": "2026-11-27",
+      "subject": "refactor(09-10am): flatten the section \u2014 evidence into DuckDB, docs to 2, chart to an emitter"
+    },
+    {
+      "target": "docs/EVENT_1100_HOW_IT_WORKS.md",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "docs/LATE_HOUR_ROADMAP.md",
+      "refs": 1,
+      "deleted_commit": "11fd25f",
+      "deleted_date": "2026-11-09",
+      "subject": "fix(10-11am): re-anchor length/phase to 10-11am, retire stale docs"
+    },
+    {
+      "target": "docs/REVIEW_RESPONSE.md",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "docs/TICKET_hardcoded_date_range.md",
+      "refs": 1,
+      "deleted_commit": "8306029",
+      "deleted_date": "2026-11-19",
+      "subject": "chore(07-09am): remove superseded section docs"
+    },
+    {
+      "target": "docs/Tutorials/normalize_trades.py",
+      "refs": 1,
+      "deleted_commit": "8306029",
+      "deleted_date": "2026-11-19",
+      "subject": "chore(07-09am): remove superseded section docs"
+    },
+    {
+      "target": "docs/WIP_CHART_REDESIGN.md",
+      "refs": 1,
+      "deleted_commit": "ff5d41a",
+      "deleted_date": "2026-11-27",
+      "subject": "refactor(09-10am): flatten the section \u2014 evidence into DuckDB, docs to 2, chart to an emitter"
+    },
+    {
+      "target": "findings/07-09am_scan.prev.json",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "findings/30min_map.json",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "findings/grade_scale.json",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "pipelines/analyze_context_diagnostics.py",
+      "refs": 1,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "renderers/compose_event_report.py",
+      "refs": 1,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "renderers/compose_secondary_report.py",
+      "refs": 1,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "reports/07-09am_pre_london.md",
+      "refs": 1,
+      "deleted_commit": "5a3ccbc",
+      "deleted_date": "2026-10-29",
+      "subject": "chore(opencode): close out worker workflow reorg test; commit infra fixes and closing artifacts"
+    },
+    {
+      "target": "reports/07_00am_opening.md",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "reports/07_00am_opening_index.md",
+      "refs": 1,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "reports/09-10am_outcomes.md",
+      "refs": 1,
+      "deleted_commit": "db29fde",
+      "deleted_date": "2026-11-07",
+      "subject": "refactor(09-10am): one report, one spike builder, duplicated volume mechanisms retired"
+    },
+    {
+      "target": "reports/report_start_of_hour_all_sections.md",
+      "refs": 1,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "shared/price_normalizer.py",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "shared/tests/test_contest_shape.py",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "shared/tests/test_pivot_separation.py",
+      "refs": 1,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "tests/test_pivot_separation.py",
+      "refs": 1,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "tools/box_flag.py",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "tools/drop_0919.py",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "tools/event_0950_1020_shape_scanner.py",
+      "refs": 1,
+      "deleted_commit": "68df931",
+      "deleted_date": "2026-11-09",
+      "subject": "restructure(10-11am): section standard, shared-tool integration, spike report"
+    },
+    {
+      "target": "tools/event_directional_run_counter.py",
+      "refs": 1,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "tools/event_leg_segmenter.py",
+      "refs": 1,
+      "deleted_commit": "12dbc88",
+      "deleted_date": "2026-11-05",
+      "subject": "refactor(09-10am): v2 migration \u2014 8 chapters, 1 renderer, one report"
+    },
+    {
+      "target": "tools/london_open.py",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    },
+    {
+      "target": "tools/pivot_separation.py",
+      "refs": 1,
+      "deleted_commit": "c77d549",
+      "deleted_date": "2026-11-19",
+      "subject": "feat(07-09am): shared-tool reports + doc consolidation at root"
+    },
+    {
+      "target": "tools/structure_0915.py",
+      "refs": 1,
+      "deleted_commit": null,
+      "deleted_date": null,
+      "subject": null
+    }
+  ]
+}
