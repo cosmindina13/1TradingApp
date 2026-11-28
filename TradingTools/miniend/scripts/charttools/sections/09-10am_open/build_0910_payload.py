@@ -372,10 +372,47 @@ def build_payload(all_bars, focus: str, built, bands: list[dict],
         "dropped": DROPPED,
         "series": series,
         "bands": bands,
+        "band_grid": band_grid(),
+        "band_lookup": band_lookup(),
     }
     if events:                                   # absent key = MISSING, never []
         out["events"] = events
     return out
+
+
+BAND_LOOKUP = (HERE.parent.parent.parent / "charttools-prototype" / "state" / "band_lookup_0910.json")
+
+
+def _hm_to_min(key: str) -> int:
+    h, m = str(key).split(":")
+    return int(h) * 60 + int(m)
+
+
+def band_grid() -> dict:
+    """The 6-minute band grid, derived from this section's lookup keys (B1)."""
+    try:
+        keys = sorted(json.loads(BAND_LOOKUP.read_text(encoding="utf-8")).keys())
+    except (OSError, ValueError):
+        return {}
+    minutes = [_hm_to_min(k) for k in keys]
+    if len(minutes) < 2:
+        return {}
+    bin_min = minutes[1] - minutes[0]
+    return {
+        "start_min": minutes[0],
+        "end_min": minutes[-1],
+        "bin_min": bin_min,
+        "bins": list(range(minutes[0], minutes[-1] + 1, bin_min)),
+    }
+
+
+def band_lookup() -> dict:
+    """B1: per-bin hover statistics emitted into the payload (no page fetch)."""
+    try:
+        data = json.loads(BAND_LOOKUP.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 # ---------------------------------------------------------------- measured events

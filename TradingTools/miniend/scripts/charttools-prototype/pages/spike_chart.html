@@ -243,6 +243,7 @@ import { initTemplates } from '../chart/features/templates.js';
 import { initPaneHelpers } from '../chart/panes/helpers.js';
 import { initPaneManage } from '../chart/panes/manage.js';
 import { initWirePane } from '../chart/panes/wire.js';
+import { initBandTip } from '../chart/features/bandtip.js';
 const logEl = document.getElementById('log');
 const metaEl = document.getElementById('meta');
 const noteEl = document.getElementById('note');
@@ -397,18 +398,11 @@ const parseHHMM = s => {
 // tooltip row -- never a dead page, never blank.
 // Per-section lookup file: each section's bins come from ITS OWN reports, so
 // reading another section's file would show the wrong bands.
-const SECTION_LOOKUPS = {
-  '07-09am_open': '../state/band_lookup.json',
-  '09-10am_open': '../state/band_lookup_0910.json',
-};
-const BAND_LOOKUP_URL_DEFAULT = '../state/band_lookup.json';
-function bandLookupUrl() {
-  const s = (payload && payload.section) || '';
-  return SECTION_LOOKUPS[s] || BAND_LOOKUP_URL_DEFAULT;
-}
-const BAND_BIN_START = 6 * 60 + 45;      // 06:45 -- first bin of the lookup grid
-const BAND_BIN_END = 9 * 60 + 9;         // 09:09 -- last bin (06:45 + 6*24)
-let BAND_GRID = { start_min: BAND_BIN_START, end_min: BAND_BIN_END, bin_min: 6 };
+// B1: the lookup now ships INSIDE the payload, so there is no per-section URL map and no
+// fetch. Each section carries its own bins by construction - it cannot read another's.
+// Defaults only. The real window comes from payload.band_grid (setBandGrid below), so no
+// section's clock range is baked into the page any more.
+let BAND_GRID = { start_min: 405, end_min: 549, bin_min: 6 };
 function setBandGrid(g) {
   if (!g || typeof g !== 'object') return false;
   const ok = Number.isFinite(g.start_min) && Number.isFinite(g.end_min) && Number.isFinite(g.bin_min) && g.bin_min > 0 && g.end_min > g.start_min;
@@ -422,21 +416,18 @@ if (payload && payload.band_grid) setBandGrid(payload.band_grid);
 const BAND_LOOKUP = new Map();           // "HH:MM" -> {shapes,pct,median_pts,up_pct,length_min}
 let bandLookupState = 'pending';         // 'pending' | 'ok' | 'missing'
 window.__bandLookupCount = () => BAND_LOOKUP.size;
-(async () => {
-  try {
-    const res = await fetch(bandLookupUrl(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    for (const [k, rec] of Object.entries(data || {})) {
-      if (rec && typeof rec === 'object') BAND_LOOKUP.set(String(k), rec);
-    }
-    bandLookupState = 'ok';
-    log('band lookup: ' + BAND_LOOKUP.size + ' bins from ' + bandLookupUrl(), 'ok');
-  } catch (err) {
+(() => {
+  const data = (payload && payload.band_lookup) || null;
+  if (!data || typeof data !== 'object') {
     bandLookupState = 'missing';
-    log('band lookup: unavailable (' + ((err && err.message) || err) +
-        ') — AVG hover shows MISSING', 'warn');
+    log('band lookup: not in payload — AVG hover shows MISSING', 'warn');
+    return;
   }
+  for (const [k, rec] of Object.entries(data)) {
+    if (rec && typeof rec === 'object') BAND_LOOKUP.set(String(k), rec);
+  }
+  bandLookupState = 'ok';
+  log('band lookup: ' + BAND_LOOKUP.size + ' bins from payload', 'ok');
 })();
 
 // ---- event / spike indexes: built ONCE from the RESOLVED payload -----------------
@@ -735,31 +726,9 @@ function tipAdd(text, cls, swatch) {
 // Pane-wide: the band lookup rows for this minute's 6-minute bin (06:45 grid).
 // Every pane that uses tipContent() gets them (AVG and real days); the RATIO pane
 // never calls this -- it routes to ratioTipContent().
-function bandTipRows(date, minute) {
-  if (bandLookupState === 'missing') return ['band lookup MISSING (state/band_lookup.json)'];
-  if (bandLookupState !== 'ok') return ['band lookup pending (state/band_lookup.json)'];
-  if (!(minute >= BAND_GRID.start_min && minute <= BAND_GRID.end_min)) return [];
-  const bin = BAND_GRID.start_min + BAND_GRID.bin_min * Math.floor((minute - BAND_GRID.start_min) / BAND_GRID.bin_min);
-  const rec = BAND_LOOKUP.get(MIN(bin));
-  if (!rec) return ['band lookup: no bin ' + MIN(bin)];
-  const nullish = x => x === null || x === undefined;
-  const dec = x => Number.isInteger(Number(x)) ? String(Number(x)) : Number(x).toFixed(1);
-  const shapes = (rec.shapes && typeof rec.shapes === 'object') ? rec.shapes : null;
-  const pct = (rec.pct && typeof rec.pct === 'object') ? rec.pct : null;
-  const shapesText = shapes
-    ? ['ANY', 'BOX', 'V'].map(k => {
-        if (nullish(shapes[k])) return k + ' —';
-        const p = (pct && !nullish(pct[k])) ? ' (' + Number(pct[k]).toFixed(1) + '%)' : '';
-        return k + ' ' + shapes[k] + p;
-      }).join(' · ')
-    : '—';
-  return [
-    'shapes ' + shapesText,
-    'median ' + (nullish(rec.median_pts) ? '—' : dec(rec.median_pts) + ' pts'),
-    'length ' + (nullish(rec.length_min) ? '—' : dec(rec.length_min) + ' min'),
-    'up ' + (nullish(rec.up_pct) ? '—' : Number(rec.up_pct).toFixed(1) + '%'),
-  ];
-}
+// ---- band hover rows -------------------------------------------------------
+// Moved to chart/features/bandtip.js (B4). Needs the lookup loaded above, so it lives here.
+const BAND_TIP = initBandTip({ BAND_LOOKUP, MIN, getState: () => bandLookupState, getGrid: () => BAND_GRID });
 function _legSourceFor(minute) {
   const ev = LEG_EVENTS.find(e => Math.abs(Number(e.minute) - Number(minute)) <= 1);
   return ev ? 'leg_events' : null;
@@ -808,7 +777,7 @@ function tipContent(date, minute) {
   // fallback. RATIO never reaches here.
   // `length` comes from a BAND or from the backfilled leg events. Two sources
   // for one word is how a report starts contradicting itself, so name it.
-  for (const r of bandTipRows(date, minute)) {
+  for (const r of BAND_TIP.bandTipRows(date, minute)) {
     if (!Array.isArray(r)) {
       rows.push(String(r).replace(/^(length [\d.]+ min)$/, (m, g) =>
         g + ' · ' + (_legSourceFor(minute) || 'band')));

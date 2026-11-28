@@ -126,6 +126,21 @@ def band_grid() -> dict:
     return {"start_min": start_min, "end_min": end_min, "bin_min": bin_min, "bins": bins}
 
 
+def band_lookup() -> dict:
+    """B1: the per-bin hover statistics, emitted INTO the payload.
+
+    The page used to fetch state/band_lookup.json at load. Shipping it here makes the
+    payload self-describing - one artifact, no fetch, and no chance of a section reading
+    another section's bins. Missing file degrades to {} (hover shows MISSING), never a
+    dead page.
+    """
+    try:
+        data = json.loads(BAND_LOOKUP.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def size_bucket(mean_move: float, max_move: float) -> str:
     """Dot colour class: unique >= 75 pt max, large >= 40 pt mean, else average."""
     if max_move >= 75.0:
@@ -332,6 +347,7 @@ def main() -> None:
         "ratio": ratio_block,
         "bands": clock_bands(),
         "band_grid": band_grid(),
+        "band_lookup": band_lookup(),
         "events": scan_events(),
     }
 
