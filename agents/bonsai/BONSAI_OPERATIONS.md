@@ -314,8 +314,51 @@ The worker is free; **the coordinator is the bill.** Cost ≈ your tool calls ×
 - [ ] Syntax gate run **by you**, exit 0
 - [ ] Counts gate (the baseline that has never moved)
 - [ ] **Behaviour exercised** through the real path
+- [ ] **The gate can actually fail** — mutate the thing it tests, watch it go red, restore (see §7d)
 - [ ] Commit per gated slice, tag at each cluster boundary
 - [ ] If it reported BLOCKED/PASS_WITH_DISCREPANCY: read the numbers before blaming the child
+
+---
+
+## 7d. A gate that cannot fail is not a gate
+
+The single most expensive defect in this project's history: a test that **printed** correct
+values and asserted nothing. It passed for two rounds against a stub. Every checklist above
+now ends with the same question — *would this go red if the code were wrong?*
+
+**Prove it once, cheaply:**
+```bash
+cp chart/core/ids.js /tmp/ids.bak
+sed -i 's|next: () => .L. + (++seq),|next: () => "X" + (++seq),|' chart/core/ids.js
+node dev/check_core.mjs; echo "EXIT=$?"     # must be 1, with FAIL lines
+cp /tmp/ids.bak chart/core/ids.js
+node dev/check_core.mjs; echo "EXIT=$?"     # must be 0
+git status --porcelain chart/               # must print nothing
+```
+Measured on `check_core.mjs`: the mutation produced **4 FAIL lines and exit 1**; after restore
+13/13 PASS, exit 0. That is what makes the suite worth having.
+
+Put the mutation proof **in the brief** as a numbered step, not in your review — the worker
+runs it, and you only re-run the two ends. It costs the worker two commands and saves you a
+whole review cycle.
+
+---
+
+## 7e. Review cadence — batch, don't babysit
+
+**Measured across 12 slices: review overhead ran ~3 coordinator steps per 4–6 step worker job.**
+
+- **One dispatch = 4–6 steps.** Fewer than 3 steps: do it yourself or fold it into the next one.
+- **Review once, at the boundary, against the machine gate.** Never mid-run; never re-read the
+  transcript. `run`-style children deliver one report — that is the review boundary.
+- **The gate is what makes batching safe**, not supervision. So *invest in the acceptance
+  command* — it buys you scope. A brief with a hard `exit 0` criterion can absorb far more work
+  than one without.
+- **Verify, don't replay.** Re-run the gate and read the diff; skip re-running the worker's
+  internal checks.
+- **Re-dispatch only on a failed gate**, with the failing output pasted into the new brief.
+- **Give the worker an escape hatch**: *"if a dependency resists for more than 2 attempts, skip
+  it and report the gap."* A smaller green suite plus an honest gap beats a truncated run.
 
 ---
 
