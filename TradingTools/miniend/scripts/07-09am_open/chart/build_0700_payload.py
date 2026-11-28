@@ -41,9 +41,10 @@ import duckdb  # noqa: E402
 from shared import population  # noqa: E402
 from shared.spike_builder import SPIKE_X, build_spike_events  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+from _shared.payload_core import DB, PAYLOAD_WARN_KB, PAYLOAD_FAIL_KB, dumps_payload  # noqa: E402
 PAYLOAD = HERE / "0700_chart_payload.json"
 SCAN = SECTION / "findings" / "07-09am_scan.json"
+BAND_LOOKUP = (SECTION.parent / "charttools-prototype" / "state" / "band_lookup.json")
 
 #: THE window, one pair for this file: [06:45, 09:15) UTC, minutes of day.
 #: 2026-11-25: widened +15 min each side (was 07:00-09:00) so the buffer shows
@@ -56,8 +57,6 @@ AXIS = list(range(X0_MIN, X1_MIN + 1))
 LO, HI, PRE_ROLL = time(6, 45), time(9, 15), time(6, 30)
 
 PAYLOAD_SCHEMA = "miniend.chart_payload/1"
-PAYLOAD_WARN_KB = 250.0
-PAYLOAD_FAIL_KB = 400.0
 
 DROPPED = [
     "open/high/low (no panel draws them)",
@@ -112,6 +111,19 @@ def clock_bands() -> list:
         for s, e, label, kind, days, of in NAMED_WINDOWS
         if kind != "artifact"
     ]
+
+
+def band_grid() -> dict:
+    """The 6-minute band-lookup grid, derived from the prototype's
+    state/band_lookup.json keys so the page can derive bins from the
+    payload instead of reading that file itself."""
+    keys = sorted(json.loads(BAND_LOOKUP.read_text(encoding="utf-8")).keys())
+    minutes = [_hm_to_min(k) for k in keys]
+    start_min = minutes[0]
+    end_min = minutes[-1]
+    bin_min = minutes[1] - minutes[0]
+    bins = list(range(start_min, end_min + 1, bin_min))
+    return {"start_min": start_min, "end_min": end_min, "bin_min": bin_min, "bins": bins}
 
 
 def size_bucket(mean_move: float, max_move: float) -> str:
@@ -319,10 +331,11 @@ def main() -> None:
         "series": series,
         "ratio": ratio_block,
         "bands": clock_bands(),
+        "band_grid": band_grid(),
         "events": scan_events(),
     }
 
-    blob = json.dumps(payload, separators=(",", ":"), allow_nan=False)
+    blob = dumps_payload(payload)
     kb = len(blob.encode("utf-8")) / 1024.0
     PAYLOAD.write_text(blob, encoding="utf-8")
     avg = series[-1]

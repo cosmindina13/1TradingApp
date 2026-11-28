@@ -327,15 +327,55 @@ accbed1a6e5b802a  1-230pm_open/chart/1230_chart_payload.json
 85fab83311915bd4  12-1pm_open/chart/1200_chart_payload.json
 ```
 
-### BLOCKING RISK - the prototype is NOT under version control
+### ~~BLOCKING RISK~~ RESOLVED 2026-11-28 - prototype committed as `c9332f7`
 `git status` reports `?? TradingTools/miniend/scripts/charttools-prototype/` - **the entire
 folder is untracked** (62 files; 49 committable, 7 gitignored, 5 generated payloads).
 Consequences:
 
-- **E1 (delete `m.mjs`) is BLOCKED.** `m.mjs` (1,780 lines) is untracked, so `git ls-files`
-  does not know it. Its reference count is **0** repo-wide, but deleting an untracked 1,780-line
-  file is **irreversible**. Do not delete until the folder is committed.
+- **E1 (delete `m.mjs`) is UNBLOCKED** by `c9332f7`. `m.mjs` (1,780 lines) is now tracked, so a
+  delete is recoverable with `git checkout`. Reference count stays **0** repo-wide (html/py/mjs/json/md/sh,
+  excluding dev/). Still: a fresh folder being untracked before its first commit is normal - the risk
+  was only that a *delete* would have been irreversible.
 - Every change made today (`drawBands`, `drawMarkers`, `band_grid`, `SECTION_LOOKUPS`,
-  `?section=` routing, `--grid-start/--bins/--reports/--spike-report`) exists only on disk.
+  `?section=` routing, `--grid-start/--bins/--reports/--spike-report`) is now committed.
 
-**Recommended order:** commit the prototype -> then E1 delete -> then C1 slice 1.
+**Order:** prototype committed `c9332f7` -> E1 delete (now safe) -> **C1 slice 1 in flight** (`deleg_be3321d1`).
+
+---
+
+## C1 PHASE 1 — shared payload envelope (DONE 2026-11-28)
+
+Created `scripts/_shared/payload_core.py` (20 lines) owning `DB`, `PAYLOAD_WARN_KB`,
+`PAYLOAD_FAIL_KB` and `dumps_payload()`. All **5** `<section>/chart/` emitters now import it.
+
+| emitter | hash before | hash after | verdict |
+|---|---|---|---|
+| 07-09am | 2255860f585d9080 | 2255860f585d9080 | identical |
+| 1-230pm | accbed1a6e5b802a | accbed1a6e5b802a | identical |
+| 10-11am | 2e803abe22581764 | 2e803abe22581764 | identical |
+| 11-12am | 3bf0f1d311a014be | 3bf0f1d311a014be | identical |
+| 12-1pm  | 85fab83311915bd4 | 85fab83311915bd4 | identical |
+
+All five re-run by the coordinator, rc=0, payloads byte-identical. Zero raw
+`json.dumps(payload, ...)` calls remain in the five sibling emitters.
+
+### Latent bug fixed on the way
+Every emitter serialised the payload **twice**: once as `blob =` for the size check, then again
+inline at the write. The bytes that were size-checked were never guaranteed to be the bytes
+written. The write path now calls `dumps_payload(payload)`, so the checked object and the
+written object are produced by the same function.
+
+### Honest measurement — the envelope was the small half
+```
+duplicated line-instances:  686 (46.5%)  ->  680 (46.3%)      removed 6
+```
+C1's constant extraction is structurally right (one definition of the DB path, the budget and
+the serialisation) but it **barely moves the duplication number**. The remaining 680 instances
+are not the envelope: they are the **payload assembly** — bucket grouping, per-day series,
+band and event shapes. That is the real C1, and it is still open.
+
+### Remaining known duplicates
+- `charttools/sections/09-10am_open/build_0910_payload.py` (558 lines) still has its own raw
+  `json.dumps` at :432 and :538 — it is the 6th clone, outside `<section>/chart/`, and was
+  never in the 5-emitter measurement.
+- The five siblings still share ~680 duplicated lines of payload-assembly code (C1 phase 2).

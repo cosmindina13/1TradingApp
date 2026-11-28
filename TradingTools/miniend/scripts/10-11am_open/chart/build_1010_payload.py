@@ -70,7 +70,7 @@ import duckdb  # noqa: E402
 from shared import population  # noqa: E402
 from shared.spike_builder import SPIKE_X, build_spike_events  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+from _shared.payload_core import DB, PAYLOAD_WARN_KB, PAYLOAD_FAIL_KB, dumps_payload  # noqa: E402
 PAYLOAD = HERE / "1010_chart_payload.json"
 
 #: THE window, one pair for this file: [10:00, 11:00) UTC, minutes of day.
@@ -81,8 +81,6 @@ X0_MIN, X1_MIN = 600, 660
 LO, HI, PRE_ROLL = time(10, 0), time(11, 0), time(9, 30)
 
 PAYLOAD_SCHEMA = "miniend.chart_payload/1"
-PAYLOAD_WARN_KB = 250.0        # plan step 8: target
-PAYLOAD_FAIL_KB = 400.0        # plan step 8: hard fail
 
 #: Recorded in the payload so a reader never wonders what reduction happened.
 DROPPED = [
@@ -371,7 +369,7 @@ def measured_events() -> list[dict]:
 
 def payload_kb(payload) -> float:
     """Size on disk exactly as written (compact separators, UTF-8)."""
-    blob = json.dumps(payload, separators=(",", ":"), allow_nan=False)
+    blob = dumps_payload(payload)
     return len(blob.encode("utf-8")) / 1024.0
 
 
@@ -457,7 +455,7 @@ def main(argv=None):
 
     PAYLOAD.parent.mkdir(parents=True, exist_ok=True)
     PAYLOAD.write_text(
-        json.dumps(payload, separators=(",", ":"), allow_nan=False), encoding="utf-8"
+        dumps_payload(payload), encoding="utf-8"
     )
 
     checks = check_payload(payload)

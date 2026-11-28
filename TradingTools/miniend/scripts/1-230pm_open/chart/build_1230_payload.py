@@ -42,7 +42,9 @@ NORMALIZED = SECTION / "event_data" / "normalized"
 X0_MIN, X1_MIN = 780, 870                              # 13:00 - 14:30 UTC frame
 
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1]))   # .../scripts, so _shared/ resolves
 import build_1230_chart as base                        # noqa: E402  the original emitter
+from _shared.payload_core import dumps_payload  # noqa: E402
 
 
 def _hm(value) -> int | None:
@@ -181,7 +183,7 @@ def main(argv=None) -> int:
     payload = json.loads(PAYLOAD.read_text(encoding="utf-8"))
     payload = add_layers(payload)
     PAYLOAD.write_text(
-        json.dumps(payload, separators=(",", ":"), allow_nan=False), encoding="utf-8"
+        dumps_payload(payload), encoding="utf-8"
     )
     print("bands: %d  events: %d  (%.1f KB)"
           % (len(payload["bands"]), len(payload["events"]),
