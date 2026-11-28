@@ -91,6 +91,9 @@ class SectionCfg:
 
     # --- dropped list (shared by default, overridable) --------------------
     dropped: tuple = tuple(DROPPED_DEFAULT)   # DROPPED_DEFAULT is a list; tuples are immutable
+    # --- data source (default = legacy raw store; new sections use global_processed) ---
+    db: str = DB
+    bars_table: str = "bars_1min"
 
     # --- the axis, derived, not per-section -------------------------------
     axis: Optional[list] = None  # list(range(x0_min, x1_min + 1))
@@ -186,14 +189,14 @@ def _load_session_bars(cfg: SectionCfg) -> dict:
     Population is `shared.population.usable_sessions` -- the ONE shared session
     rule. The fetch then keeps every bar of the surviving dates.
     """
-    con = duckdb.connect(DB, read_only=True)
+    con = duckdb.connect(cfg.db, read_only=True)
     try:
         days, _prov = population.usable_sessions(
-            con, "bars_1min", window_utc=(cfg.lo, cfg.hi), min_bars=cfg.min_bars)
+            con, cfg.bars_table, window_utc=(cfg.lo, cfg.hi), min_bars=cfg.min_bars)
         marks = ",".join("?" * len(days))
         rows = con.execute(
             "select cast(bucket as date) d,bucket,open,high,low,close,volume "
-            "from bars_1min where cast(bucket as date) in (" + marks + ") "
+            "from " + cfg.bars_table + " where cast(bucket as date) in (" + marks + ") "
             "order by d,bucket", list(days)).fetchall()
     finally:
         con.close()
@@ -261,11 +264,11 @@ def _ratio_block(cfg: SectionCfg, axis: list) -> dict:
     The section's own loader (same DB, same population rule) so the ratio
     covers the full axis, including any tail past the core window.
     """
-    con = duckdb.connect(DB, read_only=True)
+    con = duckdb.connect(cfg.db, read_only=True)
     df = con.execute(
         "SELECT CAST(bucket AS DATE) AS date, bucket, "
         "CAST(EXTRACT(epoch FROM bucket) AS BIGINT) AS t, "
-        "open, high, low, close, volume FROM bars_1min "
+        "open, high, low, close, volume FROM " + cfg.bars_table + " "
         "WHERE instrument = 'NQ' ORDER BY bucket").fetchdf()
     con.close()
     df = df[df["volume"].notna() & df["close"].notna()]

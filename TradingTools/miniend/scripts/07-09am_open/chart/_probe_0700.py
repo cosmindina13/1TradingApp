@@ -38,6 +38,8 @@ NAMED_WINDOWS = [
 ]
 
 CFG = SectionCfg(
+    db="E:/1TradingApp/TradingTools/data/global_processed.duckdb",
+    bars_table="bars",
     section="07-09am_open",
     scan_path=SECTION / "findings" / "07-09am_scan.json",
     band_lookup_path=SECTION.parent / "charttools-prototype" / "state" / "band_lookup.json",
