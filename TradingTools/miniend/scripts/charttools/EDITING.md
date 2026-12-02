@@ -203,3 +203,43 @@ python -m pytest charttools/tests/ -q     # 58 passed
 - [ ] verified in a **visible** Chrome, `raf > 0`
 - [ ] nothing outside `charttools/` and the owning section's `chart/` was touched
 - [ ] no commit unless asked
+
+## 8. Hard-won rules (each one cost a broken chart)
+
+**Never use `light-dark()` for the nine chart tokens** (`--bg --fg --muted --card --border
+--accent --spike --vol --grid`). The page reads them in JS at `pages/spike_chart.html:408`:
+
+```js
+const v = (name, fb) => (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || fb;
+const SPIKE = v('--spike', '#d98200');   // → "light-dark(#a96500, #ffb020)"  ← unparseable
+```
+
+`getPropertyValue()` on a custom property returns the token **text**; it does not resolve
+`light-dark()`. The canvas then paints black on black and every CSS-styled label still looks
+perfect. Use concrete hex/rgba, with the dark set applied by `@media (prefers-color-scheme: dark)`.
+Label-only tokens (`--fam-*`, `--spk-*`) may use `light-dark()` — no script reads them.
+**Verify the string the canvas receives, never that the property exists.**
+
+**`fitAll()` is block-scoped** (`:1223`) and invisible to `buildPane`. Use `window.__fitAll` — the
+same idiom as `window.__leg` for module-scoped state.
+
+**Do not defer interactive work to `requestAnimationFrame`.** rAF is paused in a background tab, so
+a drag handler that waits for it does nothing there. Resize synchronously.
+
+**Pane heights** live in `paneHeightOverrides` (a Map keyed by pane date) and flow through the single
+chokepoint `paneHeight(date)`, so `buildPane`, `fitAll` and `chartOptions` all obey a drag without
+edits. Panes are **block-flow**, so a taller pane pushes the rest down — overlap is impossible.
+The AVG pane's `⇕` grip sets it: drag, `↑`/`↓` (±10, Shift ±50), `Home`/double-click resets to 188.
+Bounds 120-600.
+
+**Two z-index layers are paired:** `#tip` is `100000`, the leg-event fill band is `99999`
+(`showLegBox`). Change one, change the other — the metrics tooltip must stay on top.
+
+**The panes popover** is anchored with `position-area: block-end` + `justify-self: anchor-center`.
+The `span-inline-start`/`span-inline-end` variants negotiate unpredictably at narrow widths (both
+resolved to the same offset at 764px); `anchor-center` is predictable and stays on-screen.
+
+**Deliberately rejected, do not re-propose without a new measurement:**
+`content-visibility: auto` on `.pane` (fights `fitAll()`'s last-pane `clientWidth`), `interestfor`
+tooltips for `#tip` (it is a pointer-following crosshair readout, not a control tooltip),
+`@container scroll-state` header styling (Chromium 144+ only), `canvas-html` (single-engine, gated).
