@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <title>1-230pm_open — 17-pane spike chart</title>
 <!--
   1-230pm_open :: static 17-pane spike chart (no build step, no npm).
@@ -37,18 +38,28 @@
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #ffffff; --fg: #1a1d21; --muted: #667085; --card: #ffffff;
-    --border: #d9e0e8; --accent: #2962ff; --spike: #d98200; --vol: rgba(120,140,170,0.55);
-    --grid: rgba(130,145,165,0.20);
+    --bg:#ffffff; --fg:#1a1d21; --muted:#667085; --card:#ffffff;
+    --border:#d9e0e8; --accent:#2962ff; --spike:#d98200;
+    --vol:rgba(120,140,170,0.55); --grid:rgba(130,145,165,0.20);
+    /* semantic label colours: darkened to >=4.5:1 on white */
+    --fam-both:#0d874e; --fam-vol:#ad6506; --fam-price:#7a5af8; --fam-uniq:#d83d32;
+    --spk-high:#c62828; --spk-low:#2e7d32;
+    accent-color: var(--accent, #2962ff);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0e1116; --fg: #e6e9ef; --muted: #8f9db0; --card: #131a22;
-      --border: #253040; --accent: #5b8cff; --spike: #ffb020; --vol: rgba(120,145,185,0.55);
-      --grid: rgba(130,150,175,0.18);
+      --bg:#0e1116; --fg:#e6e9ef; --muted:#8f9db0; --card:#131a22;
+      --border:#253040; --accent:#5b8cff; --spike:#ffb020;
+      --vol:rgba(120,145,185,0.55); --grid:rgba(130,150,175,0.18);
+      /* lifted to >=4.5:1 on #131a22 */
+      --fam-both:#12b76a; --fam-vol:#f79009; --fam-price:#8669f9; --fam-uniq:#f04438;
+      --spk-high:#d45c5c; --spk-low:#4d9051;
     }
   }
   html, body { margin: 0; background: var(--bg, #fff); color: var(--fg, #111); }
+  html { scroll-padding-top: var(--scroll-pad, 96px); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden;
+             clip-path: inset(50%); white-space: nowrap; }
   body { font: 13px/1.45 ui-sans-serif, system-ui, "Segoe UI", sans-serif; padding: 14px 16px 40px; }
   header { position: sticky; top: 0; z-index: 5; background: var(--bg, #fff);
            border-bottom: 1px solid var(--border, #ddd); padding: 4px 0 10px; margin-bottom: 10px; }
@@ -76,12 +87,12 @@
                        line-height: 1; color: var(--muted, #666); background: transparent;
                        border: 1px solid transparent; border-radius: 4px; }
   .pane-head .pane-x:hover { color: #c62828; border-color: var(--border, #ccc); }
-  .pane-head .spk-high { color: #c62828; font-weight: 600; }
-  .pane-head .spk-low { color: #2e7d32; }
-  .pane-head .fam-both { color: #12b76a; }
-  .pane-head .fam-vol { color: #f79009; }
-  .pane-head .fam-price { color: #7a5af8; }
-  .pane-head .fam-uniq { color: #f04438; }
+  .pane-head .spk-high { color: var(--spk-high); font-weight: 600; }
+  .pane-head .spk-low { color: var(--spk-low); }
+  .pane-head .fam-both { color: var(--fam-both); }
+  .pane-head .fam-vol { color: var(--fam-vol); }
+  .pane-head .fam-price { color: var(--fam-price); }
+  .pane-head .fam-uniq { color: var(--fam-uniq); }
   .pane.dragging { opacity: .45; }
   .pane.dragging .pane-head { cursor: grabbing; }
   .chart { height: 150px; width: 100%; }
@@ -100,19 +111,24 @@
                     border: 1px solid var(--border, #ccc); border-radius: 5px; }
   #toolbar #line-select { max-width: 320px; }
   /* --- header pane menu: section switch + per-day checkboxes -------------------- */
-  #pane-menu { position: relative; }
-  #pane-menu > summary { display: inline-block; font: 11px ui-monospace, Menlo, monospace;
-                         color: var(--muted, #666); cursor: pointer; padding: 3px 8px;
-                         border: 1px solid var(--border, #ccc); border-radius: 5px;
-                         background: var(--card, #fff); }
-  #pane-menu[open] > summary { border-color: var(--accent, #2962ff); }
-  #pane-menu .pm-body { position: absolute; top: calc(100% + 4px); left: 0; z-index: 30;
-                        min-width: 260px; max-height: 60vh; overflow: auto; padding: 8px;
-                        background: var(--card, #fff); border: 1px solid var(--border, #ccc);
-                        border-radius: 7px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-  #pane-menu .pm-body label { display: block; font: 11px/1.6 ui-monospace, Menlo, monospace;
-                              color: var(--fg, #111); white-space: nowrap; }
-  #pane-menu .pm-body label > input { margin-right: 5px; vertical-align: -1px; }
+  #panes-btn { anchor-name: --panes-btn; display: inline-block;
+               font: 11px ui-monospace, Menlo, monospace; color: var(--muted, #666);
+               cursor: pointer; padding: 3px 8px; border: 1px solid var(--border, #ccc);
+               border-radius: 5px; background: var(--card, #fff); }
+  #panes-btn:hover { border-color: var(--accent, #2962ff); }
+  #panes-btn[aria-expanded="true"] { border-color: var(--accent, #2962ff); }
+  #pane-menu { position-anchor: --panes-btn;
+               position-area: block-end;
+               justify-self: anchor-center;
+               position-try-fallbacks: flip-block;
+               inset: auto; margin: 4px 0 0;
+               min-width: 260px; max-height: 60vh; overflow: auto; padding: 8px;
+               background: var(--card, #fff); color: var(--fg, #111);
+               border: 1px solid var(--border, #ccc); border-radius: 7px;
+               box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  #pane-menu label { display: block; font: 11px/1.6 ui-monospace, Menlo, monospace;
+                     color: var(--fg, #111); white-space: nowrap; }
+  #pane-menu label > input { margin-right: 5px; vertical-align: -1px; }
   #pane-menu #section-select { margin: 2px 0 6px; width: 100%; }
   .swatch { display: inline-flex; align-items: center; gap: 4px;
             font: 11px ui-monospace, Menlo, monospace; color: var(--muted, #666); }
@@ -183,14 +199,13 @@
     <input id="template-name" type="text" placeholder="template name" spellcheck="false" />
     <button id="save-template" type="button">Save as template</button>
     <button id="legend-btn" type="button" title="symbol legend">Legend</button>
-    <details id="pane-menu">
-      <summary>panes</summary>
-      <div class="pm-body">
-        <label for="section-select">section</label>
-        <select id="section-select"></select>
-        <div id="pane-list"></div>
-      </div>
-    </details>
+    <button id="panes-btn" type="button" aria-haspopup="dialog" aria-expanded="false"
+            commandfor="pane-menu" command="toggle-popover">panes</button>
+    <div id="pane-menu" popover="auto">
+      <label for="section-select">section</label>
+      <select id="section-select"></select>
+      <div id="pane-list"></div>
+    </div>
     <span id="note"></span>
   </div>
 </header>
@@ -222,6 +237,7 @@
     <span id="state-lines">0 lines</span>
     <button id="save-state" type="button">Save state.json</button>
     <button id="copy-state" type="button">copy</button>
+    <span id="copy-msg" class="sr-only" aria-live="polite"></span>
     <button id="hide-state" type="button">hide</button>
   </div>
   <pre id="state">{}</pre>
@@ -276,7 +292,8 @@ const templatesByName = new Map();   // name -> validated spec, filled by templa
 const templateNames = [];            // manifest order, only the files that loaded
 
 // ---- ?section= : resolve WHICH payload this page draws -------------------------
-// The page ships with the 1-230pm payload inlined so the DEFAULT view needs no fetch.
+// The page ships with the 1-230pm payload inlined so the DEFAULT view needs no fetch. (Since 2026-12-02 the default resolves to the FIRST SECTION_PAYLOADS key, 07-09am_open, via fetch;
+// the inline payload is the offline fallback.)
 // It is NOT a file:// artifact: this module imports its vendor deps by ROOT-ABSOLUTE ESM
 // specifier (importmap above, plus the top-level `await import('../vendor/
 // vertical-line.js')` at load), and Chrome blocks module fetches from file:// with
@@ -289,10 +306,12 @@ const templateNames = [];            // manifest order, only the files that load
 const SECTION_PAYLOADS = {
   '07-09am_open': '/07-09am_open/chart/0700_chart_payload.json',
   '09-10am_open': '../sections/09-10am_open/0910_chart_payload.json',
+  '10-11am_open': '../sections/10-11am_open/1010_chart_payload.json',
   '1-230pm_open': '/1-230pm_open/chart/1230_chart_payload.json',
 };
 {
-  const want = new URLSearchParams(location.search).get('section');
+  const want = new URLSearchParams(location.search).get('section')
+               || Object.keys(SECTION_PAYLOADS)[0];
   if (want && want !== payload.section) {
     const url = SECTION_PAYLOADS[want];
     if (!url) {
@@ -465,6 +484,10 @@ const spikeByDate = new Map();
 const { VerticalLine } = await import('../vendor/vertical-line.js');
 
 const PANE_H = 150;
+// The AVG pane carries far more data than any single session (it is the mean of
+// every day), so it is drawn 25% taller to stand out from the real-day panes.
+const AVG_PANE_H = Math.round(PANE_H * 1.25);   // 188
+const paneHeight = (date) => (String(date) === AVG_DATE ? AVG_PANE_H : PANE_H);
 const panesEl = document.getElementById('panes');
 // AVG had NO green/red event dots: it is a synthetic series, so eventsByDate
 // has no 'AVG' key and buildPane drew nothing. Build one by keeping the kinds
@@ -504,8 +527,18 @@ eventsByDate.set(AVG_DATE, avgEvents);
 // set from payload.bands: those are published windows, these are the 6-min bins
 // where a named structure starts in >=75% of sessions.
 let LEG_EVENTS = [];
-fetch('../state/leg_events.json')
-  .then(r => r.ok ? r.json() : {events: []})
+// Per-section leg events first (e.g. leg_events_0910.json), then the 07-09am
+// default. A section whose file is absent falls back to the shared one, so the
+// page never dies on a missing per-section file. The section id is not always the
+// file stem ('09-10am_open' -> '0910'), so the map is explicit.
+const LEG_SECTION_STEM = {
+  '07-09am_open': '0700',
+  '09-10am_open': '0910',
+};
+const LEG_URLS = ['../state/leg_events_' + (LEG_SECTION_STEM[payload.section] || payload.section) + '.json',
+                  '../state/leg_events.json'];
+fetch(LEG_URLS[0])
+  .then(r => r.ok ? r.json() : fetch(LEG_URLS[1]).then(r2 => r2.ok ? r2.json() : {events: []}))
   .then(d => { LEG_EVENTS = d.events || []; drawLegEvents(); })   // safe if charts is still empty; the build calls it again
   .catch(() => { LEG_EVENTS = []; });
 function drawLegEvents() {
@@ -688,9 +721,9 @@ window.__leg = {
 };
 const syncing = { flag: false, last: null };
 
-function chartOptions() {
+function chartOptions(height = PANE_H) {
   return {
-    width: 600, height: PANE_H,  // explicit; fitAll() corrects width once all panes exist
+    width: 600, height,  // explicit; fitAll() corrects width once all panes exist
     layout: { background: { color: 'transparent' }, textColor: TXT, fontSize: 9, attributionLogo: false },
     grid: { vertLines: { color: GRID }, horzLines: { color: GRID } },
     rightPriceScale: { borderColor: GRID, scaleMargins: { top: 0.10, bottom: 0.26 } },
@@ -859,15 +892,17 @@ function buildRatioPane(session) {
   const xBtn = document.createElement('button');
   xBtn.className = 'pane-x';
   xBtn.type = 'button'; xBtn.title = 'remove pane'; xBtn.textContent = '×';
+  xBtn.setAttribute('aria-label', 'remove ' + RATIO_DATE);
   head.appendChild(xBtn);
   const chartEl = document.createElement('div');
   chartEl.className = 'chart';
+  chartEl.style.height = paneHeight(RATIO_DATE) + 'px';
   section.appendChild(head);
   section.appendChild(chartEl);
   panesEl.appendChild(section);
   panesEl.appendChild(document.createTextNode('\n'));
 
-  const chart = LWC.createChart(chartEl, chartOptions());
+  const chart = LWC.createChart(chartEl, chartOptions(paneHeight(RATIO_DATE)));
   chart.__el = chartEl; chart.__head = head;
   chart.__date = RATIO_DATE; chart.__sectionEl = section;
   chart.__section = payload.section;
@@ -1010,15 +1045,17 @@ function buildPane(session, paneIndex) {
   xBtn.type = 'button';
   xBtn.title = 'remove pane';
   xBtn.textContent = '×';
+  xBtn.setAttribute('aria-label', 'remove ' + session.date);
   head.appendChild(xBtn);          // LAST child: .range keeps the only auto margin
   const chartEl = document.createElement('div');
   chartEl.className = 'chart';
+  chartEl.style.height = paneHeight(session.date) + 'px';   // AVG pane is 25% taller
   section.appendChild(head);
   section.appendChild(chartEl);
   panesEl.appendChild(section);
   panesEl.appendChild(document.createTextNode('\n'));   // one pane per line in --dump-dom
 
-  const chart = LWC.createChart(chartEl, chartOptions());
+  const chart = LWC.createChart(chartEl, chartOptions(paneHeight(session.date)));
   chart.__el = chartEl;
   chart.__head = head;               // drag handle / × live here
   chart.__date = session.date;       // pane registry: the ONE identity used by every hook
@@ -1075,7 +1112,7 @@ try {
   // Revision 3.5: AVG is the DEFAULT FIRST pane, built by construction.
   // The old runtime addPane(AVG) needed a scope that could see addPane, raced
   // the build and threw; putting avgSeries first in the list needs none of that.
-  [avgSeries, ...realSeries].forEach((s, i) => {
+  [avgSeries, ...realSeries, ...(ratioBlock ? [paneByDate.get(RATIO_DATE)] : [])].forEach((s, i) => {
     const c = buildPane(s, i);
     charts.push(c);
     window.dispatchEvent(new Event('legpaneschanged'));   // invalidate any box
@@ -1094,12 +1131,18 @@ try {
     const w = Math.max(Math.round(charts[charts.length - 1].__el.clientWidth), 240);
     fittedW = w;
     for (const chart of charts) {
-      if (typeof chart.resize === 'function') chart.resize(w, PANE_H, true);
-      else chart.applyOptions({ width: w, height: PANE_H });
+      const h = paneHeight(chart.__date);
+      if (typeof chart.resize === 'function') chart.resize(w, h, true);
+      else chart.applyOptions({ width: w, height: h });
     }
   }
   fitAll();
   window.addEventListener('resize', fitAll);
+  const hdrEl = document.querySelector('header');
+  const syncScrollPad = () => document.documentElement.style
+    .setProperty('--scroll-pad', ((hdrEl ? hdrEl.offsetHeight : 0) + 8) + 'px');
+  syncScrollPad();
+  window.addEventListener('resize', syncScrollPad);
 
   // ---- shared-x propagation --------------------------------------------------
   // Moved to chart/core/sync-x.js (B3 slice 2). initSyncX() attaches and arms it.
@@ -1180,7 +1223,7 @@ try {
   }
 
   function stateObject() {
-    const sorted = lines.slice().sort((a, b) => a.minute - b.minute || (a.id < b.id ? -1 : 1));
+    const sorted = lines.toSorted((a, b) => a.minute - b.minute || (a.id < b.id ? -1 : 1));
     const out = sorted.map(rec => {
       const o = { id: rec.id, t: rec.t, role: rec.role, label: rec.label, bar: barAt(rec.minute) };
       return o;
@@ -1255,6 +1298,16 @@ try {
   // ---- header menu: section switch + newest-first day checkboxes ---------------
   // Moved to chart/features/menu.js (B3 slice 3).
   initMenu({ SECTION_PAYLOADS, payload, AVG_DATE, RATIO_DATE, charts, addPane: PANES.addPane, removePane: PANES.removePane, realSeries, ratioBlock, stateObject, log });
+
+  // command="toggle-popover" toggles the popover but never touches ARIA; sync it here.
+  // `toggle` does not bubble, so the listener must sit ON the popover (not on document).
+  {
+    const pb = document.getElementById('panes-btn');
+    const pm = document.getElementById('pane-menu');
+    if (pb && pm) pm.addEventListener('toggle', (e) => {
+      pb.setAttribute('aria-expanded', e.newState === 'open' ? 'true' : 'false');
+    });
+  }
 
 
   // ---- save ----------------------------------------------------------------

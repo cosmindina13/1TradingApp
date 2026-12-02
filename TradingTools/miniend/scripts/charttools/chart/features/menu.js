@@ -85,9 +85,16 @@ buildPaneMenu();
 document.getElementById('hide-state').addEventListener('click', () => {
   document.getElementById('statewrap').hidden = !document.getElementById('statewrap').hidden;
 });
-document.getElementById('copy-state').addEventListener('click', () => {
+document.getElementById('copy-state').addEventListener('click', async (ev) => {
+  const btn = ev.currentTarget;
+  const msg = document.getElementById('copy-msg');
   const txt = JSON.stringify(stateObject(), null, 2);
-  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-  log('state copied to clipboard (' + txt.length + ' chars)', 'ok');
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { ok = false; }
+  delete btn.dataset.copied; delete btn.dataset.failed;
+  if (ok) btn.dataset.copied = ''; else btn.dataset.failed = '';
+  if (msg) msg.textContent = ok ? 'Copied ' + txt.length + ' chars' : 'Copy failed';
+  log(ok ? 'state copied to clipboard (' + txt.length + ' chars)'
+        : 'copy failed - clipboard denied or unavailable', ok ? 'ok' : 'bad');
 });
 }
