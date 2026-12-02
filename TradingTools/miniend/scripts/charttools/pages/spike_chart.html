@@ -75,7 +75,19 @@
   #note { font: 11px ui-monospace, Menlo, monospace; color: var(--muted, #666); }
   #panes { display: block; }
   .pane { border: 1px solid var(--border, #ddd); border-radius: 7px; margin: 0 0 10px;
-          background: var(--card, #fff); overflow: hidden; }
+          background: var(--card, #fff); overflow: hidden; position: relative; }
+  /* bottom-right height grip (AVG pane only). role="separator" per the APG
+     window-splitter pattern: focusable, arrow keys resize, dbl-click resets. */
+  .pane-grip { position: absolute; right: 4px; bottom: 4px; width: 22px; height: 16px;
+               display: flex; align-items: center; justify-content: center;
+               font: 11px/1 ui-monospace, Menlo, Consolas, monospace;
+               color: var(--muted, #666); background: var(--card, #fff);
+               border: 1px solid var(--border, #ccc); border-radius: 4px;
+               cursor: ns-resize; opacity: .85; touch-action: none; user-select: none; }
+  .pane-grip:hover, .pane-grip:focus-visible { color: var(--accent, #2962ff);
+               border-color: var(--accent, #2962ff); opacity: 1; }
+  .pane-grip:focus-visible { outline: 2px solid var(--accent, #2962ff); outline-offset: 1px; }
+  .pane.resizing { user-select: none; }
   .pane-head { display: flex; gap: 12px; align-items: baseline; padding: 5px 9px 3px;
                border-bottom: 1px solid var(--border, #ddd);
                font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--muted, #666); }
@@ -489,7 +501,13 @@ const PANE_H = 150;
 // The AVG pane carries far more data than any single session (it is the mean of
 // every day), so it is drawn 25% taller to stand out from the real-day panes.
 const AVG_PANE_H = Math.round(PANE_H * 1.25);   // 188
-const paneHeight = (date) => (String(date) === AVG_DATE ? AVG_PANE_H : PANE_H);
+// Per-pane height overrides, written by the bottom-right grip on the AVG pane.
+// No entry = the default above, so buildPane / fitAll / chartOptions keep working
+// unchanged and a pane rebuilt from a checkbox tick comes back at its dragged height.
+const MIN_PANE_H = 120, MAX_PANE_H = 600;
+const paneHeightOverrides = new Map();
+const paneHeight = (date) => paneHeightOverrides.get(String(date))
+  ?? (String(date) === AVG_DATE ? AVG_PANE_H : PANE_H);
 const panesEl = document.getElementById('panes');
 // AVG had NO green/red event dots: it is a synthetic series, so eventsByDate
 // has no 'AVG' key and buildPane drew nothing. Build one by keeping the kinds
@@ -1065,6 +1083,81 @@ function buildPane(session, paneIndex) {
   chart.__sectionEl = section;
   chart.__section = payload.section;
 
+  // AVG pane only: the bottom-right grip sets THIS pane's height. Panes are
+  // block-flow, so the others simply shift down — no overlap, no reordering,
+  // and the shared-x width is re-shared by fitAll() when the drag ends.
+  if (String(session.date) === AVG_DATE) {
+    const grip = document.createElement('div');
+    grip.className = 'pane-grip';
+    grip.tabIndex = 0;
+    grip.setAttribute('role', 'separator');
+    grip.setAttribute('aria-orientation', 'horizontal');
+    grip.setAttribute('aria-label', 'resize AVG pane height');
+    grip.setAttribute('aria-valuemin', String(MIN_PANE_H));
+    grip.setAttribute('aria-valuemax', String(MAX_PANE_H));
+    grip.textContent = '⇕';
+
+    const curH = () => Math.round(chartEl.getBoundingClientRect().height);
+    const label = (h) => {
+      grip.setAttribute('aria-valuenow', String(h));
+      grip.title = 'drag to resize the AVG pane · ' + h + 'px (double-click resets)';
+    };
+    const applyH = (h) => {
+      const next = Math.min(MAX_PANE_H, Math.max(MIN_PANE_H, Math.round(h)));
+      paneHeightOverrides.set(String(session.date), next);
+      chartEl.style.height = next + 'px';
+      const w = Math.max(Math.round(charts[charts.length - 1].__el.clientWidth), 240);
+      if (typeof chart.resize === 'function') chart.resize(w, next, true);
+      else chart.applyOptions({ width: w, height: next });
+      label(next);
+      return next;
+    };
+    let dragY = null, dragH = 0;
+    grip.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      dragY = ev.clientY; dragH = curH();
+      section.classList.add('resizing');
+      try { grip.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    grip.addEventListener('pointermove', (ev) => {
+      if (dragY === null) return;
+      // Synchronous: requestAnimationFrame is paused in a background tab, which
+      // made the grip inert there. One chart resize per pointermove is cheap --
+      // fitAll() already resizes all 19 charts on a window resize.
+      applyH(dragH + (ev.clientY - dragY));
+    });
+    const endDrag = (ev) => {
+      if (dragY === null) return;
+      dragY = null;
+      section.classList.remove('resizing');
+      try { grip.releasePointerCapture(ev.pointerId); } catch (e) {}
+      if (window.__fitAll) window.__fitAll();   // one shared width after reflow
+    };
+    grip.addEventListener('pointerup', endDrag);
+    grip.addEventListener('pointercancel', endDrag);
+    grip.addEventListener('dblclick', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      paneHeightOverrides.delete(String(session.date));
+      chartEl.style.height = AVG_PANE_H + 'px';
+      if (window.__fitAll) window.__fitAll();
+      label(curH());
+    });
+    grip.addEventListener('keydown', (ev) => {
+      const step = ev.shiftKey ? 50 : 10;
+      let want = null;
+      if (ev.key === 'ArrowUp') want = paneHeight(session.date) - step;
+      else if (ev.key === 'ArrowDown') want = paneHeight(session.date) + step;
+      else if (ev.key === 'Home') {
+        paneHeightOverrides.delete(String(session.date)); want = AVG_PANE_H;
+      }
+      if (want === null) return;
+      ev.preventDefault(); ev.stopPropagation();
+      applyH(want);
+    });
+    section.appendChild(grip);
+    label(curH());
+  }
+
   const close = chart.addSeries(LWC.LineSeries, {
     color: ACCENT, lineWidth: 1.5, lastValueVisible: true, priceLineVisible: true,
     priceLineColor: ACCENT, priceLineStyle: 2, crosshairMarkerVisible: true,
@@ -1141,6 +1234,9 @@ try {
   }
   fitAll();
   window.addEventListener('resize', fitAll);
+  // fitAll is block-scoped here, so buildPane (defined earlier) cannot see it.
+  // The AVG grip calls through this handle — same idiom as window.__leg.
+  window.__fitAll = fitAll;
   const hdrEl = document.querySelector('header');
   const syncScrollPad = () => document.documentElement.style
     .setProperty('--scroll-pad', ((hdrEl ? hdrEl.offsetHeight : 0) + 8) + 'px');
