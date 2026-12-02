@@ -161,7 +161,9 @@
            font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
 
   /* --- dot hover tooltip -------------------------------------------------------- */
-  #tip { position: fixed; pointer-events: none; display: none; z-index: 30;
+  /* z-index must stay ABOVE the leg-event fill band (showLegBox sets 99999 on
+     <body>); at 30 the band painted over the metrics tooltip. */
+  #tip { position: fixed; pointer-events: none; display: none; z-index: 100000;
          max-width: 320px; padding: 7px 9px; background: var(--card, #fff);
          border: 1px solid var(--border, #ccc); border-radius: 7px;
          box-shadow: 0 8px 24px rgba(0,0,0,.18); color: var(--fg, #111);
@@ -654,7 +656,8 @@ function showLegBox(chart, ev) {
     'position:absolute', `left:${left}px`, `top:${top}px`,
     `width:${Math.abs(x1 - x0)}px`,
     `border:1px solid ${ev.colour}`, `background:${_shade(ev.colour, 0.6)}`,
-    'opacity:0.65', 'pointer-events:none',
+    // 65% -> 53%: 12 percentage points less visible (requested 2026-12-02)
+    'opacity:0.53', 'pointer-events:none',
   ].join(';');
   // The canvas stack sits above a z-index:4 child, so the box was drawn but
   // hidden. Append to the offset parent and stack it above the canvases.
