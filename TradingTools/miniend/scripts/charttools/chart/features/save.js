@@ -27,18 +27,17 @@ export function initSave(CTX) {
   if (btn) btn.textContent = 'saving…';
 
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2500);   // don't hang if nothing listens
+    // AbortSignal.timeout: the controller existed only to abort a hung request.
     let res;
     try {
       res = await fetch('http://127.0.0.1:8765/api/state', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: text,
-        signal: ctrl.signal,
+        signal: AbortSignal.timeout(2500),   // don't hang if nothing listens
       });
     } finally {
-      clearTimeout(timer);
+      // no timer to clear: AbortSignal.timeout self-cleans
     }
     if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'no response'));
     const info = await res.json().catch(() => ({}));

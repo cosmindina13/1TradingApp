@@ -22,7 +22,7 @@ export function initToolbar(CTX) {
     if (!sel) return;
     const keep = sel.value;
     sel.textContent = '';
-    const ordered = lines.slice().reverse();           // newest line at index 0
+    const ordered = lines.toReversed();                // newest line at index 0
     for (const rec of ordered) {
       const opt = document.createElement('option');
       opt.value = rec.id;

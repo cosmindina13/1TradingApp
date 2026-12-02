@@ -352,9 +352,9 @@ const check = (label, cond, extra = '') => {
         'idx=' + recA.instances.map(i => i.chartIndex).join(',') +
         ' pos=' + recA.instances.map(i => charts.indexOf(i.chart)).join(','));
   check('reorderPane: chartIndex values are a permutation of 0..n-1',
-        JSON.stringify(recA.instances.map(i => i.chartIndex).slice().sort((a, b) => a - b)) ===
+        JSON.stringify(recA.instances.map(i => i.chartIndex).toSorted((a, b) => a - b)) ===
         JSON.stringify(recA.instances.map((_, i) => i)),
-        'sorted=' + recA.instances.map(i => i.chartIndex).slice().sort((a, b) => a - b).join(','));
+        'sorted=' + recA.instances.map(i => i.chartIndex).toSorted((a, b) => a - b).join(','));
 
   // ---- reorderPane: same date (no-op) ----
   const countBeforeSame = charts.length;
