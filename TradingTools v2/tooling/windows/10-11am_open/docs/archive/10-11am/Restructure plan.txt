@@ -1,0 +1,40 @@
+
+
+in is time to start restructuring the E:\1TradingApp\TradingTools\miniend\scripts\10-11am_open . 
+
+we should have some help with E:\1TradingApp\SECTION_ORG_ASSESSMENT.md . we have been saving strutural information so we dont repeat each step as we did for 7-9am and 9-10am sections. hopefully the information we saved will be enough to bring us closer to the latest structural variation insted of going through multiple versiion.
+
+Here is the overall plan.
+
+- create opencode agents, let them do most of the work, dont load your own context with information that you might only use once 
+- opencode  should be able to create as many sub-agents as it needs if it runs out of context 
+- set checkpoints for opencode to provide a review or feedback with the progress, since its likely  it will get stuck at some point. 
+Instructions for subagents:
+- with the 11-12am section, make sure its stable
+- make sure all the .md are resolved  before restructuring begins 
+- use  E:\1TradingApp\SECTION_ORG_ASSESSMENT.md or the 9-10am section as template to how the sention should look 
+- take time to reorganise the 10-10am section, we dont want to lose any metrics or tools just yet
+- verify if tools in (local) 11-12am section are similar to (global) shared toolos and if we can replace, combine or adjust to fit  10-11am section
+- all viable global  tools that have been ported into the 7-9am and 9-10am should be ported into the 10-11am section as well if  they fit, but into a separate report until verified 
+- hopefuly there are instructions about how to organise the files, scripts, reports and auxilery tools. if not you can use previos sections 
+- mention if the BOX event tools is present, we have a side project where we collect all the variations of that script/ tool to build one that covers all the sections 
+- test all the script up to creating a report, map all the issues, bugs, parameters and metrics from the scripts
+- compare all the scripts to our global tools or the once in the previous section 10-11am. after we determin the (local) scripts in 11-12am have been evaluated we can decide which one are worth updating, retire, replaced .  
+
+Same prompt as before : send the opencode agents again and lets update the remaining scripts. fix the bugs, the data range , integration with the shared tools and file structure to replect the same structure like the previous sections. if we manage to update, clean and test the script in this section and produce a complete report, we can consider the first version of the restructuring complete. has the spike measurment have been introduced to this section, similar to the once in 09-10am_spike_measurements.md section?
+ 
+
+Back to the main model:
+ - remember to create checkpoints since many tasks are to large for opencode to complete and they will need adjustments. you can set checkpoints for sub-agents where you see fit. 
+ - you can add or remove from this plan if its beneficial as it might not encompas all the changes that we need in order to bring it under the template used for the previous sections 
+
+
+---------------------------------
+
+for Planning artifacts let opencode to inspect, check if those lists have been completed and delete if most of them have completed, they should be old plans from development phase. 
+we should parameterise if possible but try  now to edit local tools until we can evaluate what they do and what can be reproduce into a report, only after that we can decide if their usefulness have expired or if they will  benefit from global tool integration. the opencode should be able to produce a first phase where we get enough feedback to determin how to adjust the local tools  
+
+
+-----------------
+
+

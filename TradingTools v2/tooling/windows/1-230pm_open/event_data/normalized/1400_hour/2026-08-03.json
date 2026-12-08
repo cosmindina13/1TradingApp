@@ -1,0 +1,94 @@
+{
+  "contract": "miniend.result/1.0",
+  "result_type": "event_measurement",
+  "module": "1400_hour",
+  "module_version": "1-230pm-evidence/1",
+  "generated_at_utc": "2026-11-22T22:39:20Z",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "session_date": "2026-08-03",
+  "resolution": "1min",
+  "aggregation_period": "1d",
+  "windows": {
+    "utc": [
+      "14:00",
+      "14:25"
+    ],
+    "minutes_of_day": [
+      840,
+      865
+    ],
+    "half_open": true,
+    "label": "14:00-14:24 UTC hour boundary, ramp removed",
+    "excluded_from_rates": false
+  },
+  "excluded_minutes": [
+    865,
+    869
+  ],
+  "excluded_note": "14:25-14:29 settlement ramp: 1.81x body volume, an artifact of the close. Bars are read as measurement endpoints (14:29 close) but never enter a rate denominator.",
+  "coverage": {
+    "status": "COMPLETE",
+    "expected_bars": 25,
+    "observed_bars": 25,
+    "missing_bars": 0,
+    "duplicate_bars": 0
+  },
+  "events": [],
+  "measurements": {
+    "bar_count": 25,
+    "eligible_minutes": 25,
+    "open": 28460.0,
+    "high": 28494.5,
+    "low": 28439.75,
+    "close": 28470.5,
+    "range_pts": 54.75,
+    "range_ticks": 219.0,
+    "net_pts": 10.5,
+    "net_ticks": 42.0,
+    "volume_total": 359382,
+    "volume_mean": 14375.28,
+    "baseline_median_volume": 1.65,
+    "spike_ratio_threshold": 3.0,
+    "spike_count": 0,
+    "spike_rate": {
+      "count": 0,
+      "denominator": 25,
+      "definition": "eligible 1-min slots in this segment; the 865-869 ramp is never eligible"
+    }
+  },
+  "features": {
+    "round_hour_minutes": [
+      840
+    ],
+    "round_hour_spike_minutes": [],
+    "max_ratio": 2.43
+  },
+  "labels": {
+    "module_excluded_from_rates": false,
+    "settlement_ramp_present": false
+  },
+  "comparisons": {
+    "cross_day_hour_slot": {
+      "kind": "leave_one_out",
+      "statistic": "median volume of the same clock minute on the other sessions",
+      "sessions_used_min": 16,
+      "sessions_used_max": 16,
+      "leave_out_session": "2026-08-03"
+    }
+  },
+  "warnings": [],
+  "source": {
+    "module": "pipelines/build_event_data.py",
+    "database": "E:\\1TradingApp\\TradingTools\\data\\replaydata.duckdb",
+    "table": "bars_1min",
+    "source_schema": "session-segment"
+  },
+  "provenance": {
+    "source_tool": "1-230pm_open/pipelines/build_event_data.py",
+    "tool_version": "1-230pm-evidence/1",
+    "config_hash": "a612d10c1ed9cc07",
+    "derived_at_utc": "2026-11-22T22:39:20Z"
+  },
+  "legacy": {}
+}

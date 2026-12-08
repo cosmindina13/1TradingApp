@@ -1,0 +1,2416 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-09-22T01:01:24Z",
+  "source_db": "E:/1TradingApp/TradingTools/data/replaydata.duckdb",
+  "instrument": "NQ",
+  "resolution": "1min",
+  "windows": {
+    "baseline": "09:00-10:00",
+    "target": "10:00-11:00"
+  },
+  "thresholds": {
+    "local_trailing_minutes": 10,
+    "local_spike_ratio": 1.3,
+    "baseline_spike_ratio": 1.3,
+    "minimum_recurrence_sessions": 3
+  },
+  "selected_dates": [
+    "2026-08-10",
+    "2026-08-12"
+  ],
+  "sessions": [
+    {
+      "date": "2026-08-10",
+      "baseline_bars": 60,
+      "target_bars": 60,
+      "baseline_total_volume": 285690.0,
+      "target_total_volume": 177632.0,
+      "baseline_average_volume": 4761.5,
+      "target_average_volume": 2960.5333333333333,
+      "target_to_baseline_ratio": 0.621764850012251,
+      "target_vs_baseline_pct": -37.8235149987749,
+      "target_higher": false,
+      "target_lower": true,
+      "minute_observations": [
+        {
+          "minute": "10:00",
+          "volume": 7487.0,
+          "local_baseline_average": 3436.4,
+          "local_ratio": 2.178733558375044,
+          "baseline_ratio": 1.5724036543106163,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:01",
+          "volume": 4410.0,
+          "local_baseline_average": 3622.2,
+          "local_ratio": 1.2174921318535696,
+          "baseline_ratio": 0.9261787251916412,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:02",
+          "volume": 4739.0,
+          "local_baseline_average": 3642.9,
+          "local_ratio": 1.3008866562354169,
+          "baseline_ratio": 0.995274598340859,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:03",
+          "volume": 2367.0,
+          "local_baseline_average": 3821.8,
+          "local_ratio": 0.6193416714637082,
+          "baseline_ratio": 0.49711225454163604,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:04",
+          "volume": 3233.0,
+          "local_baseline_average": 3736.0,
+          "local_ratio": 0.8653640256959315,
+          "baseline_ratio": 0.6789877139556862,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:05",
+          "volume": 2961.0,
+          "local_baseline_average": 3803.1,
+          "local_ratio": 0.778575372722253,
+          "baseline_ratio": 0.6218628583429592,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:06",
+          "volume": 4400.0,
+          "local_baseline_average": 3723.5,
+          "local_ratio": 1.1816838995568686,
+          "baseline_ratio": 0.9240785466764675,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:07",
+          "volume": 1788.0,
+          "local_baseline_average": 3798.8,
+          "local_ratio": 0.4706749499842055,
+          "baseline_ratio": 0.3755119185130736,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:08",
+          "volume": 2389.0,
+          "local_baseline_average": 3709.0,
+          "local_ratio": 0.6441089242383392,
+          "baseline_ratio": 0.5017326472750184,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:09",
+          "volume": 2016.0,
+          "local_baseline_average": 3639.5,
+          "local_ratio": 0.5539222420662179,
+          "baseline_ratio": 0.423395988659036,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:10",
+          "volume": 1950.0,
+          "local_baseline_average": 3579.0,
+          "local_ratio": 0.5448449287510477,
+          "baseline_ratio": 0.409534810458889,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:11",
+          "volume": 3419.0,
+          "local_baseline_average": 3025.3,
+          "local_ratio": 1.1301358542954416,
+          "baseline_ratio": 0.7180510343379187,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:12",
+          "volume": 2929.0,
+          "local_baseline_average": 2926.2,
+          "local_ratio": 1.0009568723942315,
+          "baseline_ratio": 0.615142287094403,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:13",
+          "volume": 2094.0,
+          "local_baseline_average": 2745.2,
+          "local_ratio": 0.7627859536645782,
+          "baseline_ratio": 0.43977738107739156,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:14",
+          "volume": 2044.0,
+          "local_baseline_average": 2717.9,
+          "local_ratio": 0.7520512160123625,
+          "baseline_ratio": 0.4292764885015226,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:15",
+          "volume": 2990.0,
+          "local_baseline_average": 2599.0,
+          "local_ratio": 1.1504424778761062,
+          "baseline_ratio": 0.6279533760369631,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:16",
+          "volume": 5141.0,
+          "local_baseline_average": 2601.9,
+          "local_ratio": 1.9758637918444213,
+          "baseline_ratio": 1.0797017746508453,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:17",
+          "volume": 2949.0,
+          "local_baseline_average": 2676.0,
+          "local_ratio": 1.102017937219731,
+          "baseline_ratio": 0.6193426441247506,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:18",
+          "volume": 2990.0,
+          "local_baseline_average": 2792.1,
+          "local_ratio": 1.0708785501951936,
+          "baseline_ratio": 0.6279533760369631,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:19",
+          "volume": 3648.0,
+          "local_baseline_average": 2852.2,
+          "local_ratio": 1.279012691957086,
+          "baseline_ratio": 0.7661451223353986,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:20",
+          "volume": 4042.0,
+          "local_baseline_average": 3015.4,
+          "local_ratio": 1.3404523446308947,
+          "baseline_ratio": 0.8488921558332458,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:21",
+          "volume": 2933.0,
+          "local_baseline_average": 3224.6,
+          "local_ratio": 0.9095701792470384,
+          "baseline_ratio": 0.6159823585004726,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:22",
+          "volume": 3147.0,
+          "local_baseline_average": 3176.0,
+          "local_ratio": 0.9908690176322418,
+          "baseline_ratio": 0.6609261787251917,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:23",
+          "volume": 3394.0,
+          "local_baseline_average": 3197.8,
+          "local_ratio": 1.0613546813434236,
+          "baseline_ratio": 0.7128005880499843,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:24",
+          "volume": 1594.0,
+          "local_baseline_average": 3327.8,
+          "local_ratio": 0.4789951319189855,
+          "baseline_ratio": 0.3347684553187021,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:25",
+          "volume": 2870.0,
+          "local_baseline_average": 3282.8,
+          "local_ratio": 0.8742536858779091,
+          "baseline_ratio": 0.6027512338548776,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:26",
+          "volume": 2329.0,
+          "local_baseline_average": 3270.8,
+          "local_ratio": 0.7120582120582121,
+          "baseline_ratio": 0.4891315761839756,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:27",
+          "volume": 4698.0,
+          "local_baseline_average": 2989.6,
+          "local_ratio": 1.5714476853090715,
+          "baseline_ratio": 0.9866638664286465,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:28",
+          "volume": 2126.0,
+          "local_baseline_average": 3164.5,
+          "local_ratio": 0.6718280929056722,
+          "baseline_ratio": 0.4464979523259477,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:29",
+          "volume": 2421.0,
+          "local_baseline_average": 3078.1,
+          "local_ratio": 0.7865241545108996,
+          "baseline_ratio": 0.5084532185235745,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:30",
+          "volume": 3857.0,
+          "local_baseline_average": 2955.4,
+          "local_ratio": 1.305068687825675,
+          "baseline_ratio": 0.8100388533025307,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:31",
+          "volume": 2221.0,
+          "local_baseline_average": 2936.9,
+          "local_ratio": 0.7562395723381797,
+          "baseline_ratio": 0.4664496482200987,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:32",
+          "volume": 2238.0,
+          "local_baseline_average": 2865.7,
+          "local_ratio": 0.7809610217398891,
+          "baseline_ratio": 0.47001995169589417,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:33",
+          "volume": 1907.0,
+          "local_baseline_average": 2774.8,
+          "local_ratio": 0.6872567392244485,
+          "baseline_ratio": 0.4005040428436417,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:34",
+          "volume": 1889.0,
+          "local_baseline_average": 2626.1,
+          "local_ratio": 0.7193176192833479,
+          "baseline_ratio": 0.3967237215163289,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:35",
+          "volume": 1773.0,
+          "local_baseline_average": 2655.6,
+          "local_ratio": 0.6676457297785812,
+          "baseline_ratio": 0.3723616507403129,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:36",
+          "volume": 4307.0,
+          "local_baseline_average": 2545.9,
+          "local_ratio": 1.6917396598452412,
+          "baseline_ratio": 0.9045468864853513,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:37",
+          "volume": 2230.0,
+          "local_baseline_average": 2743.7,
+          "local_ratio": 0.8127710755549077,
+          "baseline_ratio": 0.4683398088837551,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:38",
+          "volume": 2706.0,
+          "local_baseline_average": 2496.9,
+          "local_ratio": 1.083743842364532,
+          "baseline_ratio": 0.5683083062060275,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:39",
+          "volume": 2235.0,
+          "local_baseline_average": 2554.9,
+          "local_ratio": 0.8747896199459861,
+          "baseline_ratio": 0.469389898141342,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:40",
+          "volume": 3590.0,
+          "local_baseline_average": 2536.3,
+          "local_ratio": 1.4154476994046445,
+          "baseline_ratio": 0.7539640869473905,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:41",
+          "volume": 4180.0,
+          "local_baseline_average": 2509.6,
+          "local_ratio": 1.665604080331527,
+          "baseline_ratio": 0.8778746193426441,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:42",
+          "volume": 2171.0,
+          "local_baseline_average": 2705.5,
+          "local_ratio": 0.8024394751432268,
+          "baseline_ratio": 0.45594875564422976,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:43",
+          "volume": 2019.0,
+          "local_baseline_average": 2698.8,
+          "local_ratio": 0.7481102712316585,
+          "baseline_ratio": 0.42402604221358814,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:44",
+          "volume": 4031.0,
+          "local_baseline_average": 2710.0,
+          "local_ratio": 1.4874538745387453,
+          "baseline_ratio": 0.8465819594665547,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:45",
+          "volume": 3339.0,
+          "local_baseline_average": 2924.2,
+          "local_ratio": 1.1418507626017373,
+          "baseline_ratio": 0.7012496062165284,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:46",
+          "volume": 5239.0,
+          "local_baseline_average": 3080.8,
+          "local_ratio": 1.7005323292651258,
+          "baseline_ratio": 1.1002835240995485,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:47",
+          "volume": 2457.0,
+          "local_baseline_average": 3174.0,
+          "local_ratio": 0.774102079395085,
+          "baseline_ratio": 0.5160138611782001,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:48",
+          "volume": 1640.0,
+          "local_baseline_average": 3196.7,
+          "local_ratio": 0.5130290612193825,
+          "baseline_ratio": 0.3444292764885015,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:49",
+          "volume": 2563.0,
+          "local_baseline_average": 3090.1,
+          "local_ratio": 0.8294229960195463,
+          "baseline_ratio": 0.5382757534390423,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:50",
+          "volume": 3005.0,
+          "local_baseline_average": 3122.9,
+          "local_ratio": 0.962246629735182,
+          "baseline_ratio": 0.6311036438097238,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:51",
+          "volume": 3459.0,
+          "local_baseline_average": 3064.4,
+          "local_ratio": 1.1287690901971021,
+          "baseline_ratio": 0.7264517483986139,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:52",
+          "volume": 2914.0,
+          "local_baseline_average": 2992.3,
+          "local_ratio": 0.973832837616549,
+          "baseline_ratio": 0.6119920193216424,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:53",
+          "volume": 1823.0,
+          "local_baseline_average": 3066.6,
+          "local_ratio": 0.5944694449879345,
+          "baseline_ratio": 0.38286254331618186,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:54",
+          "volume": 2074.0,
+          "local_baseline_average": 3047.0,
+          "local_ratio": 0.6806695109944207,
+          "baseline_ratio": 0.435577024047044,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:55",
+          "volume": 3832.0,
+          "local_baseline_average": 2851.3,
+          "local_ratio": 1.3439483744257004,
+          "baseline_ratio": 0.8047884070145962,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:56",
+          "volume": 2101.0,
+          "local_baseline_average": 2900.6,
+          "local_ratio": 0.7243328966420741,
+          "baseline_ratio": 0.4412475060380132,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:57",
+          "volume": 2947.0,
+          "local_baseline_average": 2586.8,
+          "local_ratio": 1.1392453997216638,
+          "baseline_ratio": 0.6189226084217159,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:58",
+          "volume": 1398.0,
+          "local_baseline_average": 2635.8,
+          "local_ratio": 0.5303892556339631,
+          "baseline_ratio": 0.2936049564212958,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:59",
+          "volume": 1989.0,
+          "local_baseline_average": 2611.6,
+          "local_ratio": 0.7616020830142441,
+          "baseline_ratio": 0.4177255066680668,
+          "local_spike": false,
+          "baseline_spike": false
+        }
+      ],
+      "local_spike_minutes": [
+        {
+          "minute": "10:00",
+          "volume": 7487.0,
+          "local_baseline_average": 3436.4,
+          "local_ratio": 2.178733558375044,
+          "baseline_ratio": 1.5724036543106163,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:02",
+          "volume": 4739.0,
+          "local_baseline_average": 3642.9,
+          "local_ratio": 1.3008866562354169,
+          "baseline_ratio": 0.995274598340859,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:16",
+          "volume": 5141.0,
+          "local_baseline_average": 2601.9,
+          "local_ratio": 1.9758637918444213,
+          "baseline_ratio": 1.0797017746508453,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:20",
+          "volume": 4042.0,
+          "local_baseline_average": 3015.4,
+          "local_ratio": 1.3404523446308947,
+          "baseline_ratio": 0.8488921558332458,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:27",
+          "volume": 4698.0,
+          "local_baseline_average": 2989.6,
+          "local_ratio": 1.5714476853090715,
+          "baseline_ratio": 0.9866638664286465,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:30",
+          "volume": 3857.0,
+          "local_baseline_average": 2955.4,
+          "local_ratio": 1.305068687825675,
+          "baseline_ratio": 0.8100388533025307,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:36",
+          "volume": 4307.0,
+          "local_baseline_average": 2545.9,
+          "local_ratio": 1.6917396598452412,
+          "baseline_ratio": 0.9045468864853513,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:40",
+          "volume": 3590.0,
+          "local_baseline_average": 2536.3,
+          "local_ratio": 1.4154476994046445,
+          "baseline_ratio": 0.7539640869473905,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:41",
+          "volume": 4180.0,
+          "local_baseline_average": 2509.6,
+          "local_ratio": 1.665604080331527,
+          "baseline_ratio": 0.8778746193426441,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:44",
+          "volume": 4031.0,
+          "local_baseline_average": 2710.0,
+          "local_ratio": 1.4874538745387453,
+          "baseline_ratio": 0.8465819594665547,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:46",
+          "volume": 5239.0,
+          "local_baseline_average": 3080.8,
+          "local_ratio": 1.7005323292651258,
+          "baseline_ratio": 1.1002835240995485,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:55",
+          "volume": 3832.0,
+          "local_baseline_average": 2851.3,
+          "local_ratio": 1.3439483744257004,
+          "baseline_ratio": 0.8047884070145962,
+          "local_spike": true,
+          "baseline_spike": false
+        }
+      ],
+      "baseline_spike_minutes": [
+        {
+          "minute": "10:00",
+          "volume": 7487.0,
+          "local_baseline_average": 3436.4,
+          "local_ratio": 2.178733558375044,
+          "baseline_ratio": 1.5724036543106163,
+          "local_spike": true,
+          "baseline_spike": true
+        }
+      ]
+    },
+    {
+      "date": "2026-08-12",
+      "baseline_bars": 60,
+      "target_bars": 60,
+      "baseline_total_volume": 208544.0,
+      "target_total_volume": 260787.0,
+      "baseline_average_volume": 3475.733333333333,
+      "target_average_volume": 4346.45,
+      "target_to_baseline_ratio": 1.2505130811723186,
+      "target_vs_baseline_pct": 25.05130811723186,
+      "target_higher": true,
+      "target_lower": false,
+      "minute_observations": [
+        {
+          "minute": "10:00",
+          "volume": 3055.0,
+          "local_baseline_average": 2347.3,
+          "local_ratio": 1.3014953350658203,
+          "baseline_ratio": 0.8789512045419672,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:01",
+          "volume": 2389.0,
+          "local_baseline_average": 2392.1,
+          "local_ratio": 0.9987040675557042,
+          "baseline_ratio": 0.6873369648611325,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:02",
+          "volume": 3154.0,
+          "local_baseline_average": 2438.4,
+          "local_ratio": 1.2934711286089238,
+          "baseline_ratio": 0.9074344023323616,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:03",
+          "volume": 2926.0,
+          "local_baseline_average": 2518.8,
+          "local_ratio": 1.1616642845799585,
+          "baseline_ratio": 0.8418367346938777,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:04",
+          "volume": 3878.0,
+          "local_baseline_average": 2598.3,
+          "local_ratio": 1.4925143362968094,
+          "baseline_ratio": 1.115735767991407,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:05",
+          "volume": 2676.0,
+          "local_baseline_average": 2804.9,
+          "local_ratio": 0.9540447074762023,
+          "baseline_ratio": 0.7699094675464171,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:06",
+          "volume": 2450.0,
+          "local_baseline_average": 2863.0,
+          "local_ratio": 0.8557457212713936,
+          "baseline_ratio": 0.7048872180451128,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:07",
+          "volume": 1743.0,
+          "local_baseline_average": 2870.5,
+          "local_ratio": 0.6072112872321895,
+          "baseline_ratio": 0.5014769065520945,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:08",
+          "volume": 3138.0,
+          "local_baseline_average": 2861.2,
+          "local_ratio": 1.09674262547183,
+          "baseline_ratio": 0.9028310572349241,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:09",
+          "volume": 2739.0,
+          "local_baseline_average": 2791.8,
+          "local_ratio": 0.9810874704491725,
+          "baseline_ratio": 0.7880351388675771,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:10",
+          "volume": 2069.0,
+          "local_baseline_average": 2814.8,
+          "local_ratio": 0.7350433423333806,
+          "baseline_ratio": 0.595270062912383,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:11",
+          "volume": 1564.0,
+          "local_baseline_average": 2716.2,
+          "local_ratio": 0.5758044326632796,
+          "baseline_ratio": 0.44997698327451285,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:12",
+          "volume": 2031.0,
+          "local_baseline_average": 2633.7,
+          "local_ratio": 0.7711584462922885,
+          "baseline_ratio": 0.584337118305969,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:13",
+          "volume": 1318.0,
+          "local_baseline_average": 2521.4,
+          "local_ratio": 0.5227254699769969,
+          "baseline_ratio": 0.3792005524014117,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:14",
+          "volume": 2076.0,
+          "local_baseline_average": 2360.6,
+          "local_ratio": 0.8794374311615691,
+          "baseline_ratio": 0.5972840263925119,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:15",
+          "volume": 2041.0,
+          "local_baseline_average": 2180.4,
+          "local_ratio": 0.9360667767382131,
+          "baseline_ratio": 0.5872142089918675,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:16",
+          "volume": 2423.0,
+          "local_baseline_average": 2116.9,
+          "local_ratio": 1.1445982332656242,
+          "baseline_ratio": 0.6971190731931871,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:17",
+          "volume": 3453.0,
+          "local_baseline_average": 2114.2,
+          "local_ratio": 1.6332418881846562,
+          "baseline_ratio": 0.9934594138407243,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:18",
+          "volume": 2603.0,
+          "local_baseline_average": 2285.2,
+          "local_ratio": 1.1390687904778576,
+          "baseline_ratio": 0.7489067055393587,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:19",
+          "volume": 2131.0,
+          "local_baseline_average": 2231.7,
+          "local_ratio": 0.9548774476856209,
+          "baseline_ratio": 0.6131080251649532,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:20",
+          "volume": 2163.0,
+          "local_baseline_average": 2170.9,
+          "local_ratio": 0.9963609562854115,
+          "baseline_ratio": 0.6223147153598282,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:21",
+          "volume": 2455.0,
+          "local_baseline_average": 2180.3,
+          "local_ratio": 1.1259918359858734,
+          "baseline_ratio": 0.7063257633880621,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:22",
+          "volume": 5925.0,
+          "local_baseline_average": 2269.4,
+          "local_ratio": 2.6108222437648716,
+          "baseline_ratio": 1.7046762313948136,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:23",
+          "volume": 18295.0,
+          "local_baseline_average": 2658.8,
+          "local_ratio": 6.880923724988716,
+          "baseline_ratio": 5.2636374098511585,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:24",
+          "volume": 20487.0,
+          "local_baseline_average": 4356.5,
+          "local_ratio": 4.702628256628027,
+          "baseline_ratio": 5.894295688200092,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:25",
+          "volume": 11816.0,
+          "local_baseline_average": 6197.6,
+          "local_ratio": 1.9065444688266424,
+          "baseline_ratio": 3.399570354457573,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:26",
+          "volume": 8781.0,
+          "local_baseline_average": 7175.1,
+          "local_ratio": 1.2238156959484885,
+          "baseline_ratio": 2.5263733312874024,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:27",
+          "volume": 5150.0,
+          "local_baseline_average": 7810.9,
+          "local_ratio": 0.6593350318145157,
+          "baseline_ratio": 1.4817017032376862,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:28",
+          "volume": 6150.0,
+          "local_baseline_average": 7980.6,
+          "local_ratio": 0.7706187504698895,
+          "baseline_ratio": 1.769410771827528,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:29",
+          "volume": 4142.0,
+          "local_baseline_average": 8335.3,
+          "local_ratio": 0.4969227262366082,
+          "baseline_ratio": 1.1916909620991254,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:30",
+          "volume": 5750.0,
+          "local_baseline_average": 8536.4,
+          "local_ratio": 0.6735860550114803,
+          "baseline_ratio": 1.6543271443915912,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:31",
+          "volume": 5873.0,
+          "local_baseline_average": 8895.1,
+          "local_ratio": 0.6602511495092803,
+          "baseline_ratio": 1.6897153598281418,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:32",
+          "volume": 4959.0,
+          "local_baseline_average": 9236.9,
+          "local_ratio": 0.536868429884485,
+          "baseline_ratio": 1.4267492711370264,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:33",
+          "volume": 6584.0,
+          "local_baseline_average": 9140.3,
+          "local_ratio": 0.7203264663085457,
+          "baseline_ratio": 1.8942765075955195,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:34",
+          "volume": 2761.0,
+          "local_baseline_average": 7969.2,
+          "local_ratio": 0.34645886663655073,
+          "baseline_ratio": 0.7943647383765536,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:35",
+          "volume": 4424.0,
+          "local_baseline_average": 6196.6,
+          "local_ratio": 0.7139399025271923,
+          "baseline_ratio": 1.272824919441461,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:36",
+          "volume": 2654.0,
+          "local_baseline_average": 5457.4,
+          "local_ratio": 0.48631216330120575,
+          "baseline_ratio": 0.7635798680374406,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:37",
+          "volume": 2865.0,
+          "local_baseline_average": 4844.7,
+          "local_ratio": 0.5913678865564431,
+          "baseline_ratio": 0.8242864815098973,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:38",
+          "volume": 2636.0,
+          "local_baseline_average": 4616.2,
+          "local_ratio": 0.5710324509336684,
+          "baseline_ratio": 0.7584011048028234,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:39",
+          "volume": 3068.0,
+          "local_baseline_average": 4264.8,
+          "local_ratio": 0.7193772275370475,
+          "baseline_ratio": 0.8826914224336352,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:40",
+          "volume": 2635.0,
+          "local_baseline_average": 4157.4,
+          "local_ratio": 0.6338095925337952,
+          "baseline_ratio": 0.7581133957342336,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:41",
+          "volume": 2551.0,
+          "local_baseline_average": 3845.9,
+          "local_ratio": 0.6633037780493513,
+          "baseline_ratio": 0.7339458339726869,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:42",
+          "volume": 2769.0,
+          "local_baseline_average": 3513.7,
+          "local_ratio": 0.7880581722970089,
+          "baseline_ratio": 0.7966664109252725,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:43",
+          "volume": 2558.0,
+          "local_baseline_average": 3294.7,
+          "local_ratio": 0.7763984581297235,
+          "baseline_ratio": 0.7359597974528158,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:44",
+          "volume": 2344.0,
+          "local_baseline_average": 2892.1,
+          "local_ratio": 0.8104837315445524,
+          "baseline_ratio": 0.6743900567745896,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:45",
+          "volume": 5507.0,
+          "local_baseline_average": 2850.4,
+          "local_ratio": 1.932009542520348,
+          "baseline_ratio": 1.5844138407242596,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:46",
+          "volume": 5549.0,
+          "local_baseline_average": 2958.7,
+          "local_ratio": 1.875485855274276,
+          "baseline_ratio": 1.596497621605033,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:47",
+          "volume": 2961.0,
+          "local_baseline_average": 3248.2,
+          "local_ratio": 0.9115817991502987,
+          "baseline_ratio": 0.851906552094522,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:48",
+          "volume": 2353.0,
+          "local_baseline_average": 3257.8,
+          "local_ratio": 0.722266560255387,
+          "baseline_ratio": 0.6769794383918981,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:49",
+          "volume": 2816.0,
+          "local_baseline_average": 3229.5,
+          "local_ratio": 0.8719616039634618,
+          "baseline_ratio": 0.810188737148995,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:50",
+          "volume": 11006.0,
+          "local_baseline_average": 3204.3,
+          "local_ratio": 3.434759541865618,
+          "baseline_ratio": 3.1665260088998006,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:51",
+          "volume": 9039.0,
+          "local_baseline_average": 4041.4,
+          "local_ratio": 2.23660117780967,
+          "baseline_ratio": 2.6006022709835817,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:52",
+          "volume": 6534.0,
+          "local_baseline_average": 4690.2,
+          "local_ratio": 1.393117564282973,
+          "baseline_ratio": 1.8798910541660274,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:53",
+          "volume": 2865.0,
+          "local_baseline_average": 5066.7,
+          "local_ratio": 0.5654568062052223,
+          "baseline_ratio": 0.8242864815098973,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:54",
+          "volume": 3950.0,
+          "local_baseline_average": 5097.4,
+          "local_ratio": 0.7749048534547025,
+          "baseline_ratio": 1.1364508209298758,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:55",
+          "volume": 5070.0,
+          "local_baseline_average": 5258.0,
+          "local_ratio": 0.9642449600608597,
+          "baseline_ratio": 1.4586849777504989,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:56",
+          "volume": 4821.0,
+          "local_baseline_average": 5214.3,
+          "local_ratio": 0.9245728093895633,
+          "baseline_ratio": 1.3870454196716282,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:57",
+          "volume": 3216.0,
+          "local_baseline_average": 5141.5,
+          "local_ratio": 0.6254983954098998,
+          "baseline_ratio": 0.9252723645849318,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:58",
+          "volume": 1898.0,
+          "local_baseline_average": 5167.0,
+          "local_ratio": 0.3673311399264564,
+          "baseline_ratio": 0.5460718121835201,
+          "local_spike": false,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:59",
+          "volume": 3550.0,
+          "local_baseline_average": 5121.5,
+          "local_ratio": 0.6931563018646881,
+          "baseline_ratio": 1.021367193493939,
+          "local_spike": false,
+          "baseline_spike": false
+        }
+      ],
+      "local_spike_minutes": [
+        {
+          "minute": "10:00",
+          "volume": 3055.0,
+          "local_baseline_average": 2347.3,
+          "local_ratio": 1.3014953350658203,
+          "baseline_ratio": 0.8789512045419672,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:04",
+          "volume": 3878.0,
+          "local_baseline_average": 2598.3,
+          "local_ratio": 1.4925143362968094,
+          "baseline_ratio": 1.115735767991407,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:17",
+          "volume": 3453.0,
+          "local_baseline_average": 2114.2,
+          "local_ratio": 1.6332418881846562,
+          "baseline_ratio": 0.9934594138407243,
+          "local_spike": true,
+          "baseline_spike": false
+        },
+        {
+          "minute": "10:22",
+          "volume": 5925.0,
+          "local_baseline_average": 2269.4,
+          "local_ratio": 2.6108222437648716,
+          "baseline_ratio": 1.7046762313948136,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:23",
+          "volume": 18295.0,
+          "local_baseline_average": 2658.8,
+          "local_ratio": 6.880923724988716,
+          "baseline_ratio": 5.2636374098511585,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:24",
+          "volume": 20487.0,
+          "local_baseline_average": 4356.5,
+          "local_ratio": 4.702628256628027,
+          "baseline_ratio": 5.894295688200092,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:25",
+          "volume": 11816.0,
+          "local_baseline_average": 6197.6,
+          "local_ratio": 1.9065444688266424,
+          "baseline_ratio": 3.399570354457573,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:45",
+          "volume": 5507.0,
+          "local_baseline_average": 2850.4,
+          "local_ratio": 1.932009542520348,
+          "baseline_ratio": 1.5844138407242596,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:46",
+          "volume": 5549.0,
+          "local_baseline_average": 2958.7,
+          "local_ratio": 1.875485855274276,
+          "baseline_ratio": 1.596497621605033,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:50",
+          "volume": 11006.0,
+          "local_baseline_average": 3204.3,
+          "local_ratio": 3.434759541865618,
+          "baseline_ratio": 3.1665260088998006,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:51",
+          "volume": 9039.0,
+          "local_baseline_average": 4041.4,
+          "local_ratio": 2.23660117780967,
+          "baseline_ratio": 2.6006022709835817,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:52",
+          "volume": 6534.0,
+          "local_baseline_average": 4690.2,
+          "local_ratio": 1.393117564282973,
+          "baseline_ratio": 1.8798910541660274,
+          "local_spike": true,
+          "baseline_spike": true
+        }
+      ],
+      "baseline_spike_minutes": [
+        {
+          "minute": "10:22",
+          "volume": 5925.0,
+          "local_baseline_average": 2269.4,
+          "local_ratio": 2.6108222437648716,
+          "baseline_ratio": 1.7046762313948136,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:23",
+          "volume": 18295.0,
+          "local_baseline_average": 2658.8,
+          "local_ratio": 6.880923724988716,
+          "baseline_ratio": 5.2636374098511585,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:24",
+          "volume": 20487.0,
+          "local_baseline_average": 4356.5,
+          "local_ratio": 4.702628256628027,
+          "baseline_ratio": 5.894295688200092,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:25",
+          "volume": 11816.0,
+          "local_baseline_average": 6197.6,
+          "local_ratio": 1.9065444688266424,
+          "baseline_ratio": 3.399570354457573,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:26",
+          "volume": 8781.0,
+          "local_baseline_average": 7175.1,
+          "local_ratio": 1.2238156959484885,
+          "baseline_ratio": 2.5263733312874024,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:27",
+          "volume": 5150.0,
+          "local_baseline_average": 7810.9,
+          "local_ratio": 0.6593350318145157,
+          "baseline_ratio": 1.4817017032376862,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:28",
+          "volume": 6150.0,
+          "local_baseline_average": 7980.6,
+          "local_ratio": 0.7706187504698895,
+          "baseline_ratio": 1.769410771827528,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:30",
+          "volume": 5750.0,
+          "local_baseline_average": 8536.4,
+          "local_ratio": 0.6735860550114803,
+          "baseline_ratio": 1.6543271443915912,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:31",
+          "volume": 5873.0,
+          "local_baseline_average": 8895.1,
+          "local_ratio": 0.6602511495092803,
+          "baseline_ratio": 1.6897153598281418,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:32",
+          "volume": 4959.0,
+          "local_baseline_average": 9236.9,
+          "local_ratio": 0.536868429884485,
+          "baseline_ratio": 1.4267492711370264,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:33",
+          "volume": 6584.0,
+          "local_baseline_average": 9140.3,
+          "local_ratio": 0.7203264663085457,
+          "baseline_ratio": 1.8942765075955195,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:45",
+          "volume": 5507.0,
+          "local_baseline_average": 2850.4,
+          "local_ratio": 1.932009542520348,
+          "baseline_ratio": 1.5844138407242596,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:46",
+          "volume": 5549.0,
+          "local_baseline_average": 2958.7,
+          "local_ratio": 1.875485855274276,
+          "baseline_ratio": 1.596497621605033,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:50",
+          "volume": 11006.0,
+          "local_baseline_average": 3204.3,
+          "local_ratio": 3.434759541865618,
+          "baseline_ratio": 3.1665260088998006,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:51",
+          "volume": 9039.0,
+          "local_baseline_average": 4041.4,
+          "local_ratio": 2.23660117780967,
+          "baseline_ratio": 2.6006022709835817,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:52",
+          "volume": 6534.0,
+          "local_baseline_average": 4690.2,
+          "local_ratio": 1.393117564282973,
+          "baseline_ratio": 1.8798910541660274,
+          "local_spike": true,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:55",
+          "volume": 5070.0,
+          "local_baseline_average": 5258.0,
+          "local_ratio": 0.9642449600608597,
+          "baseline_ratio": 1.4586849777504989,
+          "local_spike": false,
+          "baseline_spike": true
+        },
+        {
+          "minute": "10:56",
+          "volume": 4821.0,
+          "local_baseline_average": 5214.3,
+          "local_ratio": 0.9245728093895633,
+          "baseline_ratio": 1.3870454196716282,
+          "local_spike": false,
+          "baseline_spike": true
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "incomplete_dates": [],
+    "incomplete_details": []
+  },
+  "hour_comparison": {
+    "valid_sessions": 2,
+    "baseline_average_volume": 4118.616666666667,
+    "target_average_volume": 3653.491666666667,
+    "target_difference_volume": -465.125,
+    "target_vs_baseline_pct": -11.293233569523748,
+    "target_to_baseline_ratio": 0.8870676643047625,
+    "target_higher_sessions": 1,
+    "target_lower_sessions": 1,
+    "sessions_with_any_local_spike": 2,
+    "sessions_with_any_baseline_spike": 2
+  },
+  "minute_statistics": [
+    {
+      "minute": "10:00",
+      "sessions": 2,
+      "local_spike_sessions": 2,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-10",
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-10"
+      ],
+      "average_volume": 5271.0,
+      "average_local_ratio": 1.740114446720432,
+      "average_baseline_ratio": 1.2256774294262918,
+      "max_local_ratio": 2.178733558375044,
+      "max_baseline_ratio": 1.5724036543106163
+    },
+    {
+      "minute": "10:01",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 3399.5,
+      "average_local_ratio": 1.108098099704637,
+      "average_baseline_ratio": 0.8067578450263868,
+      "max_local_ratio": 1.2174921318535696,
+      "max_baseline_ratio": 0.9261787251916412
+    },
+    {
+      "minute": "10:02",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3946.5,
+      "average_local_ratio": 1.2971788924221703,
+      "average_baseline_ratio": 0.9513545003366103,
+      "max_local_ratio": 1.3008866562354169,
+      "max_baseline_ratio": 0.995274598340859
+    },
+    {
+      "minute": "10:03",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2646.5,
+      "average_local_ratio": 0.8905029780218334,
+      "average_baseline_ratio": 0.6694744946177569,
+      "max_local_ratio": 1.1616642845799585,
+      "max_baseline_ratio": 0.8418367346938777
+    },
+    {
+      "minute": "10:04",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3555.5,
+      "average_local_ratio": 1.1789391809963705,
+      "average_baseline_ratio": 0.8973617409735466,
+      "max_local_ratio": 1.4925143362968094,
+      "max_baseline_ratio": 1.115735767991407
+    },
+    {
+      "minute": "10:05",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2818.5,
+      "average_local_ratio": 0.8663100400992276,
+      "average_baseline_ratio": 0.6958861629446882,
+      "max_local_ratio": 0.9540447074762023,
+      "max_baseline_ratio": 0.7699094675464171
+    },
+    {
+      "minute": "10:06",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 3425.0,
+      "average_local_ratio": 1.018714810414131,
+      "average_baseline_ratio": 0.8144828823607901,
+      "max_local_ratio": 1.1816838995568686,
+      "max_baseline_ratio": 0.9240785466764675
+    },
+    {
+      "minute": "10:07",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 1765.5,
+      "average_local_ratio": 0.5389431186081975,
+      "average_baseline_ratio": 0.43849441253258403,
+      "max_local_ratio": 0.6072112872321895,
+      "max_baseline_ratio": 0.5014769065520945
+    },
+    {
+      "minute": "10:08",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2763.5,
+      "average_local_ratio": 0.8704257748550845,
+      "average_baseline_ratio": 0.7022818522549712,
+      "max_local_ratio": 1.09674262547183,
+      "max_baseline_ratio": 0.9028310572349241
+    },
+    {
+      "minute": "10:09",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2377.5,
+      "average_local_ratio": 0.7675048562576952,
+      "average_baseline_ratio": 0.6057155637633066,
+      "max_local_ratio": 0.9810874704491725,
+      "max_baseline_ratio": 0.7880351388675771
+    },
+    {
+      "minute": "10:10",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2009.5,
+      "average_local_ratio": 0.6399441355422142,
+      "average_baseline_ratio": 0.502402436685636,
+      "max_local_ratio": 0.7350433423333806,
+      "max_baseline_ratio": 0.595270062912383
+    },
+    {
+      "minute": "10:11",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2491.5,
+      "average_local_ratio": 0.8529701434793606,
+      "average_baseline_ratio": 0.5840140088062158,
+      "max_local_ratio": 1.1301358542954416,
+      "max_baseline_ratio": 0.7180510343379187
+    },
+    {
+      "minute": "10:12",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2480.0,
+      "average_local_ratio": 0.88605765934326,
+      "average_baseline_ratio": 0.5997397027001861,
+      "max_local_ratio": 1.0009568723942315,
+      "max_baseline_ratio": 0.615142287094403
+    },
+    {
+      "minute": "10:13",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 1706.0,
+      "average_local_ratio": 0.6427557118207876,
+      "average_baseline_ratio": 0.4094889667394016,
+      "max_local_ratio": 0.7627859536645782,
+      "max_baseline_ratio": 0.43977738107739156
+    },
+    {
+      "minute": "10:14",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2060.0,
+      "average_local_ratio": 0.8157443235869658,
+      "average_baseline_ratio": 0.5132802574470172,
+      "max_local_ratio": 0.8794374311615691,
+      "max_baseline_ratio": 0.5972840263925119
+    },
+    {
+      "minute": "10:15",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2515.5,
+      "average_local_ratio": 1.0432546273071597,
+      "average_baseline_ratio": 0.6075837925144153,
+      "max_local_ratio": 1.1504424778761062,
+      "max_baseline_ratio": 0.6279533760369631
+    },
+    {
+      "minute": "10:16",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3782.0,
+      "average_local_ratio": 1.5602310125550227,
+      "average_baseline_ratio": 0.8884104239220162,
+      "max_local_ratio": 1.9758637918444213,
+      "max_baseline_ratio": 1.0797017746508453
+    },
+    {
+      "minute": "10:17",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3201.0,
+      "average_local_ratio": 1.3676299127021936,
+      "average_baseline_ratio": 0.8064010289827375,
+      "max_local_ratio": 1.6332418881846562,
+      "max_baseline_ratio": 0.9934594138407243
+    },
+    {
+      "minute": "10:18",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2796.5,
+      "average_local_ratio": 1.1049736703365256,
+      "average_baseline_ratio": 0.688430040788161,
+      "max_local_ratio": 1.1390687904778576,
+      "max_baseline_ratio": 0.7489067055393587
+    },
+    {
+      "minute": "10:19",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2889.5,
+      "average_local_ratio": 1.1169450698213534,
+      "average_baseline_ratio": 0.6896265737501759,
+      "max_local_ratio": 1.279012691957086,
+      "max_baseline_ratio": 0.7661451223353986
+    },
+    {
+      "minute": "10:20",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3102.5,
+      "average_local_ratio": 1.1684066504581532,
+      "average_baseline_ratio": 0.7356034355965371,
+      "max_local_ratio": 1.3404523446308947,
+      "max_baseline_ratio": 0.8488921558332458
+    },
+    {
+      "minute": "10:21",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2694.0,
+      "average_local_ratio": 1.017781007616456,
+      "average_baseline_ratio": 0.6611540609442673,
+      "max_local_ratio": 1.1259918359858734,
+      "max_baseline_ratio": 0.7063257633880621
+    },
+    {
+      "minute": "10:22",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4536.0,
+      "average_local_ratio": 1.8008456306985567,
+      "average_baseline_ratio": 1.1828012050600027,
+      "max_local_ratio": 2.6108222437648716,
+      "max_baseline_ratio": 1.7046762313948136
+    },
+    {
+      "minute": "10:23",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 10844.5,
+      "average_local_ratio": 3.9711392031660697,
+      "average_baseline_ratio": 2.9882189989505714,
+      "max_local_ratio": 6.880923724988716,
+      "max_baseline_ratio": 5.2636374098511585
+    },
+    {
+      "minute": "10:24",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 11040.5,
+      "average_local_ratio": 2.590811694273506,
+      "average_baseline_ratio": 3.114532071759397,
+      "max_local_ratio": 4.702628256628027,
+      "max_baseline_ratio": 5.894295688200092
+    },
+    {
+      "minute": "10:25",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 7343.0,
+      "average_local_ratio": 1.3903990773522756,
+      "average_baseline_ratio": 2.0011607941562253,
+      "max_local_ratio": 1.9065444688266424,
+      "max_baseline_ratio": 3.399570354457573
+    },
+    {
+      "minute": "10:26",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 5555.0,
+      "average_local_ratio": 0.9679369540033502,
+      "average_baseline_ratio": 1.507752453735689,
+      "max_local_ratio": 1.2238156959484885,
+      "max_baseline_ratio": 2.5263733312874024
+    },
+    {
+      "minute": "10:27",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4924.0,
+      "average_local_ratio": 1.1153913585617936,
+      "average_baseline_ratio": 1.2341827848331663,
+      "max_local_ratio": 1.5714476853090715,
+      "max_baseline_ratio": 1.4817017032376862
+    },
+    {
+      "minute": "10:28",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4138.0,
+      "average_local_ratio": 0.7212234216877809,
+      "average_baseline_ratio": 1.1079543620767378,
+      "max_local_ratio": 0.7706187504698895,
+      "max_baseline_ratio": 1.769410771827528
+    },
+    {
+      "minute": "10:29",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 3281.5,
+      "average_local_ratio": 0.641723440373754,
+      "average_baseline_ratio": 0.8500720903113499,
+      "max_local_ratio": 0.7865241545108996,
+      "max_baseline_ratio": 1.1916909620991254
+    },
+    {
+      "minute": "10:30",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4803.5,
+      "average_local_ratio": 0.9893273714185776,
+      "average_baseline_ratio": 1.232182998847061,
+      "max_local_ratio": 1.305068687825675,
+      "max_baseline_ratio": 1.6543271443915912
+    },
+    {
+      "minute": "10:31",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4047.0,
+      "average_local_ratio": 0.70824536092373,
+      "average_baseline_ratio": 1.0780825040241202,
+      "max_local_ratio": 0.7562395723381797,
+      "max_baseline_ratio": 1.6897153598281418
+    },
+    {
+      "minute": "10:32",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 3598.5,
+      "average_local_ratio": 0.658914725812187,
+      "average_baseline_ratio": 0.9483846114164602,
+      "max_local_ratio": 0.7809610217398891,
+      "max_baseline_ratio": 1.4267492711370264
+    },
+    {
+      "minute": "10:33",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4245.5,
+      "average_local_ratio": 0.7037916027664971,
+      "average_baseline_ratio": 1.1473902752195806,
+      "max_local_ratio": 0.7203264663085457,
+      "max_baseline_ratio": 1.8942765075955195
+    },
+    {
+      "minute": "10:34",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2325.0,
+      "average_local_ratio": 0.5328882429599493,
+      "average_baseline_ratio": 0.5955442299464413,
+      "max_local_ratio": 0.7193176192833479,
+      "max_baseline_ratio": 0.7943647383765536
+    },
+    {
+      "minute": "10:35",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 3098.5,
+      "average_local_ratio": 0.6907928161528867,
+      "average_baseline_ratio": 0.8225932850908869,
+      "max_local_ratio": 0.7139399025271923,
+      "max_baseline_ratio": 1.272824919441461
+    },
+    {
+      "minute": "10:36",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3480.5,
+      "average_local_ratio": 1.0890259115732235,
+      "average_baseline_ratio": 0.8340633772613959,
+      "max_local_ratio": 1.6917396598452412,
+      "max_baseline_ratio": 0.9045468864853513
+    },
+    {
+      "minute": "10:37",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2547.5,
+      "average_local_ratio": 0.7020694810556753,
+      "average_baseline_ratio": 0.6463131451968261,
+      "max_local_ratio": 0.8127710755549077,
+      "max_baseline_ratio": 0.8242864815098973
+    },
+    {
+      "minute": "10:38",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2671.0,
+      "average_local_ratio": 0.8273881466491002,
+      "average_baseline_ratio": 0.6633547055044254,
+      "max_local_ratio": 1.083743842364532,
+      "max_baseline_ratio": 0.7584011048028234
+    },
+    {
+      "minute": "10:39",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2651.5,
+      "average_local_ratio": 0.7970834237415168,
+      "average_baseline_ratio": 0.6760406602874887,
+      "max_local_ratio": 0.8747896199459861,
+      "max_baseline_ratio": 0.8826914224336352
+    },
+    {
+      "minute": "10:40",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3112.5,
+      "average_local_ratio": 1.0246286459692198,
+      "average_baseline_ratio": 0.7560387413408121,
+      "max_local_ratio": 1.4154476994046445,
+      "max_baseline_ratio": 0.7581133957342336
+    },
+    {
+      "minute": "10:41",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3365.5,
+      "average_local_ratio": 1.1644539291904392,
+      "average_baseline_ratio": 0.8059102266576654,
+      "max_local_ratio": 1.665604080331527,
+      "max_baseline_ratio": 0.8778746193426441
+    },
+    {
+      "minute": "10:42",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2470.0,
+      "average_local_ratio": 0.7952488237201178,
+      "average_baseline_ratio": 0.6263075832847511,
+      "max_local_ratio": 0.8024394751432268,
+      "max_baseline_ratio": 0.7966664109252725
+    },
+    {
+      "minute": "10:43",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2288.5,
+      "average_local_ratio": 0.762254364680691,
+      "average_baseline_ratio": 0.579992919833202,
+      "max_local_ratio": 0.7763984581297235,
+      "max_baseline_ratio": 0.7359597974528158
+    },
+    {
+      "minute": "10:44",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [],
+      "average_volume": 3187.5,
+      "average_local_ratio": 1.148968803041649,
+      "average_baseline_ratio": 0.7604860081205722,
+      "max_local_ratio": 1.4874538745387453,
+      "max_baseline_ratio": 0.8465819594665547
+    },
+    {
+      "minute": "10:45",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4423.0,
+      "average_local_ratio": 1.5369301525610428,
+      "average_baseline_ratio": 1.142831723470394,
+      "max_local_ratio": 1.932009542520348,
+      "max_baseline_ratio": 1.5844138407242596
+    },
+    {
+      "minute": "10:46",
+      "sessions": 2,
+      "local_spike_sessions": 2,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-10",
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 5394.0,
+      "average_local_ratio": 1.788009092269701,
+      "average_baseline_ratio": 1.3483905728522907,
+      "max_local_ratio": 1.875485855274276,
+      "max_baseline_ratio": 1.596497621605033
+    },
+    {
+      "minute": "10:47",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2709.0,
+      "average_local_ratio": 0.8428419392726918,
+      "average_baseline_ratio": 0.683960206636361,
+      "max_local_ratio": 0.9115817991502987,
+      "max_baseline_ratio": 0.851906552094522
+    },
+    {
+      "minute": "10:48",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 1996.5,
+      "average_local_ratio": 0.6176478107373848,
+      "average_baseline_ratio": 0.5107043574401998,
+      "max_local_ratio": 0.722266560255387,
+      "max_baseline_ratio": 0.6769794383918981
+    },
+    {
+      "minute": "10:49",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2689.5,
+      "average_local_ratio": 0.8506922999915041,
+      "average_baseline_ratio": 0.6742322452940186,
+      "max_local_ratio": 0.8719616039634618,
+      "max_baseline_ratio": 0.810188737148995
+    },
+    {
+      "minute": "10:50",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 7005.5,
+      "average_local_ratio": 2.1985030858003998,
+      "average_baseline_ratio": 1.8988148263547622,
+      "max_local_ratio": 3.434759541865618,
+      "max_baseline_ratio": 3.1665260088998006
+    },
+    {
+      "minute": "10:51",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 6249.0,
+      "average_local_ratio": 1.682685134003386,
+      "average_baseline_ratio": 1.663527009691098,
+      "max_local_ratio": 2.23660117780967,
+      "max_baseline_ratio": 2.6006022709835817
+    },
+    {
+      "minute": "10:52",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-12"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4724.0,
+      "average_local_ratio": 1.1834752009497609,
+      "average_baseline_ratio": 1.245941536743835,
+      "max_local_ratio": 1.393117564282973,
+      "max_baseline_ratio": 1.8798910541660274
+    },
+    {
+      "minute": "10:53",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2344.0,
+      "average_local_ratio": 0.5799631255965785,
+      "average_baseline_ratio": 0.6035745124130396,
+      "max_local_ratio": 0.5944694449879345,
+      "max_baseline_ratio": 0.8242864815098973
+    },
+    {
+      "minute": "10:54",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 3012.0,
+      "average_local_ratio": 0.7277871822245616,
+      "average_baseline_ratio": 0.7860139224884599,
+      "max_local_ratio": 0.7749048534547025,
+      "max_baseline_ratio": 1.1364508209298758
+    },
+    {
+      "minute": "10:55",
+      "sessions": 2,
+      "local_spike_sessions": 1,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [
+        "2026-08-10"
+      ],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 4451.0,
+      "average_local_ratio": 1.15409666724328,
+      "average_baseline_ratio": 1.1317366923825476,
+      "max_local_ratio": 1.3439483744257004,
+      "max_baseline_ratio": 1.4586849777504989
+    },
+    {
+      "minute": "10:56",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 1,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [
+        "2026-08-12"
+      ],
+      "average_volume": 3461.0,
+      "average_local_ratio": 0.8244528530158187,
+      "average_baseline_ratio": 0.9141464628548207,
+      "max_local_ratio": 0.9245728093895633,
+      "max_baseline_ratio": 1.3870454196716282
+    },
+    {
+      "minute": "10:57",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 3081.5,
+      "average_local_ratio": 0.8823718975657818,
+      "average_baseline_ratio": 0.7720974865033239,
+      "max_local_ratio": 1.1392453997216638,
+      "max_baseline_ratio": 0.9252723645849318
+    },
+    {
+      "minute": "10:58",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 1648.0,
+      "average_local_ratio": 0.44886019778020975,
+      "average_baseline_ratio": 0.41983838430240794,
+      "max_local_ratio": 0.5303892556339631,
+      "max_baseline_ratio": 0.5460718121835201
+    },
+    {
+      "minute": "10:59",
+      "sessions": 2,
+      "local_spike_sessions": 0,
+      "baseline_spike_sessions": 0,
+      "local_spike_dates": [],
+      "baseline_spike_dates": [],
+      "average_volume": 2769.5,
+      "average_local_ratio": 0.7273791924394661,
+      "average_baseline_ratio": 0.7195463500810029,
+      "max_local_ratio": 0.7616020830142441,
+      "max_baseline_ratio": 1.021367193493939
+    }
+  ],
+  "spike_areas": [],
+  "interpretation": {
+    "hour_volume_direction": "lower",
+    "candidate_definition": "contiguous target minutes with local-spike recurrence >= minimum_recurrence_sessions",
+    "recurrence_meaning": "observed frequency in selected sessions; not a predictive probability"
+  }
+}

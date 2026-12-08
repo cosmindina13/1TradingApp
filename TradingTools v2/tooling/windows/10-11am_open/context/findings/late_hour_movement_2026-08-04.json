@@ -1,0 +1,312 @@
+{
+  "mode": "single",
+  "study_window_utc": "10:15-11:15",
+  "database": "E:\\1TradingApp\\TradingTools\\data\\replaydata.duckdb",
+  "generated_at_utc": "2026-09-24T20:41:36.682472Z",
+  "sessions": [
+    {
+      "date": "2026-08-04",
+      "status": "COMPLETE",
+      "coverage": {
+        "segment": "discovery",
+        "date": "2026-08-04",
+        "expected_bars": 60,
+        "observed_bars": 60,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": [],
+        "complete": true
+      },
+      "prior": {
+        "segment": "prior",
+        "date": "2026-08-04",
+        "bars": 30,
+        "duration_min": 30.0,
+        "first_open": 29061.0,
+        "last_close": 29022.25,
+        "net_points": -38.75,
+        "path_points": 354.5,
+        "range_points": 71.75,
+        "up_excursion_points": 17.5,
+        "down_excursion_points": 54.25,
+        "efficiency": 0.1093,
+        "direction": "DOWN",
+        "strength": "MODERATE",
+        "total_volume": 190880,
+        "average_volume": 6362.7,
+        "volume": {
+          "session_average": 5264.1,
+          "session_ratio": 1.2087,
+          "local_baseline_average": null,
+          "local_ratio": null,
+          "local_spike": false
+        },
+        "coverage": {
+          "segment": "prior",
+          "date": "2026-08-04",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "missing_timestamps": [],
+          "complete": true
+        }
+      },
+      "segments": {
+        "early_turn": {
+          "segment": "early_turn",
+          "date": "2026-08-04",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 29023.5,
+          "last_close": 29052.5,
+          "net_points": 29.0,
+          "path_points": 148.25,
+          "range_points": 43.0,
+          "up_excursion_points": 33.25,
+          "down_excursion_points": 9.75,
+          "efficiency": 0.1956,
+          "direction": "UP",
+          "strength": "STRONG",
+          "total_volume": 75656,
+          "average_volume": 5043.7,
+          "volume": {
+            "session_average": 5264.1,
+            "session_ratio": 0.9581,
+            "local_baseline_average": 6870.2,
+            "local_ratio": 0.7341,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "early_turn",
+            "date": "2026-08-04",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "continuation": {
+          "segment": "continuation",
+          "date": "2026-08-04",
+          "bars": 13,
+          "duration_min": 13.0,
+          "first_open": 29054.0,
+          "last_close": 29073.25,
+          "net_points": 19.25,
+          "path_points": 156.0,
+          "range_points": 40.0,
+          "up_excursion_points": 35.75,
+          "down_excursion_points": 4.25,
+          "efficiency": 0.1234,
+          "direction": "UP",
+          "strength": "MODERATE",
+          "total_volume": 53534,
+          "average_volume": 4118.0,
+          "volume": {
+            "session_average": 5264.1,
+            "session_ratio": 0.7823,
+            "local_baseline_average": 4658.2,
+            "local_ratio": 0.884,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "continuation",
+            "date": "2026-08-04",
+            "expected_bars": 13,
+            "observed_bars": 13,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "contest": {
+          "segment": "contest",
+          "date": "2026-08-04",
+          "bars": 7,
+          "duration_min": 7.0,
+          "first_open": 29073.5,
+          "last_close": 29063.75,
+          "net_points": -9.75,
+          "path_points": 72.25,
+          "range_points": 26.75,
+          "up_excursion_points": 10.75,
+          "down_excursion_points": 16.0,
+          "efficiency": 0.1349,
+          "direction": "DOWN",
+          "strength": "WEAK",
+          "total_volume": 30659,
+          "average_volume": 4379.9,
+          "volume": {
+            "session_average": 5264.1,
+            "session_ratio": 0.832,
+            "local_baseline_average": 4150.7,
+            "local_ratio": 1.0552,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "contest",
+            "date": "2026-08-04",
+            "expected_bars": 7,
+            "observed_bars": 7,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "pre_transition": {
+          "segment": "pre_transition",
+          "date": "2026-08-04",
+          "bars": 5,
+          "duration_min": 5.0,
+          "first_open": 29063.75,
+          "last_close": 29078.25,
+          "net_points": 14.5,
+          "path_points": 44.0,
+          "range_points": 20.5,
+          "up_excursion_points": 14.75,
+          "down_excursion_points": 5.75,
+          "efficiency": 0.3295,
+          "direction": "UP",
+          "strength": "STRONG",
+          "total_volume": 20431,
+          "average_volume": 4086.2,
+          "volume": {
+            "session_average": 5264.1,
+            "session_ratio": 0.7762,
+            "local_baseline_average": 4927.3,
+            "local_ratio": 0.8293,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "pre_transition",
+            "date": "2026-08-04",
+            "expected_bars": 5,
+            "observed_bars": 5,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "follow_through": {
+          "segment": "follow_through",
+          "date": "2026-08-04",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 29077.0,
+          "last_close": 29106.5,
+          "net_points": 29.5,
+          "path_points": 142.75,
+          "range_points": 46.25,
+          "up_excursion_points": 35.25,
+          "down_excursion_points": 11.0,
+          "efficiency": 0.2067,
+          "direction": "UP",
+          "strength": "STRONG",
+          "total_volume": 68377,
+          "average_volume": 4558.5,
+          "volume": {
+            "session_average": 5264.1,
+            "session_ratio": 0.866,
+            "local_baseline_average": 4340.1,
+            "local_ratio": 1.0503,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "follow_through",
+            "date": "2026-08-04",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        }
+      },
+      "shape": {
+        "shape": "V",
+        "confidence": "MEASURED",
+        "turn_timestamp_utc": "2026-08-04T10:21:00",
+        "left_direction": "DOWN",
+        "right_direction": "UP",
+        "left_leg": {
+          "start_utc": "2026-08-04T10:20:00",
+          "end_utc": "2026-08-04T10:21:00",
+          "bars": 2,
+          "duration_min": 2.0,
+          "net_points": -5.25,
+          "range_points": 11.5,
+          "direction": "DOWN",
+          "efficiency": 0.253
+        },
+        "right_leg": {
+          "start_utc": "2026-08-04T10:21:00",
+          "end_utc": "2026-08-04T10:26:00",
+          "bars": 6,
+          "duration_min": 6.0,
+          "net_points": 6.75,
+          "range_points": 18.5,
+          "direction": "UP",
+          "efficiency": 0.1184
+        },
+        "recovery_ratio": 0.7778,
+        "range_points": 18.5
+      },
+      "contest": {
+        "contest_proxy": false,
+        "reason": "NOT_CONTEST",
+        "prior_direction": "UP",
+        "efficiency": 0.1349,
+        "volume": {
+          "session_average": 5264.1,
+          "session_ratio": 0.832,
+          "local_baseline_average": 4150.7,
+          "local_ratio": 1.0552,
+          "local_spike": false
+        },
+        "boundary_high": 29089.75,
+        "boundary_low": 29050.0,
+        "upper_failure": true,
+        "lower_failure": true,
+        "boundary_failure": true,
+        "volume_spike": false,
+        "low_efficiency": true
+      },
+      "volume_baseline_average": 5264.1
+    }
+  ],
+  "aggregate": {
+    "observed_recurrence": {
+      "V": {
+        "count": 1,
+        "denominator": 1,
+        "rate_pct": 100.0
+      },
+      "REVERSE_V": {
+        "count": 0,
+        "denominator": 1,
+        "rate_pct": 0.0
+      },
+      "NONE": {
+        "count": 0,
+        "denominator": 1,
+        "rate_pct": 0.0
+      },
+      "CONTEST": {
+        "count": 0,
+        "denominator": 1,
+        "rate_pct": 0.0
+      }
+    },
+    "conditional_rate": {},
+    "future_likelihood": null,
+    "future_likelihood_eligible": false,
+    "likelihood_gate": "At least 30 complete sessions and a separate outcome test are required."
+  }
+}

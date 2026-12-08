@@ -1,0 +1,61 @@
+{
+  "schema": "miniend.section_meta/1",
+  "section": "10-11am_open",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "resolution": "1min",
+  "window_min": [
+    600,
+    660
+  ],
+  "bars_per_date": 60,
+  "chart": {
+    "status": "payload_emitter",
+    "source": "charttools/sections/10-11am_open/build_1010_payload.py",
+    "note": "2026-11-29: the emitter lives with the chart tool (charttools/sections/10-11am_open/) and writes 1010_chart_payload.json there, beside itself; window 10:00-11:00 UTC (60 bars, no buffer), bands read from the section's OWN findings at runtime (a zero is a result, never an invented window). Rendered by charttools/pages/spike_chart.html. Measured 2026-11-29: 20.7 KB payload, 6 bands, 17 series."
+  },
+  "stages": [
+    "length",
+    "phase",
+    "shapes",
+    "late_hour",
+    "start_of_hour"
+  ],
+  "data_families": [
+    "findings/<DATE>_event_data.json (34 files in the family \u2014 the biggest in the corpus)",
+    "findings/<DATE>_phase.json",
+    "findings/start_of_hour_<DATE>.json",
+    "context/ (6 files \u2014 hand-made INPUTS, not tool output; never flatten into tables)",
+    "volume_filter_09_11.json (input/config)"
+  ],
+  "docs": {
+    "required": {
+      "section_index": "docs/REPORT_INDEX.md",
+      "readme": "README.md"
+    },
+    "optional": {
+      "status": null,
+      "plan": null,
+      "known_issues": null,
+      "handoff": null,
+      "data_contract": null,
+      "list_of_tools": null
+    },
+    "missing": []
+  },
+  "census": {
+    "findings_files": 60,
+    "report_files": 3,
+    "pipeline_modules": 3,
+    "tool_modules": 6,
+    "renderer_modules": 2,
+    "test_files": 5,
+    "chart_dir": true,
+    "has_run_section": true
+  },
+  "clock_utc": "10:00-11:00",
+  "promotion": {
+    "promoted": true,
+    "blockers": []
+  }
+}

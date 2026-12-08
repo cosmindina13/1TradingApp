@@ -1,0 +1,53 @@
+{
+  "schema": "miniend.section_meta/1",
+  "section": "12-1pm_open",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "resolution": "1min",
+  "window_min": [
+    720,
+    780
+  ],
+  "bars_per_date": 60,
+  "chart": {
+    "status": "payload_emitter",
+    "source": "12-1pm_open/chart/build_1200_payload.py",
+    "note": "REFERENCE IMPLEMENTATION \u2014 the pattern the other four sections copy."
+  },
+  "stages": [
+    "events",
+    "moves"
+  ],
+  "data_families": [],
+  "docs": {
+    "required": {
+      "section_index": "docs/EVENT_INVENTORY.md",
+      "section_index_layout": "legacy",
+      "readme": "README.md"
+    },
+    "optional": {
+      "status": "STATUS.md",
+      "plan": null,
+      "known_issues": null,
+      "handoff": "docs/SECTION_HANDOFF.md",
+      "data_contract": null,
+      "list_of_tools": null
+    },
+    "missing": []
+  },
+  "census": {
+    "findings_files": 0,
+    "report_files": 2,
+    "pipeline_modules": 3,
+    "tool_modules": 0,
+    "renderer_modules": 2,
+    "test_files": 2,
+    "chart_dir": true,
+    "has_run_section": true
+  },
+  "clock_utc": "12:00-13:00",
+  "promotion": {
+    "promoted": true,
+    "blockers": []
+  }
+}

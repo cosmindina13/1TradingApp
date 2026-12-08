@@ -1,0 +1,191 @@
+{
+  "contract": "miniend.result/1.0",
+  "result_type": "event_measurement",
+  "module": "1330_mid",
+  "module_version": "1-230pm-evidence/1",
+  "generated_at_utc": "2026-11-22T22:39:20Z",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "session_date": "2026-08-19",
+  "resolution": "1min",
+  "aggregation_period": "1d",
+  "windows": {
+    "utc": [
+      "13:30",
+      "14:00"
+    ],
+    "minutes_of_day": [
+      810,
+      840
+    ],
+    "half_open": true,
+    "label": "13:30-14:00 UTC mid window (round-hour boundary at 13:30)",
+    "excluded_from_rates": false
+  },
+  "excluded_minutes": [
+    865,
+    869
+  ],
+  "excluded_note": "14:25-14:29 settlement ramp: 1.81x body volume, an artifact of the close. Bars are read as measurement endpoints (14:29 close) but never enter a rate denominator.",
+  "coverage": {
+    "status": "COMPLETE",
+    "expected_bars": 30,
+    "observed_bars": 30,
+    "missing_bars": 0,
+    "duplicate_bars": 0
+  },
+  "events": [
+    {
+      "type": "VOLUME_SPIKE_CROSS_DAY",
+      "minute_of_day": 813,
+      "bar_utc": "2026-08-19T13:33:00Z",
+      "volume": 31357,
+      "baseline_median_volume": 10061.0,
+      "baseline_leave_out_sessions": 16,
+      "ratio": 3.12,
+      "round_hour": false,
+      "round_hour_artifact": false,
+      "counts_toward_rate": true
+    },
+    {
+      "type": "VOLUME_SPIKE_CROSS_DAY",
+      "minute_of_day": 814,
+      "bar_utc": "2026-08-19T13:34:00Z",
+      "volume": 25686,
+      "baseline_median_volume": 6750.0,
+      "baseline_leave_out_sessions": 16,
+      "ratio": 3.81,
+      "round_hour": false,
+      "round_hour_artifact": false,
+      "counts_toward_rate": true
+    },
+    {
+      "type": "VOLUME_SPIKE_CROSS_DAY",
+      "minute_of_day": 815,
+      "bar_utc": "2026-08-19T13:35:00Z",
+      "volume": 32879,
+      "baseline_median_volume": 8178.5,
+      "baseline_leave_out_sessions": 16,
+      "ratio": 4.02,
+      "round_hour": false,
+      "round_hour_artifact": false,
+      "counts_toward_rate": true
+    },
+    {
+      "type": "VOLUME_SPIKE_CROSS_DAY",
+      "minute_of_day": 817,
+      "bar_utc": "2026-08-19T13:37:00Z",
+      "volume": 39380,
+      "baseline_median_volume": 6841.0,
+      "baseline_leave_out_sessions": 16,
+      "ratio": 5.76,
+      "round_hour": false,
+      "round_hour_artifact": false,
+      "counts_toward_rate": true
+    },
+    {
+      "type": "VOLUME_SPIKE_CROSS_DAY",
+      "minute_of_day": 818,
+      "bar_utc": "2026-08-19T13:38:00Z",
+      "volume": 22784,
+      "baseline_median_volume": 7486.5,
+      "baseline_leave_out_sessions": 16,
+      "ratio": 3.04,
+      "round_hour": false,
+      "round_hour_artifact": false,
+      "counts_toward_rate": true
+    },
+    {
+      "type": "VOLUME_SPIKE_CROSS_DAY",
+      "minute_of_day": 820,
+      "bar_utc": "2026-08-19T13:40:00Z",
+      "volume": 26379,
+      "baseline_median_volume": 7336.5,
+      "baseline_leave_out_sessions": 16,
+      "ratio": 3.6,
+      "round_hour": false,
+      "round_hour_artifact": false,
+      "counts_toward_rate": true
+    },
+    {
+      "type": "VOLUME_SPIKE_CROSS_DAY",
+      "minute_of_day": 821,
+      "bar_utc": "2026-08-19T13:41:00Z",
+      "volume": 24869,
+      "baseline_median_volume": 7035.0,
+      "baseline_leave_out_sessions": 16,
+      "ratio": 3.54,
+      "round_hour": false,
+      "round_hour_artifact": false,
+      "counts_toward_rate": true
+    },
+    {
+      "type": "VOLUME_SPIKE_CROSS_DAY",
+      "minute_of_day": 827,
+      "bar_utc": "2026-08-19T13:47:00Z",
+      "volume": 23624,
+      "baseline_median_volume": 7116.0,
+      "baseline_leave_out_sessions": 16,
+      "ratio": 3.32,
+      "round_hour": false,
+      "round_hour_artifact": false,
+      "counts_toward_rate": true
+    }
+  ],
+  "measurements": {
+    "bar_count": 30,
+    "eligible_minutes": 30,
+    "open": 29573.5,
+    "high": 29758.0,
+    "low": 29548.75,
+    "close": 29743.25,
+    "range_pts": 209.25,
+    "range_ticks": 837.0,
+    "net_pts": 169.75,
+    "net_ticks": 679.0,
+    "volume_total": 614833,
+    "volume_mean": 20494.43,
+    "baseline_median_volume": 2.52,
+    "spike_ratio_threshold": 3.0,
+    "spike_count": 8,
+    "spike_rate": {
+      "count": 8,
+      "denominator": 30,
+      "definition": "eligible 1-min slots in this segment; the 865-869 ramp is never eligible"
+    }
+  },
+  "features": {
+    "round_hour_minutes": [
+      810
+    ],
+    "round_hour_spike_minutes": [],
+    "max_ratio": 5.76
+  },
+  "labels": {
+    "module_excluded_from_rates": false,
+    "settlement_ramp_present": false
+  },
+  "comparisons": {
+    "cross_day_hour_slot": {
+      "kind": "leave_one_out",
+      "statistic": "median volume of the same clock minute on the other sessions",
+      "sessions_used_min": 16,
+      "sessions_used_max": 16,
+      "leave_out_session": "2026-08-19"
+    }
+  },
+  "warnings": [],
+  "source": {
+    "module": "pipelines/build_event_data.py",
+    "database": "E:\\1TradingApp\\TradingTools\\data\\replaydata.duckdb",
+    "table": "bars_1min",
+    "source_schema": "session-segment"
+  },
+  "provenance": {
+    "source_tool": "1-230pm_open/pipelines/build_event_data.py",
+    "tool_version": "1-230pm-evidence/1",
+    "config_hash": "a612d10c1ed9cc07",
+    "derived_at_utc": "2026-11-22T22:39:20Z"
+  },
+  "legacy": {}
+}
