@@ -1,0 +1,147 @@
+# HY4 — S4 OLD MODEL PROPOSAL (one-shot brief)
+
+You get ONE run. Finish in this run.
+
+**Working dir:** `E:/1TradingApp`
+**Write ONE file:** `TradingTools v2/pre_approved_plans/model_proposals/Proposals_S4/hy4/S4_OLDMODEL_v2.md`
+
+---
+
+## 1. The task
+
+S4 disposes of the **old model corpus** — 20 files, 4,468 lines, spanning 2026-07-27 → 2026-08-10, plus the `Trading sessons/` folder, plus 6 raw NinjaTrader CSV exports (389 fill rows) in `Old TradingSessons/`.
+
+It is the most load-bearing section: it carries the largest content block and has contradicted S1, S2 and S5 in at least four places.
+
+**Three models already wrote proposals. You are the fourth and last. Re-proposing ANY of theirs = FAILURE.**
+
+## 2. Read these 9 files. Nothing else. Ever.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape, REVIEW block, DB recipe |
+| 2 | `_shared_reference/S4_MANIFEST.tsv` | **THE 20-FILE CENSUS** — read this INSTEAD of the 20 files |
+| 3 | `pre_approved_plans/P2_S4_FINAL.md` (49 l) | original design |
+| 4 | `pre_approved_plans/P3_S4_DATA.md` (79 l) | data shape |
+| 5 | `Proposals_S4/raccoon/S4_OLDMODEL_v2.md` | ban list A |
+| 6 | `Proposals_S4/tinsel-alpha/S4_OLDMODEL_v2.md` | ban list B |
+| 7 | `Proposals_S4/seaglass-alpha/S4_OLDMODEL_v2.md` | ban list C |
+| 8 | `TradingTools/miniend/TradingWorkflow/Feedback/2026-07-28_NQ_Session2.md` (801 l) — **read fully** | the LARGEST file in the corpus (7,444 tokens), 11 trades, 3 H2s |
+| 9 | `TradingTools/miniend/TradingWorkflow/Trading sessons/2026-08-10_NQ_EU_patterns.md` **lines 1-90 only** | the only DB-shaped artifact — 30-field pattern schema |
+
+**DO NOT read the other 17 corpus files.** The manifest has their md5, line count, H2 count and trade counts. If you need one fact from a file, `grep` it — never read it.
+
+---
+
+## 3. BAN LIST A — raccoon owns this
+
+1. **The 08-03/08-10 "trio" is ONE file, three names** — md5 `4a827785` ×3, 148 l / 4,958 B each.
+2. **07-27's two files are TWO SESSIONS** — 07:04:47→08:03:23 (13 t, +$1,728.51) vs 08:28:10→11:28:37. **0/48 (time,price) overlap.**
+3. **P3_S4 §6's oracle is fictional** — claims 79; measured **48 trade blocks**, and **no 07-29 file exists**.
+4. **Dual encoding** — 48 `### Trade` blocks corpus-wide; `_0815` 0/35, `07-28_Session_Summary` 0/16, `08-07_Session1` 10/26.
+5. **`D-LIVE-TOOLING` is a new destination** — classifier files + 2 `.py` are running code in an archive folder.
+6. **`source_path` + `source_line` on every row; `session_window` stored.**
+7. **`mae`/`mfe` stored twice** (`_usd` + `_ticks`); `exit_quality_score` recomputed and asserted.
+8. **`Trading sessons` is misspelled** — 11 of 20 files.
+9. **Evidence to DB BEFORE archive.**
+10. **`OpeningUS.md` → D-GUIDANCE.**
+11. **M2b — truncated trade log**: `_0815` reports **52 trades / $982.04** (phase table reconciles exactly) but the table holds **35 / $254.40**, ending 11:35:54. **17 trades (#36-52) exist only as prose.**
+
+## 3b. BAN LIST B — tinsel-alpha owns this
+
+1. **CSV layer mapped**: 6 files, **389 fill rows**, 24-column NinjaTrader export. CSV = authority for fill facts; md = authority for boundary/narrative/rules. Join required.
+2. **Old model uses `pts×20 − 5.16`** exactly (5/5 sampled) — no re-derivation needed, only assertion.
+3. **08-07 pts-sign errors** where P&L USD is correct.
+4. **07-28 S1/S2 disjoint, continuous numbering**, 9m20s gap → one day file, two windows.
+5. **Prose block J = 1,037 lines / 41,616 chars = 29% of Feedback chars** → extract-then-drop.
+6. **No Feedback report cites the classifier/event-list.**
+7. **`Trading_Index.md` → D-GUIDANCE** (strip stale `R-EXIT-01`); event-list + classifier → D-LIVE-TOOLING.
+
+## 3c. BAN LIST C — seaglass-alpha owns this
+
+*(Read its proposal for the full text; these are the headline items.)*
+- **Timezone contract** — the CSV timestamps carry no TZ and the md header says BST/UTC; the join is off by an hour unless measured.
+- **The 389 CSV fill rows have no owner** — fills ≠ trades; whether any of `_0815`'s missing 17 are recoverable from them.
+- **`2026-07-28_Session_Summary.md`** — 130 l / 0 trades / 16 rows; is it a duplicate view, a third session, or a derived artifact?
+- **08-03's three-window day** — EU/MID/US is a *region* label, not a window; measure overlap.
+- **Session-lesson dependency on summary numbers.**
+- **Old-model P&L vs `bars_1min` on the same dates.**
+
+---
+
+## 4. What is LEFT — hunt here (pick ≥4, verify each)
+
+Nobody has touched these.
+
+- **Z1. The old corpus has no session identifier.** Files are named by date + a region word (`EU`, `MID`, `US`, `Live`, `Session1`, `0815`). **Not one file carries a canonical session key.** S2 established `instrument-day` containers; the old corpus cannot produce that key without a mapping table. **Design the mapping table** (`old_filename → day_key + window + region`) and count how many of the 20 files need a human judgment call vs resolve mechanically. This is the join key the whole migration rests on and no plan has proposed it.
+- **Z2. The cronology is broken — 07-28 has a Session2 whose sibling Summary is named for the day, and 08-07 has a Session1 with no Session2.** Measure the date sequence: which dates have partial coverage, which have a session that started but was never closed? A migration that assumes every report is complete will quietly accept half-logged days.
+- **Z3. What the corpus says about *learning*, not trading.** Every file ends in coaching/prose. Some sessions carry a "Session Lesson" or "Takeaway". **Extract the lesson sentences and count how many are unique vs restated across sessions.** S2's hy4 already found `first stop = accept the flip` recurring 5 files / 6 times with 0 resolution states — **does the old corpus repeat the same lessons, i.e. did the old model fail to learn?** That is the strongest possible argument for what S4 should preserve vs discard.
+- **Z4. The 30-field pattern schema is the only DB-shaped thing in the corpus — is it populated?** `2026-08-10_NQ_EU_patterns.md` defines a schema and a "Multi-Day Aggregated Metrics (14 days)" block. **Measure: how many pattern entries exist, are all 30 fields filled, and do the 14-day aggregates match anything measurable in `bars_1min`?** If it is populated and correct it should be the template for every other section; if it is a stub, the "already DB-shaped" claim in P3 is false.
+- **Z5. The 801-line Session2 is 6.7× the median file. What is in it?** Read it (allowed) and decompose the line budget: how much is trade content, how much is prose, how much is duplicated from Session1? **If one file is 18% of the entire corpus, the migration cost is concentrated and the reading budget for S4 is being set by a single outlier.**
+- **Z6. Rules cited by the old corpus that no longer exist.** S3 proved `R-EXIT-01` is cited only in the old corpus and is outside the 32-rule namespace. **Sweep all 20 files for every `R-XXX-NN` and `L-NN` ID and report which ones do not exist in the current rulebook.** Old reports citing dead rules must migrate with a tombstone reference or they will point at nothing.
+
+Measurement beats opinion — if a command kills one of these outright, that is the best possible answer.
+
+---
+
+## 5. Cheap recipes
+
+```bash
+cd "E:/1TradingApp/TradingTools/miniend/TradingWorkflow"
+
+# Z1 — every filename, every date
+ls Feedback/*.md "Trading sessons/"*.md | sed 's#.*/##' | sort
+
+# Z2 — completeness per date
+for d in 07-27 07-28 08-03 08-07 08-10; do echo "== $d"; ls Feedback/*$d* "Trading sessons/"*$d* 2>/dev/null; done
+
+# Z3 — lesson recurrence
+grep -rhoiE '(lesson|takeaway|next time|do not|avoid)[^.]{10,90}' Feedback/ | sort | uniq -c | sort -rn | head -20
+
+# Z4 — pattern schema fill rate
+grep -cE '^###|^\*\*Session' "Trading sessons/2026-08-10_NQ_EU_patterns.md"
+
+# Z5 — line budget of the outlier
+wc -l Feedback/*.md | sort -rn | head -4
+grep -c '^#' Feedback/2026-07-28_NQ_Session2.md
+
+# Z6 — dead rule IDs across the whole corpus
+grep -rhoE 'R-[A-Z]+-[0-9]+' Feedback/ "Trading sessons/" | sort | uniq -c | sort -rn
+```
+
+**DB** — `duckdb` CLI NOT installed. Use `"C:/Users/cosmin/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe"` with `import duckdb`, `read_only=True`, on `TradingTools/data/replaydata.duckdb`. Root `data/replaydata.duckdb` is a **12 KB stub**. Note: the DB's NQ bars only cover 2026-07-30 onward — the old corpus is mostly **before** the replay data starts, so check coverage before claiming anything is verifiable in DB.
+
+---
+
+## 6. Output shape (9 sections + REVIEW)
+
+```
+# hy4 S4 Proposal — OLD MODEL v2
+> Author / Date / Section / Basis / Rule (plans only, no writes)
+
+## 1. The corpus, measured (20 files, 4,468 lines)
+## 2. What dies / merges / moves
+## 3. The label vocabulary (S3-owned; cite locked destinations only)
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY (say "No field changes" if none)
+## 6. Measurements — each with the exact command
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs P2_S4_FINAL, P3_S4_DATA, raccoon, tinsel AND seaglass — numbered, naming the ban item each is NOT
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK / DEFERRED / FILES / VERIFIED (claim + command) / UNCERTAIN / NEXT
+```
+
+---
+
+## 7. Acceptance
+
+- [ ] File at `Proposals_S4/hy4/S4_OLDMODEL_v2.md`
+- [ ] All 9 sections + REVIEW
+- [ ] **≥4 items NOTHING on ban lists A, B or C** — count them, list them in §9
+- [ ] Every number has its command in §6
+- [ ] **You did not read more than the 9 allowed files** (grep is free)
+- [ ] Plans only — no file moved, no DB written
+
+Running low on budget? Write the file with what you have, rest under `DEFERRED:`. **A short file that exists beats a perfect file that doesn't.**

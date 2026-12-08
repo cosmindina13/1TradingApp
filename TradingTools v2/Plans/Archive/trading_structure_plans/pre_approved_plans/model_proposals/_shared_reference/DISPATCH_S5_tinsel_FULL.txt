@@ -1,0 +1,102 @@
+# TINSEL-ALPHA — S5 TEMPLATES+SCRIPTS, FULL-PICTURE REVISION
+
+You get ONE run. Finish in this run. If you don't finish, you may be re-dispatched with `--continue`.
+
+**Working dir:** `E:/1TradingApp`
+**Write ONE file:** `TradingTools v2/pre_approved_plans/model_proposals/Proposals_S5/tinsel-alpha/S5_TEMPLATES_v3_FULL.md`
+
+---
+
+## 1. Why you are running again
+
+Your S5 proposal (347 lines — **the largest of the four**) was written **without the full picture**. You now have **everything**.
+
+This is a **correction pass with complete information**, not a re-proposal. Your v2 is `Proposals_S5/tinsel-alpha/S5_TEMPLATES_v2.md`. **Your T1 finding (the overnight bug) survived verification and is now the single most valuable item in S5 — build on it, do not restate it.**
+
+---
+
+## 2. Read these 12 files. This is the full picture.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape, REVIEW block |
+| 2 | `pre_approved_plans/P2_S5_FINAL.md` (65 l) | original design |
+| 3 | `pre_approved_plans/P3_S5_DATA.md` (82 l) | data shape |
+| 4 | `Proposals_S5/raccoon/S5_TEMPLATES_v2.md` (202 l) | folder collision + skill-refs removal test |
+| 5 | `Proposals_S5/hy4/S5_TEMPLATES_v2.md` (277 l) | **the field×source matrix** |
+| 6 | `Proposals_S5/seaglass-alpha/S5_TEMPLATES_v2.md` (222 l) | competing S5 |
+| 7 | `Proposals_S5/tinsel-alpha/S5_TEMPLATES_v2.md` (347 l) | **your own prior work** |
+| 8 | `Proposals_S5/raccoon/CONCERNS_FINAL_PASS.md` (91 l) | **the pre-merge checklist** |
+| 9 | `Proposals_S1/hy4/S1_SKELETON_v3_FULL.md` (365 l) | **the full-picture S1 tree** |
+| 10 | `Proposals_S1/seaglass-alpha/S1_SKELETON_v3_FULL.md` (396 l) | **the competing full-picture S1 tree** |
+| 11 | `Proposals_S4/raccoon/S4_OLDMODEL_v2.md` | **CSVs are the real record** |
+| 12 | `Proposals_S6/tinsel-alpha/S6_SKILLS_v2.md` | **your own S6 — 12 dead pointers** |
+
+---
+
+## 3. What changed after your v2 was written — facts you did not have
+
+Every one verified by the coordinator.
+
+1. **`bars_1min` has 26 columns** — not 27 (your v2/§6 miscounted its own 12+14 list), not 12. The 14 extras are **order-book**: `spread`, `spread_bps`, `weighted_mid`, `bid_depth_0_5`, `ask_depth_0_5`, `book_imbalance_0_5`, `liquidity_score_0_10`, `vwap_dev_bps`, `trade_count`, `large_trade_count`, `large_trade_volume`, `max_trade_size`, `bid_price_0`, `ask_price_0`.
+2. **The CSV ratio is 2.16×, not 2.4×** — 07-27 = **111 fills / $5,852.24** vs md **65 claimed / $2,710.55**; delta **$3,141.69 over 46 fills**. (I had published 2.4×; it was a prose rounding.)
+3. **Root `data/` is NOT empty** — it holds a **12,288-byte `replaydata.duckdb` stub (0 tables)** plus `features/` and `raw/`. Canonical DB is `TradingTools/data/replaydata.duckdb` (**410 MB**).
+4. **Only the pre-session block is auto-fillable** (hy4 V1): 4 of 20 per-trade fields DB-derivable, 10 author, **6 unrecoverable** (entry/exit price+seconds, duration_s, P&L, exit reason).
+5. **12 dead pointers across the 3 trading skills** (your S6), incl. `references/operational.md` that belongs to `daily-events`.
+6. **4 live scripts + a classifier** sit inside `Trading sessons/` — the folder S4 archives.
+7. **5 dead rule IDs, 14 citations**; `PHASE_*` (22 tokens) ⊥ `R-SESSION-01/02/03`.
+8. **`miniend` documents 4 of 26 columns and its own query examples crash** (`time_region` → `KeyError: 'win_rate'`).
+9. **5 of 6 skills break the 60-char description cap.**
+10. **S1 now has two full-picture trees** (hy4: `fills/` + `broker_export/` + `tooling/live/`; seaglass: `evidence/fills/` + `session/reports/` + `session/journal/`). **Your S5 must land its templates in ONE of them, or name the conflict.**
+
+---
+
+## 4. Your task — rewrite S5 with the full picture
+
+Your v2 measured scripts and templates deeply. **Now do the thing only you can do: you found the overnight bug — extend it to the whole tool surface.**
+
+**Answer these directly:**
+
+- **E1. Extend T1 beyond "overnight".** You proved two scripts disagree on one range. **Sweep for MORE disagreements of the same class**: do both scripts agree on first-bar VWAP, round-number S/R, today's H/L, session open? **Run both against the DB for one date and diff every scalar they both produce.** One bug found by inspection almost never travels alone — and that sweep is a measurement nobody has run.
+- **E2. Your T2 said ~36 hardcoded literals, ≥29 stale. Name them and rank by damage.** Which ones silently return **July levels for a December session**? That is a wrong-answer bug, not a style issue. **Give the list, with the stale value and what the correct dynamic query is.**
+- **E3. Your S6 found 12 dead pointers. Your S5 owns the scripts.** Are any of the 4 live scripts themselves reachable only through a dead pointer? **If the only documentation for `_raccoon_query.py` is a dead reference, then the script is live but undocumented** — which is a different fix from "pointer broken".
+- **E4. Do the CSVs and the scripts agree on what "a trade" is?** The CSV has 111 fills for 07-27; the md claims 65. **Does `_raccoon_query.py` or `session_startup.py` produce anything that could reconcile them?** If not, say so — that is the gap the rebuild must fill.
+- **E5. The templates vs the 26 columns.** hy4's matrix says 6 fields are unrecoverable. **Do the 14 order-book columns let a template show something NEW** (spread at entry, book imbalance at the signal bar)? **Is that worth adding, or is it noise?** You read the tools; hy4 did not.
+- **E6. What does your v2 claim that is now false?** Go through your own 347-line file and **list every assumption the ten facts break** — including your own "27 columns" miscount.
+
+---
+
+## 5. Output shape
+
+```
+# Tinsel Alpha S5 Proposal v3 (FULL PICTURE) — TEMPLATES+SCRIPTS
+> Author / Date / Section / Basis: FULL Gauntlet / Rule: plans only
+
+## 0. What changed since my v2 — the assumption break list (E6)
+## 1. The tool surface, swept for disagreements (E1) — the proof artifact
+## 2. What dies / merges / moves
+## 3. The label vocabulary (locked destinations only)
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY
+## 6. Measurements — each with the exact command
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs my v2, P2, P3, raccoon, seaglass AND hy4 — numbered
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK / DEFERRED / FILES / VERIFIED (claim + command) / UNCERTAIN / NEXT
+```
+
+---
+
+## 6. Acceptance
+
+- [ ] File at `Proposals_S5/tinsel-alpha/S5_TEMPLATES_v3_FULL.md`
+- [ ] All 10 sections + REVIEW
+- [ ] **E1: the disagreement sweep is mandatory** — one bug found by inspection almost never travels alone
+- [ ] **E2: the stale-literal list, ranked by damage**
+- [ ] **E6 (assumption break list) is mandatory**
+- [ ] Every number has its command in §6
+- [ ] Plans only — no file moved, no DB written
+
+**Write the file early, then improve it.**

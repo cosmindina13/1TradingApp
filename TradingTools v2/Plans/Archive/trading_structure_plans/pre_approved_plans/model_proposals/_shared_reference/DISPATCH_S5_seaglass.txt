@@ -1,0 +1,130 @@
+# SEAGLASS-ALPHA — S5 TEMPLATES + SCRIPTS PROPOSAL (one-shot brief)
+
+You get ONE run. Finish in this run.
+
+**Working dir:** `E:/1TradingApp`
+**Write ONE file:** `TradingTools v2/pre_approved_plans/model_proposals/Proposals_S5/seaglass-alpha/S5_TEMPLATES_v2.md`
+
+---
+
+## 1. The task
+
+S5 disposes of **templates and scripts** — the artefacts that *generate* sessions. Four Python scripts (1,044 lines), six template files, and one issue ledger.
+
+**Two models already wrote proposals. You are the third. Re-proposing either = FAILURE.**
+
+## 2. Read these 7 files. Nothing else. Ever.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape, REVIEW block, DB recipe |
+| 2 | `pre_approved_plans/P2_S5_FINAL.md` (65 l) | original design |
+| 3 | `pre_approved_plans/P3_S5_DATA.md` (82 l) | data shape — field-by-field |
+| 4 | `Proposals_S5/raccoon/S5_TEMPLATES_v2.md` | ban list A |
+| 5 | `Proposals_S5/tinsel-alpha/S5_TEMPLATES_v2.md` | ban list B |
+| 6 | `TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py` — **lines 60-150 only** | the overnight/prev-session/ADX region tinsel found broken |
+| 7 | `TradingTools/miniend/TradingWorkflow/Feedback/temp-2026-08-02_NQ_Session GenTemplate .md` (132 l) — **read fully** | the richest per-trade field set of all 6 templates |
+
+**DO NOT read:** `_raccoon_query.py` in full · `chunk_writer.py` · `benchmark_subagent.py` · `template_NQ_EU_patterns.md` · `template_NQ_EU_session.md` · the 08-03 templates · `SECTION_TEMPLATE.md`. **grep them.**
+
+⚠️ The folder `Trading sessons` is **misspelled and contains a space** — quote it in every shell command.
+
+---
+
+## 3. BAN LIST A — raccoon owns this (verify, never re-propose)
+
+1. **Folder collision:** `Trading sessons/query-ai-scripts/` moves as a unit to `D-LIVE-TOOLING`; S4 archives the rest of `Trading sessons/`.
+2. **Removal test = skill references, not call-graph.** `_raccoon_query.py` has **0 code callers / 17 skill refs**.
+3. **`chunk_writer.py`, `benchmark_subagent.py` are genuinely dead** (0/0).
+4. **`template_NQ_EU_session.md` md5 `dc7778c7` = the 08-10 report** — not a template.
+5. **`(-2026-08-03_NQ_template.md` md5 `4a827785` = S4's triple** — cite S4, don't re-decide.
+6. **`SECTION_TEMPLATE.md` is section-authoring**, not a session template.
+7. **`D-LIVE-TOOLING` is a first-class destination.**
+8. **`source_lines`/`source_path`, `db_derivable: bool`, `units` enum as fields.**
+
+## 3b. BAN LIST B — tinsel-alpha owns this
+
+1. **T1 — "overnight" is two different ranges in two live tools.** Measured 2026-11-25: same-day 00:00-07:00 = **25,830.5–25,996.5** (120 bars); previous calendar day = **25,998.0–26,949.5** (1,086 bars). **Disjoint** — one's low is above the other's high. Fix: `overnight_window` enum field.
+2. **T2 — ~36 hardcoded literals, ≥29 stale** in `_raccoon_query.py` (levels 28621/28600, dates 2026-07/08, windows 11:20-11:36).
+3. **T3 — `TOOL-ISSUES.md`: 9 issues, 0 closed, 2 scoped to a script being deleted.**
+4. **T4 — pattern schema 27 declared / 32 used / 6 undeclared / 1 unused / `PHASE_B_RANGE` mismatch.**
+5. **T5 — 0 of 6 standing rules in `template_11_25_session.md` map to an R-ID.**
+6. **T6 — field union across 6 templates diffed against S2/S3 required fields.**
+7. **S5-G0..G6 gates** with **S5-G1 before S5-G2** as the hard rule.
+
+---
+
+## 4. What is LEFT — hunt here (pick ≥4, verify each)
+
+Nobody has touched these.
+
+- **U1. Do the 6 templates agree on the SAME trade field?** tinsel measured the *field union* (T6). Nobody has measured whether `MAE`/`MFE`/`Ticks`/`P&L` in `temp-2026-08-02` mean the same thing as in `template_11_25_session`. **P3 §7 flags ticks-vs-$-vs-pts ambiguity but never resolves it.** Take 3 numeric fields across 3 templates and compute whether the stored unit is consistent — if `MAE` is `$380` in one and `0.5 pts` in another, the merged template needs a **conversion proof at load**, not a comment.
+- **U2. What do the templates ask for that the DB cannot supply?** Tinsel checked aggregates (DB-derivable). **Nobody checked the per-trade fields.** For each required field in `temp-2026-08-02`'s Result block, ask: can `bars_1min` produce it? `Entry Quality vs 5-bar high` needs a 5-bar lookback — fine. `Exit Quality Score = (exit−entry)/(high−entry)` needs intrabar high — fine at 1-min, **impossible at 15-sec if not stored**. **Produce a field×source matrix: DB-derivable / trader-authored / unrecoverable.** That matrix is the real spec for the new template and no plan has built it.
+- **U3. The 6 standing rules with no R-ID — what ARE they?** Tinsel proved 0/6 map. **Read them and say whether they are (a) rulebook rules in disguise, (b) session-specific decisions, or (c) genuinely new rules that should be minted.** Deleting them as "copies" when they are actually *unminted rules* is a loss; deleting them when they're *duplicates with different wording* is correct. Tinsel measured the mapping, not the meaning.
+- **U4. Does the pattern schema's `PHASE_*` vocabulary exist anywhere else?** Tinsel found `PHASE_B_RANGE` mismatched. The rulebook has `R-SESSION-*` rules. **Do the pattern phases and the rulebook's session phases use the same vocabulary?** If they diverge, the pattern log cannot be joined to rule violations — which is S3's whole evidence story.
+- **U5. `TOOL-ISSUES.md` as the requirements document.** Tinsel counted 9 issues. **Read them and rank by whether they affect the surviving tools.** If issue #3 is "the query returns wrong overnight range", that is T1's root cause and the ledger already documented it — meaning the fix was known and never applied. **That is a process finding, not a code finding**, and nobody has looked.
+- **U6. The prep template has 24 lines and no schema.** `11-24_trading_prep_9_10am.md` is "numbered prose plan; no schema fields" (P3). P2 says keep it as a separate document type. **Does a pre-session prep doc need structure at all, or is prose correct for it?** If it needs structure, define the minimum field set; if not, say so explicitly and stop pretending it is a template.
+
+Measurement beats opinion — if a command kills one of these outright, that is the best possible answer.
+
+---
+
+## 5. Cheap recipes
+
+```bash
+cd "E:/1TradingApp/TradingTools/miniend"
+
+# U1 — same field, different units across templates
+grep -h -oE 'MAE[^|]*\|[^|]*\|?[^|]{0,25}' "TradingWorkflow/Feedback/temp-2026-08-02_NQ_Session GenTemplate .md" \
+  scripts/testing_trading-11_25/template_11_25_session.md | head -10
+
+# U2 — required fields
+grep -oE '^\| *\*\*[A-Z][^*]+\*\*' "TradingWorkflow/Feedback/temp-2026-08-02_NQ_Session GenTemplate .md" | head -30
+
+# U3 — the 6 standing rules
+grep -A2 -i 'standing rule' scripts/testing_trading-11_25/template_11_25_session.md
+
+# U4 — phase vocabulary
+grep -rhoE 'PHASE_[A-Z_]+' scripts/testing_trading-11_25/template_NQ_EU_patterns.md | sort | uniq -c
+grep -ohE 'R-SESSION-[0-9]+' TradingWorkflow/TradingRuleBook.md | sort -u
+
+# U5 — the issue ledger ranked
+grep -nE '^#|^\*\*|^- ' "TradingWorkflow/Trading sessons/query-ai-scripts/TOOL-ISSUES.md" | head -30
+```
+
+**DB** — `duckdb` CLI NOT installed. Use `"C:/Users/cosmin/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe"` with `import duckdb`, `read_only=True`, on `TradingTools/data/replaydata.duckdb`. Root `data/replaydata.duckdb` is a **12 KB stub**.
+
+---
+
+## 6. Output shape (9 sections + REVIEW)
+
+```
+# Seaglass Alpha S5 Proposal — TEMPLATES+SCRIPTS v2
+> Author / Date / Section / Basis / Rule (plans only, no writes)
+
+## 1. The artefact census (templates + scripts, measured)
+## 2. What dies / merges / moves
+## 3. The label vocabulary (cite locked destinations only)
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY (say "No field changes" if none)
+## 6. Measurements — each with the exact command
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs P2_S5_FINAL, P3_S5_DATA, raccoon AND tinsel — numbered, naming the ban item each is NOT
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK / DEFERRED / FILES / VERIFIED (claim + command) / UNCERTAIN / NEXT
+```
+
+---
+
+## 7. Acceptance
+
+- [ ] File at `Proposals_S5/seaglass-alpha/S5_TEMPLATES_v2.md`
+- [ ] All 9 sections + REVIEW
+- [ ] **≥4 items NOTHING on ban lists A or B** — count them, list them in §9
+- [ ] Every number has its command in §6
+- [ ] **Field×source matrix (U2) is the priority** — it is the one artefact the build actually needs
+- [ ] Plans only — no file moved, no DB written
+
+Running low on budget? Write the file with what you have, rest under `DEFERRED:`. **A short file that exists beats a perfect file that doesn't.**

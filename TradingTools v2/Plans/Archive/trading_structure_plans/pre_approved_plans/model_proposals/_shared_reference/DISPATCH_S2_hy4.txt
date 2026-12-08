@@ -1,0 +1,119 @@
+# HY4 — S2 NEW REPORT PROPOSAL (one-shot brief)
+
+You are **hy4-preview**. You get ONE run. Finish in this run.
+
+**Working dir:** `E:/1TradingApp` (paths relative to `TradingTools v2/pre_approved_plans/`)
+
+**Write ONE file:** `model_proposals/Proposals_S2/hy4/S2_REPORT_v2.md` (create the folder)
+
+---
+
+## 1. What you are doing
+
+Produce an improved **S2 NEW REPORT** design — the session report replacing the 5 prototype reports.
+
+**Three models already wrote proposals. You are the fourth and last. Re-proposing ANY of their items = FAILURE.**
+
+## 2. Read these 8 files. Nothing else. Ever.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape + REVIEW block + cheap DuckDB/grep recipes |
+| 2 | `pre_approved_plans/P2_S2_FINAL.md` | original design (68 l) |
+| 3 | `pre_approved_plans/P3_S2_DATA.md` | data shape (70 l) — trust dispositions, RE-MEASURE counts |
+| 4 | `model_proposals/Proposals_S2/raccoon/S2_REPORT_v2.md` | ban list A |
+| 5 | `model_proposals/Proposals_S2/tinsel-alpha/S2_REPORT_v2.md` | ban list B |
+| 6 | `model_proposals/Proposals_S2/seaglass-alpha/S2_REPORT_v2.md` | ban list C |
+| 7 | `TradingTools/miniend/scripts/testing_trading-11_25/2026-11-25_NQ_0900-1000.md` | richest prototype (222 l) |
+| 8 | `TradingTools/miniend/scripts/testing_trading-11_25/template_11_25_session.md` | the template that must die (60 l) |
+
+**FORBIDDEN:** `template_NQ_EU_patterns.md` · `template_NQ_EU_session.md` · the other 4 prototype reports in full · `findings/*.json` · any CSV in full · `P2_S1_FINAL.md` · `P3_S1_DATA.md` · `Proposals_S1/*`.
+
+Fingerprint, don't read: `for f in testing_trading-11_2*/*.md; do echo "== $f"; grep -n '^## ' "$f"; done`
+
+---
+
+## 3. BAN LIST A — raccoon owns this
+
+8 sections grounded per file (2/5 Measured Facts, 0/5 Signs Missed, H2 7/4/5/4/4) · the 25-field dictionary · D3 `exit_quality`→`capture_ratio` · D1 the 13:87 cardinality · the 4 overlapping-time-range groups · the `exit`-twice header on 11-24_EU:177 · CSV reality (9 files/115 rows, `Trade number` restarts, `($625.16)` negatives, `Profit + Commission = ticks×$5`, `NQ DEC26`) · M4 stop/target 1/13 + D6 writer constraint · D2/D4/D5 · R1–R4 · the read-less protocol · the 3 trade-table schemas / en-dash vs arrow / `Stop1 (dragged)` / `Entry`-as-exit.
+
+## 3b. BAN LIST B — tinsel-alpha owns this
+
+Two-axis prediction state (`lifecycle × verdict`) + `session.status` closure (the "pending on closed" rule validates **0/13**) · `scored = resolved / calls` and `4/13` as a **unit error** · `recorded_at`/`resolved_at` seconds + ordering gate (3/13 stamped at/after their entry) · **`EU` retires** → content-derived `block_id` + alias map (`11-24_EU→0800-0900`, `11-25_EU→0645-0800`, 15-min tolerance) · the ≤10-word cap **replaced** by `call_direction`/`call_trigger`/`call_invalidation` + `call_display`/`call_words` · rationale as a **claim record** with `evidence_cutoff_utc` (40 claims, 0 verdicts) · FK to the **prediction side** (`trade_group_refs[]`) · the 0-trade session = **5-section** report (Trades/Signs Missed absent, win rate NULL) · `session_ledger` · `coexit_group` vs `trade_group` · `qty`=1 on 115/115 · `flip_ref` · `stop_kind` (3 of 23 stop exits are wins) · `premise`/`premise_fact_ref`/`premise_refuted` · `as_of_utc` · 83 refs / 3 namespaces (`R-*` 26 / `#NNN` 33 / `L#` 24) / `R-ENTRY-01/02` shorthand.
+
+## 3c. BAN LIST C — seaglass-alpha owns this
+
+**The day-grain container: 5 prototypes → 2 instrument-day files**, block as a fragment-rendered section · `day_rollup` above tinsel's `session_ledger`, renderer-not-writer · the two-author split `annotation` + `report_file` + `render_hash` · the measured-fact provenance triple (`n_num`/`n_den`, `sample_start`/`sample_end`, `source_ref`) + `fact_status`/`unverified` (measured 0/15 facts carry a sample size, 0 a source, one table mixes n=17/15/5) · the handoff gate (a predecessor must resolve to a stored block; 2/4 claims cite a window no file declares) · the quantified dedup census (≈50 texts / ≈191 redundant of 715 non-blank — treat as approximate, the coordinator's recount differs from seaglass's 47/187) + write-once/cite-by-id rule · the reading task and the order it implies (Predictions = 50.3% of all report lines; Signs Missed drops first).
+
+---
+
+## 4. What is LEFT — hunt here (pick ≥4, verify each)
+
+**Nothing in either ban list covers these.**
+
+- **N. The trader's session lifecycle, end to end.** Every draft designs the *artifact*. None designs the *workflow that produces it*: before the block (prep read), during (prediction written pre-entry), at close (outcome scored), after (lessons). Master Phase 2 says a **script should launch a session**. Design that: what the script creates, at which moments the trader must touch the file, and what happens if the trader skips a moment. Count how many blocks in the corpus actually got touched at all 4 moments.
+- **O. Cost of the report vs its yield.** 954 lines across 5 reports, 87 trades, 13 predictions. Design/find a measure of *effort per unit of learning*: lines written per trade, minutes of session per prediction, redundant lines vs decision-bearing lines. Which sections are net-negative on yield, and by what arithmetic? This is the only quantitative argument for *cutting* the report that nobody has made.
+- **P. Failure of the report itself as a feedback loop.** The whole premise is "prediction → outcome gap teaches". Does it? 13 predictions, 10 outcome lines, 0 per-claim verdicts, and the same 3 lessons recur across 5 files (`first stop = accept the flip` appears 4×, `size the stop to the section` 3×). If a lesson recurs it did not take. Design the mechanism that detects a **recurring unmet lesson** and escalates it. Count lesson recurrence across the 5 files.
+- **Q. Instrument / data-source mismatch.** Reports are `NQ`; grids say `NQ DEC26`; the DB instrument is `NQ`; and there are two `replaydata.duckdb` copies in the tree (S1 flagged this). Design which instrument identity the report asserts, and what a rollover (`DEC26→MAR27`) does to a day file's identity. Check what the bar DB actually holds for these dates.
+- **R. What is NOT in the report but should be.** The corpus records trades and predictions but never records: why the trader *stopped* trading, how long they were flat, or their state (fatigue, tilt). 0/5 files have any such field. Argue for or against adding it, with the cost in lines per session.
+
+Measurement beats opinion — if a command kills one of these outright, that is the best possible answer.
+
+---
+
+## 5. Cheap recipes (do not write your own pandas)
+
+```bash
+cd "TradingTools/miniend/scripts"
+
+# lesson recurrence across the 5 reports
+grep -h '^- \*\*L[0-9]\|first stop\|size the stop\|flat is a position' testing_trading-11_2*/2026*.md | sort | uniq -c | sort -rn
+
+# lines per trade / per prediction, per file
+for f in testing_trading-11_2*/2026*.md; do printf "%s lines=%s trades=%s preds=%s\n" "$(basename $f)" "$(wc -l < "$f")" "$(grep -cE '^\| [0-9]+ \|' "$f")" "$(grep -c '^### Prediction' "$f")"; done
+
+# when blocks were touched (prediction timestamps vs trade times)
+grep -n '^\*\*Time:' testing_trading-11_2*/2026*.md
+
+# instrument identity
+head -1 testing_trading-11_25/*.csv | cut -c1-120
+
+# DuckDB without pandas (from E:/1TradingApp)
+duckdb -c "SELECT instrument, max(bucket), count(*) FROM replaydata.duckdb.bars_1min GROUP BY 1"
+```
+
+CSV traps pre-solved in `PROPOSAL_FORMAT.md` §2. AGENTS.md law: query `max(bucket)` live, never quote a remembered date.
+
+---
+
+## 6. Output shape (9 sections + REVIEW)
+
+```
+# hy4 S2 Proposal — NEW REPORT v2
+> Author / Date / Section / Basis / Rule (plans only, no writes)
+
+## 1. The 8 sections / the report unit — name, contents, stays-out
+## 2. What the prototypes add/change
+## 3. What dies — content / files / data-quality
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY (say "No field changes" if none)
+## 6. Measurements — each with the exact command
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs P2_S2_FINAL, raccoon, tinsel AND seaglass — numbered, naming the ban item each is NOT
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK / DEFERRED / FILES / VERIFIED (claim + command) / UNCERTAIN / NEXT
+```
+
+---
+
+## 7. Acceptance (self-check before stopping)
+
+- [ ] File at `model_proposals/Proposals_S2/hy4/S2_REPORT_v2.md`
+- [ ] All 9 sections + REVIEW
+- [ ] **≥4 items in NONE of ban lists A, B, C** — count them, list them in §9
+- [ ] Every number has its command in §6
+- [ ] Plans only — no file moved, no DB written
+
+Running low on budget? Write the file with what you have, rest under `DEFERRED:`. **A short file that exists beats a perfect file that doesn't.**

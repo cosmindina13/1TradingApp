@@ -1,0 +1,133 @@
+# HY4 — S3 RULEBOOK PROPOSAL (one-shot brief)
+
+You get ONE run. Finish in this run.
+
+**Working dir:** `E:/1TradingApp` (paths relative to `TradingTools v2/pre_approved_plans/` unless absolute)
+
+**Write ONE file:** `model_proposals/Proposals_S3/hy4/S3_RULEBOOK_v2.md`
+
+---
+
+## 1. The task
+
+Produce an improved **S3 RULEBOOK** design — the consolidated labelled rulebook replacing `TradingRuleBook.md` + its index + the rule content of `trading-reference.md`.
+
+**Three models already wrote proposals. You are the fourth and last. Re-proposing ANY of theirs = FAILURE.**
+
+## 2. Read these 7 files. Nothing else. Ever.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape, REVIEW block, DB recipe |
+| 2 | `pre_approved_plans/P2_S3_FINAL.md` (60 l) | original design |
+| 3 | `pre_approved_plans/P3_S3_DATA.md` (78 l) | data shape |
+| 4 | `model_proposals/Proposals_S3/raccoon/S3_RULEBOOK_v2.md` | ban list A |
+| 5 | `model_proposals/Proposals_S3/tinsel-alpha/S3_RULEBOOK_v2.md` | ban list B |
+| 6 | `model_proposals/Proposals_S3/seaglass-alpha/S3_RULEBOOK_v2.md` | ban list C |
+| 7 | `TradingTools/miniend/TradingWorkflow/TradingRuleBook.md` **lines 1-450 only** | rules 1-16 — read 2 blocks, then grep |
+
+**Do NOT read in full:** `TradingRuleBook.md` past L450 · `trading-reference.md` past L33 · `TradingRuleBook-index.md` · `trade-analysis.md` · `Daily_Events_UTC.md` · `OBV_MFI_RuleBook.md`.
+
+Fingerprint: `grep -c '^### ' TradingRuleBook.md` → 32 · `grep -oE 'R-[A-Z]+-[0-9]+' TradingRuleBook.md | sort -u | wc -l` → 33.
+
+---
+
+## 3. BAN LIST A — raccoon owns this
+
+1. **Count = 32** from 4 sources (frontmatter 28 · headings 32 · index 32 set-identical · appendix 27 with 6 missing + phantom).
+2. **`R-MGMT-07` does not exist** (0 occurrences) → retire + tombstone.
+3. **`R-DIR-01` is quotation prose** at `RB:1080` → never mint.
+4. **Field coverage**: Tags 32 · six fields 31 · Visual 29 · only 3 incomplete (`R-MGMT-08`, `R-ENTRY-10` no Visual; **`R-MGMT-09` 1/8**).
+5. **65% duplication claim refuted** — `trading-reference.md` = **0.0% line-identity**, 0/23 rule matches → semantic pass.
+6. **ET literals = 8** (2 are a legit conversion table).
+7. **`R-MGMT-09` leaves `rules/`** (self-declared observation).
+8. **OBV-MFI-01..07 = separate namespace, TESTING, 0 cross-refs.**
+9. `rules_count` derived · appendix discarded as index source · 3-namespace ref problem.
+10. **Only 6 of 32 IDs cited** in the 5 current reports (MGMT-02 ×9, MGMT-05 ×4, ENTRY-02 ×4, MGMT-04 ×3, LIQ-06 ×3, ENTRY-01 ×3) → 81% unreferenced.
+
+## 3b. BAN LIST B — tinsel-alpha owns this
+
+1. **SQL dead code proved**: 21 placeholder lines; **`bars` table does not exist**; literal `R-LIQ-01` query FAILS, `R-LIQ-06` FAILS (missing `date`); **0/3 sampled runnable** → demote `Data Parameters` to *Query Intent*.
+2. **Schema mismatch**: `bars_1min` = `instrument,bucket,open,high,low,close,volume,vwap,buy_volume,sell_volume,delta,cvd`; `trades` = `instrument,session_date,ts_ns,side,price,size,nanos`, **no `mae/mfe/etd/profit/exit_type`** (raw tick tape, 1.56M rows).
+3. **Status/precedence vacuum**: 0 precedence/override/conflict words across 4 files, 0 `**Status**` fields.
+4. **Characteristics vs Concept**: mean Jaccard 0.242, chars adds new numbers in 19/31 → rename **Trigger Conditions**.
+5. **Rule-consumer audit**: 5 of 9 `Rules checked` lines are `to complete at entry`.
+6. **Namespace drift**: `R-EXIT-01` cited in the OLD corpus only.
+
+## 3c. BAN LIST C — seaglass-alpha owns this
+
+1. **Edit discipline**: owner role + `vintage` + append-only changelog; reports cite `rule_id@vintage`; 1 measured internal contradiction (`OBV_MFI_RuleBook.md:40` "(needs example)" vs EX-2 "held").
+2. **Granularity**: Rule = container, **Assertion = atomic check** with IDs like `R-ENTRY-06.A1`; **25/31 rules composite (≥6 assertions)**; input ranges 23-52 lines, mean 32.25.
+3. **Machine-checkable subset**: **18 TESTABLE / 10 MIXED / 3 JUDGMENT** (lexical heuristic, self-labelled).
+4. **Intra-rulebook similarity**: ~91 pairs ≥0.25 Jaccard, top `R-LIQ-01↔R-LIQ-02` ≈0.563 (mirror, not duplicate); ≥0.35 pairs need explicit disposition (merge/split/cross-link/keep).
+5. **Evidence survivability**: **only 7/31 rules have dated/trade evidence**, all from 2026-07-27/28 and 08-03 — the exact corpus S1 archives. DB-backed `evidence` rows must be extracted **before** the archive; else 24 rules are unfalsifiable.
+
+---
+
+## 4. What is LEFT — hunt here (pick ≥4, verify each)
+
+Nobody has touched these.
+
+- **AD. Who writes a rule, and why.** 32 rules exist and no one has recorded *origin*. Were they derived from losses, copied from a course, or invented? There is no provenance field. Design rule origin (session date, trade, or external source) and count how many rules have any derivable origin today.
+- **AE. The rulebook has no retirement path.** `R-MGMT-07` vanished silently; `OBV-MFI-05` contradicts itself. Nothing records a rule that was *tried and failed*. Design the lifecycle `proposed → testing → holds → broken → retired` (the OBV book already uses this vocabulary for 7 rules but the main book uses none) and say what carries a retired rule's ID forward.
+- **AF. What a rule costs the trader in-session.** The book is 1,079 lines. If a trader must consult it mid-session, they will not. Design the **in-session surface** (what subset, how many characters) vs the **study surface** (the full book). Measure how many of the 32 rules a trader could realistically recall under time pressure — and whether the book's size is itself the reason only 6 IDs are ever cited.
+- **AG. Cross-document contradiction sweep.** P3 logged one contradiction (ADX: `trading-reference.md:82-84` vs `TradingRuleBook.md:109`). **Are there others?** Sweep all 4 rule files for numeric thresholds on the same concept (stop size, target ticks, volume gates, session windows) and report conflicts. This is a mechanical scan nobody has run.
+- **AH. The 6 always-cited rules are the real rulebook.** `R-MGMT-02, R-MGMT-05, R-ENTRY-02, R-MGMT-04, R-LIQ-06, R-ENTRY-01` account for 100% of citations. **What do those six have that the other 26 lack?** Read them and the top uncited ones, and state the structural difference. That difference is the design spec for the rebuilt rulebook — and it is the one thing that would make the other 26 get used.
+
+Measurement beats opinion — if a command kills one of these outright, that is the best possible answer.
+
+---
+
+## 5. Cheap recipes
+
+```bash
+cd "TradingTools/miniend/TradingWorkflow"
+
+# numeric threshold sweep across all 4 rule files (question AG)
+grep -hoE '[0-9]+ ?(%|ticks?|pts?|min|bar[s]?)' TradingRuleBook.md trading-reference.md OBV_MFI_RuleBook.md | sort | uniq -c | sort -rn | head -25
+
+# rule line spans (question AF)
+awk '/^### R-/{if(h!="")print NR-s, h; h=$0; s=NR} END{print NR-s+1, h}' TradingRuleBook.md
+
+# rule lifecycle words already in use
+grep -nE 'TESTING|HOLDS|BROKEN|RETIRED|proposed|deprecated' TradingRuleBook.md OBV_MFI_RuleBook.md
+
+# origin/provenance words
+grep -nE 'derived from|source:|origin:|based on|learned from' TradingRuleBook.md | head
+```
+
+**DB** — `duckdb` CLI NOT installed. Use `"C:/Users/cosmin/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe"` with `import duckdb`, `read_only=True`, on `TradingTools/data/replaydata.duckdb`. Root `data/replaydata.duckdb` is a **12 KB empty stub**.
+
+---
+
+## 6. Output shape (9 sections + REVIEW)
+
+```
+# hy4 S3 Proposal — RULEBOOK v2
+> Author / Date / Section / Basis / Rule (plans only, no writes)
+
+## 1. The rule census and the target model
+## 2. What dies / merges / moves
+## 3. The label vocabulary (append-only, one vintage)
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY (say "No field changes" if none)
+## 6. Measurements — each with the exact command
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs P2_S3_FINAL, P3_S3_DATA, raccoon, tinsel AND seaglass — numbered, naming the ban item each is NOT
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK / DEFERRED / FILES / VERIFIED (claim + command) / UNCERTAIN / NEXT
+```
+
+---
+
+## 7. Acceptance
+
+- [ ] File at `model_proposals/Proposals_S3/hy4/S3_RULEBOOK_v2.md`
+- [ ] All 9 sections + REVIEW
+- [ ] **≥4 items in NOTHING on ban lists A, B or C** — count them, list them in §9
+- [ ] Every number has its command in §6
+- [ ] Plans only — no file moved, no DB written
+
+Running low on budget? Write the file with what you have, rest under `DEFERRED:`. **A short file that exists beats a perfect file that doesn't.**

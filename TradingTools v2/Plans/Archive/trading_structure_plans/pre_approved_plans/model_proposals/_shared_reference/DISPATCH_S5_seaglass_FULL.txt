@@ -1,0 +1,102 @@
+# SEAGLASS-ALPHA — S5 TEMPLATES+SCRIPTS, FULL-PICTURE REVISION (superseding draft)
+
+You get ONE run. Finish in this run. If you don't, you will be re-dispatched with `--continue`.
+
+**Working dir:** `E:/1TradingApp`
+**Write ONE file:** `TradingTools v2/pre_approved_plans/model_proposals/Proposals_S5/seaglass-alpha/S5_TEMPLATES_v3_FULL.md`
+
+---
+
+## 1. Why you are running again
+
+Your S5 proposal (222 lines) was written **without the full picture**. You now have **everything**.
+
+This is a **correction pass with complete information**, not a re-proposal. Your v2 is `Proposals_S5/seaglass-alpha/S5_TEMPLATES_v2.md`.
+
+---
+
+## 2. Read these 12 files. This is the full picture.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape, REVIEW block |
+| 2 | `pre_approved_plans/P2_S5_FINAL.md` (65 l) | original design |
+| 3 | `pre_approved_plans/P3_S5_DATA.md` (82 l) | data shape |
+| 4 | `Proposals_S5/raccoon/S5_TEMPLATES_v2.md` (202 l) | competing S5 (folder collision + skill-refs test) |
+| 5 | `Proposals_S5/tinsel-alpha/S5_TEMPLATES_v2.md` (347 l) | competing S5 (the overnight bug) |
+| 6 | `Proposals_S5/hy4/S5_TEMPLATES_v2.md` (277 l) | competing S5 — **has the field×source matrix** |
+| 7 | `Proposals_S5/seaglass-alpha/S5_TEMPLATES_v2.md` (222 l) | **your own prior work** |
+| 8 | `Proposals_S5/raccoon/CONCERNS_FINAL_PASS.md` (91 l) | **the pre-merge checklist; read this** |
+| 9 | `Proposals_S1/seaglass-alpha/S1_SKELETON_v2.md` | the file tree (your own S1) |
+| 10 | `Proposals_S2/seaglass-alpha/S2_REPORT_v2.md` | the 8-section report (your own S2) |
+| 11 | `Proposals_S4/raccoon/S4_OLDMODEL_v2.md` | **CSVs are the real record** |
+| 12 | `Proposals_S6/seaglass-alpha/S6_SKILLS_v2.md` | **your own S6 — the skills that call the tools** |
+
+---
+
+## 3. What changed after your v2 was written — facts you did not have
+
+Every one verified by the coordinator.
+
+1. **The root `data/` folder contains ZERO files** — all 5 DBs are in `TradingTools/data/` (replay 410 MB, historical 11.5 MB, perf.db, global_processed, news_sentiment).
+2. **`bars_1min` has 26 columns, not 12.** The 14 extra are **order-book**: `spread`, `spread_bps`, `weighted_mid`, `bid_depth_0_5`, `ask_depth_0_5`, `book_imbalance_0_5`, `liquidity_score_0_10`, `vwap_dev_bps`, `trade_count`, `large_trade_count`, `large_trade_volume`, `max_trade_size`, `bid_price_0`, `ask_price_0`.
+3. **`miniend` documents only 4 of those 26 columns** (your own S6 finding) — the microstructure set is invisible to every agent that loads it.
+4. **`miniend`'s own query examples crash** (`time_region` → `KeyError: 'win_rate'`).
+5. **The CSVs are the real record** (S4): 07-27 = **111 fills / $5,852.24** vs **65 trades / $2,710.55** in md. **A template that fills from md undercounts by 2.4×.**
+6. **12 dead pointers across the 3 trading skills** (your S6) — including `references/operational.md` that belongs to a different skill.
+7. **`Trading sessons/query-ai-scripts/` holds 4 live scripts + a classifier** inside the folder S4 archives.
+8. **5 dead rule IDs, 14 citations** — any template field referencing a rule must tombstone.
+9. **`PHASE_*` (22 tokens) and `R-SESSION-01/02/03` are disjoint** — the pattern log cannot join rule violations.
+10. **The 08-03/08-10 "trio" is ONE file, three names** (md5 `4a827785`).
+
+---
+
+## 4. Your task — rewrite S5 with the full picture
+
+Your v2 measured scripts and templates. hy4's matrix classified field sources. **Now do the thing neither did: prove the template actually produces a correct session.**
+
+**Answer these directly:**
+
+- **D1. Walk one real session end to end.** Pick 2026-07-27 (the richest). **For every field a template must produce, name the exact source and prove it exists**: md line, CSV column, or DB query. **Where the md and the CSV disagree (they do — 65 trades vs 111 fills), which wins in your design, and does the template show the discrepancy?**
+- **D2. The 14 undocumented columns — are any of them useful to a template?** `spread`, `book_imbalance_0_5`, `liquidity_score_0_10`, `vwap_dev_bps` are new information no template has ever displayed. **Should the template surface them, or are they noise?** This is a design question nobody has asked, because until now nobody knew they existed.
+- **D3. Does the template's shape survive S1's tree?** Your own S1 tree decides where templates live. **Check your S5 v2 against your own S1 v2 — do they agree?** If S1 puts templates somewhere S5 doesn't expect, that's your conflict to catch.
+- **D4. Where do the 6 unrecoverable fields live?** Broker-only (hy4's matrix). **Does your v2 name a node?**
+- **D5. Does the template duplicate S2's report?** Your S2 proposal defined 2 day-files with block fragments. **Does your S5 template produce that, or a different artifact?**
+- **D6. What does your v2 claim that is now false?** Go through your own 222-line file and **list every assumption the ten facts break.**
+
+---
+
+## 5. Output shape
+
+```
+# Seaglass Alpha S5 Proposal v3 (FULL PICTURE) — TEMPLATES+SCRIPTS
+> Author / Date / Section / Basis: FULL Gauntlet / Rule: plans only
+
+## 0. What changed since my v2 — the assumption break list (D6)
+## 1. One real session walked end-to-end (D1) — the proof artifact
+## 2. What dies / merges / moves
+## 3. The label vocabulary (locked destinations only)
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY
+## 6. Measurements — each with the exact command
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs my v2, P2, P3, raccoon, tinsel AND hy4 — numbered
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK / DEFERRED / FILES / VERIFIED (claim + command) / UNCERTAIN / NEXT
+```
+
+---
+
+## 6. Acceptance
+
+- [ ] File at `Proposals_S5/seaglass-alpha/S5_TEMPLATES_v3_FULL.md`
+- [ ] All 10 sections + REVIEW
+- [ ] **D1: one real session walked end-to-end** — mandatory, this is the proof nobody has produced
+- [ ] **D6 (assumption break list) is mandatory**
+- [ ] **D3: state explicitly whether your S1 tree and S5 template agree**
+- [ ] Every number has its command in §6
+- [ ] Plans only — no file moved, no DB written
+
+**Write the file early, then improve it.**

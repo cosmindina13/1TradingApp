@@ -1,0 +1,131 @@
+# TINSEL-ALPHA — S2 NEW REPORT PROPOSAL (one-shot brief)
+
+You are **tinsel-alpha**, a worker model. You get ONE run. Finish in this run.
+
+**Working dir:** `E:/1TradingApp` (all paths below are relative to `TradingTools v2/pre_approved_plans/`)
+
+**Write ONE file:** `model_proposals/Proposals_S2/tinsel-alpha/S2_REPORT_v2.md` (create the folder)
+
+---
+
+## 1. What you are doing
+
+Produce an improved **S2 NEW REPORT** design — the 8-section session report that replaces the 5 current prototype reports.
+
+Raccoon already wrote his. **You are competing with him. Re-proposing his items = FAILURE.**
+
+## 2. Read these 6 files. Nothing else. Ever.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape + REVIEW block + cheap DuckDB/grep recipes |
+| 2 | `pre_approved_plans/P2_S2_FINAL.md` | the previous design (68 lines) |
+| 3 | `pre_approved_plans/P3_S2_DATA.md` | the data shape (70 lines) — trust the dispositions, RE-MEASURE the counts |
+| 4 | `model_proposals/Proposals_S2/raccoon/S2_REPORT_v2.md` | **what is already proposed — your ban list** |
+| 5 | `TradingTools/miniend/scripts/testing_trading-11_25/2026-11-25_NQ_0900-1000.md` | richest prototype (222 lines) |
+| 6 | `TradingTools/miniend/scripts/testing_trading-11_25/template_11_25_session.md` | the template that must die (60 lines) |
+
+**FORBIDDEN reads** (they will eat your whole budget and add nothing):
+`template_NQ_EU_patterns.md` · `template_NQ_EU_session.md` · the other 4 prototype reports in full · `findings/*.json` · any CSV in full · `P2_S1_FINAL.md` · `P3_S1_DATA.md` · `Proposals_S1/*`.
+
+Need to know if another prototype differs? Fingerprint it, don't read it:
+
+```bash
+cd "TradingTools/miniend/scripts"
+for f in testing_trading-11_2*/*.md; do echo "== $f"; grep -n '^## ' "$f"; done
+grep -h -m1 '^| #' testing_trading-11_2*/*.md
+```
+
+---
+
+## 3. BAN LIST — raccoon already owns all of this. Do not repeat it.
+
+1. The 8 sections grounded per file (incl. "2/5 have Measured Facts", "0/5 have Signs Missed", H2 counts 7/4/5/4/4)
+2. The 25-field field dictionary (`session_header`/`active_lesson`/`measured_fact`/`prediction`/`trade`/`trade_review`/`signs_missed`/`lesson` tables)
+3. **D3 — exit_quality deprecated** in favour of `capture_ratio = net_usd / mfe_usd`
+4. **D1** prediction↔trade many-to-many, 13 preds : 87 trades
+5. The **4 add-on trade groups** (`trade_group` field, overlapping time ranges)
+6. The **`exit`-twice header bug** on 11-24_EU:177
+7. **CSV re-export reality**: 9 files / 115 rows, `Trade number` restarts at 1, `($625.16)` parenthesis negatives, `Profit + Commission = ticks×$5`, `NQ DEC26`
+8. **M4 — stop/target filled 1/13 at entry** and D6 (writer-level constraint)
+9. D2, D4, D5 · R1–R4 · §10 read-less protocol
+10. The 3 trade-table schemas / en-dash vs arrow / `Stop1 (dragged)` / `Entry`-as-exit enumerations
+
+If you write any of the above again you have produced nothing.
+
+---
+
+## 4. What is LEFT — hunt here (pick ≥4, verify each)
+
+These are open ground. Each one is a real gap in both P2_S2 and raccoon's S2:
+
+- **A. Prediction status lifecycle.** Status values in the corpus are `⏳ PENDING`, `🟡 RECORDED HH:MM`, `🟢 COMMITTED`, `❌ RESOLVED`, `⏸️ OBSERVING`, `✅`/`⚠️ PARTIAL`. That is 6+ surface forms and at least 2 orthogonal axes (lifecycle stage vs verdict) crammed into one field. Design the state machine: which values are legal, which transitions, what an illegal final state is.
+- **B. Prediction scoring denominator.** Three files say "predictions scored: N" with three different denominators (11-25_EU claims "4 / 13", 11-24_0900 "1", 11-25_0900 "3 / 3"). Define what "scored" means arithmetically, and whether a prediction with no linked trade can ever be scored.
+- **C. The `≤10 words` constraint is stated and never enforced.** Count the actual words in all 13 prediction calls. How many violate it? Then decide: is the constraint enforceable at write time, and what replaces it if a call can't fit in 10 words.
+- **D. Time-of-day vs session-window identity.** `EU` is claimed to be 07:00–11:30 (11-25_EU:1) but the trades end 07:46:29. The `HHMM-HHMM` windows (`0800-0900`) overlap the `EU` file's claimed span. Design the rule that decides which file a trade belongs to, and whether `EU` should survive as a window name at all.
+- **E. Where the pre-trade read actually lives.** The rationale text is the user's own words and is the most valuable content in the corpus, yet the dictionary treats it as one `rationale` text field. Consider structure: is it a list of claims? Do claims get individual truth values later?
+- **F. The "hours with zero trades" case.** No prototype contains a session with 0 trades. What does an 8-section report look like then, and what must the template forbid (e.g. empty Measured Facts, empty Trades table)?
+- **G. Anything the two plans contradict each other on.** P2_S2 §4 says "keep prediction outcome as a short comparison"; raccoon folds it into the trades table. Read both and rule.
+
+Also allowed, if you find it faster: a **measurement** that kills one of these questions outright. Measurement beats opinion.
+
+---
+
+## 5. Cheap recipes (do not write your own pandas)
+
+```bash
+cd "TradingTools/miniend/scripts"
+
+# count words in every prediction call
+grep -h -A1 '^\*\*Prediction' testing_trading-11_2*/*.md | grep -v '^\*\*Pred' | grep -v '^--'
+
+# every status line
+grep -n '^\*\*Status:' testing_trading-11_2*/*.md
+
+# CSV without pandas
+cd E:/1TradingApp && duckdb -c "SELECT count(*) FROM read_csv('TradingTools/miniend/scripts/testing_trading-11_25/*.csv', header=true, all_varchar=true)"
+```
+
+CSV traps are pre-solved in `PROPOSAL_FORMAT.md` §2 — read that section before touching a CSV.
+
+---
+
+## 6. Output file shape (9 sections + REVIEW)
+
+```
+# Tinsel Alpha S2 Proposal — NEW REPORT v2
+> Author / Date / Section / Basis / Rule (plans only, no writes)
+
+## 1. The 8 sections — name, contents, stays-out
+## 2. What the prototypes add/change
+## 3. What dies — content / files / data-quality
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY (do not re-list raccoon's 25 fields; list only fields you add or change, with the reason)
+## 6. Measurements — each with the exact command you ran
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs P2_S2_FINAL and vs raccoon — numbered, naming which ban-list item it is NOT
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK:      ...
+DEFERRED:  ...
+FILES:     ...
+VERIFIED:  <claim + the command that proved it, one line each>
+UNCERTAIN: ...
+NEXT:      ...
+```
+
+`## 5` is deliberately narrow: if you have nothing new in the dictionary, say `No field changes` — that is an honest answer, not a failure. Your ≥4 items can live in §1/§3/§4/§7/§8.
+
+---
+
+## 7. Acceptance (self-check before you stop)
+
+- [ ] File exists at `model_proposals/Proposals_S2/tinsel-alpha/S2_REPORT_v2.md`
+- [ ] All 9 sections + REVIEW present
+- [ ] **≥4 items that appear nowhere in raccoon's S2 and nowhere in P2_S2_FINAL** — count them and list them in §9
+- [ ] Every number has the command that produced it in §6
+- [ ] Zero re-proposals from the §3 ban list
+- [ ] Plans only — you moved no file and wrote no DB
+
+If you run low on budget: write the file with what you have and put the rest under `DEFERRED:` in REVIEW. **A short file that exists beats a perfect file that doesn't.**

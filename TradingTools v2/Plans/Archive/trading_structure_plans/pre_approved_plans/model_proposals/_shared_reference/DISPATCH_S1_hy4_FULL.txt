@@ -1,0 +1,106 @@
+# HY4 — S1 SKELETON, FULL-PICTURE REVISION (superseding draft)
+
+You get ONE run. Finish in this run. If you don't, you will be re-dispatched with `--continue`.
+
+**Working dir:** `E:/1TradingApp`
+**Write ONE file:** `TradingTools v2/pre_approved_plans/model_proposals/Proposals_S1/hy4/S1_SKELETON_v3_FULL.md`
+
+---
+
+## 1. Why you are running again
+
+Your S1 proposal (85 lines) was written **before S2-S6 existed**. It was the smallest proposal of the four and it was never checked against what the later sections proved.
+
+You now have the **full picture**. Rewrite S1 **knowing everything the gauntlet found.** This is not a re-proposal — it is a **correction pass with complete information**.
+
+**Your old file is `Proposals_S1/hy4/S1_SKELETON_v2.md`** — you may re-read it to see what you said.
+
+---
+
+## 2. Read these 12 files. This is the full picture.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape, REVIEW block |
+| 2 | `pre_approved_plans/P2_S1_FINAL.md` | original S1 design |
+| 3 | `pre_approved_plans/P3_S1_DATA.md` | S1 data shape |
+| 4 | `Proposals_S1/raccoon/S1_SKELETON_v2.md` (222 l) | the strongest S1 proposal |
+| 5 | `Proposals_S1/seaglass-alpha/S1_SKELETON_v2.md` (266 l) | competing S1 |
+| 6 | `Proposals_S1/tinsel-alpha/S1_SKELETON_v2.md` (301 l) | largest S1 |
+| 7 | `Proposals_S1/hy4/S1_SKELETON_v2.md` (85 l) | **your own prior work** |
+| 8 | `Proposals_S2/raccoon/S2_REPORT_v2.md` | the report design S1's tree must hold |
+| 9 | `Proposals_S3/tinsel-alpha/S3_RULEBOOK_v2.md` | **`bars` table doesn't exist; trades is a tick tape** |
+| 10 | `Proposals_S4/raccoon/S4_OLDMODEL_v2.md` | **CSVs hold 2.4× the old corpus; the 08-03/08-10 triple** |
+| 11 | `Proposals_S5/hy4/S5_TEMPLATES_v2.md` | **only the pre-session block is auto-fillable (4/20 fields DB)** |
+| 12 | `Proposals_S6/tinsel-alpha/S6_SKILLS_v2.md` | **12 dead pointers; skills point at a vanished toolchain** |
+
+**Read all 12.** You have the full picture — that is the point of this run.
+
+---
+
+## 3. What changed after S1 was written — the facts S1 did not have
+
+Every one of these is verified by the coordinator. **S1 must accommodate them.**
+
+1. **`bars` table does not exist** (S3). `bars_1min` has **26 columns**, not 12 — the 14 undocumented ones are order-book (`spread`, `book_imbalance_0_5`, `liquidity_score_0_10`, `vwap_dev_bps`). **No section assumed these existed.**
+2. **`trades` is a raw tick tape** (1,564,697 rows), not a trade ledger. It has no `mae/mfe/exit_type`.
+3. **The CSVs are the real record** (S4): 07-27 = **111 fills / $5,852.24** vs **65 trades / $2,710.55** in the md reports.
+4. **`Trading sessons/` holds 11 of 20 old files AND 4 live scripts** (S5) — a misspelled folder that both archives and hosts running code.
+5. **Only the pre-session block is auto-fillable** (S5): 4 of 20 per-trade fields are DB-derivable, 10 author, **6 unrecoverable** (entry/exit price+seconds, duration_s, P&L, exit reason).
+6. **The root `data/` folder contains ZERO files** (S6) — all 5 DBs are in `TradingTools/data/`.
+7. **5 of 6 skills break the 60-char description cap**, and `miniend`'s own query examples crash.
+8. **5 dead rule IDs, 14 citations** (S4-hy4); `PHASE_*` and `R-SESSION` vocabularies are **disjoint**.
+9. **`.agents/skills` is a junction** to `.hermes/skills` — one store.
+10. **The 08-03/08-10 "trio" is ONE file, three names** (md5 `4a827785`).
+
+---
+
+## 4. Your task — rewrite S1 as the tree that actually holds this
+
+S1 owns **the file/folder skeleton**: where every artifact lives after the rebuild. Your v2 was written against an incomplete picture. Now produce the tree that survives the ten facts above.
+
+**Answer these directly (each is a place S1-v2 is now wrong or silent):**
+
+- **A1. Where does `fills` live?** S4 proved the CSVs, not the md reports, are the record. S1-v2's tree has no `fills` concept. **What is the tree node for the 111-fill 07-27 record?** And does `D-EVIDENCE-DB` hold fills, trades, or both?
+- **A2. Where does `D-LIVE-TOOLING` go?** S5 named it; S1-v2 has no node. Four scripts + a classifier live in an archive folder. **Give it a real path.**
+- **A3. Does the tree have a `data/` node, and which one?** Root `data/` is empty; `TradingTools/data/` has 5 DBs. **S1-v2 must name the canonical one and forbid the other.**
+- **A4. Where do the 6 unrecoverable per-trade fields live?** They are broker-only. **Is there a `broker_export/` node, or do they ride inside `D-EVIDENCE-DB`?** S1-v2 doesn't say.
+- **A5. Does the skeleton have a `reference/` split?** S6 found `CONTENT.LIBRARY` (roast/soft-paw), `POINTER.MAP`, and `REFERENCE.LOOKUP` — three different reference species. **One `reference/` folder, or three?**
+- **A6. The misspelled folder.** `Trading sessons/` — the rebuild must decide whether it is renamed, absorbed, or kept. **S1 owns file paths; this is S1's call, not S4's.**
+- **A7. What does S1-v2 claim that is now false?** Go through your own 85-line file and **list every assumption the ten facts above break.** That list is the most valuable thing you can produce.
+
+---
+
+## 5. Output shape
+
+```
+# hy4 S1 Proposal v3 (FULL PICTURE) — SKELETON
+> Author / Date / Section / Basis: FULL Gauntlet (S1-S6) / Rule: plans only
+
+## 0. What changed since my v2 — the assumption break list (A7)
+## 1. The tree, as a complete path listing (every node, every destination)
+## 2. Node-by-node: what lives there, what arrives, what leaves
+## 3. The three routerules (where a new artifact goes)
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY
+## 6. Measurements — each with the exact command
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs my v2, P2_S1, P3_S1, raccoon, tinsel AND seaglass — numbered
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK / DEFERRED / FILES / VERIFIED (claim + command) / UNCERTAIN / NEXT
+```
+
+---
+
+## 6. Acceptance
+
+- [ ] File at `Proposals_S1/hy4/S1_SKELETON_v3_FULL.md`
+- [ ] All 10 sections + REVIEW
+- [ ] **A7 (the assumption break list) is mandatory** — it is the reason this run exists
+- [ ] A complete path listing, not a prose description of a tree
+- [ ] Every number has its command in §6
+- [ ] Plans only — no file moved, no DB written
+
+**Write the file early, then improve it.** A short complete file beats an unfinished perfect one.

@@ -1,0 +1,138 @@
+# HY4 — S6 SKILLS PROPOSAL (one-shot brief)
+
+You get ONE run. Finish in this run.
+
+**Working dir:** `E:/1TradingApp`
+**Write ONE file:** `TradingTools v2/pre_approved_plans/model_proposals/Proposals_S6/hy4/S6_SKILLS_v2.md`
+
+---
+
+## 1. The task
+
+S6 decides **what a skill is vs what a reference is**, and makes the 3 trading skills (`miniend`, `raccoon-coach`, `daily-events`) runnable, truthful and loadable.
+
+**Three models already wrote proposals. You are the fourth and last. Re-proposing ANY of theirs = FAILURE.**
+
+## 2. Read these 7 files. Nothing else. Ever.
+
+| # | File | Why |
+|---|---|---|
+| 1 | `model_proposals/_shared_reference/PROPOSAL_FORMAT.md` | output shape, REVIEW block |
+| 2 | `pre_approved_plans/P2_S6_FINAL.md` (38 l) | original design |
+| 3 | `pre_approved_plans/P3_S6_DATA.md` (114 l) | data shape — the richest of the S6 inputs |
+| 4 | `Proposals_S6/raccoon/S6_SKILLS_v2.md` | ban list A |
+| 5 | `Proposals_S6/tinsel-alpha/S6_SKILLS_v2.md` | ban list B |
+| 6 | `Proposals_S6/seaglass-alpha/S6_SKILLS_v2.md` | ban list C |
+| 7 | `.hermes/skills/daily-events/SKILL.md` (235 l) — **read fully** | the only trading skill none of the three has read end-to-end |
+
+**DO NOT read:** `miniend/SKILL.md` or `raccoon-coach/SKILL.md` in full (grep headings) · any `references/` file in full · the other 5 skills · `.agents/skills/` (a junction to the same tree) · `.hermes/_archive/`.
+
+---
+
+## 3. BAN LIST A — raccoon owns this (verify, never re-propose)
+
+1. **P2's 200-line targets are estimates; all three breached on total** — 372 / 244 / 235.
+2. **On PROCEDURE only, two comply** — 270 / 161 / 135; preamble is 27-43% of each file.
+3. **The raccoon-coach breach is 4 blocks** (~100 lines): tool docs, roast templates, soft-paw, pointer maps.
+4. **`daily-events` is a 477-line DIRECTORY** (235 + 160 + 82).
+5. **The "5-turn / one-reference" constraint is violated 3/3.**
+6. **`CONTENT.LIBRARY` as a new destination.**
+7. **`dir_total_lines`.**
+8. **Preamble vs procedure counted separately.**
+
+## 3b. BAN LIST B — tinsel-alpha owns this
+
+1. **12 unique broken/wrong pointers**, verified: raccoon-coach 3, miniend 5, daily-events 4.
+2. **`references/operational.md` is a cross-skill copy-paste leak** — named by two skills, owned by `daily-events`.
+3. **`daily-events` names a vanished v4 scanner family** (4 scripts, none exist); live ones are `09-10am_open/tools/event_london_opening.py`, `10-11am_open/tools/event_length_measurer.py`.
+4. **`TradingRuleBook-checklist.md`, `market-feedback.md` exist nowhere.**
+5. **`spike_analyzer.py` is WRONG-PATH — repoint, never delete.**
+6. **Core commands DO run** (`--help` exit 0).
+7. **S6-G0a pointer audit gate before any move.**
+8. **A PROCESS step is valid only if its command or path resolves now.**
+
+## 3c. BAN LIST C — seaglass-alpha owns this
+
+1. **`miniend` documents 10/26 `bars_1min` columns** (only 4 `bars_` mentions total); the 15 missing are the entire order-book/microstructure set.
+2. **Root `data/` contains ZERO files** — `miniend` L186 teaches `--db "data/historicaldata.duckdb"`, which does not exist; all 5 DBs are in `TradingTools/data/`.
+3. **`.agents/skills` is a junction to `.hermes/skills`** — one store, not two.
+4. **`miniend` H2/H3 block ledger: 22 blocks** labelled PROCESS/REFERENCE/CONTENT/POINTER.
+5. **26.4% movable-block savings** estimated in raccoon-coach.
+6. **Dead `references/operational.md` costs ~4 turns** across miniend/raccoon-coach.
+
+---
+
+## 4. What is LEFT — hunt here (pick ≥4, verify each)
+
+Nobody has touched these.
+
+- **Y1. `daily-events` is the only trading skill no one has read end-to-end — and it is the one whose procedures were rebuilt twice.** Read it. **For each procedure step it defines (two-pass resistance detection, buildup, sell-off measurement), does the step match what the `07-09am_open` / `09-10am_open` / `10-11am_open` **pipelines** actually compute?** The skill may describe a v4 algorithm while `pipelines/` runs a v5. **That is a correctness check, not a pointer check** — tinsel proved the script names are dead; nobody has proved the *algorithm* is dead.
+- **Y2. Where does skill authority come from?** S3 established the rulebook is the rule authority; S2 the session report; S5 the tools. **But no section says what happens when a SKILL contradicts a RULE.** `daily-events` states event windows; `Daily_Events_UTC.md` also states them (P2 §2 says "event window definitions → rules/Daily_Events_UTC.md"). **Do the two currently agree?** If a skill and a rule disagree, the agent follows whichever it loaded. Measure the overlap.
+- **Y3. The frontmatter contract.** Every SKILL.md has YAML frontmatter (`name`, `description` — descriptions capped at 60 chars per the skill format). **Are all 3 trading skills' descriptions actually within limit, and do they state the trigger correctly?** A skill whose description is wrong never gets loaded at all — the failure mode is *silence*, not error. Measure all skills' description lengths and whether each names a trigger.
+- **Y4. What the skills cost when competing.** Skills load into the same context as rules, reports, and the conversation. **`raccoon-coach` (372 lines) + `miniend` (244) + `daily-events` (235 of 477) = ~851 lines of procedure always-present in a trading session.** Price that in tokens against a typical session's budget, and say whether all three need to be resident simultaneously or whether one is a *once-a-day* skill that should not be loaded intraday.
+- **Y5. The 3 skills have no version and no owner.** Like S3's rulebook problem: nothing records who wrote a skill step or when it changed — and tinsel proved at least one step (`references/operational.md`) is a copy-paste leak that has never worked. **Design a minimal provenance line** (owner + last-verified date + the command that proves the skill still runs) and count how many of the 12 broken pointers a "last verified" date would have caught.
+- **Y6. Can a skill be TESTED?** S6-G0a audits pointers. **Nothing tests whether following the skill produces the right answer.** Propose the smallest executable check: e.g. run the `miniend` query examples against the canonical DB and assert each returns rows. **If those examples already fail, the skill has never been executed.** Try 2 of them yourself.
+
+Measurement beats opinion — if a command kills one of these outright, that is the best possible answer.
+
+---
+
+## 5. Cheap recipes
+
+```bash
+cd "E:/1TradingApp"
+
+# Y1 — does the algorithm match the pipeline?
+grep -nE 'Two-Pass|resistance|buildup|sell-off' .hermes/skills/daily-events/SKILL.md | head -12
+ls TradingTools/miniend/scripts/07-09am_open/pipelines/ TradingTools/miniend/scripts/09-10am_open/tools/ 2>/dev/null
+
+# Y2 — skill vs rule overlap
+grep -oE '[0-9]{2}:[0-9]{2}[–-][0-9]{2}:[0-9]{2}' .hermes/skills/daily-events/SKILL.md | sort -u | head
+grep -oE '[0-9]{2}:[0-9]{2}[–-][0-9]{2}:[0-9]{2}' TradingTools/miniend/TradingWorkflow/Daily_Events_UTC.md 2>/dev/null | sort -u | head
+
+# Y3 — frontmatter sanity
+for f in .hermes/skills/*/SKILL.md; do echo "$(head -4 "$f" | grep -m1 'description' | wc -c) $(basename $(dirname $f))"; done | sort -rn | head -10
+
+# Y4 — resident cost
+wc -l .hermes/skills/{raccoon-coach,miniend,daily-events}/SKILL.md
+
+# Y6 — do the query examples actually work?
+grep -A4 -n 'session_metrics' .hermes/skills/miniend/SKILL.md | head -20
+```
+
+**DB** — `duckdb` CLI NOT installed. Use `"C:/Users/cosmin/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe"` with `import duckdb`, `read_only=True`, on **`TradingTools/data/replaydata.duckdb`** (the root `data/` folder is EMPTY — see ban C2).
+
+---
+
+## 6. Output shape (9 sections + REVIEW)
+
+```
+# hy4 S6 Proposal — SKILLS v2
+> Author / Date / Section / Basis / Rule (plans only, no writes)
+
+## 1. The skill census (measured; procedure vs preamble)
+## 2. What dies / merges / moves
+## 3. The label vocabulary (PROCESS / REFERENCE / CONTENT / POINTER / RESOLVES-BROKEN)
+## 4. Migration order with gates
+## 5. Field dictionary — YOUR DELTAS ONLY (say "No field changes" if none)
+## 6. Measurements — each with the exact command
+## 7. Open decisions + recommendation (+ rejected alternative)
+## 8. Risks
+## 9. What this version does differently vs P2_S6_FINAL, P3_S6_DATA, raccoon, tinsel AND seaglass — numbered, naming the ban item each is NOT
+## REVIEW
+DONE: | PARTIAL: | BLOCKED:
+WORK / DEFERRED / FILES / VERIFIED (claim + command) / UNCERTAIN / NEXT
+```
+
+---
+
+## 7. Acceptance
+
+- [ ] File at `Proposals_S6/hy4/S6_SKILLS_v2.md`
+- [ ] All 9 sections + REVIEW
+- [ ] **≥4 items NOTHING on ban lists A, B or C** — count them, list them in §9
+- [ ] Every number has its command in §6
+- [ ] **Y1 is the priority** — nobody has checked whether `daily-events` describes the algorithm the pipelines actually run
+- [ ] Plans only — no file moved, no skill edited
+
+Running low on budget? Write the file with what you have, rest under `DEFERRED:`. **A short file that exists beats a perfect file that doesn't.**
