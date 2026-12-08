@@ -1,0 +1,9 @@
+{
+  "platform": "danelfin",
+  "api_key": "vUY2LtKz5c3uI3UOuDBnX5vl3B0L5EIH36xbqlY9",
+  "base_url": "https://apirest.danelfin.com",
+  "auth": "x-api-key header",
+  "free_plan": {"calls_per_month": 500, "rate_per_min": 10},
+  "endpoints": ["/ranking", "/sectors", "/industries", "/trade-ideas", "/best-stocks", "/trading-parameters", "/price-forecasts", "/track-record"],
+  "captured": "2026-11-24"
+}
