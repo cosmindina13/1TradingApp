@@ -1,0 +1,124 @@
+{
+  "schema": "tradingprod.datasource/1",
+  "measured_utc": "2026-12-08T19:38:10Z",
+  "canonical_root": "E:/1TradingApp/TradingTools/data/",
+  "forbidden_root": "E:/1TradingApp/data/",
+  "datasources": [
+    {
+      "role": "ACTIVE",
+      "file": "global_processed.duckdb",
+      "abs_path": "E:/1TradingApp/TradingTools/data/global_processed.duckdb",
+      "bytes": 20721664,
+      "sha256": "715af880461a16efc74e20168ce7150ae1e47b818352d63e9b77b0e24faa78df",
+      "object_count": 17,
+      "objects": [
+        "bars",
+        "consumption",
+        "market_features",
+        "market_features_30m",
+        "market_features_sub",
+        "market_grades",
+        "market_nulls",
+        "market_transitions",
+        "returns",
+        "section_findings",
+        "sessions",
+        "spike_events",
+        "spike_recurrence",
+        "structure",
+        "trend",
+        "volume_baseline",
+        "window_catalog"
+      ]
+    },
+    {
+      "role": "ACTIVE",
+      "file": "historicaldata.duckdb",
+      "abs_path": "E:/1TradingApp/TradingTools/data/historicaldata.duckdb",
+      "bytes": 11546624,
+      "sha256": "ee24947744f6759fd0cdce8e96fd60a9f5721cff10c546f97ad5b3e5b8b1d63f",
+      "object_count": 4,
+      "objects": [
+        "bars_15sec",
+        "bars_1min",
+        "bars_1sec",
+        "bars_5sec"
+      ]
+    },
+    {
+      "role": "ACTIVE",
+      "file": "news_sentiment.duckdb",
+      "abs_path": "E:/1TradingApp/TradingTools/data/news_sentiment.duckdb",
+      "bytes": 798720,
+      "sha256": "e181d3fe7e2e890c83f50505717ba63476000ffae9a30e7b36a0aa7618c43ebf",
+      "object_count": 1,
+      "objects": [
+        "sentiment_daily"
+      ]
+    },
+    {
+      "role": "ACTIVE",
+      "file": "perf.db",
+      "abs_path": "E:/1TradingApp/TradingTools/data/perf.db",
+      "bytes": 380928,
+      "sha256": "72d5904f4dc821df9890d1aaebdea5b1e0cbe1c2b9fce98d479434f5777291e2"
+    },
+    {
+      "role": "ACTIVE",
+      "file": "perf.db.schema.md",
+      "abs_path": "E:/1TradingApp/TradingTools/data/perf.db.schema.md",
+      "bytes": 6073,
+      "sha256": "725d2fca7e373a54f7b05c3261eb827dcdd991402cacd823ac131e8a55ca882a"
+    },
+    {
+      "role": "ACTIVE",
+      "file": "replaydata.duckdb",
+      "abs_path": "E:/1TradingApp/TradingTools/data/replaydata.duckdb",
+      "bytes": 410529792,
+      "sha256": "ff377058a5675aee57694529861ab5d37d6a41cdd64c5d8148a4a27cd01f0c01",
+      "object_count": 18,
+      "objects": [
+        "bars_15sec",
+        "bars_15sec_raw",
+        "bars_1min",
+        "bars_1min_raw",
+        "bars_1sec",
+        "bars_1sec_raw",
+        "bars_5sec",
+        "bars_5sec_raw",
+        "cumvol",
+        "cumvol_raw",
+        "l2_snapshots_1sec",
+        "l2_snapshots_1sec_raw",
+        "market_regime_baselines_30m",
+        "obv_mfi_1min",
+        "session_metadata",
+        "trades",
+        "trades_raw",
+        "volume_profile_1min"
+      ]
+    },
+    {
+      "role": "FORBIDDEN",
+      "file": "replaydata.duckdb",
+      "abs_path": "E:/1TradingApp/data/replaydata.duckdb",
+      "bytes": 12288,
+      "sha256": "47b7d96ee0c4d2d2cfb89931b50d765265c74020c39d4fd37c035e775a4386a9",
+      "object_count": 0,
+      "objects": []
+    }
+  ],
+  "bars_1min_NQ": {
+    "rows": 22984,
+    "min_bucket": "2026-07-30 05:00:00",
+    "max_bucket": "2026-11-27 18:15:00"
+  },
+  "assertions": {
+    "active_replay_sha256_starts": "ff377058a5675aee",
+    "active_replay_sha256_actual": "ff377058a5675aee",
+    "active_replay_sha256_matches_plan": true,
+    "active_replay_bytes_is_410529792": true,
+    "active_replay_object_count_is_18": true,
+    "forbidden_object_count_is_zero": true
+  }
+}
