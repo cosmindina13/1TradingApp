@@ -50,3 +50,47 @@ The earlier suggestion that it might mean `scripts/orchestrator/` was speculatio
 
 Owner instruction: verify a small sample fits before committing hundreds of files.
 Any remaining verbatim copy is done as a 2-file probe, verified, then scaled only if clean.
+
+## R4. Import root — **Option A (shim)**, decided 2026-12-08
+
+Full reasoning: `TradingTools v2/Plans/Approved plan (not started)/Trading PRODUCTION/DECISIONS-IMPORT-ROOT.md`
+
+**Decision:** keep the plan's target tree; add `tooling/_bootstrap.py` as the single
+owner of `sys.path` for the tooling root; declare the sibling packages by measurement
+rather than by guessing the tree.
+
+**Why safer:** Option B (reproduce the `scripts/` container shape) needs `core/` and
+`_shared/` as siblings — nodes the plan does not list. A silently depends on a container
+*shape* with no contract; the next reorganisation breaks 110 files again with no warning.
+A states the dependency in one file and makes a missing package a loud ImportError.
+
+**Measured dependency set** (grep over `TradingTools/miniend/scripts`):
+`shared` 176 refs · `core` 22 · `shared_features` 15 · `_shared` 6. `charttools` is
+declared in `SIBLING_PACKAGES` but not yet copied.
+
+**Proven, not argued:** after the shim, `core.tool_registry` — the import that failed in
+the probe — loads, as do 8/8 sampled real modules
+(`shared.population`, `shared.spike_builder`, `shared.smc_events`, `core.store`,
+`core.parity`, `core.flatten`, `_shared.payload_core`,
+`shared_features.news_sentiment`).
+
+### The consequence that must be faced, not buried
+
+The plan says `windows/` are "VERBATIM". **They are not any more, and they cannot be.**
+The 320 files already copied are byte-identical and **do not import**:
+
+    build_0700_payload.py:36  sys.path.insert(0, parents[2])   -> tooling/windows/, not scripts/
+    build_0700_payload.py:44  from _shared.payload_core import ...  -> no _shared/ under tooling/
+
+`compileall` passes. sha256 passes. The import fails. **G4's verbatim gate must be
+re-scoped in writing before it is run**, to mean *content preserved, import-root edits
+declared*, or the windows excluded. Do not run G4 as literally written — it would either
+fail confusingly or pass while the tree is dead.
+
+### Still open after this decision
+
+1. The 320 copied window files remain **copied but not wired**. They are not 110 proxies
+   of the problem — they are instances of it.
+2. `charttools` is declared but not copied (76 files); it too needs the shim.
+3. A `IMPORT-ROOT.md` per vendored package, listing changed lines, so G4 stays auditable.
+4. Bulk copy stays blocked until the above are done.
