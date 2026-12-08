@@ -37,23 +37,72 @@ PORT = 8080
 MODEL = "bonsai-2.5-27b"
 DEMO_DIR = Path("E:/models/Bonsai-demo")
 GGUF = DEMO_DIR / "models" / "bonsai25-gguf" / "27B" / "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+#: Byte-identical preamble prepended to every --task-file brief (prompt-cache prefix reuse).
+PREAMBLE = "E:/1TradingApp/TradingTools v2/_plan/briefs/_PREAMBLE.md"
+SHARED_PREAMBLE_MARK = "# BONSAI WORKER — SHARED PREAMBLE"
 SERVER_EXE = DEMO_DIR / "bin" / "cuda" / "llama-server.exe"
 LOG = Path(os.environ.get("TMPDIR", os.environ.get("TEMP", "."))) / "bonsai-server.log"
 
 
-def server_cmd(port: int) -> list[str]:
-    """The measured launch command (runbook §1). q4_0 KV = 90,112 ctx at ~9,588 MiB."""
+def server_cmd(port: int, profile: str = "thinking") -> list[str]:
+    """Measured launch command (2026-12-05). See reference/BONSAI_THINKING-2026-12-05.md §5b.
+
+    ``profile='thinking'`` (default) serves per-request thinking with a 2K thinking cap,
+    a 4K client max_tokens floor, and an effort allowlist that turns the template's
+    "Unexpected reasoning effort" HTTP 500 into a clean fallback to ``medium``.
+    ``profile='bulk'`` is the old trace-hidden config for pure reading/summarising.
+
+    NOTE: ``--n-predict`` is deliberately absent — it is silently IGNORED on
+    /v1/chat/completions. Only the client's max_tokens caps generation there.
+    """
     override = os.environ.get("BONSAI_SERVER_CMD")
     if override:
         return override.split()
-    return [
+    # Context is env-tunable: BONSAI_CTX wins when set (the shell launcher already
+    # honours it; this Python path hardcoded 76800 and silently ignored it).
+    ctx = os.environ.get("BONSAI_CTX") or "76800"
+    base = [
         str(SERVER_EXE), "-m", str(GGUF),
-        "-ngl", "99", "-c", "90112", "-fa", "on", "--jinja", "-np", "1",
+        "-ngl", "99", "-c", str(ctx), "-fa", "on", "--jinja", "-np", "1",
+        "-ctxcp", "4", "-cms", "4096",
         "--spec-type", "draft-mtp", "--spec-draft-n-max", "3", "--spec-draft-p-min", "0.1",
-        "--reasoning-budget", "0", "--reasoning-format", "none",
+    ]
+    if profile == "bulk":
+        reasoning = ["--reasoning", "off", "--no-reasoning-preserve",
+                     "--reasoning-budget", "0", "--reasoning-format", "none"]
+    else:
+        reasoning = [
+            "--no-reasoning-preserve",
+            "--reasoning-format", "deepseek",
+            "--reasoning-budget", "2048",
+            "--reasoning-max-tokens-floor", "4000",
+            "--reasoning-effort-allow", "xhigh,medium,none,low",
+            "--reasoning-effort-fallback", "medium",
+        ]
+    return base + reasoning + [
         "--cache-type-k", "q4_0", "--cache-type-v", "q4_0",
         "--host", HOST, "--port", str(port),
     ]
+
+
+#: Per-workload request templates. = BONSAI_THINKING-2026-12-05.md §5e.
+#:
+#: ``max_tokens`` here is ADVISORY — ``hermes -z`` has no --max-tokens flag and Hermes
+#: deliberately ignores model.max_tokens / HERMES_MAX_TOKENS / providers.*.max_output_tokens
+#: (tests/gateway/test_output_caps_removed.py). The server's
+#: ``--reasoning-max-tokens-floor 4000`` is the REAL, unbypassable cap. Use this number to
+#: size prompts and to know when to restart with a taller floor, not as a sent value.
+#: Verified 2026-12-05: server log shows "max_tokens 2000 raised to 4000" on real dispatches.
+WORKLOAD_PROFILES: dict[str, dict] = {
+    "bulk":    {"enable_thinking": False, "effort": None,     "think_budget": None, "max_tokens": 1500},
+    "read30k": {"enable_thinking": False, "effort": None,     "think_budget": None, "max_tokens": 2000},
+    "tool":    {"enable_thinking": True,  "effort": "medium", "think_budget": None, "max_tokens": 2000},
+    "analyze": {"enable_thinking": True,  "effort": "medium", "think_budget": None, "max_tokens": 4000},
+    "read30k_think": {"enable_thinking": True, "effort": "medium", "think_budget": None, "max_tokens": 6000},
+    "plan":    {"enable_thinking": True,  "effort": "xhigh",  "think_budget": None, "max_tokens": 8000},
+    "capped":  {"enable_thinking": True,  "effort": "medium", "think_budget": 512,  "max_tokens": 2000},
+}
+DEFAULT_WORKLOAD = "analyze"
 
 
 def is_up(port: int, timeout: float = 2.0) -> bool:
@@ -64,8 +113,8 @@ def is_up(port: int, timeout: float = 2.0) -> bool:
         return False
 
 
-def start_server(port: int, wait: int) -> bool:
-    cmd = server_cmd(port)
+def start_server(port: int, wait: int, profile: str = "thinking") -> bool:
+    cmd = server_cmd(port, profile)
     if not Path(cmd[0]).exists() and not shutil.which(cmd[0]):
         print(f"ERROR: server binary not found: {cmd[0]}", file=sys.stderr)
         return False
@@ -91,17 +140,24 @@ def main(argv: list[str] | None = None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("task", nargs="*", help="the task text (quote it)")
     ap.add_argument("--check", action="store_true", help="report server state and exit")
+    ap.add_argument("--task-file", default="",
+                    help="read the task text from a FILE (avoids bash mangling quotes)")
     ap.add_argument("--start-only", action="store_true",
                     help="ensure the server is up, then exit (no task)")
     ap.add_argument("--no-start", action="store_true", help="do not launch the server")
     ap.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--wait", type=int, default=240, help="seconds to wait for startup")
-    ap.add_argument("--timeout", type=int, default=900, help="seconds for the agent run")
+    ap.add_argument("--timeout", type=int, default=450, help="seconds for the agent run (hard ceiling: a 13-file pass must fit)")
     ap.add_argument("--tools", default="file,terminal", help="pin the toolset (default file,terminal)")
     ap.add_argument("--skills", default="", help="comma-separated skills to inject")
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--in", dest="workdir", default="E:/1TradingApp")
+    ap.add_argument("--workload", default=None, choices=sorted(WORKLOAD_PROFILES),
+                    help="per-request thinking/cap template (default: analyze). "
+                         "See reference/BONSAI_THINKING-2026-12-05.md §5e")
+    ap.add_argument("--server-profile", default="thinking", choices=["thinking", "bulk"],
+                    help="launch-flag set used if the server has to be started")
     args = ap.parse_args(argv)
 
     up = is_up(args.port)
@@ -109,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"llama-server :{args.port} -> {'UP' if up else 'DOWN'}")
         if not up:
             print("start it with: hermes -z ... is pointless until this runs:")
-            print("  " + " ".join(server_cmd(args.port)))
+            print("  " + " ".join(server_cmd(args.port, args.server_profile)))
         return 0 if up else 2
 
     if args.start_only:
@@ -118,13 +174,36 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         return 0 if start_server(args.port, args.wait) else 3
 
-    if not args.task:
+    if not args.task and not args.task_file:
         ap.print_help()
         return 1
     task = " ".join(args.task)
+    if args.task_file:
+        tf = Path(args.task_file)
+        if not tf.is_absolute():
+            tf = Path(args.workdir) / tf
+        if not tf.exists():
+            print(f"ERROR: --task-file not found: {tf}", file=sys.stderr)
+            return 1
+        task = tf.read_text(encoding="utf-8")
+        # OPTION A — shared cache preamble. Every brief gets the SAME leading bytes so
+        # llama.cpp can reuse one prompt-cache prefix instead of allocating a new entry
+        # per run (measured 26 evictions / ~11 KB entries before this).
+        preamble = Path(PREAMBLE)
+        if preamble.exists() and not task.startswith(SHARED_PREAMBLE_MARK):
+            task = preamble.read_text(encoding="utf-8") + "\n\n" + task
+
+    workload = args.workload or DEFAULT_WORKLOAD
+    prof = WORKLOAD_PROFILES[workload]
+
+    # The per-request thinking control. Hermes sends `reasoning_effort: none` when the
+    # global config is `none`, so the workload's effort MUST be passed here or the server
+    # never sees it. `none` is a valid wire level for this model (measured 2026-12-05).
+    effort = prof["effort"] if prof["enable_thinking"] else "none"
 
     hermes_cmd = [shutil.which("hermes") or "hermes", "-z", task,
                   "--provider", "bonsai", "-m", args.model, "-t", args.tools,
+                  "--reasoning", effort,
                   "--in", args.workdir, "--yolo"]
     if args.skills:
         hermes_cmd += ["--skills", args.skills]
@@ -132,16 +211,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print("server:", "UP (reuse)" if up else "DOWN (would start)")
         if not up:
-            print("start :", " ".join(server_cmd(args.port)))
+            print("start :", " ".join(server_cmd(args.port, args.server_profile)))
+        print(f"workload: {workload} -> effort={effort}"
+              f" | floor caps generation at 4000 (advisory want {prof['max_tokens']})")
         print("run   :", " ".join(hermes_cmd))
         return 0
 
     if not up:
         if args.no_start:
             print(f"ERROR: llama-server is not running on :{args.port} and --no-start was given.\n"
-                  f"Start it with:\n  " + " ".join(server_cmd(args.port)), file=sys.stderr)
+                  f"Start it with:\n  " + " ".join(server_cmd(args.port, args.server_profile)), file=sys.stderr)
             return 2
-        if not start_server(args.port, args.wait):
+        if not start_server(args.port, args.wait, args.server_profile):
             return 3
 
     print(f"dispatching to {args.model} (tools={args.tools}"
