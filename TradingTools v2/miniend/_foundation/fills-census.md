@@ -89,7 +89,6 @@ TradingTools/miniend/scripts/testing_trading-11_26/NinjaTrader Grid 2026-12-08 0
   claim should be updated to reflect the uncounted 11-26 session.
 
 ## ANOMALIES
-
 1. **File count mismatch**: 18 CSVs exist on disk; the plan assumes 15. The 3
    uncounted files are the 2026-11-26 session (see verdict).
 2. **Duplicate (Entry time, Exit time, Entry price, Exit price) rows** — these
@@ -125,3 +124,46 @@ TradingTools/miniend/scripts/testing_trading-11_26/NinjaTrader Grid 2026-12-08 0
    dates; "Old TradingSessons" matches the July dates).
 5. **No other anomalies**: 0 unparseable Profit rows, 0 blank rows, 0 repeated
    mid-file headers in any of the 18 files.
+
+---
+
+## RESOLUTION: the "duplicate" rows are real fills (coordinator, 2026-12-08)
+
+Anomaly 2 (duplicate Entry/Exit/price rows) was investigated and **is not a defect**.
+Keep every row. Evidence:
+
+**1. They are scaled entries, not export duplicates.** Example, `US NinjaTrader Grid 2026-08-04`:
+trade numbers **59,60,61,62,63,64** are six DISTINCT fills, each 1 lot, same entry 28419.50
+and same exit 28405.75, profit $269.84 each. `Trade number` is unique per row. This is one
+position scaled in over six fills — a legitimate part of the record.
+
+**2. The arithmetic closes exactly.** The files are stored **newest-first**, so row[0]'s
+`Cum. net profit` IS the session total. Across all 18 files:
+
+    sum(Profit) == Cum. net profit[0]
+
+**18 of 18 files, 0 mismatches.** If any row were a double-counted duplicate, the sum
+would exceed the broker's own cumulative total. It never does. The broker's running
+total independently confirms every row is a distinct fill.
+
+**3. Consequence: no dedupe pass.** Do NOT drop the 31 "duplicate" rows (27 in 08-04,
+4 in 08-06). Dropping them would under-count the record by their P&L and break the
+`sum == CumNet` identity — the one check that proves the census is complete.
+
+**4. Format correction.** `Entry time` is `M/D/YYYY h:mm:ss AM/PM`, not ISO. A parser
+taking `[:10]` gets `7/27/2026 ` — it happens to work by accident but is fragile. Parse
+the real format and derive the session date from it.
+
+### The open decision (owner)
+
+The plan's 15-file scope silently excludes the 2026-11-26 session. Two defensible anchors:
+
+| Anchor | Fills | P&L | Note |
+|---|---:|---:|---|
+| Plan as written (15 CSVs) | 504 | $22,374.36 | reproduces exactly; omits 11-26 |
+| All CSVs on disk (18) | 544 | $25,892.96 | includes 11-26's 40 fills |
+
+S4's own plan already flagged the extension (`we_forgot_etl/...SESSION_PLAN:230`:
+"add 11-26's 40 fills after date-check → census 504 → 544"). The date-check is satisfied:
+all 40 rows parse to 2026-11-26. **Recommendation: adopt 544 / $25,892.96** and record the
+15-file scope as superseded.
