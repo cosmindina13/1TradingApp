@@ -48,18 +48,18 @@ TRADING_SESSIONS = SRC_ROOT / "TradingWorkflow" / "Trading sessons"
 # three sibling folders under data/:
 #
 #     data/raw/      raw NinjaTrader exports        (STRUCTURE ONLY — no data)
-#     data/parquet/  converted parquet              (STRUCTURE ONLY — no data)
-#     data/stores/   the 5 duckdb/sqlite files      (COPIED IN FULL)
+#     data/parquet/  replay/ + historical/          (STRUCTURE ONLY — no data)
+#     data/duckdb/   the 5 duckdb/sqlite files      (COPIED IN FULL)
 #
 # The parquet TREE is mirrored as empty directories so the pipeline has its shape
 # without 2.6 GB of data that no KEEP script currently reads.
 DATA_ROOT = REPO_ROOT / "data"
 RAW_ROOT = DATA_ROOT / "raw"
-PARQUET_ROOT = DATA_ROOT / "parquet"
-STORES_ROOT = DATA_ROOT / "stores"
+PARQUET_ROOT = DATA_ROOT / "parquet"   # flat: parquet/replay/ + parquet/historical/
+DUCKDB_ROOT = DATA_ROOT / "duckdb"
 
 # ── The two and only two absolute path literals ──────────────────────────────
-CANONICAL_DATA = STORES_ROOT  # v2 owns the DBs: data/stores/. Copied + sha256-verified.
+CANONICAL_DATA = DUCKDB_ROOT  # v2 owns the DBs: data/duckdb/. Copied + sha256-verified.
 FORBIDDEN_DATA = Path("E:/1TradingApp/data")               # decoy root — never for DBs
 
 # ── Canonical DBs (all derived from CANONICAL_DATA) ──────────────────────────
