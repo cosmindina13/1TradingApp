@@ -76,15 +76,15 @@ Cmd: `python -c "import glob;print(len(glob.glob('TradingTools/**/*.csv',recursi
 ## 3. What dies / merges / moves
 
 1. **4 scripts → 2 live + 2 dead.** Live two move as a unit to `tooling/live/query-ai/` (G0); dead two removed after census (G2).
-2. **7 template artefacts → 1 `session_template.md`** (frozen 8-section skeleton, §4) at `session/template/session_template.md`.
-3. **Pattern schema extracted** to `session/template/pattern_schema.md`; event entries + 14-day aggregates → DB-only.
+2. **7 template artefacts → 1 `session_template.md`** (frozen 8-section skeleton, §4) at `miniend/template/session_template.md`.
+3. **Pattern schema extracted** to `miniend/template/pattern_schema.md`; event entries + 14-day aggregates → DB-only.
 4. **2 name-deaths:** `template_NQ_EU_session` name removed (content = 08-10 report); `(-2026-08-03…` → S4's canonical name. **`SECTION_TEMPLATE.md` kept in `D-GUIDANCE`** — category error to treat as a session template.
 5. **NEW input class `grid_csv`** — a broker export the template *consumes*, not a template and not a destination. Carve **all 6 `Old TradingSessons/` CSVs (389 rows, 3 sessions)** out of the S4 sweep (G2b). **6 of 14 order-book columns dropped as `constant_zero`**; `weighted_mid` demoted to `derived`; broker `Bars` is the same species — constant `0` on 504/504 rows (**RE**). No microstructure block in the template.
 ---
 
 ## 4. FROZEN 8-section `session_template.md` skeleton (BUILD SPEC)
 
-This is the fixed section list for S5-G4. Eight sections, no ninth. Source class: **AUTO** = self-contained read-only DuckDB query (§8 M1 list embedded); **BROKER** = `grid_csv` export via `evidence/fills/`; **AUTHOR** = trader/forecast/judgment; **DB-ONLY** = recomputed on demand, never a stored prose copy.
+This is the fixed section list for S5-G4. Eight sections, no ninth. Source class: **AUTO** = self-contained read-only DuckDB query (§8 M1 list embedded); **BROKER** = `grid_csv` export via `miniend/evidence/fills/`; **AUTHOR** = trader/forecast/judgment; **DB-ONLY** = recomputed on demand, never a stored prose copy.
 
 | # | Section (frozen name) | Source class | Required content / provenance block |
 |---:|---|---|---|
@@ -142,7 +142,7 @@ Inherited **S5-G0..G6**; hard rule **G1 before G2**.
 | `fills_session_date` | date, parsed from stripped CSV `Entry time` (`%m/%d/%Y %I:%M:%S %p`) | filename is export date; values carry a trailing space (`'7/27/2026 '`) → `strip()` before `strptime` (**RE**) |
 | `trade_no` | int, per-export `Trade number` | half of the only valid dedup key (§11 N1) |
 | `exports_seen` | text[] of `source_path` | one session spans 2+ non-overlapping exports (07-27 = morning + afternoon block) |
-| `fills_node` | path (S1-owned `evidence/fills/`) | home for the broker fields |
+| `fills_node` | path (S1-owned `miniend/evidence/fills/`) | home for the broker fields |
 | `not_recoverable` | bool + literal `NOT-RECOVERABLE` | only for cells with **no** grid export; never fabricated from bars |
 | `ob_column_status` | enum `real` \| `derived` \| `constant_zero` | 7 real / 1 derived / **7 constant (S6 F12/X7: `spread_bps` included; `instrument` constant-by-design, not a dead signal)** — measured; old "6 constant-zero" cell was under-counted |
 | `overnight_window_def` | enum `same_day_pre_0700` \| `prev_calendar_day_full` \| `custom` + start/end | "overnight" is the bug; force a declared window |
@@ -194,7 +194,7 @@ All commands run from `E:/1TradingApp`; DB access `read_only=True`.
 | D2 | Stale defaults | remove `--levels` default; parameterize date/window modes | leave — silent July levels on a Dec session (M5, M15) |
 | D3 | Fill reconciliation | separate `fills_reconcile` step (S1/S4), NOT inside query scripts | make `_raccoon_query.py` parse CSVs — wrong tool boundary |
 | D4 | Order-book fields in template | surface NONE — **7 constant** (`spread_bps` included), 1 derived | surface 3 as "optional context" — identically 0 (M3) |
-| D5 | S1 fills node | request `evidence/fills/`; stay container-agnostic pending D4 | invent a third location — 3-way conflict |
+| D5 | S1 fills node | request `miniend/evidence/fills/`; stay container-agnostic pending D4 | invent a third location — 3-way conflict |
 | D6 | Standing rules | park 5 as `UNMAPPED:<slug>`; tombstone dead IDs; delete only confirmed dup; **not a template section** | bulk-delete 6 as "copies" — loses 5 unmapped rules |
 | D7 | ETD unit | `etd_unit=usd`, measured; map S2 `etd_usd` explicitly | silent seconds/dollars mix — falsified by M11 |
 | D8 | CSV dedup key | `(source_path, Trade number)` | price/time dedup — deletes 27/99 and 27/84 rows (M10) |
@@ -209,7 +209,7 @@ All commands run from `E:/1TradingApp`; DB access `read_only=True`.
 - **R1: stale defaults = wrong-answer output** that looks authoritative (M5, M15).
 - **R2: archive eats the fills** — 389 rows / 3 sessions (M9). G2b is the only guard; v1's 111-row carve-out would have saved a third of the folder.
 - **R3: auto-fill overpromise** — 6 fields unrecoverable without a broker export; fabricating them poisons the record.
-- **R4: node gap** — until S1 names `evidence/fills/`, broker fields drift back to prose.
+- **R4: node gap** — until S1 names `miniend/evidence/fills/`, broker fields drift back to prose.
 - **R5: unit drift** `etd_s` vs `etd_usd` — resolved to `usd` by M11, but only if G4d enforces it.
 - **R6: dedup by price/time** silently deletes 27 real fills per session-sized export (M10) — a data-loss bug raising no error.
 - **R7 (NEW): cascading midpoint error** — wrong "overnight" propagates into a wrong "491 ticks below midpoint" decision scalar (M19); the fix in G3 is load-bearing for trading decisions, not formatting.
@@ -232,7 +232,7 @@ All commands run from `E:/1TradingApp`; DB access `read_only=True`.
 - **N8 — Skill-layer drift quantified.** v2's G4f says "miniend optional" but gives no evidence. M20 adds the measured reason: 10/26 columns documented, one extension column named, example `0.15` occurring zero times, a hardcoded `E:\1TradingApp` path, a crashing `time_region` example, and 12 broken/wrong targets across 3 skills. Concrete fallback justification for G4f; pointer repair stays with S6.
 - **N9 — Cross-template unit/shape contract.** M21 measures three incompatible money/time notations across the merge inputs (`$XXX.XX (X.XX ticks)`, `+$X.XX`/`$ bled`, and an 11-25 skeleton with no MAE/MFE/Ticks/Duration/Exit reason). §7's `units` field is now backed by evidence, not assertion — a merged cell must pick one canonical unit per field.
 - **N10 — PHASE_* ↔ R-SESSION_* count makes the bridge load-bearing.** M22: 20 distinct PHASE_* tokens vs 3 R-SESSION IDs, zero overlap (coordinator's 22-token count is occurrence-based; logged, not re-run). G5's `window_bounds` is the only join key; there is no vocabulary-level join to rule violations.
-- **N11 — S1 landing map + ledger gap.** M23 shows T1/T2 are live code defects absent from TOOL-ISSUES, so a G3 fix can be "done" in chat and lost; G2/G3 must update the ledger. Combined with the S1 tree map (scripts agree at `tooling/live/query-ai/`; template node agrees but name differs `session_template.md` vs `template_NQ_session.md`; prep generic-vs-dated)** — CLOSED by S1 v3: A1/A11 accept `evidence/fills/` and reject `broker_export/`+`fills/`; S2 day grain accepted. No live fork remains; S5 lands artefacts at S1's frozen nodes.
+- **N11 — S1 landing map + ledger gap.** M23 shows T1/T2 are live code defects absent from TOOL-ISSUES, so a G3 fix can be "done" in chat and lost; G2/G3 must update the ledger. Combined with the S1 tree map (scripts agree at `tooling/live/query-ai/`; template node agrees but name differs `session_template.md` vs `template_NQ_session.md`; prep generic-vs-dated)** — CLOSED by S1 v3: A1/A11 accept `miniend/evidence/fills/` and reject `broker_export/`+`fills/`; S2 day grain accepted. No live fork remains; S5 lands artefacts at S1's frozen nodes.
 - **N12 — md is not a fallback record.** M24: the 07-27 md report claims 52 trades but tables 35 (17 missing / `$727.64`). Even where an md baseline exists it is incomplete; G4e must use `source_layer` and the broker file, never md as the record.
 ---
 

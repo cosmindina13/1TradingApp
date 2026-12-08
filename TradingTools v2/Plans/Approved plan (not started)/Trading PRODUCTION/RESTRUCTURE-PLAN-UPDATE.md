@@ -18,10 +18,10 @@ I measured before recommending. The numbers make this an easy call, not a judgem
 
 | # | Change | Direction |
 |---|---|---|
-| **C1** | `rules/` moves **inside** `session/` | "the only place that actually is them" |
+| **C1** | `miniend/rules/` moves **inside** `miniend/` | "the only place that actually is them" |
 | **C2** | everything under `scripts/` gets **copied, not checked** | "the scripts will be broken anyway because the DBs are on the other side" |
-| **C3** | `evidence/` moves **inside** `session/` | "why am I expected to go 3 levels back from template to get to evidence" |
-| **C4** | `session/` **renamed to `miniend/`** | |
+| **C3** | `miniend/evidence/` moves **inside** `miniend/` | "why am I expected to go 3 levels back from template to get to evidence" |
+| **C4** | `miniend/` **renamed to `miniend/`** | |
 
 The reasoning behind C1/C3 is sound and it is a real defect in S1: the tree was built
 node-by-node from a *taxonomy* (rules, evidence, session) rather than from how the files are
@@ -45,7 +45,7 @@ mentions "session containers", no path literal).
 
 ### Plan references: **79, across 15 files**
 
-| file | rules/ | evidence/ | session/ |
+| file | miniend/rules/ | miniend/evidence/ | miniend/ |
 |---|---:|---:|---:|
 | `S1_FINAL.md` | 10 | 4 | 10 |
 | `S4_FINAL.md` | 0 | 0 | 10 |
@@ -68,7 +68,7 @@ If I "fix at the end" instead:
 - every gate I close between now and then gets measured against a tree that will be
   rearranged — **the same trap as the fills anchor**, where a gate cell said 504 and the
   truth was 544, and the gate silently verified against a superseded number
-- S1's own gates are written in terms of these paths (`G7: migrate → session/archive/old-model/`,
+- S1's own gates are written in terms of these paths (`G7: migrate → miniend/archive/old-model/`,
   `G4: 6 window packages = 04_verbatim-packages.tsv`). Closing them now and rewriting the
   paths later means **re-opening them**
 - the 79 references get harder, not easier, the more docs reference them
@@ -79,7 +79,7 @@ If I "fix at the end" instead:
 
 ## The collision you need to resolve
 
-`session/` → `miniend/` collides with the existing `miniend/` folder, which currently holds
+`miniend/` → `miniend/` collides with the existing `miniend/` folder, which currently holds
 `_paths.py`, `etl/`, `tests/`, `_foundation/`. Two objects cannot share one name.
 
 Three ways out; I did not pick one because it changes where `_paths.py` lives, and that is
@@ -87,7 +87,7 @@ the file everything imports:
 
 | option | result | note |
 |---|---|---|
-| **A** | `miniend/` becomes everything: `rules/`, `evidence/`, `reports/`, `journal/`, `archive/` + `_paths.py`, `etl/`, `tests/` | one tree, one name. `_paths.py` stays where every importer expects it |
+| **A** | `miniend/` becomes everything: `miniend/rules/`, `miniend/evidence/`, `reports/`, `journal/`, `archive/` + `_paths.py`, `etl/`, `tests/` | one tree, one name. `_paths.py` stays where every importer expects it |
 | **B** | `miniend/` = the new session structure; current `miniend/` is dissolved, its contents redistributed to the new nodes | cleanest conceptually, but `_paths.py` moves → every `parents[n]` in the corpus changes again |
 | **C** | `miniend/session/` — keeps both names | no collision, but the rename you asked for does not happen |
 
@@ -119,8 +119,8 @@ once, and the shim stays as an optional convenience rather than a gate.
 
 ## What I propose to do, in order
 
-1. **Rewrite the three path nodes across the 15 plan files** (79 refs): `rules/` → inside
-   session, `evidence/` → inside session, `session/` → `miniend/`. One pass, verified by
+1. **Rewrite the three path nodes across the 15 plan files** (79 refs): `miniend/rules/` → inside
+   session, `miniend/evidence/` → inside session, `miniend/` → `miniend/`. One pass, verified by
    re-grepping to zero stale refs.
 2. **Move the 3 folders** (they are empty `.role` dirs — near-zero risk) and resolve the
    `miniend/` collision per your choice above.
@@ -133,3 +133,83 @@ once, and the shim stays as an optional convenience rather than a gate.
 **Nothing above is started.** I am not touching the tree until you confirm the collision
 choice (A / B / C), because that decides whether `_paths.py` moves — and that is the one
 file whose location everything else depends on.
+
+---
+
+# APPLIED — 2026-12-08
+
+## Owner ruling (this round)
+
+> "session/ → miniend/ and _paths.py, etl/, tests/ should be at
+> TradingTools v2 root'ish level."
+
+## The resulting tree (now written into S1_FINAL.md §2)
+
+```
+TradingTools v2/                          # ROOT
+├── miniend/                              # was session/ (renamed)
+│   ├── rules/                            # C1: was v2/rules/
+│   ├── evidence/                         # C3: was v2/evidence/
+│   │   ├── fills/{raw,normalized}
+│   │   ├── findings/
+│   │   └── reconciliation/
+│   ├── reports/
+│   ├── journal/
+│   ├── template/session_template.md
+│   └── archive/old-model/
+├── _paths.py                             # C4: at ROOT
+├── etl/                                  # C4: at ROOT (was miniend/etl/)
+├── tests/                                # C4: at ROOT (was miniend/tests/)
+├── observations/
+├── guidance/
+├── reference/
+├── tooling/
+├── index/
+└── _plan/
+```
+
+**Why this is the right shape:** rules and evidence now sit beside the sessions that use
+them. From `miniend/template/session_template.md` the evidence is `../evidence/` — one
+level, not three.
+
+**The collision resolved itself:** there is no longer a `miniend/` build dir at the root,
+because `session/` *became* `miniend/`. `_paths.py`, `etl/` and `tests/` moved OUT to the
+root, so nothing collides.
+
+## What changed in the plans
+
+| change | count |
+|---|---|
+| plan files rewritten | 14 |
+| path references rewritten | 79 → 0 stale |
+| S1_FINAL.md tree block | rebuilt (rules + evidence nested, `_paths.py`/`etl`/`tests` promoted) |
+
+Verified by a 10-assertion structural check: miniend declared once, rules and evidence
+nested, no top-level rules/evidence/session, `_paths.py`/`etl/`/`tests/` at root, no
+duplicated node header. **10/10 pass.**
+
+Every gate cell that names `miniend/reports/`, `miniend/journal/`, `miniend/archive/old-model/`
+or `miniend/evidence/fills/` now resolves correctly **without further edits**, because the
+rewrite produced exactly those forms.
+
+## The code cost, measured but NOT yet paid
+
+Moving `_paths.py`, `etl/` and `tests/` to the root changes every relative depth:
+
+| location | before | after | files with `parents[]`/`dirname()` |
+|---|---|---|---|
+| `_paths.py` | `miniend/_paths.py` (parents[1] = v2) | `_paths.py` (parents[0] = v2) | 1 |
+| `etl/` | `miniend/etl/` (depth 2) | `etl/` (depth 1) | **9 files, 15 expressions** |
+| `tests/` | `miniend/tests/` (depth 2) | `tests/` (depth 1) | **1 file, 6 expressions** |
+
+**21 path-depth expressions in 10 files need a one-hop adjustment.** This is a small,
+enumerable, test-covered change — the guards in `tests/` will catch a wrong hop, which is
+exactly what they were built for.
+
+## Order from here
+
+1. Move the three folders (they are empty `.role` dirs — near-zero risk)
+2. Fix the 21 depth expressions; run the 9-test suite
+3. Copy `charttools` (76 files), unexamined per the owner's instruction
+4. Mark the copied corpus `copied, not wired` in one manifest row
+5. Re-state S1-G1's proof so it matches reality

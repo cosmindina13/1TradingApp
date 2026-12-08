@@ -62,7 +62,7 @@ only.** One write per call; no DB, no delete, no commit.
 | Plan section | Relationship to scribe | Action |
 |---|---|---|
 | **S5** (tooling extract) | scribe is new live tooling the S5 census never saw | Add `scribe_v1/` to the S5 tooling inventory; it is **not** a session template and must **not** be copied into day containers |
-| **S2** (day file + block fragments) | scribe writes blocks — the exact unit S2 already models | scribe becomes a **writer of `session/journal/<date>/<block_id>.md` fragments**, NOT the day file (S2 N1: live write is the fragment; day file is generated at block close) |
+| **S2** (day file + block fragments) | scribe writes blocks — the exact unit S2 already models | scribe becomes a **writer of `miniend/journal/<date>/<block_id>.md` fragments**, NOT the day file (S2 N1: live write is the fragment; day file is generated at block close) |
 | **S3** (evidence → DB before archive) | scribe's trade rows are the raw material for `trade`/`session_ledger` | Rows stay Markdown; the **governed import** (`migrate_index_md.py --commit`) remains the only DB path — scribe stays out of the trust tier (LIMITATIONS §4) |
 | **S6** (skills) | scribe's `[subjective-unproven]` and prompt constraints are model-level, not harness-enforced | No skill change; the verification ladder is the backstop |
 
@@ -75,7 +75,7 @@ they become canonical.*
 |---|---|---|---|
 | 1 | Date filter is prose, not code | S2/S4 import | Import step parses `Entry time[:10]` in Python; `HELD: date mismatch` |
 | 2 | Dedupe key = trade number (renumber risk) | S4 fill census | Key on `(Entry time, Entry price)` |
-| 3 | State/staging dotfiles beside module | S2 container | Relocate to `session/.scribe/` or scratch — never in a day container |
+| 3 | State/staging dotfiles beside module | S2 container | Relocate to `miniend/.scribe/` or scratch — never in a day container |
 | 4 | No DB integration | S3 (governed pipeline) | Keep out of Bonsai trust tier (already correct) |
 | 5 | 3-tool-call budget is prompt-level | harness | Enforce in wrapper if feasible; ladder is backstop |
 | 6 | Review cadence manual (`--count`) | S2 lifecycle slots | Derive `count` from filed-block count in the session file |
@@ -171,7 +171,7 @@ Measured debris inside `testing_trading-11_26/`:
 2026-11-26_NQ_EU.md.bak-pre-0347  37,996 B      ← 5 backups, ~168 KB of the same file
 ```
 - **Data files** (`.auto_grid_inbox.md`, `.auto_grid_new_trades.csv`, `.scribe_state.json`) →
-  relocate to `session/.scribe/` (S2 container, LIMITATIONS §3). Session folders then contain
+  relocate to `miniend/.scribe/` (S2 container, LIMITATIONS §3). Session folders then contain
   **only** the day file + Grid CSVs.
 - **`.bak-pre-*` backups** → these are scribe's in-place-write safety net; they vanish once scribe
   writes append-only fragments instead of rewriting the day file (Q4). Delete on archive.
@@ -190,10 +190,10 @@ Measured debris inside `testing_trading-11_26/`:
 |---|---|---|---|
 | 1 | **11_26 rows absent from S4 census** | S5 counted 504 (11_24+11_25 only); 11_26 has 40 fills in the doc, 3 Grid CSVs on disk | S4 census: parse the 3 CSVs, confirm 2026-11-26 entries, extend census |
 | 2 | **scribe_v1 absent from S5 tooling inventory** | `scribe_v1/` (797 lines) is live tooling, not in the census | S5 tooling table: add scribe, class = *live block producer* |
-| 3 | **scribe writes the day file, violating S2 N1** | `.bak-pre-0347` chain = repeated in-place rewrites of one `.md` | S2: retarget scribe to `session/journal/<date>/<block_id>.md` |
+| 3 | **scribe writes the day file, violating S2 N1** | `.bak-pre-0347` chain = repeated in-place rewrites of one `.md` | S2: retarget scribe to `miniend/journal/<date>/<block_id>.md` |
 | 4 | **11_26 observation corpus unowned** | ~14 observation blocks + MAE/MFE, ~283 lines of locked evidence | S2 block content: `prediction`/`review`/`signs_missed` |
-| 5 | **HANDOFF.md is an evidence/instruction binary** | Part 1 useful (module map, 78% turn savings), Part 2 state; rest stale directives | Split: OPERATING.md + day header; discard the rest |
-| 6 | **dotfile debris / stale module copies** | 5 `.bak-pre-*` (168 KB) + 3 dotfiles + 3 stale module copies | S2 container `session/.scribe/`; delete on archive |
+| 5 | **HANDOFF.md is an miniend/evidence/instruction binary** | Part 1 useful (module map, 78% turn savings), Part 2 state; rest stale directives | Split: OPERATING.md + day header; discard the rest |
+| 6 | **dotfile debris / stale module copies** | 5 `.bak-pre-*` (168 KB) + 3 dotfiles + 3 stale module copies | S2 container `miniend/.scribe/`; delete on archive |
 
 **Nothing above re-opens a frozen decision.** Items 1 & 2 are census/tooling additions; items 3 & 6
 are "make scribe obey the container the plan already defines"; items 4 & 5 are import routing.

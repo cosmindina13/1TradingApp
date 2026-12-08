@@ -74,16 +74,16 @@
 | 1 | `(-2026-08-03_NQ_template.md` | **retire** (corrupt name of the triple) | KEEP-ONE (F1) |
 | 2 | `2026-08-010_NQ_US.md` | **retire** (corrupt name of the triple) | KEEP-ONE (F1) |
 | 3 | `2026-08-10_NQ_MID.md` | **retire** (corrupt name of the triple) | KEEP-ONE (F1) |
-| 4 | `07-27_Session_Live.md` | `session/2026-07-27_NQ` window A | MIGRATE (F2) |
-| 5 | `07-27_Session_Live_0815.md` | `session/2026-07-27_NQ` window B + gap 36–52 | MIGRATE (F2/F3) |
-| 6 | `07-28_Session1.md` | `session/2026-07-28_NQ` window A | MERGE |
-| 7 | `07-28_Session2.md` | `session/2026-07-28_NQ` window B + `reported_total_variant` | MERGE (F14) |
+| 4 | `07-27_Session_Live.md` | `miniend/2026-07-27_NQ` window A | MIGRATE (F2) |
+| 5 | `07-27_Session_Live_0815.md` | `miniend/2026-07-27_NQ` window B + gap 36–52 | MIGRATE (F2/F3) |
+| 6 | `07-28_Session1.md` | `miniend/2026-07-28_NQ` window A | MERGE |
+| 7 | `07-28_Session2.md` | `miniend/2026-07-28_NQ` window B + `reported_total_variant` | MERGE (F14) |
 | 8 | `07-28_Session_Summary.md` | `derived_summary` companion of 07-28 | MERGE (F5) |
-| 9 | `08-03_NQ_EU.md` | `session/2026-08-03_NQ` window A | MERGE |
-| 10 | `08-03_NQ_MID.md` | `session/2026-08-03_NQ` window B | MERGE |
-| 11 | `08-03_NQ_US.md` | `session/2026-08-03_NQ` window C + dual scope note | MERGE (F7) |
-| 12 | `08-07_NQ_Session1.md` | `session/2026-08-07_NQ`, `closure_state=partial` | MIGRATE (F10) |
-| 13 | `2026-08-10_NQ_EU.md` | `session/2026-08-10_NQ` window A | MIGRATE |
+| 9 | `08-03_NQ_EU.md` | `miniend/2026-08-03_NQ` window A | MERGE |
+| 10 | `08-03_NQ_MID.md` | `miniend/2026-08-03_NQ` window B | MERGE |
+| 11 | `08-03_NQ_US.md` | `miniend/2026-08-03_NQ` window C + dual scope note | MERGE (F7) |
+| 12 | `08-07_NQ_Session1.md` | `miniend/2026-08-07_NQ`, `closure_state=partial` | MIGRATE (F10) |
+| 13 | `2026-08-10_NQ_EU.md` | `miniend/2026-08-10_NQ` window A | MIGRATE |
 | 14 | `2026-08-10_NQ_EU_patterns.md` | `reference/pattern-log` (quarantined at 08-10) | MIGRATE (F11) |
 | 15–20 | 6 NinjaTrader CSVs (`Old TradingSessons/`) | `fills_raw` table | CSVs (F3/F7) |
 | 21 | `OpeningUS.md` | `D-GUIDANCE` | move |
@@ -96,7 +96,7 @@
 | 28 | `temp-2026-08-02_NQ_Session GenTemplate .md` | canonical `D-SESSION-TEMPLATE` | MERGE (2→1) |
 | 29 | 11-24 current-session 4-file split | **current session report (8 sections)** | MIGRATE, never archive (F12) |
 
-*(Rows 1–14 are the 14 markdown session/log files; 15–20 the CSVs; 21–27 the 7 non-report files; 28–29 the template + current session. 20 manifest files + 6 CSVs + the 11-24 split account for every artifact.)*
+*(Rows 1–14 are the 14 markdown miniend/log files; 15–20 the CSVs; 21–27 the 7 non-report files; 28–29 the template + current session. 20 manifest files + 6 CSVs + the 11-24 split account for every artifact.)*
 
 ### 4b. Net
 

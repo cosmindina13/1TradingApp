@@ -68,7 +68,7 @@ package. Once you run the scripts first (your workflow), `auto_grid()` has nothi
 
 ### But there IS a real difference — target file, not capability
 - `csv_to_index_md.py` writes **`Trading sessons/Trading_Index.md`** (the cross-session index).
-- scribe/plan writes **`session/reports/YYYY-MM-DD_NQ.md`** (the S2 day file).
+- scribe/plan writes **`miniend/reports/YYYY-MM-DD_NQ.md`** (the S2 day file).
 
 They are **different destinations for different grains.** So the correct move is not "delete
 `auto_grid()` and use the ETL script" — it is:
@@ -151,7 +151,7 @@ full MAE/MFE per trade. That is more reconstructable than 11-25.
 | B | ~14 observation blocks are unowned evidence | **S2** block content → `prediction`/`review`/`signs_missed` |
 | C | Defects 2c-1..5 must NOT be copied into fragments | new patched scribe already prevents 2c-1/2c-3/2c-4 at the write level; 2c-5 is stripped by template |
 | D | Debris (5 `.bak-pre-*`, dotfiles, duplicate modules) | delete on archive; new scribe no longer produces `.bak-pre-*` |
-| E | `HANDOFF.md` is an evidence/instruction binary | split: operational content → `scribe_v1/OPERATING.md`; trading state → S2 day header; discard stale "dev CLOSED" directives |
+| E | `HANDOFF.md` is an miniend/evidence/instruction binary | split: operational content → `scribe_v1/OPERATING.md`; trading state → S2 day header; discard stale "dev CLOSED" directives |
 
 **Disposition of 11-26:** *"same template, new fills + new observation corpus."* Skip template work
 (identical); add fills to S4 after date-check; migrate observations as S2 block content.

@@ -10,7 +10,7 @@
 
 ## 0. One-line finding
 
-**The problem is not the section list — it is the container (block-per-file vs the trader's day), six lossy single-slot fields, a feedback loop with no return edge, a process whose moments have no slots, and an import layer that cannot see markdown emphasis.** Final design: **one instrument-day file** (`session/reports/YYYY-MM-DD_NQ.md`, 5 prototypes → 2 day files), block as an append-only fragment rendered into it, the frozen 8 sections in **loss-first** render order, a field dictionary that makes every number re-derivable, and a tokenizer rule that makes the census reproducible instead of 2 rows off.
+**The problem is not the section list — it is the container (block-per-file vs the trader's day), six lossy single-slot fields, a feedback loop with no return edge, a process whose moments have no slots, and an import layer that cannot see markdown emphasis.** Final design: **one instrument-day file** (`miniend/reports/YYYY-MM-DD_NQ.md`, 5 prototypes → 2 day files), block as an append-only fragment rendered into it, the frozen 8 sections in **loss-first** render order, a field dictionary that makes every number re-derivable, and a tokenizer rule that makes the census reproducible instead of 2 rows off.
 
 ---
 
@@ -28,7 +28,7 @@ S2 owes S5 one artifact (the field dictionary) and owes S1 one classification (s
 
 ## 2. The report unit — day file, block fragments (the container)
 
-**One report file = the instrument-day: `session/reports/YYYY-MM-DD_NQ.md`.** The 5 prototype files become **2** day files (11-24, 11-25; `wc -l` per file = 130/253/182/222/167, M1 [IN]). A block is a section inside that file, published as an append-only fragment (`session/journal/<date>/<block_id>.md`) while live, rendered one-way at block close. The 11-24 pre-session plan is **not** one of the 5 report files (N11).
+**One report file = the instrument-day: `miniend/reports/YYYY-MM-DD_NQ.md`.** The 5 prototype files become **2** day files (11-24, 11-25; `wc -l` per file = 130/253/182/222/167, M1 [IN]). A block is a section inside that file, published as an append-only fragment (`miniend/journal/<date>/<block_id>.md`) while live, rendered one-way at block close. The 11-24 pre-session plan is **not** one of the 5 report files (N11).
 
 | Grain | Stored | Derived | Written by |
 |---|---|---|---|
@@ -44,7 +44,7 @@ S2 owes S5 one artifact (the field dictionary) and owes S1 one classification (s
 
 **Render budget (N8):** the day net, the per-block net table and the headline must all sit inside the **first 25 lines**. Today the only day total in the corpus sits at **line 223** of the 223-line 11-25_0900 file (M19 [IN]) — the 30-second read currently costs 223 lines.
 
-**N1 — append-only fragments + one-way idempotent render (E2).** The live write lives in `session/journal/<date>/<block_id>.md` (append-only, never edited); the day file is *generated* at block close. A human cell is an `annotation` row (`created_utc` + `render_hash`), so a render that would drop a human cell fails instead of succeeding. Editing the day file live is rejected — two writers on one mutable document during an open position would overwrite the 09:05 prediction with a 15:00 render, silently. If this cannot be built, N12's fallback applies.
+**N1 — append-only fragments + one-way idempotent render (E2).** The live write lives in `miniend/journal/<date>/<block_id>.md` (append-only, never edited); the day file is *generated* at block close. A human cell is an `annotation` row (`created_utc` + `render_hash`), so a render that would drop a human cell fails instead of succeeding. Editing the day file live is rejected — two writers on one mutable document during an open position would overwrite the 09:05 prediction with a 15:00 render, silently. If this cannot be built, N12's fallback applies.
 
 ---
 
@@ -238,7 +238,7 @@ Earlier rounds, still in force: **N1** append-only fragments + one-way idempoten
 
 **N10 — One-owner crossing rule for window-boundary trades (NEW).** P3 §5 measured the 0800/0900 prototypes as complementary contiguous blocks (last close 08:56:22 vs next entry 08:59:17; `diff` = 298 lines) and names a crossing trade **#1 08:59:17→09:00:26**, to be assigned by entry time (P3 §5 [IN]; no standalone command recorded in the inputs — verify with `grep -n '08:59:17' testing_trading-11_25/*.md`). This is a **per-trade ownership** rule, not the day-order rule v3 rejected in D21: the trade belongs to the block holding its entry second; the block's place in the day remains `seq`. Without it, a boundary trade is either lost (exit-based assignment puts it in the next block, whose prefix already closed) or double-counted. *Gate:* step 18, 0 trades matching 2 block owners; 0 trades with none.
 
-**N11 — The 11-24 prep file is a different document type (NEW).** P3 §1 identifies it as a pre-session plan, not a session report; P2 §4/§7.6 name its home `session/template/pre_session_prep.md`. v3's "5 prototypes → 2 day files" never says where that file goes, so a naive migration either imports it as a 6th report (breaking the 2-day gate) or invents a 9th section to hold it. Rule: the prep plan lives under its own template/document type, is never a `report_file` row and never a block of the day file; its content may be *cited* by Active Lessons but is not copied (seaglass E4's write-once rule). *Gate:* step 5, `report_file` rows with `document_type='pre_session_prep'` → 0; §3 stays at 8 sections.
+**N11 — The 11-24 prep file is a different document type (NEW).** P3 §1 identifies it as a pre-session plan, not a session report; P2 §4/§7.6 name its home `miniend/template/pre_session_prep.md`. v3's "5 prototypes → 2 day files" never says where that file goes, so a naive migration either imports it as a 6th report (breaking the 2-day gate) or invents a 9th section to hold it. Rule: the prep plan lives under its own template/document type, is never a `report_file` row and never a block of the day file; its content may be *cited* by Active Lessons but is not copied (seaglass E4's write-once rule). *Gate:* step 5, `report_file` rows with `document_type='pre_session_prep'` → 0; §3 stays at 8 sections.
 
 **N12 — Container abort/fallback condition (NEW).** seaglass §8 states the day file is acceptable only if append-only fragments + `annotation`/`render_hash` are enforced; otherwise the block file stays the report and the day layer becomes a derived view with no file of its own. v3 adopts the mechanism but never states the abort condition. Rule: the idempotent render must be demonstrated on the 11-25 corpus (3 blocks, 222+182+167 lines, M1 [IN]) **before** the day file becomes canonical; if a render can drop or overwrite a human cell, §2/§3 are applied to block files and gate 16 moves to the derived view. The reverse — a live-edited day file — is never acceptable. *MEASURE-FIRST:* renderer feasibility (§11).
 

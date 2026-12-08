@@ -58,7 +58,7 @@
 | `MGMT` | **7** | `TradingRuleBook.md` (**−R-MGMT-09** moved to observations) | TESTING until evidence gate |
 | `MISTAKE` | 4 | `TradingRuleBook.md` | TESTING until evidence gate |
 | `SESSION` | 3 | `TradingRuleBook.md` | TESTING until evidence gate |
-| **`rules/` total** | **31** | | |
+| **`miniend/rules/` total** | **31** | | |
 | `OBS-MGMT` | 1 | R-MGMT-09 | OBSERVATION (never pass/fail) |
 | `OBV-MFI` | 7 | `OBV_MFI_RuleBook.md` | TESTING (separate namespace) |
 | Tombstones | 2 | R-MGMT-07, R-DIR-01 | RETIRED / NEVER-MINTED |
@@ -68,10 +68,10 @@
 
 | Layer | Contents | Consumer |
 |---|---|---|
-| `rules/` (normative) | 31 rules + OBV-MFI namespace separate `status=TESTING` | pre-trade gate + post-trade audit |
+| `miniend/rules/` (normative) | 31 rules + OBV-MFI namespace separate `status=TESTING` | pre-trade gate + post-trade audit |
 | `observations/` | R-MGMT-09 + future non-penalizable notes | annotation only, never pass/fail |
 | `rule_index` (generated) | derived from headings; no stored count, no appendix source | lookup / cross-ref / validation |
-| `evidence/` (DB-backed) | rule_id → session_date/trade_id/source_file/claim | audit / trust / archive survival |
+| `miniend/evidence/` (DB-backed) | rule_id → session_date/trade_id/source_file/claim | audit / trust / archive survival |
 | `checks/` (typed predicate) | per-assertion predicate where testable; judgment otherwise | analysis tooling |
 | **in-session card** (derived) | rule_id@lifecycle + trigger (≤80 c) + action (≤200 c); six-rule bundle ≤1,400 c | trader under time pressure |
 | **study surface** (derived) | full body incl. dated narratives + cost ranges | post-session study |
@@ -208,7 +208,7 @@
 | `rules_count: 28` | stale hand value; 32 headings (M1) |
 | R-MGMT-07 as a rule | 0 occurrences anywhere (M2) |
 | R-DIR-01 as an ID | quotation prose at RB:1080 (M2) |
-| R-MGMT-09 in `rules/` | 1/8 fields, self-declared observation (M3) |
+| R-MGMT-09 in `miniend/rules/` | 1/8 fields, self-declared observation (M3) |
 | Appendix as index source | 27 rows, 6 missing, 1 phantom (M1) |
 | stored Tags/Xrefs/Visual boilerplate | derivable / no consumer (N8) |
 | Data Parameters SQL as executable | 0/3 run; `bars` absent (M6) |

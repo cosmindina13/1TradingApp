@@ -70,7 +70,7 @@ one DB path; no Streamlit, no tick-store.**
 |---|---|---|
 | A5.1 | Add columns `record_class TEXT`, `source_layer TEXT` to `trades` (migration-safe `ALTER TABLE ADD COLUMN` guarded) | C4 |
 | A5.2 | Keep `CREATE TABLE IF NOT EXISTS` idempotency + `UNIQUE(session_id, trade_num)` | — |
-| **Keep** | rules/patterns/sessions tables | — |
+| **Keep** | miniend/rules/patterns/sessions tables | — |
 | **Test** | run twice → schema unchanged, new cols present | |
 
 ### 6. `session_aggregator.py` (326) — perf.db → session metrics
@@ -102,7 +102,7 @@ one DB path; no Streamlit, no tick-store.**
 
 | Change | Where | Note |
 |---|---|---|
-| X1. **`config.py`** — single path source; add `session/reports`, `session/journal`, `session/.scribe` roots | config.py | All 8 import it |
+| X1. **`config.py`** — single path source; add `miniend/reports`, `miniend/journal`, `miniend/.scribe` roots | config.py | All 8 import it |
 | X2. **One `--date`/session-id resolution helper** shared by 1,2,3 so date comes from the session, never the CSV stamp | shared util | kills 11-26-style date confusion |
 | X3. **One P&L formatter** used by 2 and any md emitter | shared util | kills the 4-sign-style drift |
 | X4. **Remove module-dir output defaults** (`enriched_trades.json`, `reviewed_trades.json` beside code) → write to session `.scribe/` or `--out` | scripts 1,4 | LIMITATIONS §3 equivalent |
@@ -142,7 +142,7 @@ One command per script above; plus the end-to-end gate:
 Grid CSV → parse_grid_csv → csv_to_index_md --session-md <day> → migrate_index_md --commit
         → session_aggregator --session <id>
 assert: fills == CSV rows; net == sum(Profit); re-run produces ZERO diff (idempotent);
-        no file written outside session/reports, session/journal, session/.scribe, perf.db
+        no file written outside miniend/reports, miniend/journal, miniend/.scribe, perf.db
 ```
 
 ---

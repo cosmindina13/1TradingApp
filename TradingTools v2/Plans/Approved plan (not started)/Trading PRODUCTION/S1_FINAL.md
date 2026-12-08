@@ -14,25 +14,25 @@
 | Item | What the inputs actually contain | v3 disposition |
 |---|---|---|
 | **MF1 R-RETIRED membership** | Count is stated: **5 dead rule IDs / 14 citations**, declared inherited (hy4 v3 M11, S4-hy4 outside the read set). seaglass v3 §1 names 3 candidates (`R-MGMT-07`, `R-DIR-01`, `R-EXIT-01`); hy4 v3 §1 still writes "5 dead IDs **+** `R-EXIT-01` **+** `R-DIR-01`". | **Count CLOSED (IN). Membership STAYS MEASURE-FIRST.** The named 3 conflict with the inherited 5, and no ID-by-ID census output exists in the read set. G6 runs `grep -oE 'R-[A-Z]+-[0-9]+' <files> \| sort \| uniq -c` against headings before any tombstone is written. |
-| **MF2 08-07 md coverage** | Both v3s name one source md (`Feedback/08-07_NQ_Session1.md` → `session/archive/old-model/2026-08-07_NQ.md` / `2026-08-07_NQ_S1.md`). The fills side is measured: **131 / $5,574.04** (P7; seaglass M5). | **File-level coverage CLOSED (one md named). Row-level coverage STAYS MEASURE-FIRST.** No claimed/extracted trade count for 08-07 appears in any input; both v3 REVIEW blocks defer per-date fill↔trade matching. G1 runs `grep -cE '^\| *[0-9]+ *\|' <08-07 md>`. |
+| **MF2 08-07 md coverage** | Both v3s name one source md (`Feedback/08-07_NQ_Session1.md` → `miniend/archive/old-model/2026-08-07_NQ.md` / `2026-08-07_NQ_S1.md`). The fills side is measured: **131 / $5,574.04** (P7; seaglass M5). | **File-level coverage CLOSED (one md named). Row-level coverage STAYS MEASURE-FIRST.** No claimed/extracted trade count for 08-07 appears in any input; both v3 REVIEW blocks defer per-date fill↔trade matching. G1 runs `grep -cE '^\| *[0-9]+ *\|' <08-07 md>`. |
 | **MF3 findings 54-vs-45** | Both counts are restated: **54 files** (P2 §1, seaglass M8) vs **45 `.json` by glob** (P3 §1). tinsel M18 expects "extension breakdown explains 9" but supplies no breakdown. | **Both counts CLOSED (RE/IN). Breakdown STAYS MEASURE-FIRST.** 54−45=9 is arithmetic, not a census. G0/G7 runs `find <findings> -type f \| awk -F. '{print $NF}' \| sort \| uniq -c` before import. |
 
 ### Corrections applied to v2 (carried, plus one new gap closure)
 
 | # | v2 said / omitted | v3 ruling | Basis |
 |---|---|---|---|
-**C1–C7 (carried, compact):** C1 `dc7778c7`/`d659ac7f` = cross-tree byte-identical **pairs**, not "distinct, not duplicates" (P8) · C2 `tooling/live/event-list.md` node added, `rules/` pointer only (P9) · C3 `perf.db.schema.md` → `reference/lookup/perf-db-schema.md`, dot-free (P5/A5) · C4 6 field **classes** → **7 columns** (hy4/seaglass §5) · C5 5 IDs/14 citations, membership MF1, no double-count (hy4 M11) · C6 "CSV is 2.16×" is direction-biased — 11-24 is **short** $625.16 (P7) · C7 M1 span reproduced and paired with the stale processed store (P2/P6).
+**C1–C7 (carried, compact):** C1 `dc7778c7`/`d659ac7f` = cross-tree byte-identical **pairs**, not "distinct, not duplicates" (P8) · C2 `tooling/live/event-list.md` node added, `miniend/rules/` pointer only (P9) · C3 `perf.db.schema.md` → `reference/lookup/perf-db-schema.md`, dot-free (P5/A5) · C4 6 field **classes** → **7 columns** (hy4/seaglass §5) · C5 5 IDs/14 citations, membership MF1, no double-count (hy4 M11) · C6 "CSV is 2.16×" is direction-biased — 11-24 is **short** $625.16 (P7) · C7 M1 span reproduced and paired with the stale processed store (P2/P6).
 
-| **C8 (new)** | Neither v2 tree nor v2 §3 gave the two reduced docs a home | `trading-reference.md` (pointer stub + expiry) and `trade-analysis.md` (reduced field pointer) land in `reference/lookup/` — the A5/C3 test, not `rules/` (hy4) and not `reference/` root (seaglass) | A5, A12 |
+| **C8 (new)** | Neither v2 tree nor v2 §3 gave the two reduced docs a home | `trading-reference.md` (pointer stub + expiry) and `trade-analysis.md` (reduced field pointer) land in `reference/lookup/` — the A5/C3 test, not `miniend/rules/` (hy4) and not `reference/` root (seaglass) | A5, A12 |
 ---
 ## 1. Build order this section sits in (HANDOVER §3)
 
 | Constraint | Owner | S1's action |
 |---|---|---|
-| **O4** S1's tree implements S2's report grain (day file + fragments) | S1↔S2 | `session/reports/` + `session/journal/` (§2); A11 closed |
+| **O4** S1's tree implements S2's report grain (day file + fragments) | S1↔S2 | `miniend/reports/` + `miniend/journal/` (§2); A11 closed |
 | **O5** Skill-pointer audit BEFORE path freeze (12 dead pointers) | S6→S1 | G1 pointer audit |
 | **O3** `query-ai-scripts/` + classifier move as a unit before archive | S5→S4 | `tooling/live/` at G1 |
-| **O2** Fills before reports (CSVs are the record) | S4→S1 | `evidence/fills/` + G1 per-date reconciliation |
+| **O2** Fills before reports (CSVs are the record) | S4→S1 | `miniend/evidence/fills/` + G1 per-date reconciliation |
 ---
 ## 2. The tree — FROZEN, final path listing (no open nodes)
 
@@ -40,32 +40,31 @@
 
 ```
 TradingTools v2/                                  # ROOT; .role=target_root
-├── rules/
-│   ├── TradingRuleBook.md                        # 32 headings; R-MGMT-09 → observations/
-│   ├── rule_index.md                             # GENERATED from headings; no stored count
-│   ├── Daily_Events_UTC.md                       # normative UTC table; ASCII map dies
-│   ├── OBV_MFI_RuleBook.md
-│   ├── query-catalog.md
-│   ├── R-RETIRED.md                              # 5 dead IDs / 14 citations; membership MF1
-│   └── event-list.md                             # POINTER → tooling/live/event-list.md (A7/C2)
-├── observations/R-MGMT-09.md                     # OBSERVATION only, non-penalizable
-├── guidance/
-│   ├── README.md                                 # admission test (founder file)
-│   ├── prep/2026-11-24_prep_0900-1000.md         # prose, NOT a template
-│   ├── old-model/openings.md                     # OpeningUS study doc
-│   └── old-model/Trading_Index_retired.md        # old 83-l index; R-EXIT-01 ghost
-├── reference/                                    # ONE node, THREE typed children (A5)
-│   ├── lookup/
-│   │   ├── pattern-log.md                        # PHASE_* vocab + window_bounds
-│   │   ├── perf-db-schema.md                     # C3, dot-free name
-│   │   ├── trading-reference.md                  # pointer stub + expiry (C8)
-│   │   └── trade-analysis.md                     # reduced field pointer (C8)
-│   ├── content-library/
-│   │   └── roast-soft-paw-library.md             # skill sample prose; never copied from junction
-│   └── pointer-map/
-│       ├── skill-pointer-map.json                # 12 dead pointers + status (I7)
-│       └── junction-registry.json                # .agents/skills → .hermes/skills
-├── session/                                      # 4 grains, ONE store (O4)
+├── miniend/                                      # 4 grains + nested rules/evidence, ONE store (O4)
+│   ├── rules/                                    # C1: rules live WITH the sessions that use them
+│   │   ├── TradingRuleBook.md                    # 32 headings; R-MGMT-09 → observations/
+│   │   ├── rule_index.md                         # GENERATED from headings; no stored count
+│   │   ├── Daily_Events_UTC.md                   # normative UTC table; ASCII map dies
+│   │   ├── OBV_MFI_RuleBook.md
+│   │   ├── query-catalog.md
+│   │   ├── R-RETIRED.md                          # 5 dead IDs / 14 citations; membership MF1
+│   │   └── event-list.md                         # POINTER → tooling/live/event-list.md (A7/C2)
+│   ├── evidence/                                 # C3: evidence lives WITH the sessions it supports
+│   │   ├── fills/
+│   │   │   ├── raw/                              # 15 CSVs byte-verbatim; names in 01_fill-sources.tsv
+│   │   │   │   ├── 2026-07-27_fills.csv          # 111 / $5,852.24 (P7, I1)
+│   │   │   │   ├── 2026-08-06_fills.csv          # 147 / −$1,293.52 (P7)
+│   │   │   │   ├── 2026-08-07_fills.csv          # 131 / $5,574.04 (P7)
+│   │   │   │   ├── 2026-11-24_fills.csv          # 31 / $4,325.04 (P7)
+│   │   │   │   └── 2026-11-25_fills.csv          # 84 / $7,916.56 (P7)
+│   │   │   └── normalized/
+│   │   ├── findings/                             # 54 legacy JSON; names in 00_source-inventory.tsv (MF3)
+│   │   └── reconciliation/
+│   │       ├── 2026-07-27.md                     # 65 claimed / 48 tabulated / 111 fills (I1)
+│   │       ├── 2026-08-06.md                     # 147 fills / 0 md (P7)
+│   │       ├── 2026-08-07.md                     # fills 131; md side MF2
+│   │       ├── 2026-11-24.md                     # Δ −625.16 (C6)
+│   │       └── 2026-11-25.md                     # Δ +2,580.68 (N1)
 │   ├── reports/
 │   │   ├── 2026-11-24_NQ.md                      # day grain; 2 fragments → 1 file (G3)
 │   │   └── 2026-11-25_NQ.md                      # day grain; 3 fragments → 1 file (G3)
@@ -83,22 +82,26 @@ TradingTools v2/                                  # ROOT; .role=target_root
 │       ├── 2026-08-03_NQ.md
 │       ├── 2026-08-07_NQ.md                      # md side MF2; fills side 131 (P7)
 │       └── 2026-08-10_NQ.md
-├── evidence/
-│   ├── fills/
-│   │   ├── raw/                                  # 15 CSVs byte-verbatim; names in 01_fill-sources.tsv
-│   │   └── normalized/
-│   │       ├── 2026-07-27_fills.csv              # 111 / $5,852.24 (P7, I1)
-│   │       ├── 2026-08-06_fills.csv              # 147 / −$1,293.52 (P7)
-│   │       ├── 2026-08-07_fills.csv              # 131 / $5,574.04 (P7)
-│   │       ├── 2026-11-24_fills.csv              # 31 / $4,325.04 (P7)
-│   │       └── 2026-11-25_fills.csv              # 84 / $7,916.56 (P7)
-│   ├── findings/                                 # 54 legacy JSON; names in 00_source-inventory.tsv (MF3)
-│   └── reconciliation/
-│       ├── 2026-07-27.md                         # 65 claimed / 48 tabulated / 111 fills (I1)
-│       ├── 2026-08-06.md                         # 147 fills / 0 md (P7)
-│       ├── 2026-08-07.md                         # fills 131; md side MF2
-│       ├── 2026-11-24.md                         # Δ −625.16 (C6)
-│       └── 2026-11-25.md                         # Δ +2,580.68 (N1)
+├── _paths.py                                     # C4: sole absolute-path home, at ROOT
+├── etl/                                          # C4: ETL code at ROOT (was miniend/etl/)
+├── tests/                                        # C4: guards at ROOT (was miniend/tests/)
+├── observations/R-MGMT-09.md                     # OBSERVATION only, non-penalizable
+├── guidance/
+│   ├── README.md                                 # admission test (founder file)
+│   ├── prep/2026-11-24_prep_0900-1000.md         # prose, NOT a template
+│   ├── old-model/openings.md                     # OpeningUS study doc
+│   └── old-model/Trading_Index_retired.md        # old 83-l index; R-EXIT-01 ghost
+├── reference/                                    # ONE node, THREE typed children (A5)
+│   ├── lookup/
+│   │   ├── pattern-log.md                        # PHASE_* vocab + window_bounds
+│   │   ├── perf-db-schema.md                     # C3, dot-free name
+│   │   ├── trading-reference.md                  # pointer stub + expiry (C8)
+│   │   └── trade-analysis.md                     # reduced field pointer (C8)
+│   ├── content-library/
+│   │   └── roast-soft-paw-library.md             # skill sample prose; never copied from junction
+│   └── pointer-map/
+│       ├── skill-pointer-map.json                # 12 dead pointers + status (I7)
+│       └── junction-registry.json                # .agents/skills → .hermes/skills
 ├── tooling/
 │   ├── live/                                     # A2 — extracted at G1 BEFORE any archive
 │   │   ├── query-ai/_raccoon_query.py + session_startup.py   # both --help exit 0 (P9)
@@ -143,19 +146,19 @@ TradingTools v2/                                  # ROOT; .role=target_root
 
 | # | Decision | Ruling | Rejected because |
 |---|---|---|---|
-| A1 | Where `fills` lives | **`evidence/fills/{raw,normalized}`** + derived `fills` table in `global_processed`; raw `trades` stays a tick tape, NOT a ledger | hy4 top-level `fills/` + `broker_export/` — the export IS the fills file; two folders are two names for one record |
+| A1 | Where `fills` lives | **`miniend/evidence/fills/{raw,normalized}`** + derived `fills` table in `global_processed`; raw `trades` stays a tick tape, NOT a ledger | hy4 top-level `fills/` + `broker_export/` — the export IS the fills file; two folders are two names for one record |
 | A2 | `D-LIVE-TOOLING` | **`tooling/live/`**, extracted at G1 before archive; `--help` exit 0 from new path | quarantine/`UNCLASSIFIED/` — kills a working scanner + 4 live scripts |
 | A3 | Which `data/` node | external `TradingTools/data/` pinned by abs path + sha256 + object count; `E:/1TradingApp/data/` FORBIDDEN; NO `v2/data/` | copy 410 MB into the tree — second truth; the exact failure that made a 12 KB stub look like a DB |
 | A4 | 6 unrecoverable field **classes** | **7 columns of `fills` rows; absent → `NOT-RECOVERABLE` row in `reconciliation/`** | `broker_export/` duplicates fills bytes; "backfill from `bars_1min`" — no seconds, P&L, or exit label |
-| A5 | `reference/` split | ONE node, THREE typed children; stubs in `lookup/` (C8); skill content stays in the junction | three top-level stores; one undifferentiated folder; `perf.db.schema.md` in `rules/` |
+| A5 | `reference/` split | ONE node, THREE typed children; stubs in `lookup/` (C8); skill content stays in the junction | three top-level stores; one undifferentiated folder; `perf.db.schema.md` in `miniend/rules/` |
 | A6 | `Trading sessons/` | Absorb + kill the name; route every entry by G2; `Sessons`/`sessons` is a validator-rejected token | rename in place (broken archive beside live code); keep (globs miss 55% of corpus) |
-| A7 | `event-list.md` home | `tooling/live/event-list.md` — scanner input; `rules/Daily_Events_UTC.md` normative; pointer only | raccoon `rules/` (content test only); tinsel `index/` (not a doc index) |
+| A7 | `event-list.md` home | `tooling/live/event-list.md` — scanner input; `miniend/rules/Daily_Events_UTC.md` normative; pointer only | raccoon `miniend/rules/` (content test only); tinsel `index/` (not a doc index) |
 | A7b | Two `Trading_Index.md` | NEW `index/Trading_Index.md`; OLD 83-l → `guidance/old-model/` | one name for two records — live index merged with a retired corpus and ghost R-EXIT-01 |
-| A8 | Report grain (O4) | S2 day grain: `session/reports/` (2 day files) + `session/journal/` (5 fragments) | keep 5 block files — S2's answer then has no destination |
+| A8 | Report grain (O4) | S2 day grain: `miniend/reports/` (2 day files) + `miniend/journal/` (5 fragments) | keep 5 block files — S2's answer then has no destination |
 | A9 | Overlay home | `bars_1min_corrections` table in `global_processed` + row in `08_overlay.tsv`; `FROM bars` forbidden | hy4's `data/.../overlay.json` — v1 removed the node hy4 housed it in, leaving a dangling field |
 | A10 | Derived trade table | `md_trades` in `global_processed`; bare `trades` reserved for the raw tick tape | one name, two DBs, two grains (1,564,697 ticks vs ~48 md rows) |
-| A11 | **CLOSED** (v2 deferred D4) | Container shape fixed: `evidence/fills/` + `session/reports/` + `session/journal/`. S2's day grain accepted; no open container question remains | keeping it open leaves the day-rollup row with no destination and blocks G3 |
-| A12 | Reduced-doc stubs (C8) | `reference/lookup/trading-reference.md` + `trade-analysis.md`; pointer stub carries an expiry grep | hy4 `rules/` (fails "never obeyed" test); seaglass `reference/` root (violates typed-child rule) |
+| A11 | **CLOSED** (v2 deferred D4) | Container shape fixed: `miniend/evidence/fills/` + `miniend/reports/` + `miniend/journal/`. S2's day grain accepted; no open container question remains | keeping it open leaves the day-rollup row with no destination and blocks G3 |
+| A12 | Reduced-doc stubs (C8) | `reference/lookup/trading-reference.md` + `trade-analysis.md`; pointer stub carries an expiry grep | hy4 `miniend/rules/` (fails "never obeyed" test); seaglass `reference/` root (violates typed-child rule) |
 ---
 ## 4. Migration order with gates
 
@@ -170,7 +173,7 @@ Copy-never-move until the delete gate. Phase A (folders) safe early; Phase B (mi
 | **G4** | Broker fields + `NOT-RECOVERABLE`; verbatim transplant + duplicate census (N9) | all **7** columns in `fills` rows or marked; 0 fabricated; `etd_s` ≠ `duration_s`; 6 window packages child-for-child = `04_verbatim-packages.tsv`; duplicate/unique/regenerable map saved |
 | **G5** | Reference split into 3 typed children + C8 stubs | each child passes admission test; `window_bounds` present; `PHASE_*` never token-joined to `R-SESSION-*`; stubs carry expiry grep |
 | **G6** | S3 labels → S2 template freeze → S5 schema; tombstone 5 dead IDs | 32/31 census resolves; **ID-by-ID census closes MF1 membership**; 0 unresolved R-IDs; 8 sections; no `___`; `bars_1min` 26-col |
-| **G7** | Migrate old reports into `session/archive/old-model/` by true session date | 6 day files; both 07-27 windows preserved; `Trading sessons/` empty of content |
+| **G7** | Migrate old reports into `miniend/archive/old-model/` by true session date | 6 day files; both 07-27 windows preserved; `Trading sessons/` empty of content |
 | **G8** | Findings → DB; `global_processed` rebuild + `--check` + freshness | 7 key-sets → 1 schema w/ null counts; entrypoints intact; `--check` green; `(count, max(bucket))` of processed `bars` = raw's (today 19,161/2026-09-15 vs 22,984/2026-11-27 → NOT green); raw `replaydata` sha256 unchanged |
 | **G9** | Full validation + copy-never-move audit + rollback rehearsal + skill-anchor re-timing | all §6 checks green; documented non-zero counts only; DB re-hashed = G0 value |
 | **G10 (delete)** | Delete old folders, 21 plan docs (keep 13), empty `Trading sessons/` name | manifest sign-off; rollback possible from G0 snapshot until here |
@@ -237,7 +240,7 @@ Adopted, not re-proposed: `source_path`+`source_line` (S4), `db_derivable`/`unit
 - **R2 (load-bearing): archive kills live code.** `Trading sessons/` holds classifier + 2 measurers + 4 scripts. Guard: G1 `--help` gate.
 - **R3: wrong `data/` root.** Binding to the 12 KB stub empties every query. Guard: `FORBIDDEN_DB` + `.role` hard error at G0.
 - **R4: fabricated per-trade fields.** Guard: `NOT-RECOVERABLE` on all 7 columns, never blank.
-- **R5: `session/reports/` folder trap.** No renderer exists; create the folder at G3 only when `day_rollup` has a row (absent, not empty).
+- **R5: `miniend/reports/` folder trap.** No renderer exists; create the folder at G3 only when `day_rollup` has a row (absent, not empty).
 - **R6: `fill_id` collision.** `Trade number` restarts at 1. Guard: hash `source_file` in + `count(distinct)=504`.
 - **R7: dead pointers frozen.** 12 broken pointers rewritten against moving paths. Guard: pointer audit at G1 before freeze.
 - **R8 (load-bearing): green `--check` on a stale store.** processed `bars` ends 2026-09-15, raw 2026-11-27 (P2/P6). Guard: G8 `(count, max(bucket))` equality.
@@ -255,8 +258,8 @@ Adopted, not re-proposed: `source_path`+`source_line` (S4), `db_derivable`/`unit
 | Quarantine/`UNCLASSIFIED/` for live scripts (tinsel/hy4) | kills a working scanner + the 4 scripts the coach calls |
 | Keep 5 block report files (P2/raccoon/v2) | S2's day grain then has no destination (O4) |
 | Three top-level reference folders | `CONTENT.LIBRARY` is skill content; a copy forks the junction store |
-| `perf.db.schema.md` inside `rules/` (raccoon/tinsel) | looked up, never obeyed — fails the A5 test; lands in `reference/lookup/` |
-| `event-list.md` → `rules/` (raccoon) or `index/` (tinsel) | scanner input consumed by running code, not a rule or doc index |
+| `perf.db.schema.md` inside `miniend/rules/` (raccoon/tinsel) | looked up, never obeyed — fails the A5 test; lands in `reference/lookup/` |
+| `event-list.md` → `miniend/rules/` (raccoon) or `index/` (tinsel) | scanner input consumed by running code, not a rule or doc index |
 | One name for both `Trading_Index.md` files | merges a live index with a retired corpus and its ghost R-EXIT-01 |
 | `bar_corrections` overlay on `bars` | `bars` does not exist; overlay must target real 26-col `bars_1min` |
 | `overlay_target` with no node (v1 A9 gap) | a field naming no path is unenforceable; overlay = processed table + manifest row |
@@ -265,7 +268,7 @@ Adopted, not re-proposed: `source_path`+`source_line` (S4), `db_derivable`/`unit
 | `--check` exit 0 as G8's freshness proof | exits green on a 73-day-stale store (P6) |
 | Bare `trades` for md-trade rows in `global_processed` | collides with the 1,564,697-row raw tick tape (A10) |
 | "`dc7778c7`/`d659ac7f` distinct, not duplicates" (hy4) | `md5sum` proves each is a byte-identical cross-tree pair; "distinct" holds only between groups (C1) |
-| `trading-reference.md`/`trade-analysis.md` in `rules/` (hy4) or at `reference/` root (seaglass) | reduced stubs are looked up, never obeyed; `reference/` root has no children by A5 (C8/A12) |
+| `trading-reference.md`/`trade-analysis.md` in `miniend/rules/` (hy4) or at `reference/` root (seaglass) | reduced stubs are looked up, never obeyed; `reference/` root has no children by A5 (C8/A12) |
 | A "23-column" CSV parser (S5 undercount) | measured header width is 24 = 23 named + trailing empty (IN8/N7) |
 | Minting `reference/operational.md` for the ghost pointer (seaglass v2 pattern) | 3 copies are all daily-events; two skills have no `references/` dir — invent an address, invent a store (IN9/N8) |
 | Dropping per-window `findings/` silently at the verbatim transplant | duplicates must be mapped before retention; a green import can store one JSON twice (N9) |

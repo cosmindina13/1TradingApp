@@ -34,7 +34,7 @@ remaining work, and it is listed here in S1's own words.
 | **G4** | Broker fields + `NOT-RECOVERABLE`; verbatim transplant + duplicate census | 7 columns in `fills` rows; 0 fabricated; **6 window packages child-for-child = `04_verbatim-packages.tsv`** | ⬜ **and its premise is now FALSE** (see §R4) |
 | **G5** | Reference split into 3 typed children + C8 stubs | each child passes admission test; stubs carry expiry grep | ⬜ |
 | **G6** | S3 labels → S2 template freeze → S5 schema; tombstone 5 dead IDs | 32/31 census resolves; `bars_1min` 26-col | ⬜ |
-| **G7** | Migrate old reports → `session/archive/old-model/` by true session date | 6 day files; both 07-27 windows preserved; `Trading sessons/` empty of content | ⬜ |
+| **G7** | Migrate old reports → `miniend/archive/old-model/` by true session date | 6 day files; both 07-27 windows preserved; `Trading sessons/` empty of content | ⬜ |
 | **G8** | Findings → DB; `global_processed` rebuild + `--check` + freshness | `--check` green; processed `bars` = raw's `(count, max(bucket))` | ⬜ **NOT green** (19,161/2026-09-15 vs 22,984/2026-11-27) |
 | **G9** | Full validation + copy-never-move audit + rollback rehearsal | all §6 green; DB re-hashed = G0 value | ⬜ |
 | **G10** | Delete old folders, 21 plan docs (keep 13), empty `Trading sessons/` | manifest sign-off; rollback possible | ⬜ |
@@ -69,7 +69,7 @@ S1_FINAL line 39:
 
 The plan's frozen tree has **9 top-level nodes at `TradingTools v2/`**:
 
-    rules/  observations/  guidance/  reference/  session/  evidence/  tooling/  index/  _plan/
+    miniend/rules/  observations/  guidance/  reference/  miniend/  miniend/evidence/  tooling/  index/  _plan/
 
 and **`miniend/` does not appear in that tree at all** — zero occurrences. The word
 `miniend` appears only as the *source* (`SRC = .../TradingTools/miniend/`).

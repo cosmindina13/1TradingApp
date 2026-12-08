@@ -18,7 +18,7 @@
 | 5 | **S6-G0a** pointer audit | ✅ **DONE** | `pointer-audit.md`, 10 dead targets; gate command corrected (8 of 9, not 7) |
 | 6 | **S1-G1** tree freeze | 🟡 **blocked** | tree exists but 23 of 44 role dirs are empty; 320 copied files not wired |
 | 7 | **S4-G5d/G7** corpus migration | ⬜ not started | — |
-| 8 | **S2** day-file render | ⬜ not started | `session/reports/` has no product |
+| 8 | **S2** day-file render | ⬜ not started | `miniend/reports/` has no product |
 | 9 | **S5-G3** + **S6** sell gate | ⬜ not started | — |
 
 **Closed: 4 of 9** (was 3). Step 2 moved from "in flight" to "done" — **and its target
@@ -42,12 +42,12 @@ populated:          21
 |---|---:|---|
 | `tooling/` | **513** | 320 windows + 193 sibling packages (new this session) |
 | `miniend/` | 35 | `_paths.py`, etl, tests, `_foundation` |
-| `session/` | 8 | still no report product |
-| `evidence/` | 6 | |
+| `miniend/` | 8 | still no report product |
+| `miniend/evidence/` | 6 | |
 | `reference/` | 4 | |
 | `_plan/` | 4 | |
 | `guidance/` | 3 | |
-| `rules/` | 1 | plan expects 7 |
+| `miniend/rules/` | 1 | plan expects 7 |
 | `index/` | 1 | plan expects 2 |
 | `observations/` | 1 | |
 

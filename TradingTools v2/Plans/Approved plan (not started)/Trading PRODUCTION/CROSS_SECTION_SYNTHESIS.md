@@ -86,7 +86,7 @@ Command: `find final_reports -type f -name '*FINAL*' -o -name 'S6_FINAL.md'` + `
 ### X8 — Third-review (hy4): S5's stale handoff note and 3 unpropagated X7 cells
 
 - hy4's independent pass found `S5_FINAL.md:82,129,196` still said `6 constant-zero` after §4's X7 fix updated only line 147. **All three now carry the 7-column set** (`spread_bps` included; `instrument` constant-by-design). Command: `grep -n '6 constant-zero' S5_FINAL.md` → 0.
-- hy4 flagged a **competing design**: S5's N11 note (`:235`) says template name and fills home are unresolved S1 conflicts. Verified against S1's frozen tree: **A1/A11 explicitly accept `evidence/fills/` and reject `broker_export/`+`fills/`**, and S2's day grain is accepted. The note records an *older* S1 state from when S5 deliberately stayed container-agnostic. It is now marked CLOSED in S5 — **no live competing design**, only a stale handoff comment. No owner decision needed beyond D16.
+- hy4 flagged a **competing design**: S5's N11 note (`:235`) says template name and fills home are unresolved S1 conflicts. Verified against S1's frozen tree: **A1/A11 explicitly accept `miniend/evidence/fills/` and reject `broker_export/`+`fills/`**, and S2's day grain is accepted. The note records an *older* S1 state from when S5 deliberately stayed container-agnostic. It is now marked CLOSED in S5 — **no live competing design**, only a stale handoff comment. No owner decision needed beyond D16.
 - Gate-order gap: manifest step 7 (S2 prototype) now cites `S2_FINAL.md:109` (S2's own 18-step table); the manifest collapses those 18 steps into one runner step by design.
 
 ### X7 — DB root and constant columns are settled twice; keep the canon

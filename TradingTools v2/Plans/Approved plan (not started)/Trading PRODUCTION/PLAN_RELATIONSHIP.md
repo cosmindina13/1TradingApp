@@ -78,7 +78,7 @@ live** (`miniend/miniend`). That is now a 6-assertion test with a proven negativ
   plan*, not a measurement this build produced. Bonsai is checking it right now. If it does
   not reproduce, the plan's own baseline is wrong and step 2 becomes a re-derivation, not a
   confirmation.
-- **No session/report file exists.** `session/reports/` is an empty directory with a `.role`
+- **No miniend/report file exists.** `miniend/reports/` is an empty directory with a `.role`
   file. This is the actual product.
 - **The formatting split (Step 0 / P0.2) never happened.** `auto_grid()` still parses CSVs in
   `scribe_v1`. That means the "one CSV parser" rule is still violated in the live tree. It is
