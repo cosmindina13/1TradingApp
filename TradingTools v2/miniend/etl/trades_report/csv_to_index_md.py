@@ -57,10 +57,10 @@ Key sections to touch when the format changes:
       Delegates to migrate_index_md.py --commit --replace.
       See migrate_index_md.py for DB-side logic.
 
-Related docs:
-  • E:\\1TradingApp\\INSTRUCTIONS.md          — master instruction index
-  • E:\\1TradingApp\\TradingTools\\etl\\trades_report\\README.md
-  • E:\\1TradingApp\\TradingTools\\etl\\trades_report\\PLAN.md
+Related docs (v1 tree, read-only reference):
+  • INSTRUCTIONS.md                        — master instruction index
+  • TradingTools/etl/trades_report/README.md
+  • TradingTools/etl/trades_report/PLAN.md
   • Trading_Index.md (in Trading sessons/) — the target file
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
@@ -72,14 +72,18 @@ import sys
 import glob
 import sqlite3
 from datetime import datetime, timedelta
+from pathlib import Path
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-TRADING_TOOLS_DIR = os.path.dirname(os.path.dirname(SCRIPT_DIR))
+# DB paths come from miniend/_paths.py (canonical root, read in place) — 2 up.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _paths import PERF_DB as _PERF_DB, REPLAY_DB as _REPLAY_DB  # noqa: E402
+PERF_DB = str(_PERF_DB)
+REPLAY_DB = str(_REPLAY_DB)
+TRADING_TOOLS_DIR = os.path.dirname(os.path.dirname(os.path.dirname(SCRIPT_DIR)))
 CSV_DIR = os.path.join(TRADING_TOOLS_DIR, 'miniend', 'TradingWorkflow', 'Trading sessons')
 INDEX_MD = os.path.join(TRADING_TOOLS_DIR, 'miniend', 'TradingWorkflow', 'Trading sessons', 'Trading_Index.md')
-REPLAY_DB = os.path.join(TRADING_TOOLS_DIR, 'data', 'replaydata.duckdb')
-PERF_DB = os.path.join(TRADING_TOOLS_DIR, 'data', 'perf.db')
 
 # ── Config ───────────────────────────────────────────────────────────────────
 TICKS_PER_POINT = 4      # NQ: 0.25 tick = 1 point

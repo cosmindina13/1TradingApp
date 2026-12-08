@@ -14,11 +14,14 @@ import os
 import sys
 import sqlite3
 from datetime import datetime
+from pathlib import Path
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-TRADING_TOOLS_DIR = os.path.dirname(os.path.dirname(SCRIPT_DIR))
-PERF_DB = os.path.join(TRADING_TOOLS_DIR, 'data', 'perf.db')
+# DB path comes from miniend/_paths.py (canonical root, read in place) — 2 up.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _paths import PERF_DB as _PERF_DB  # noqa: E402
+PERF_DB = str(_PERF_DB)
 
 # ── Violation severity lookup (from config.yaml) ─────────────────────────────
 VIOLATION_SEVERITY = {

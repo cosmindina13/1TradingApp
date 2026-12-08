@@ -27,7 +27,9 @@ from pathlib import Path
 import duckdb
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import REPLAY_DB, DEFAULT_INSTRUMENT
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # miniend/ (holds _paths.py)
+from _paths import REPLAY_DB  # noqa: E402  (canonical DB, read in place)
+from config import DEFAULT_INSTRUMENT  # noqa: E402
 
 MFI_PERIOD = 14
 

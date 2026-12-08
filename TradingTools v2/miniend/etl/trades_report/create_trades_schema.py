@@ -8,9 +8,13 @@ Usage:
 """
 import sqlite3
 import os
+import sys
+from pathlib import Path
 
-PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PERF_DB = os.path.join(PROJECT_DIR, 'data', 'perf.db')
+# DB path comes from miniend/_paths.py (canonical root, read in place) — 2 up.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _paths import PERF_DB as _PERF_DB  # noqa: E402
+PERF_DB = str(_PERF_DB)
 
 
 def create_schema(conn):

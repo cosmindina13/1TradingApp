@@ -17,14 +17,18 @@ import re
 import sys
 import sqlite3
 from datetime import datetime, timedelta
+from pathlib import Path
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-TRADING_TOOLS_DIR = os.path.dirname(os.path.dirname(SCRIPT_DIR))
+# DB paths come from miniend/_paths.py (canonical root, read in place) — 2 up.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _paths import PERF_DB as _PERF_DB, REPLAY_DB as _REPLAY_DB  # noqa: E402
+PERF_DB = str(_PERF_DB)
+REPLAY_DB = str(_REPLAY_DB)
+TRADING_TOOLS_DIR = os.path.dirname(os.path.dirname(os.path.dirname(SCRIPT_DIR)))
 INDEX_MD = os.path.join(TRADING_TOOLS_DIR, 'miniend', 'TradingWorkflow',
                         'Trading sessons', 'Trading_Index.md')
-REPLAY_DB = os.path.join(TRADING_TOOLS_DIR, 'data', 'replaydata.duckdb')
-PERF_DB = os.path.join(TRADING_TOOLS_DIR, 'data', 'perf.db')
 OUTPUT_JSON = os.path.join(SCRIPT_DIR, 'migrated_trades.json')
 
 # ── Config ───────────────────────────────────────────────────────────────────

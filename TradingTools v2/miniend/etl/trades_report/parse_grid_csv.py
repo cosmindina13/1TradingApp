@@ -16,15 +16,18 @@ import sys
 import glob
 import re
 from datetime import datetime, timedelta
+from pathlib import Path
 
 # ── Paths ────────────────────────────────────────────────────────────────────
-# Script lives at TradingTools/etl/trades_report/parse_grid_csv.py
-# TradingTools dir is 2 levels up from the script dir
+# Script lives at miniend/etl/trades_report/parse_grid_csv.py
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-TRADING_TOOLS_DIR = os.path.dirname(os.path.dirname(SCRIPT_DIR))
+# DB paths come from miniend/_paths.py (canonical root, read in place) — 2 up.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _paths import PERF_DB as _PERF_DB, REPLAY_DB as _REPLAY_DB  # noqa: E402
+PERF_DB = str(_PERF_DB)
+REPLAY_DB = str(_REPLAY_DB)
+TRADING_TOOLS_DIR = os.path.dirname(os.path.dirname(os.path.dirname(SCRIPT_DIR)))
 CSV_DIR = os.path.join(TRADING_TOOLS_DIR, 'miniend', 'TradingWorkflow', 'Trading sessons')
-PERF_DB = os.path.join(TRADING_TOOLS_DIR, 'data', 'perf.db')
-REPLAY_DB = os.path.join(TRADING_TOOLS_DIR, 'data', 'replaydata.duckdb')
 
 # ── Config ───────────────────────────────────────────────────────────────────
 UTC_OFFSET_HOURS = -1  # BST (UTC+1) → UTC

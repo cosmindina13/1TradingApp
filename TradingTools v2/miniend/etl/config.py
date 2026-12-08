@@ -3,27 +3,33 @@ Configuration for TradingTools ETL Pipeline
 ============================================
 Centralized paths, constants, and schema definitions.
 
-Final DBs: E:/1TradingApp/TradingTools/data/replaydata.duckdb
-           E:/1TradingApp/TradingTools/data/historicaldata.duckdb
-Raw data:   E:/1TradingApp/data/raw/...
+Final DBs: <TradingTools>/data/replaydata.duckdb
+           <TradingTools>/data/historicaldata.duckdb
+Raw data:   <1TradingApp>/data/raw/...
+
+DB paths are NOT derived here — they come from _paths.py (canonical root, read
+in place). Exported names are unchanged so existing importers keep working.
 """
 
+import sys
 from pathlib import Path
 
-# Project root
-PROJECT_ROOT = Path(__file__).parent.parent.parent  # TradingTools/etl -> TradingTools -> 1TradingApp
-DATA_ROOT = PROJECT_ROOT / "data"  # E:/1TradingApp/data (raw data)
+# _paths.py sits one level up (miniend/); bootstrap it from __file__ (no literal).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _paths import APP_ROOT, CANONICAL_DATA, HISTORICAL_DB, PERF_DB, REPLAY_DB  # noqa: E402
 
-# TradingTools data directory (final DBs live here)
-TRADINGTOOLS_DATA = PROJECT_ROOT / "TradingTools" / "data"  # E:/1TradingApp/TradingTools/data
+# Project root
+PROJECT_ROOT = Path(__file__).parent.parent.parent  # etl -> miniend -> TradingTools v2
+DATA_ROOT = PROJECT_ROOT / "data"  # <1TradingApp>/data (raw data)
+
+# TradingTools data directory (final DBs live here) — canonical, via _paths.py
+TRADINGTOOLS_DATA = CANONICAL_DATA
 
 # Processing paths (intermediate)
 PROCESSING_DIR = DATA_ROOT / "features"
 
-# Final DB paths (what consumer scripts use)
+# Final DB paths (what consumer scripts use) — resolved by _paths.py
 FINAL_DATA_DIR = TRADINGTOOLS_DATA
-REPLAY_DB = FINAL_DATA_DIR / "replaydata.duckdb"
-HISTORICAL_DB = FINAL_DATA_DIR / "historicaldata.duckdb"
 
 # Raw data paths (processing intermediate)
 RAW_REPLAY_L1 = DATA_ROOT / "raw" / "replay" / "l1"
@@ -36,12 +42,11 @@ RAW_HISTORICAL_BARS_15SEC = DATA_ROOT / "raw" / "historical" / "bars" / "15sec"
 RAW_HISTORICAL_BARS_5SEC = DATA_ROOT / "raw" / "historical" / "bars" / "5sec"
 
 # Legacy DB paths (for migration/reference)
-PERF_DB = TRADINGTOOLS_DATA / "perf.db"
-MARKET_DATA_DB = PROJECT_ROOT / "TradingTools" / "data" / "market_data.db"
+MARKET_DATA_DB = CANONICAL_DATA / "market_data.db"
 
-# NinjaTrader data source
-NINJA_REPLAY_DIR = Path("E:/1TradingApp/NinjaTrader Data/NQ Replay data")
-NINJA_HISTORICAL_DIR = Path("E:/1TradingApp/NinjaTrader Data/NQ 07-29")
+# NinjaTrader data source (lives beside TradingTools/, not inside it)
+NINJA_REPLAY_DIR = APP_ROOT / "NinjaTrader Data" / "NQ Replay data"
+NINJA_HISTORICAL_DIR = APP_ROOT / "NinjaTrader Data" / "NQ 07-29"
 
 # Processing constants
 DEFAULT_COMPRESSION = "ZSTD"

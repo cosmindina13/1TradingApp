@@ -12,13 +12,15 @@ Usage:
 """
 
 import sqlite3
+import sys
 import pandas as pd
 import json
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 
-
-PERF_DB = Path(__file__).resolve().parent.parent.parent / "data" / "perf.db"
+# DB path comes from miniend/_paths.py (canonical root, read in place) — 2 up.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _paths import PERF_DB  # noqa: E402
 
 
 def get_connection():

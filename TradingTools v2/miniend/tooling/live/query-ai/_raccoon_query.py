@@ -32,8 +32,9 @@ import sys
 from pathlib import Path
 from datetime import datetime, timedelta
 
-PROJECT_ROOT = Path("E:/1TradingApp")
-REPLAY_DB = PROJECT_ROOT / "TradingTools" / "data" / "replaydata.duckdb"
+# DB path comes from miniend/_paths.py (canonical root, read in place) — 3 up.
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from _paths import REPLAY_DB  # noqa: E402
 
 
 def parse_args():

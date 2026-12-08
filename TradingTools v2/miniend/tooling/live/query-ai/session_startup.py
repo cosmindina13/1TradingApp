@@ -14,11 +14,10 @@ import argparse
 from pathlib import Path
 from datetime import datetime, timedelta
 
-# Add project root to path
-# Script is at: TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py
-# Project root is E:/1TradingApp (absolute path)
-PROJECT_ROOT = Path("E:/1TradingApp")
-sys.path.insert(0, str(PROJECT_ROOT))
+# Add the miniend root to path (holds _paths.py)
+# Script is at: miniend/tooling/live/query-ai/session_startup.py
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from _paths import REPLAY_DB, REPO_ROOT  # noqa: E402
 
 import duckdb
 
@@ -27,8 +26,8 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Session startup - gather market context")
     parser.add_argument("--date", required=True, help="Session date (YYYY-MM-DD or YYYYMMDD)")
     parser.add_argument("--instrument", default="NQ", help="Instrument symbol")
-    parser.add_argument("--replay-db", default=str(PROJECT_ROOT / "TradingTools" / "data" / "replaydata.duckdb"))
-    parser.add_argument("--daily-checks-dir", default=str(PROJECT_ROOT / "TradingTools" / "miniend" / "TradingWorkflow" / "Trading sessons"))
+    parser.add_argument("--replay-db", default=str(REPLAY_DB))
+    parser.add_argument("--daily-checks-dir", default=str(REPO_ROOT / "miniend" / "TradingWorkflow" / "Trading sessons"))
     return parser.parse_args()
 
 
