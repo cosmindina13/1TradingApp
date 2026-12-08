@@ -86,6 +86,13 @@ def main():
          "--date", args.date, "--instrument", args.instrument]
     ))
 
+    # Step 3b: Trade tape + cumulative volume (additive, own tables)
+    steps.append((
+        "Build trade tape (side 2/5 Parquet → trades_raw, cumvol_raw)",
+        [sys.executable, f"{etl_dir}/build_trades.py",
+         "--date", args.date, "--instrument", args.instrument]
+    ))
+
     # Step 4: Rollup to 5sec/15sec/1min
     steps.append((
         "Rollup to 5sec/15sec/1min",

@@ -36,6 +36,7 @@ class AuditResult:
     l2_out_of_order: int
     unknown_rows: int
     malformed_rows: int
+    l1_other: int
     start_offset_seconds: int | None
     duration_hours: float | None
     status: str
@@ -88,6 +89,14 @@ def audit_file(path: Path, max_gap_seconds: float, expected_open: time) -> Audit
             record_type = row[0].strip()
             if record_type not in counts:
                 unknown_rows += 1
+                continue
+
+            # NinjaTrader L1 rows carry non-quote side codes (2 = trade print,
+            # 5 = cumulative volume, plus rare 3/4/8). They are a normal part of
+            # the export, not corruption: count them separately so a clean pack
+            # reads READY instead of QUARANTINE.
+            if record_type == "L1" and len(row) > 1 and row[1].strip() not in {"0", "1"}:
+                l1_other += 1
                 continue
 
             timestamp = parse_timestamp(row)

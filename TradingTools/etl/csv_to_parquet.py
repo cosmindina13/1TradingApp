@@ -155,6 +155,46 @@ def convert_csv_to_parquet(csv_path: str, date: str, out_dir: str, compression: 
             ) TO '{l2_out}' (FORMAT PARQUET, COMPRESSION {compression});
         """)
 
+        # Trade tape + cumulative volume: the L1 rows NinjaTrader writes with
+        # side 2 (print) and side 5 (zero-price running total). Kept out of the
+        # L1 quote file so the bars path stays bit-identical.
+        l1_trades_out = Path(out_dir) / "l1_trades" / f"{date}.parquet"
+        l1_cumvol_out = Path(out_dir) / "l1_cumvol" / f"{date}.parquet"
+        l1_trades_out.parent.mkdir(parents=True, exist_ok=True)
+        l1_cumvol_out.parent.mkdir(parents=True, exist_ok=True)
+
+        print("  Extracting trade prints (side 2)...")
+        conn.execute(f"""
+            COPY (
+                SELECT {ts_sql}
+                FROM read_csv_auto('{csv_path}',
+                    delim=';',
+                    header=false,
+                    columns={{'col0': 'VARCHAR', 'col1': 'VARCHAR', 'col2': 'VARCHAR', 'col3': 'VARCHAR', 'col4': 'VARCHAR', 'col5': 'VARCHAR', 'col6': 'VARCHAR', 'col7': 'VARCHAR', 'col8': 'VARCHAR'}},
+                    ignore_errors=true,
+                    null_padding=true
+                )
+                WHERE col0 = 'L1' AND col1 = '2'
+                ORDER BY ts_ns
+            ) TO '{l1_trades_out}' (FORMAT PARQUET, COMPRESSION {compression});
+        """)
+
+        print("  Extracting cumulative volume (side 5)...")
+        conn.execute(f"""
+            COPY (
+                SELECT {ts_sql}, CAST(col5 AS BIGINT) AS cum_volume
+                FROM read_csv_auto('{csv_path}',
+                    delim=';',
+                    header=false,
+                    columns={{'col0': 'VARCHAR', 'col1': 'VARCHAR', 'col2': 'VARCHAR', 'col3': 'VARCHAR', 'col4': 'VARCHAR', 'col5': 'VARCHAR', 'col6': 'VARCHAR', 'col7': 'VARCHAR', 'col8': 'VARCHAR'}},
+                    ignore_errors=true,
+                    null_padding=true
+                )
+                WHERE col0 = 'L1' AND col1 = '5'
+                ORDER BY ts_ns
+            ) TO '{l1_cumvol_out}' (FORMAT PARQUET, COMPRESSION {compression});
+        """)
+
     l1_count = conn.execute(f"SELECT COUNT(*) FROM read_parquet('{l1_out}')").fetchone()[0]
     print(f"  L1 rows: {l1_count:,}")
 
