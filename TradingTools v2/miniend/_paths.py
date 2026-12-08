@@ -28,6 +28,21 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # non-DB inputs such as the NinjaTrader export folders.
 APP_ROOT = REPO_ROOT.parent
 
+# ── The v1 SOURCE tree (read-only) ───────────────────────────────────────────
+# S1_FINAL section 2 pins SRC = TradingTools/miniend. The v2 tree is a NEW build and
+# deliberately has no miniend/TradingWorkflow node, so any script that needs the live
+# corpus (Grid CSVs, Trading_Index.md, intel notes) must read it from HERE until
+# S1-G7 migrates the corpus into the v2 session containers.
+#
+# Do NOT re-derive this with dirname() hops from a script: counting parents from
+# miniend/etl/trades_report/ lands on 'TradingTools v2', not 'TradingTools', which
+# silently produces a dead path (glob returns empty, nothing raises). That defect
+# shipped once already — see _foundation/DEAD-PATH-FOUND.md.
+SRC_ROOT = APP_ROOT / "TradingTools" / "miniend"
+
+# The live trading corpus inside the v1 tree.
+TRADING_SESSONS = SRC_ROOT / "TradingWorkflow" / "Trading sessons"
+
 # ── The two and only two absolute path literals ──────────────────────────────
 CANONICAL_DATA = Path("E:/1TradingApp/TradingTools/data")  # real DBs, read in place
 FORBIDDEN_DATA = Path("E:/1TradingApp/data")               # decoy root — never for DBs

@@ -147,3 +147,57 @@ def test_no_doubled_segment() -> None:
             assert segment not in text, (
                 f"doubled segment {segment!r} in resolved path: {text!r}"
             )
+
+
+def test_every_anchor_resolves() -> None:
+    """Every exported anchor must EXIST on disk — not merely be well-formed.
+
+    The dead-path defect that shipped into csv_to_index_md / migrate_index_md /
+    parse_grid_csv / session_startup was invisible to every existing check:
+    compileall passes, the absolute-literal grep passes (no literal!), and
+    test_no_doubled_segment passes (a wrong PARENT tree, not a doubled segment).
+    Each of those checks the SHAPE of a path; none checks that it lands anywhere.
+    Read _foundation/DEAD-PATH-FOUND.md.
+    """
+    anchors = {
+        "REPO_ROOT": _paths.REPO_ROOT,
+        "APP_ROOT": _paths.APP_ROOT,
+        "SRC_ROOT": _paths.SRC_ROOT,
+        "TRADING_SESSONS": _paths.TRADING_SESSONS,
+        "CANONICAL_DATA": _paths.CANONICAL_DATA,
+    }
+    dead = [f"{name} -> {p}" for name, p in anchors.items() if not Path(p).exists()]
+    assert not dead, (
+        "anchor(s) do not resolve on disk — a dirname() chain likely landed on the "
+        "wrong parent tree (v2 vs v1); count hops in _paths.py only:\n  "
+        + "\n  ".join(dead)
+    )
+
+
+def test_no_local_dirname_derivation_of_source_tree() -> None:
+    """No script may re-derive the source corpus with dirname/parents hops.
+
+    The corrected files import TRADING_SESSONS from _paths.py. If one reintroduces
+    os.path.dirname(...SCRIPT_DIR) or parents[n] to reach 'Trading sessons', this
+    fires even when the arithmetic happens to be right today.
+    """
+    self_path = Path(__file__).resolve()
+    offenders: list[str] = []
+    for py_file in sorted(MINIEND_ROOT.rglob("*.py")):
+        if py_file.name == "_paths.py":
+            continue
+        if py_file.resolve() == self_path:
+            continue  # quotes the banned pattern in its own docstring
+        try:
+            text = py_file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for i, line in enumerate(text.splitlines(), 1):
+            if "Trading sessons" not in line and "TradingWorkflow" not in line:
+                continue
+            if "dirname(" in line or "parents[" in line:
+                offenders.append(f"{py_file.relative_to(MINIEND_ROOT)}:{i} {line.strip()[:80]}")
+    assert not offenders, (
+        "source-corpus path re-derived outside _paths.py; import TRADING_SESSONS:\n  "
+        + "\n  ".join(offenders)
+    )

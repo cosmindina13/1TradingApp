@@ -23,11 +23,10 @@ from pathlib import Path
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 # DB paths come from miniend/_paths.py (canonical root, read in place) — 2 up.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from _paths import PERF_DB as _PERF_DB, REPLAY_DB as _REPLAY_DB  # noqa: E402
+from _paths import PERF_DB as _PERF_DB, REPLAY_DB as _REPLAY_DB, TRADING_SESSONS as _SESSONS  # noqa: E402
 PERF_DB = str(_PERF_DB)
 REPLAY_DB = str(_REPLAY_DB)
-TRADING_TOOLS_DIR = os.path.dirname(os.path.dirname(os.path.dirname(SCRIPT_DIR)))
-CSV_DIR = os.path.join(TRADING_TOOLS_DIR, 'miniend', 'TradingWorkflow', 'Trading sessons')
+CSV_DIR = str(_SESSONS)
 
 # ── Config ───────────────────────────────────────────────────────────────────
 UTC_OFFSET_HOURS = -1  # BST (UTC+1) → UTC

@@ -16,8 +16,8 @@ from datetime import datetime, timedelta
 
 # Add the miniend root to path (holds _paths.py)
 # Script is at: miniend/tooling/live/query-ai/session_startup.py
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from _paths import REPLAY_DB, REPO_ROOT  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "miniend"))
+from _paths import REPLAY_DB, REPO_ROOT, TRADING_SESSONS  # noqa: E402
 
 import duckdb
 
@@ -27,7 +27,7 @@ def parse_args():
     parser.add_argument("--date", required=True, help="Session date (YYYY-MM-DD or YYYYMMDD)")
     parser.add_argument("--instrument", default="NQ", help="Instrument symbol")
     parser.add_argument("--replay-db", default=str(REPLAY_DB))
-    parser.add_argument("--daily-checks-dir", default=str(REPO_ROOT / "miniend" / "TradingWorkflow" / "Trading sessons"))
+    parser.add_argument("--daily-checks-dir", default=str(TRADING_SESSONS))
     return parser.parse_args()
 
 
