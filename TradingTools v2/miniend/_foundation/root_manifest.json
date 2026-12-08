@@ -1,0 +1,25 @@
+{
+  "schema": "tradingprod.root_manifest/1",
+  "generated_utc": "2026-12-08T19:46:38Z",
+  "target_root": "E:/1TradingApp/TradingTools v2",
+  "source_root": "E:/1TradingApp/TradingTools",
+  "canonical_data_root": "E:/1TradingApp/TradingTools/data",
+  "forbidden_data_root": "E:/1TradingApp/data",
+  "junction_registry": [
+    {
+      "path": "E:/1TradingApp/.agents/skills",
+      "target": "E:/1TradingApp/.hermes/skills",
+      "verified": true
+    }
+  ],
+  "git_status_at_g0": {
+    "branch": "main",
+    "head": "7b05c5c",
+    "dirty_count": 175
+  },
+  "pins": {
+    "replaydata_sha256": "ff377058a5675aee57694529861ab5d37d6a41cdd64c5d8148a4a27cd01f0c01",
+    "replaydata_bytes": 410529792,
+    "replaydata_objects": 18
+  }
+}
