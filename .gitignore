@@ -77,7 +77,18 @@ architecture/runtime/ai/
 !.hermes/skills/**
 
 # Incomplete migration and editor/runtime directories
-TradingTools v2/
+# NOTE: no trailing slash — a `dir/` rule prunes the whole directory and nested
+# negations below can never re-open it. `TradingTools v2/.gitignore` re-includes
+# the tracked build output and re-excludes data/binaries.
+TradingTools v2
+# …EXCEPT the PRODUCTION build output (foundation copy + plans). Git cannot re-open
+# an excluded directory from inside it, so these must be negated here, at the root.
+!TradingTools v2/
+TradingTools v2/miniend/**/__pycache__/
+TradingTools v2/**/*.pyc
+TradingTools v2/**/*.duckdb
+TradingTools v2/**/*.parquet
+TradingTools v2/**/data/
 .vscode/
 .idea/
 .DS_Store

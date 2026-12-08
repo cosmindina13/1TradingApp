@@ -1,0 +1,18 @@
+# TradingTools v2 build output — tracked deliberately.
+#
+# `TradingTools v2/` is ignored above as an "incomplete migration". The PRODUCTION
+# build is no longer incomplete scratch: the foundation copy is the record of which
+# scripts were kept and at what sha256. Track the build, keep the data out.
+#
+# Re-ignore rules stay BELOW so git's last-match-wins keeps big binaries untracked.
+!TradingTools v2/
+!TradingTools v2/miniend/
+!TradingTools v2/miniend/**
+!TradingTools v2/Plans/
+
+# ...but never the data, and never caches.
+TradingTools v2/**/*.duckdb
+TradingTools v2/**/*.parquet
+TradingTools v2/**/__pycache__/
+TradingTools v2/**/*.pyc
+TradingTools v2/**/data/
