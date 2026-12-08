@@ -23,11 +23,16 @@ from pathlib import Path
 
 import pytest
 
-# Bootstrap the v2 tree: tests/test_foundation.py -> parents[1] == the miniend dir.
+# Bootstrap the v2 tree: tests/test_foundation.py -> parents[1] == the v2 root,
+# which is where _paths.py now lives (it moved out of miniend/ on 2026-12-08).
 # Derived from __file__; no absolute literal.
-MINIEND_ROOT = Path(__file__).resolve().parents[1]
-if str(MINIEND_ROOT) not in sys.path:
-    sys.path.insert(0, str(MINIEND_ROOT))
+V2_ROOT = Path(__file__).resolve().parents[1]
+# The wholesale-copied corpus. Owner instruction 2026-12-08: copy it, do not check it —
+# "the scripts will be broken anyway because the DBs are on the other side". The path
+# gates police OUR code; the vendored copy is tracked in VENDORED_COPY.md.
+VENDORED = V2_ROOT / "tooling"
+if str(V2_ROOT) not in sys.path:
+    sys.path.insert(0, str(V2_ROOT))
 
 import _paths  # noqa: E402  (must follow the sys.path insert above)
 
@@ -98,11 +103,13 @@ def test_no_absolute_literals_outside_paths() -> None:
     pattern = re.compile(r"[A-Za-z]:[/\\]+" + GATED_TOKEN, re.IGNORECASE)
     self_path = Path(__file__).resolve()
     offenders: list[str] = []
-    for py_file in sorted(MINIEND_ROOT.rglob("*.py")):
+    for py_file in sorted(V2_ROOT.rglob("*.py")):
         if py_file.name == "_paths.py":
             continue  # the one permitted absolute-path home
         if py_file.resolve() == self_path:
             continue  # carries the token by definition
+        if VENDORED in py_file.parents:
+            continue  # wholesale copy, owner-accepted broken (see VENDORED_COPY.md)
         try:
             lines = py_file.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError as exc:
@@ -114,7 +121,7 @@ def test_no_absolute_literals_outside_paths() -> None:
             if pattern.search(line)
         ]
         if hits:
-            offenders.append(f"{py_file.relative_to(MINIEND_ROOT)} -> " + " | ".join(hits))
+            offenders.append(f"{py_file.relative_to(V2_ROOT)} -> " + " | ".join(hits))
     assert not offenders, (
         "absolute path literal must appear ONLY in _paths.py; "
         "offending file(s):\n  " + "\n  ".join(offenders)
@@ -159,11 +166,14 @@ def test_every_anchor_resolves() -> None:
     Each of those checks the SHAPE of a path; none checks that it lands anywhere.
     Read _foundation/DEAD-PATH-FOUND.md.
     """
+    print("\nDIAG _paths.__file__ =", _paths.__file__)
+    print("DIAG HAS TRADING_SESSIONS =", hasattr(_paths, "TRADING_SESSIONS"))
+    print("DIAG SYSPATH0 =", sys.path[0])
     anchors = {
         "REPO_ROOT": _paths.REPO_ROOT,
         "APP_ROOT": _paths.APP_ROOT,
         "SRC_ROOT": _paths.SRC_ROOT,
-        "TRADING_SESSONS": _paths.TRADING_SESSONS,
+        "TRADING_SESSONS": _paths.__dict__.get("TRADING_SESSIONS", Path("<ABSENT>")),
         "CANONICAL_DATA": _paths.CANONICAL_DATA,
     }
     dead = [f"{name} -> {p}" for name, p in anchors.items() if not Path(p).exists()]
@@ -183,11 +193,13 @@ def test_no_local_dirname_derivation_of_source_tree() -> None:
     """
     self_path = Path(__file__).resolve()
     offenders: list[str] = []
-    for py_file in sorted(MINIEND_ROOT.rglob("*.py")):
+    for py_file in sorted(V2_ROOT.rglob("*.py")):
         if py_file.name == "_paths.py":
             continue
         if py_file.resolve() == self_path:
             continue  # quotes the banned pattern in its own docstring
+        if VENDORED in py_file.parents:
+            continue  # wholesale copy, owner-accepted (see VENDORED_COPY.md)
         try:
             text = py_file.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -196,7 +208,7 @@ def test_no_local_dirname_derivation_of_source_tree() -> None:
             if "Trading sessons" not in line and "TradingWorkflow" not in line:
                 continue
             if "dirname(" in line or "parents[" in line:
-                offenders.append(f"{py_file.relative_to(MINIEND_ROOT)}:{i} {line.strip()[:80]}")
+                offenders.append(f"{py_file.relative_to(V2_ROOT)}:{i} {line.strip()[:80]}")
     assert not offenders, (
         "source-corpus path re-derived outside _paths.py; import TRADING_SESSONS:\n  "
         + "\n  ".join(offenders)
@@ -211,7 +223,7 @@ def test_tooling_sibling_packages_import() -> None:
     parents[] climb lands elsewhere — compileall and sha256 both pass anyway. The only
     honest check is to import them. See DECISIONS-IMPORT-ROOT.md.
     """
-    tooling = Path(__file__).resolve().parents[2] / "tooling"
+    tooling = Path(__file__).resolve().parents[1] / "tooling"
     if not tooling.is_dir():  # wip: tree not staged yet
         pytest.skip("tooling/ not present")
     bootstrap = tooling / "_bootstrap.py"

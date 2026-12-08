@@ -240,7 +240,7 @@ def main():
     # Enrich with bar data
     try:
         import duckdb
-        conn = duckdb.connect(REPLAY_DB)
+        conn = duckdb.connect(REPLAY_DB, read_only=True)
         for trade in trades:
             fetch_bar_context(trade, conn)
         conn.close()

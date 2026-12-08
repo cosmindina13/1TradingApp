@@ -387,7 +387,7 @@ def main():
     # Enrich with exit quality metrics from DuckDB (only for trades missing enrichment data)
     try:
         import duckdb
-        conn = duckdb.connect(REPLAY_DB)
+        conn = duckdb.connect(REPLAY_DB, read_only=True)
         # Only enrich trades that don't already have enrichment data from Markdown
         trades_to_enrich = [t for t in trades if t.get('potential_ticks_2min') is None]
         if trades_to_enrich:
@@ -424,7 +424,7 @@ def main():
     if '--commit' in sys.argv:
         replace = '--replace' in sys.argv
         print(f"\n📥 Committing to perf.db...")
-        conn = sqlite3.connect(PERF_DB)
+        conn = sqlite3.connect(f'file:PERF_DB?mode=ro', uri=True)
 
         # Filter trades: only commit those with grades (manually reviewed)
         # Filter trades: only commit those with grades (manually reviewed)

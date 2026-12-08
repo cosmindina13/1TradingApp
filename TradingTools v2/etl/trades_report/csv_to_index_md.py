@@ -829,7 +829,7 @@ def main():
     # Enrich with exit quality
     try:
         import duckdb
-        conn = duckdb.connect(REPLAY_DB)
+        conn = duckdb.connect(REPLAY_DB, read_only=True)
         enrich_exit_quality(csv_trades, conn)
         conn.close()
         print(f"📈 Enriched with 15-sec bar exit quality")

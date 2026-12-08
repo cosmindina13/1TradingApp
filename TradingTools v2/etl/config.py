@@ -16,30 +16,34 @@ from pathlib import Path
 
 # _paths.py sits one level up (miniend/); bootstrap it from __file__ (no literal).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import _paths  # noqa: E402
 from _paths import APP_ROOT, CANONICAL_DATA, HISTORICAL_DB, PERF_DB, REPLAY_DB  # noqa: E402
 
-# Project root
-PROJECT_ROOT = Path(__file__).parent.parent.parent  # etl -> miniend -> TradingTools v2
-DATA_ROOT = PROJECT_ROOT / "data"  # <1TradingApp>/data (raw data)
+# Project root — one hop up from etl/ is the v2 root (where _paths.py lives).
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# RAW parquet root. v2 hosts no parquet; this is a READ-ONLY pointer at the
+# external source so the day a rebuild needs it there is one named home.
+# NOTE: this is NOT TradingTools/data (canonical DB root) and NOT the decoy.
+RAW_ROOT = _paths.RAW_ROOT if hasattr(_paths, "RAW_ROOT") else (APP_ROOT / "data" / "raw")
 
 # TradingTools data directory (final DBs live here) — canonical, via _paths.py
 TRADINGTOOLS_DATA = CANONICAL_DATA
 
 # Processing paths (intermediate)
-PROCESSING_DIR = DATA_ROOT / "features"
+PROCESSING_DIR = PROJECT_ROOT / "data" / "features"   # v2-local; structure only
 
 # Final DB paths (what consumer scripts use) — resolved by _paths.py
 FINAL_DATA_DIR = TRADINGTOOLS_DATA
 
 # Raw data paths (processing intermediate)
-RAW_REPLAY_L1 = DATA_ROOT / "raw" / "replay" / "l1"
-RAW_REPLAY_L2 = DATA_ROOT / "raw" / "replay" / "l2"
-RAW_HISTORICAL_TICK_BID = DATA_ROOT / "raw" / "historical" / "tick" / "bid"
-RAW_HISTORICAL_TICK_ASK = DATA_ROOT / "raw" / "historical" / "tick" / "ask"
-RAW_HISTORICAL_TICK_LAST = DATA_ROOT / "raw" / "historical" / "tick" / "last"
-RAW_HISTORICAL_BARS_1MIN = DATA_ROOT / "raw" / "historical" / "bars" / "1min"
-RAW_HISTORICAL_BARS_15SEC = DATA_ROOT / "raw" / "historical" / "bars" / "15sec"
-RAW_HISTORICAL_BARS_5SEC = DATA_ROOT / "raw" / "historical" / "bars" / "5sec"
+RAW_REPLAY_L1 = RAW_ROOT / "replay" / "l1"
+RAW_REPLAY_L2 = RAW_ROOT / "replay" / "l2"
+RAW_HISTORICAL_TICK_BID = RAW_ROOT / "historical" / "tick" / "bid"
+RAW_HISTORICAL_TICK_ASK = RAW_ROOT / "historical" / "tick" / "ask"
+RAW_HISTORICAL_TICK_LAST = RAW_ROOT / "historical" / "tick" / "last"
+RAW_HISTORICAL_BARS_1MIN = RAW_ROOT / "historical" / "bars" / "1min"
+RAW_HISTORICAL_BARS_15SEC = RAW_ROOT / "historical" / "bars" / "15sec"
+RAW_HISTORICAL_BARS_5SEC = RAW_ROOT / "historical" / "bars" / "5sec"
 
 # Legacy DB paths (for migration/reference)
 MARKET_DATA_DB = CANONICAL_DATA / "market_data.db"
