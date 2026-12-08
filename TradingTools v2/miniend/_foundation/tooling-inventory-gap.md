@@ -32,3 +32,47 @@ Plan source: `TradingTools v2/Plans/Approved plan (not started)/Trading PRODUCTI
 | `tooling/shared` | **COPY** | v1 source exists; count 41 = plan 41 exactly |
 | `tooling/shared_features` | **INVESTIGATE** | plan 77 vs current v1 source 79 (Δ+2); re-census the P9 inventory before copying to know which cut is intended |
 | `tooling/tests` | **COPY** | v1 source exists (6 py files); plan silent on count — nothing to disagree with |
+
+---
+
+## CORRECTION — the shared_features 77-vs-79 is RESOLVED (coordinator, 2026-12-08)
+
+The worker's guess ("likely post-plan growth") was directionally right but **the cause is
+specific and I am it**: the daily news-sentiment run performed earlier in this session
+wrote a new data file. Exact decomposition:
+
+    79  total files (excl. __pycache__ / *.pyc)
+    -1  .retired/20261122_PLAN_30m_merge.md     -> 78
+    -1  news_sentiment/data/daily_2026-12-08.jsonl -> 77   == the plan's number
+
+`daily_2026-12-08.jsonl` is dated 2026-12-08 (mtime today); `daily_2026-12-07.jsonl` is the
+previous day. **The plan's P9 inventory was taken on 2026-12-07.** It is not wrong — it is
+one day stale, and this build made it staler by doing its daily job.
+
+### Consequence
+
+`shared_features` is **not** INVESTIGATE. It is a plain COPY, with one rule:
+
+- Copy all 79 files (do not drop today's data file to match a number).
+- Record in the copy manifest that the plan's 77 was a 2026-12-07 cut and that
+  `data/daily_*.jsonl` is **append-only by design** — it will keep growing every day the
+  news cadence runs, so **the count must never be asserted as a gate.**
+
+This is the same lesson as the fills census: *a number measured on a date is a measurement
+of that date, not a permanent property.* Any gate that counts a growing set needs to
+assert a lower bound or a set-membership rule, never equality.
+
+### Status of the worker's verdict table (now partly stale)
+
+| dir | worker verdict | actual status now |
+|---|---|---|
+| `charttools` | COPY | **still not copied** — 76 files pending |
+| `shared` | COPY | ✅ **copied this session** (38 .py + tests/docs) |
+| `shared_features` | INVESTIGATE | ✅ **copied this session** (resolved: was 1-day-stale plan) |
+| `docs` | COPY | not copied — plan silent, R2 says build node |
+| `tests` | COPY | not copied — plan silent, R2 says build node |
+| `pipeline` | NO-SOURCE | confirmed NO-SOURCE; R2: build node |
+
+Note the worker recommended COPY for `docs` and `tests`; **R2 overrules that.** The plan
+gives them no source and no count, so copying `scripts/docs` (30) and `scripts/tests` (6)
+would be unplanned scope. `pipeline` NO-SOURCE agrees with R2.
