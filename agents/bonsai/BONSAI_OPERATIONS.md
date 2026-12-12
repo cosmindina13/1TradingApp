@@ -575,3 +575,42 @@ this fixed.
 
 **Rollback:** `-c 90112` (drop `-ctxcp`/`-cms`) restores the old behaviour. Do that only if a real
 prompt needs more than ~75K.
+
+## 2026-12-12 — opencode rail added + benchmark (47 s vs 61 s) + reasoning cost (+24%)
+
+**Config (commit `a6355fd`):** `opencode.json` gained provider `bonsai-local`
+(`@ai-sdk/openai-compatible`, `http://127.0.0.1:8080/v1`, model `bonsai-27b` with
+`reasoningEffort: xhigh`) and a lean agent `bonsai` (mode all, 20 steps, NO contract.md
+preload — by design). Validated: JSON parses, `opencode models` lists
+`bonsai-local/bonsai-27b`, run banner shows `bonsai · bonsai-27b`.
+
+**Benchmark** (identical brief both rails: map `TradingTools v2/etl/trades_report/stages/`,
+12 files in STAGE_ORDER + one-line purpose each, write one table; server already up):
+
+| rail | wall | exit | quality vs ground truth (STAGE_ORDER) |
+|---|---|---|---|
+| Hermes dispatch, `--workload plan` (xhigh) | 61 s | 0 | 12/12 order, purposes correct |
+| opencode `bonsai`, reasoning xhigh | 47 s | 0 | 12/12; sharper ("verify = 5 hard checks"), self-verified by re-read |
+| opencode `bonsai`, reasoning none (option flipped, restored after) | 38 s | 0 | 12/12 order; purposes thinner; copied inconsistent docstring numbers ("Stage 4" ×3, "Stage 5" for #10); `VERIFIED: none` |
+
+**Findings / rules:**
+1. **Hermes-dispatch default effort is `medium`** (`analyze` workload). xhigh = `--workload plan`.
+   Server thinking profile: allowlist `xhigh,medium,none,low`, fallback medium, budget 2048,
+   floor 4000 tokens (the floor is the real generation cap; per-workload max_tokens is advisory
+   because `hermes -z` ignores it).
+2. **Keep reasoning ON (xhigh) for quality work.** Cost measured: +9 s / +24% on a ~40 s slice.
+   At none, Bonsai pattern-copies source labels without reconciling them and skips verification —
+   the "not optimised for medium/low" failure, observed. Reasoning-off only for mechanical
+   extraction that a script fully re-verifies.
+3. **Why the Hermes rail is slower:** dispatch drives Bonsai via `hermes -z` = full Hermes
+   system prompt + tool surface loaded per call. The opencode agent loads lean. On multi-step
+   slices the gap compounds. 47 s vs 61 s at equal quality (n=1 — directional, not a law).
+4. **20 steps + fresh session per slice is enough** for mapping/census work; context stays
+   reasonable without `--continue` when each brief names one folder + one output file.
+5. Caveat: `bonsai-server.log` showed no `reasoning_effort` lines — opencode transmitting
+   `xhigh` is configured but not log-proven (worst case it fell back to medium and still won).
+
+**Routing:** mapping/census slices → opencode `bonsai` agent. Scribe filing/inspected notes →
+Hermes dispatch (live-proven same day: probe `fingerprint=b12178-03ec60072`, `--raw` filing with
+locked tape read, v2 loader consumed it). Both rails write candidate files only; hub/docs edits
+stay coordinator-gated.
