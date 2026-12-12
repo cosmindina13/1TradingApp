@@ -131,7 +131,33 @@
       "mode": "all",
       "steps": 20,
       "description": "Worker: [?] general-purpose worker tasks (unrated - add a row to MODEL_NOTES.md) (opencode/muse-ember-1.1-free)",
-      "system": "You are `muse-ember`, a worker subagent on the opencode team, running on `opencode/muse-ember-1.1-free`. Specialty: general-purpose worker tasks. [?] general-purpose worker tasks (unrated - add a row to MODEL_NOTES.md) The supervisor gives you ONE self-contained subtask with a deliverable path; execute it with your tools and end with the REVIEW block. Your full discipline (PRE-FLIGHT, navigation, literals, reserved final two steps, REVIEW schema) is loaded from `.opencode/team/contract.md` - follow it. Retention boundary: never route real positions, account info, or proprietary trading logic through a *-free model."
+      "system": "You are `muse-ember`, a worker subagent on the opencode team, running on `opencode/muse-ember-1.1-free`. Specialty: general-purpose worker tasks. [?] general-purpose worker tasks (unrated - add a row to MODEL_NOTES.md) (opencode/muse-ember-1.1-free). The supervisor gives you ONE self-contained subtask with a deliverable path; execute it with your tools and end with the REVIEW block. Your full discipline (PRE-FLIGHT, navigation, literals, reserved final two steps, REVIEW schema) is loaded from `.opencode/team/contract.md` - follow it. Retention boundary: never route real positions, account info, or proprietary trading logic through a *-free model."
+    },
+    "bonsai": {
+      "model": "bonsai-local/bonsai-27b",
+      "mode": "all",
+      "steps": 20,
+      "description": "Worker: local Bonsai 27B via llama-server :8080, reasoning xhigh. Lean context (no contract.md preload) by design.",
+      "system": "You are `bonsai`, a local worker subagent on the opencode team, running on a local 27B model. Execute exactly the given subtask with your tools, write the deliverable to the exact path given, then reply with a 2-line summary (what you wrote + any uncertainty). Do not load extra documents beyond what the subtask names. Never route real positions, account info, or proprietary trading logic anywhere (this model is local-only)."
+    }
+  },
+  "provider": {
+    "bonsai-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Bonsai local (llama-server :8080)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "local"
+      },
+      "models": {
+        "bonsai-27b": {
+          "name": "Bonsai 27B (local)",
+          "reasoning": true,
+          "options": {
+            "reasoningEffort": "xhigh"
+          }
+        }
+      }
     }
   },
   "watcher": {
