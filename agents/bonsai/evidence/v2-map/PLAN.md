@@ -15,7 +15,7 @@ architecture hub pointers. Benchmark basis: BONSAI_OPERATIONS.md 2026-12-12 (47 
 - [x] S01 `TradingTools v2/miniend/` — root + _paths module + subdir census (raw/ processed/ trading_sessions/ reports/ rules/ docs/) — VERIFIED 2026-12-12
 - [x] S02 `TradingTools v2/etl/trades_report/` — folder-root files only (stages/ already benchmark-mapped 2026-12-12) — VERIFIED 2026-12-12
 - [x] S03 `TradingTools v2/etl/` — top-level files outside trades_report — VERIFIED 2026-12-12
-- [ ] S04 `TradingTools v2/scripts/live/` (scribe, query-ai, event-classifier, others if present)
+- [x] S04 `TradingTools v2/scripts/live/` (scribe, query-ai, event-classifier, others if present) — VERIFIED 2026-12-12
 - [ ] S05 `TradingTools v2/scripts/sections/07-09am_open/`
 - [ ] S06 `TradingTools v2/scripts/sections/09-10am_open/`
 - [ ] S07 `TradingTools v2/scripts/sections/10-11am_open/`
