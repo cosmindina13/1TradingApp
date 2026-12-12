@@ -1,7 +1,7 @@
 ---
 kind: architecture
 status: active
-last_audited: 2026-09-20
+last_audited: 2026-12-12
 root: E:/1TradingApp
 ---
 
@@ -18,6 +18,14 @@ The current repository contains a v1 implementation and a planned v2
 sectional migration. Legacy files remain available until parity and rollback
 are proven. This document distinguishes current ownership from target
 ownership without treating every existing file as active.
+
+## v2 realization pointer (2026-12-12)
+The planned v2 sectional migration exists as `TradingTools v2/` (built beside frozen v1).
+Its canonical map is `TradingTools v2/Plans/Approved plan (not started)/Trading PRODUCTION/S1_FINAL.md`
++ MANIFEST in the same folder — do not duplicate them here. v2 enforcement for v2 areas:
+`.role` markers + `test_tree_frozen` (P2.4 gate) + `root_manifest.json`; documentation home:
+`TradingTools v2/miniend/docs/INDEX.md`. The contracts/schema registry below (`miniend.*`)
+governs v1 areas only, until a v2 section emits evidence artifacts needing schema gates.
 
 ## Logical Components
 
