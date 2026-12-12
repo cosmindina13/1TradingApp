@@ -1,0 +1,1235 @@
+{
+  "schema": "miniend.09_10_context_buffer/1",
+  "window_utc": [
+    "08:45",
+    "10:15"
+  ],
+  "resolution": "1min",
+  "time_basis": "UTC",
+  "instrument": "NQ",
+  "expected_bars": 90,
+  "candidate_dates": 20,
+  "covered_dates": 17,
+  "complete_dates": 17,
+  "sessions": [
+    {
+      "session_date": "2026-07-30",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -38.5,
+        "range_points": 55.25,
+        "path_points": 265.25,
+        "efficiency": 0.6968,
+        "volume_total": 131815.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 90.75,
+        "range_points": 191.25,
+        "path_points": 1126.25,
+        "efficiency": 0.4745,
+        "volume_total": 589693.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": 50.0,
+        "range_points": 88.0,
+        "path_points": 246.0,
+        "efficiency": 0.5682,
+        "volume_total": 116623.0
+      }
+    },
+    {
+      "session_date": "2026-07-31",
+      "coverage": {
+        "status": "MISSING",
+        "expected_bars": 90,
+        "observed_bars": 0,
+        "missing_bars": 90,
+        "duplicate_bars": 0,
+        "missing_timestamps": [
+          "2026-07-31T08:45:00",
+          "2026-07-31T08:46:00",
+          "2026-07-31T08:47:00",
+          "2026-07-31T08:48:00",
+          "2026-07-31T08:49:00",
+          "2026-07-31T08:50:00",
+          "2026-07-31T08:51:00",
+          "2026-07-31T08:52:00",
+          "2026-07-31T08:53:00",
+          "2026-07-31T08:54:00",
+          "2026-07-31T08:55:00",
+          "2026-07-31T08:56:00",
+          "2026-07-31T08:57:00",
+          "2026-07-31T08:58:00",
+          "2026-07-31T08:59:00",
+          "2026-07-31T09:00:00",
+          "2026-07-31T09:01:00",
+          "2026-07-31T09:02:00",
+          "2026-07-31T09:03:00",
+          "2026-07-31T09:04:00",
+          "2026-07-31T09:05:00",
+          "2026-07-31T09:06:00",
+          "2026-07-31T09:07:00",
+          "2026-07-31T09:08:00",
+          "2026-07-31T09:09:00",
+          "2026-07-31T09:10:00",
+          "2026-07-31T09:11:00",
+          "2026-07-31T09:12:00",
+          "2026-07-31T09:13:00",
+          "2026-07-31T09:14:00",
+          "2026-07-31T09:15:00",
+          "2026-07-31T09:16:00",
+          "2026-07-31T09:17:00",
+          "2026-07-31T09:18:00",
+          "2026-07-31T09:19:00",
+          "2026-07-31T09:20:00",
+          "2026-07-31T09:21:00",
+          "2026-07-31T09:22:00",
+          "2026-07-31T09:23:00",
+          "2026-07-31T09:24:00",
+          "2026-07-31T09:25:00",
+          "2026-07-31T09:26:00",
+          "2026-07-31T09:27:00",
+          "2026-07-31T09:28:00",
+          "2026-07-31T09:29:00",
+          "2026-07-31T09:30:00",
+          "2026-07-31T09:31:00",
+          "2026-07-31T09:32:00",
+          "2026-07-31T09:33:00",
+          "2026-07-31T09:34:00",
+          "2026-07-31T09:35:00",
+          "2026-07-31T09:36:00",
+          "2026-07-31T09:37:00",
+          "2026-07-31T09:38:00",
+          "2026-07-31T09:39:00",
+          "2026-07-31T09:40:00",
+          "2026-07-31T09:41:00",
+          "2026-07-31T09:42:00",
+          "2026-07-31T09:43:00",
+          "2026-07-31T09:44:00",
+          "2026-07-31T09:45:00",
+          "2026-07-31T09:46:00",
+          "2026-07-31T09:47:00",
+          "2026-07-31T09:48:00",
+          "2026-07-31T09:49:00",
+          "2026-07-31T09:50:00",
+          "2026-07-31T09:51:00",
+          "2026-07-31T09:52:00",
+          "2026-07-31T09:53:00",
+          "2026-07-31T09:54:00",
+          "2026-07-31T09:55:00",
+          "2026-07-31T09:56:00",
+          "2026-07-31T09:57:00",
+          "2026-07-31T09:58:00",
+          "2026-07-31T09:59:00",
+          "2026-07-31T10:00:00",
+          "2026-07-31T10:01:00",
+          "2026-07-31T10:02:00",
+          "2026-07-31T10:03:00",
+          "2026-07-31T10:04:00",
+          "2026-07-31T10:05:00",
+          "2026-07-31T10:06:00",
+          "2026-07-31T10:07:00",
+          "2026-07-31T10:08:00",
+          "2026-07-31T10:09:00",
+          "2026-07-31T10:10:00",
+          "2026-07-31T10:11:00",
+          "2026-07-31T10:12:00",
+          "2026-07-31T10:13:00",
+          "2026-07-31T10:14:00"
+        ]
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      }
+    },
+    {
+      "session_date": "2026-08-03",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": 24.25,
+        "range_points": 32.5,
+        "path_points": 176.75,
+        "efficiency": 0.7462,
+        "volume_total": 74295.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 9.5,
+        "range_points": 124.75,
+        "path_points": 938.25,
+        "efficiency": 0.0762,
+        "volume_total": 496893.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -35.0,
+        "range_points": 59.25,
+        "path_points": 213.25,
+        "efficiency": 0.5907,
+        "volume_total": 91761.0
+      }
+    },
+    {
+      "session_date": "2026-08-04",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -9.25,
+        "range_points": 45.0,
+        "path_points": 151.25,
+        "efficiency": 0.2056,
+        "volume_total": 67812.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": -2.75,
+        "range_points": 94.0,
+        "path_points": 720.75,
+        "efficiency": 0.0293,
+        "volume_total": 473843.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -34.25,
+        "range_points": 57.75,
+        "path_points": 201.5,
+        "efficiency": 0.5931,
+        "volume_total": 100520.0
+      }
+    },
+    {
+      "session_date": "2026-08-05",
+      "coverage": {
+        "status": "MISSING",
+        "expected_bars": 90,
+        "observed_bars": 0,
+        "missing_bars": 90,
+        "duplicate_bars": 0,
+        "missing_timestamps": [
+          "2026-08-05T08:45:00",
+          "2026-08-05T08:46:00",
+          "2026-08-05T08:47:00",
+          "2026-08-05T08:48:00",
+          "2026-08-05T08:49:00",
+          "2026-08-05T08:50:00",
+          "2026-08-05T08:51:00",
+          "2026-08-05T08:52:00",
+          "2026-08-05T08:53:00",
+          "2026-08-05T08:54:00",
+          "2026-08-05T08:55:00",
+          "2026-08-05T08:56:00",
+          "2026-08-05T08:57:00",
+          "2026-08-05T08:58:00",
+          "2026-08-05T08:59:00",
+          "2026-08-05T09:00:00",
+          "2026-08-05T09:01:00",
+          "2026-08-05T09:02:00",
+          "2026-08-05T09:03:00",
+          "2026-08-05T09:04:00",
+          "2026-08-05T09:05:00",
+          "2026-08-05T09:06:00",
+          "2026-08-05T09:07:00",
+          "2026-08-05T09:08:00",
+          "2026-08-05T09:09:00",
+          "2026-08-05T09:10:00",
+          "2026-08-05T09:11:00",
+          "2026-08-05T09:12:00",
+          "2026-08-05T09:13:00",
+          "2026-08-05T09:14:00",
+          "2026-08-05T09:15:00",
+          "2026-08-05T09:16:00",
+          "2026-08-05T09:17:00",
+          "2026-08-05T09:18:00",
+          "2026-08-05T09:19:00",
+          "2026-08-05T09:20:00",
+          "2026-08-05T09:21:00",
+          "2026-08-05T09:22:00",
+          "2026-08-05T09:23:00",
+          "2026-08-05T09:24:00",
+          "2026-08-05T09:25:00",
+          "2026-08-05T09:26:00",
+          "2026-08-05T09:27:00",
+          "2026-08-05T09:28:00",
+          "2026-08-05T09:29:00",
+          "2026-08-05T09:30:00",
+          "2026-08-05T09:31:00",
+          "2026-08-05T09:32:00",
+          "2026-08-05T09:33:00",
+          "2026-08-05T09:34:00",
+          "2026-08-05T09:35:00",
+          "2026-08-05T09:36:00",
+          "2026-08-05T09:37:00",
+          "2026-08-05T09:38:00",
+          "2026-08-05T09:39:00",
+          "2026-08-05T09:40:00",
+          "2026-08-05T09:41:00",
+          "2026-08-05T09:42:00",
+          "2026-08-05T09:43:00",
+          "2026-08-05T09:44:00",
+          "2026-08-05T09:45:00",
+          "2026-08-05T09:46:00",
+          "2026-08-05T09:47:00",
+          "2026-08-05T09:48:00",
+          "2026-08-05T09:49:00",
+          "2026-08-05T09:50:00",
+          "2026-08-05T09:51:00",
+          "2026-08-05T09:52:00",
+          "2026-08-05T09:53:00",
+          "2026-08-05T09:54:00",
+          "2026-08-05T09:55:00",
+          "2026-08-05T09:56:00",
+          "2026-08-05T09:57:00",
+          "2026-08-05T09:58:00",
+          "2026-08-05T09:59:00",
+          "2026-08-05T10:00:00",
+          "2026-08-05T10:01:00",
+          "2026-08-05T10:02:00",
+          "2026-08-05T10:03:00",
+          "2026-08-05T10:04:00",
+          "2026-08-05T10:05:00",
+          "2026-08-05T10:06:00",
+          "2026-08-05T10:07:00",
+          "2026-08-05T10:08:00",
+          "2026-08-05T10:09:00",
+          "2026-08-05T10:10:00",
+          "2026-08-05T10:11:00",
+          "2026-08-05T10:12:00",
+          "2026-08-05T10:13:00",
+          "2026-08-05T10:14:00"
+        ]
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      }
+    },
+    {
+      "session_date": "2026-08-06",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -12.25,
+        "range_points": 38.0,
+        "path_points": 163.0,
+        "efficiency": 0.3224,
+        "volume_total": 82379.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 11.25,
+        "range_points": 89.5,
+        "path_points": 906.75,
+        "efficiency": 0.1257,
+        "volume_total": 470213.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -68.75,
+        "range_points": 82.25,
+        "path_points": 193.75,
+        "efficiency": 0.8359,
+        "volume_total": 89225.0
+      }
+    },
+    {
+      "session_date": "2026-08-07",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": 0.25,
+        "range_points": 28.5,
+        "path_points": 139.5,
+        "efficiency": 0.0088,
+        "volume_total": 59143.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 48.25,
+        "range_points": 65.75,
+        "path_points": 614.0,
+        "efficiency": 0.7338,
+        "volume_total": 276768.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": 7.5,
+        "range_points": 24.25,
+        "path_points": 135.75,
+        "efficiency": 0.3093,
+        "volume_total": 55783.0
+      }
+    },
+    {
+      "session_date": "2026-08-10",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -12.5,
+        "range_points": 49.25,
+        "path_points": 145.0,
+        "efficiency": 0.2538,
+        "volume_total": 58973.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 17.75,
+        "range_points": 42.75,
+        "path_points": 583.25,
+        "efficiency": 0.4152,
+        "volume_total": 285690.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": 3.25,
+        "range_points": 18.25,
+        "path_points": 101.75,
+        "efficiency": 0.1781,
+        "volume_total": 48226.0
+      }
+    },
+    {
+      "session_date": "2026-08-11",
+      "coverage": {
+        "status": "MISSING",
+        "expected_bars": 90,
+        "observed_bars": 0,
+        "missing_bars": 90,
+        "duplicate_bars": 0,
+        "missing_timestamps": [
+          "2026-08-11T08:45:00",
+          "2026-08-11T08:46:00",
+          "2026-08-11T08:47:00",
+          "2026-08-11T08:48:00",
+          "2026-08-11T08:49:00",
+          "2026-08-11T08:50:00",
+          "2026-08-11T08:51:00",
+          "2026-08-11T08:52:00",
+          "2026-08-11T08:53:00",
+          "2026-08-11T08:54:00",
+          "2026-08-11T08:55:00",
+          "2026-08-11T08:56:00",
+          "2026-08-11T08:57:00",
+          "2026-08-11T08:58:00",
+          "2026-08-11T08:59:00",
+          "2026-08-11T09:00:00",
+          "2026-08-11T09:01:00",
+          "2026-08-11T09:02:00",
+          "2026-08-11T09:03:00",
+          "2026-08-11T09:04:00",
+          "2026-08-11T09:05:00",
+          "2026-08-11T09:06:00",
+          "2026-08-11T09:07:00",
+          "2026-08-11T09:08:00",
+          "2026-08-11T09:09:00",
+          "2026-08-11T09:10:00",
+          "2026-08-11T09:11:00",
+          "2026-08-11T09:12:00",
+          "2026-08-11T09:13:00",
+          "2026-08-11T09:14:00",
+          "2026-08-11T09:15:00",
+          "2026-08-11T09:16:00",
+          "2026-08-11T09:17:00",
+          "2026-08-11T09:18:00",
+          "2026-08-11T09:19:00",
+          "2026-08-11T09:20:00",
+          "2026-08-11T09:21:00",
+          "2026-08-11T09:22:00",
+          "2026-08-11T09:23:00",
+          "2026-08-11T09:24:00",
+          "2026-08-11T09:25:00",
+          "2026-08-11T09:26:00",
+          "2026-08-11T09:27:00",
+          "2026-08-11T09:28:00",
+          "2026-08-11T09:29:00",
+          "2026-08-11T09:30:00",
+          "2026-08-11T09:31:00",
+          "2026-08-11T09:32:00",
+          "2026-08-11T09:33:00",
+          "2026-08-11T09:34:00",
+          "2026-08-11T09:35:00",
+          "2026-08-11T09:36:00",
+          "2026-08-11T09:37:00",
+          "2026-08-11T09:38:00",
+          "2026-08-11T09:39:00",
+          "2026-08-11T09:40:00",
+          "2026-08-11T09:41:00",
+          "2026-08-11T09:42:00",
+          "2026-08-11T09:43:00",
+          "2026-08-11T09:44:00",
+          "2026-08-11T09:45:00",
+          "2026-08-11T09:46:00",
+          "2026-08-11T09:47:00",
+          "2026-08-11T09:48:00",
+          "2026-08-11T09:49:00",
+          "2026-08-11T09:50:00",
+          "2026-08-11T09:51:00",
+          "2026-08-11T09:52:00",
+          "2026-08-11T09:53:00",
+          "2026-08-11T09:54:00",
+          "2026-08-11T09:55:00",
+          "2026-08-11T09:56:00",
+          "2026-08-11T09:57:00",
+          "2026-08-11T09:58:00",
+          "2026-08-11T09:59:00",
+          "2026-08-11T10:00:00",
+          "2026-08-11T10:01:00",
+          "2026-08-11T10:02:00",
+          "2026-08-11T10:03:00",
+          "2026-08-11T10:04:00",
+          "2026-08-11T10:05:00",
+          "2026-08-11T10:06:00",
+          "2026-08-11T10:07:00",
+          "2026-08-11T10:08:00",
+          "2026-08-11T10:09:00",
+          "2026-08-11T10:10:00",
+          "2026-08-11T10:11:00",
+          "2026-08-11T10:12:00",
+          "2026-08-11T10:13:00",
+          "2026-08-11T10:14:00"
+        ]
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 0,
+        "net_points": null,
+        "range_points": null,
+        "path_points": null,
+        "efficiency": null,
+        "volume_total": 0
+      }
+    },
+    {
+      "session_date": "2026-08-12",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": 9.75,
+        "range_points": 21.5,
+        "path_points": 85.0,
+        "efficiency": 0.4535,
+        "volume_total": 31119.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 42.25,
+        "range_points": 52.25,
+        "path_points": 409.25,
+        "efficiency": 0.8086,
+        "volume_total": 208544.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": 14.0,
+        "range_points": 19.75,
+        "path_points": 85.75,
+        "efficiency": 0.7089,
+        "volume_total": 37206.0
+      }
+    },
+    {
+      "session_date": "2026-08-13",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -18.5,
+        "range_points": 23.75,
+        "path_points": 108.75,
+        "efficiency": 0.7789,
+        "volume_total": 48681.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 2.0,
+        "range_points": 49.25,
+        "path_points": 608.25,
+        "efficiency": 0.0406,
+        "volume_total": 309096.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -27.25,
+        "range_points": 37.0,
+        "path_points": 125.0,
+        "efficiency": 0.7365,
+        "volume_total": 54366.0
+      }
+    },
+    {
+      "session_date": "2026-08-14",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -7.75,
+        "range_points": 12.75,
+        "path_points": 90.0,
+        "efficiency": 0.6078,
+        "volume_total": 33838.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 28.25,
+        "range_points": 54.25,
+        "path_points": 540.0,
+        "efficiency": 0.5207,
+        "volume_total": 252511.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -2.75,
+        "range_points": 12.75,
+        "path_points": 98.75,
+        "efficiency": 0.2157,
+        "volume_total": 40442.0
+      }
+    },
+    {
+      "session_date": "2026-08-17",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -4.75,
+        "range_points": 17.0,
+        "path_points": 91.25,
+        "efficiency": 0.2794,
+        "volume_total": 38157.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": -15.75,
+        "range_points": 44.5,
+        "path_points": 503.0,
+        "efficiency": 0.3539,
+        "volume_total": 239583.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -0.5,
+        "range_points": 15.0,
+        "path_points": 93.25,
+        "efficiency": 0.0333,
+        "volume_total": 42463.0
+      }
+    },
+    {
+      "session_date": "2026-08-18",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -16.0,
+        "range_points": 33.5,
+        "path_points": 155.25,
+        "efficiency": 0.4776,
+        "volume_total": 76167.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": -43.5,
+        "range_points": 79.5,
+        "path_points": 896.75,
+        "efficiency": 0.5472,
+        "volume_total": 542386.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -3.0,
+        "range_points": 34.75,
+        "path_points": 229.75,
+        "efficiency": 0.0863,
+        "volume_total": 125151.0
+      }
+    },
+    {
+      "session_date": "2026-08-19",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": 29.25,
+        "range_points": 38.5,
+        "path_points": 164.5,
+        "efficiency": 0.7597,
+        "volume_total": 67036.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 7.5,
+        "range_points": 49.75,
+        "path_points": 678.5,
+        "efficiency": 0.1508,
+        "volume_total": 360704.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -13.0,
+        "range_points": 38.25,
+        "path_points": 164.0,
+        "efficiency": 0.3399,
+        "volume_total": 79782.0
+      }
+    },
+    {
+      "session_date": "2026-08-20",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -11.0,
+        "range_points": 44.75,
+        "path_points": 160.75,
+        "efficiency": 0.2458,
+        "volume_total": 71559.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": -118.5,
+        "range_points": 153.25,
+        "path_points": 1010.25,
+        "efficiency": 0.7732,
+        "volume_total": 601246.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": 46.5,
+        "range_points": 78.0,
+        "path_points": 252.0,
+        "efficiency": 0.5962,
+        "volume_total": 121499.0
+      }
+    },
+    {
+      "session_date": "2026-08-21",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": 23.5,
+        "range_points": 24.75,
+        "path_points": 126.5,
+        "efficiency": 0.9495,
+        "volume_total": 54318.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": 6.75,
+        "range_points": 77.5,
+        "path_points": 637.75,
+        "efficiency": 0.0871,
+        "volume_total": 367122.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -15.5,
+        "range_points": 46.0,
+        "path_points": 168.25,
+        "efficiency": 0.337,
+        "volume_total": 103529.0
+      }
+    },
+    {
+      "session_date": "2026-09-01",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -24.0,
+        "range_points": 52.75,
+        "path_points": 247.5,
+        "efficiency": 0.455,
+        "volume_total": 11973.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": -204.75,
+        "range_points": 247.0,
+        "path_points": 1448.75,
+        "efficiency": 0.8289,
+        "volume_total": 108863.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -36.0,
+        "range_points": 49.75,
+        "path_points": 283.5,
+        "efficiency": 0.7236,
+        "volume_total": 21601.0
+      }
+    },
+    {
+      "session_date": "2026-09-02",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": -12.25,
+        "range_points": 36.25,
+        "path_points": 221.75,
+        "efficiency": 0.3379,
+        "volume_total": 8163.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": -88.5,
+        "range_points": 150.75,
+        "path_points": 1069.75,
+        "efficiency": 0.5871,
+        "volume_total": 56405.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -3.0,
+        "range_points": 62.75,
+        "path_points": 310.75,
+        "efficiency": 0.0478,
+        "volume_total": 16063.0
+      }
+    },
+    {
+      "session_date": "2026-09-15",
+      "coverage": {
+        "status": "COMPLETE",
+        "expected_bars": 90,
+        "observed_bars": 90,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": []
+      },
+      "before_event": {
+        "window_utc": [
+          "08:45",
+          "09:00"
+        ],
+        "bar_count": 15,
+        "net_points": 0.25,
+        "range_points": 40.5,
+        "path_points": 201.5,
+        "efficiency": 0.0062,
+        "volume_total": 177986.0
+      },
+      "event_window_reference": {
+        "window_utc": [
+          "09:00",
+          "10:00"
+        ],
+        "bar_count": 60,
+        "net_points": -45.0,
+        "range_points": 88.0,
+        "path_points": 782.25,
+        "efficiency": 0.5114,
+        "volume_total": 710542.0
+      },
+      "after_event": {
+        "window_utc": [
+          "10:00",
+          "10:15"
+        ],
+        "bar_count": 15,
+        "net_points": -12.25,
+        "range_points": 35.75,
+        "path_points": 213.0,
+        "efficiency": 0.3427,
+        "volume_total": 152603.0
+      }
+    }
+  ],
+  "note": "READ-ONLY CONTEXT. The 08:45-10:15 buffer surrounds the 09:00-10:00 event window and is never mixed into a detector window, a denominator, or a published rate; no report chapter reads this file. event_window_reference is a copy of the same clock slice, not a second detector.",
+  "limitations": [
+    "n=17 complete sessions is a small descriptive sample.",
+    "The buffer describes surrounding movement; it does not measure an event.",
+    "No threshold in this file gates anything."
+  ]
+}

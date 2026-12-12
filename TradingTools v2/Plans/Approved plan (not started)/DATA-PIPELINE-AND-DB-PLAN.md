@@ -354,16 +354,16 @@ The restructure moved `_paths.py`/`etl/`/`tests/` to the **v2 root**, made `mini
 
 | Line | Stale text | Corrected text |
 |---|---|---|
-| 3 | "`TradingTools v2/` does not exist yet." | v2 exists; it holds `_paths.py`, `etl/` (9 KEEP scripts), `tests/`, `miniend/` (13 dirs), `tooling/`, `guidance/`, `reference/`, `index/`, `observations/`, `_plan/`. Missing: `data/`. |
+| 3 | "`TradingTools v2/` does not exist yet." | v2 exists; it holds `_paths.py`, `etl/` (9 KEEP scripts), `tests/`, `miniend/` (13 dirs), `scripts/`, `guidance/`, `reference/`, `index/`, `observations/`, `_plan/`. Missing: `data/`. |
 | 4 | "**v2 is a copy. The live app keeps running from `TradingTools/` until v2 is proven, then a single switch flips it.**" | Owner 2026-12-08: v2 becomes the **owner** of the data. `TradingTools/` is off-limits for editing; it is a frozen backup, not a live parallel app. Exactly ONE set of DBs is in use after the flip. |
-| 12 | "`TradingTools/miniend/scripts` — 288 `.py` …" | Not applicable as written: scripts were vendored into `tooling/` (`shared/`, `shared_features/`, `charttools/`, `windows/`, `live/`) per the S1 tree; there is no `v2/scripts/`. |
+| 12 | "`TradingTools/miniend/scripts` — 288 `.py` …" | Not applicable as written: scripts were vendored into `scripts/` (`shared/`, `shared_features/`, `charttools/`, `sections/`, `live/`) per the S1 tree; there is no `v2/scripts/`. |
 | 15 | "3 DBs in `TradingTools/data/`" | **5 DBs**: replaydata 410,529,792 · global_processed 20,721,664 · historicaldata 11,546,624 · news_sentiment 798,720 · perf.db 380,928 = 424 MB. (Line also lists 5 sizes while saying "3" — internal inconsistency.) |
 | 16 | "parquet in 2 roots (`data/raw/...` 2.6 GB, `data/features/`)" | `data/raw` is **2,707,795,380 B (2.71 GB) / 57 files** (`replay` 2,650,843,172 + `historical` 56,952,208). `data/features` is **536,576 B and contains only a stale `replay.duckdb`** — not live, do not host it. |
 | 19 | "Disk: 202 GB free on E: — a 3 GB copy is free" | Measured **104 GB free** of 420 GB. The needed copy is **424 MB** (not 3 GB, since raw is not copied). |
-| 30 | tree: `scripts/` at v2 root | No `scripts/` node. Root holds `_paths.py`, `etl/`, `tests/`; script corpus lives in `tooling/`; sessions in `miniend/`. |
+| 30 | tree: `scripts/` at v2 root | No `scripts/` node. Root holds `_paths.py`, `etl/`, `tests/`; script corpus lives in `scripts/`; sessions in `miniend/`. |
 | 32 | `data/ <- NEW: v2's own stores (created empty…)` | Correct in intent; precise shape is **`data/stores/`** (flat, 5 DBs). Still does not exist as of measurement. |
 | 62–63 | "Add `scripts/_paths.py` … `REPO_ROOT = Path(__file__).resolve().parents[3]`" | **WRONG PATH AND WRONG DEPTH.** Real file: **`TradingTools v2/_paths.py`** (v2 ROOT). Actual code is `parents[0]`; `parents[3]` would resolve past `1TradingApp` and fail `verify_anchor()`. Already exists — do not re-add. |
-| 87 | `python -m compileall …` smoke uses `../../.venv` and `07-09am_open/run_section.py` | Those paths assume `v2/scripts/`. With root-level layout it is `"TradingTools v2/etl"` / `miniend/`; the window packages moved to `tooling/windows/`. |
+| 87 | `python -m compileall …` smoke uses `../../.venv` and `07-09am_open/run_section.py` | Those paths assume `v2/scripts/`. With root-level layout it is `"TradingTools v2/etl"` / `miniend/`; the window packages moved to `scripts/sections/`. |
 | 91 (§2.2) | `data/raw/` described as v2's own parquet, with a symlink option | **Overridden.** No `v2/data/raw` node; parquet stays external at `E:/1TradingApp/data/raw` and is referenced by a read-only `RAW_ROOT` pointer. See §C.3. |
 | 108 | `scripts/_paths.py <- the ONE consumer-side resolver` | **`TradingTools v2/_paths.py`** — v2 ROOT, not `scripts/`. This is the single most-repeated error in the file (also lines 62, 64, 112, 124). |
 | 112 | "`etl/config.py` becomes a path *resolver*" | Already done — but it is **defective**: line 23 derives `DATA_ROOT` from `parents[2]` and lands on the FORBIDDEN decoy `E:\1TradingApp\data` (defect V1). Must be re-derived from `_paths`. |

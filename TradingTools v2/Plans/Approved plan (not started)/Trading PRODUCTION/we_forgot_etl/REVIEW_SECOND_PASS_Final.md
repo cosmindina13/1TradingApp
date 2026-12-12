@@ -227,7 +227,7 @@ Harmless, but it inflates the perceived change surface. Recommend marking A7.1 "
 
 ## B6. **`session_startup.py` / `_raccoon_query.py` duplication not cross-referenced** (medium)
 
-S5 (line 38-39) keeps `_raccoon_query.py` + `session_startup.py` → `tooling/live/query-ai/`. But
+S5 (line 38-39) keeps `_raccoon_query.py` + `session_startup.py` → `scripts/live/query-ai/`. But
 `_raccoon_query.py` already produces **pre-session data** (overnight H/L, VWAP, S/R, ADX) — the same
 ground as S5's own §G3 fixes and as the 11-26 `🧠Pre-Session` section. The six docs never check whether
 the KEEP-8 and the S5-keep-2 overlap. **That is the same double-implementation risk the docs correctly
@@ -334,7 +334,7 @@ they chain through **files and DBs, not imports** (only shared import is `config
 mechanically low-risk. Verification of the two most checkable claims came back clean: Streamlit-free
 (8/8), and the fingerprint + manual-edit-preservation behaviour really does exist as described. The
 adjustment plan is disciplined about *adapting rather than rebuilding* proven math (money parse,
-BST→UTC, MAE/MFE) — that instinct is correct and should survive review untouched.
+MAE/MFE) — that instinct is correct and should survive review untouched. **EXCEPTION (erratum 2026-12-10, owner ruling): 'BST->UTC' does NOT survive — `parse_grid_csv.py`'s -1h shift is rejected; Grid CSV timestamps are already UTC (`csv_to_index_md.py:103,229`; 11-26 CSV 06:57:18 == report 06:57:18 UTC). Every 'BST->UTC' mention in this folder is superseded by this erratum.**
 
 **Why with-changes:** two blockers are not cosmetic.
 - **R1** — the docs declare the `bars_1min` chain dead and missing, and it is neither: three excluded
@@ -352,7 +352,7 @@ question, one fingerprint prefix, and honest arithmetic.
 **Bottom line for the build sequence:** apply edits 1-4 (census arithmetic, the 1-min-leg exception,
 `config.py` as #9, root-folder census). That makes S5-G0's "extract 9, archive 18, rewire the root
 orchestrator" a correct and buildable instruction. Nothing in the frozen MANIFEST build order changes;
-only the S5-G0 tooling inventory does.
+only the S5-G0 scripts inventory does.
 
 🦝 — the raccoon took the whole trash can apart, found the chicken bone was load-bearing after all,
 and put it back *labelled*. No rewrite needed; just two sticky notes and a corrected headcount.

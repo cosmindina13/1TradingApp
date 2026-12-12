@@ -1,10 +1,10 @@
 # ETL ADJUSTMENT PLAN — how the 8 keeper scripts change for the new architecture
 
 **Written:** 2026-12-08 · **Parent:** `ETL_DISPOSITION_PLAN.md` (8 KEEP / 19 EXCL)
-**Build slot:** S5-G0 (tooling extract) — these adjustments happen *during* tooling extraction.
+**Build slot:** S5-G0 (scripts extract) — these adjustments happen *during* scripts extraction.
 
 **Rule:** we ADAPT, we do not rebuild. Each change below is bounded, testable, and keeps the
-script's proven math (BST→UTC, money cleaning, fingerprint dedupe, MAE/MFE). The new architecture's
+script's proven math (money cleaning, fingerprint dedupe, MAE/MFE; **timestamps UTC as-is — erratum 2026-12-10: the -1h 'BST->UTC' shift in `parse_grid_csv.py` is REJECTED, Grid CSV is already UTC**). The new architecture's
 only real demand is: **writes go to fragments/day file, not to one mutable doc; one CSV authority;
 one DB path; no Streamlit, no tick-store.**
 
@@ -25,16 +25,16 @@ one DB path; no Streamlit, no tick-store.**
 
 ## Script-by-script adjustments
 
-### 1. `parse_grid_csv.py` (277) — CSV → enriched trades (the authority)
+### 1. `parse_grid_csv.py` (277) — CSV → enriched trades (**legacy reference only — `csv_to_index_md.py` is the ONE parser per P0.2; erratum 2026-12-10**)
 | Change | Detail | Constraint |
 |---|---|---|
 | A1.1 | Add `--session-id` / `--date` override so output is keyed to the **session date**, not the CSV export stamp (exports are 12-07/08 for an 11-26 session) | C2, matching S5 §2.3 "filename = export timestamp" |
 | A1.2 | Emit **one canonical row dict** matching S2's trade field dictionary (session_id, trade_num, entry/exit, dir, prices, ticks, pnl, exit_type, duration, mae, mfe, potential_*, exit_quality) — it largely already does | C2 |
-| A1.3 | Make timestamp conversion **explicit and configurable** (`UTC_OFFSET_HOURS` is hardcoded `-1` BST). Add `--utc-offset` default from session metadata; assert no future bars | C5 |
+| A1.3 | **REMOVE timestamp conversion entirely** (`UTC_OFFSET_HOURS=-1` 'BST' is a rejected legacy bug — Grid CSV timestamps are already UTC, `csv_to_index_md.py:103,229`). Do NOT add `--utc-offset`. Assert parsed times are UTC as-is; assert no future bars **(erratum 2026-12-10, owner ruling)** | C5 |
 | A1.4 | Output to stdout/`--out` for a caller; stop hardcoding `SCRIPT_DIR/enriched_trades.json` in the module folder | C6 (no debris) |
 | **Keep** | `clean_money` (handles `($615.16)`), `parse_csv`, bar-context fetch | — |
 | ⚠️ **Caveat (R6)** | fingerprint dedupe is **time-of-day only** (`csv_to_index_md.py:390` — `(HH:MM:SS, entry, exit, dir)`, deliberately cross-date). Once A1.1 adds `--date`/multi-day, two sessions can collide. **Must become `(session_id, HH:MM:SS, entry, exit, dir)`.** | C2 |
-| ⚠️ **Gate (R9)** | A1.3 (`--utc-offset`) gates the 11-26 +40-fill census addition — must land **before** those fills join, or they arrive dated 12-07/08 | S4 |
+| ⚠️ **Gate (R9)** | A1.1 (session-date override) gates the 11-26 +40-fill census addition — must land **before** those fills join, or they arrive dated 12-07/08. *(Was A1.3/--utc-offset; superseded by erratum 2026-12-10 — no offset exists.)* | S4 |
 | **Test** | `parse_grid_csv.py <csv> --date 20261126 --out /tmp/t.json` → row count = CSV fills, no 12-07 dates | |
 
 ### 2. `csv_to_index_md.py` (935) — CSV → Markdown (the big one)
@@ -170,7 +170,7 @@ build_l1_1sec.py → bars_1sec → rollup_l1_mtf.py → bars_1min_raw
 → add_null_safe_views.py:119  ALTER TABLE bars_1min_raw RENAME TO bars_1min
 ```
 `bars_1min` is a VIEW over `bars_1min_raw` (22,984 rows, max 2026-11-27 18:15). Rebuilding bars is a
-**reporting** job; it belongs with the report tooling, not here.
+**reporting** job; it belongs with the report scripts, not here.
 
 **Consequence:** nothing in the trading keep-set changes. The earlier "genuine hole" framing was a
 mis-scoped question, not a defect. The count stays **9 KEEP / 18 EXCLUDE**.

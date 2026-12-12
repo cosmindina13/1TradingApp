@@ -53,7 +53,7 @@ omission found in this reconciliation pass.
 | `migrate_index_md.py` | 445 | **Trading_Index.md → perf.db** (LIMITATIONS §4 names this as "the governed pipeline") |
 | `session_aggregator.py` | 326 | Session-level metrics from perf.db |
 | `review_trades.py` | 320 | Manual CLI review of enriched trades |
-| `parse_grid_csv.py` | 277 | Grid CSV → enriched_trades.json (BST→UTC, bar context) |
+| `parse_grid_csv.py` | 277 | Grid CSV → enriched_trades.json (legacy -1h 'BST->UTC' shift **REJECTED** 2026-12-10 — timestamps already UTC; bar context) |
 | `commit_trades.py` | 247 | reviewed_trades.json → perf.db |
 | `create_trades_schema.py` | 190 | perf.db trades/rules/patterns/sessions tables |
 | `fix_schema.py` | 44 | schema patch |
@@ -78,7 +78,7 @@ omission found in this reconciliation pass.
 
 ### The plans that *name* ETL functions but never the scripts
 - **S3** (evidence → DB) references the *governed import* but names only `migrate_index_md.py --commit` — one of 10.
-- **S4** (fills census) parses Grid CSVs **itself** (`csv.DictReader`) — re-implementing `parse_grid_csv.py` 277 lines of BST→UTC money-cleaning.
+- **S4** (fills census) parses Grid CSVs **itself** (`csv.DictReader`) — re-implementing `parse_grid_csv.py` 277 lines of money-cleaning (its 'BST->UTC' -1h shift is a rejected legacy bug — erratum 2026-12-10; CSV already UTC).
 - **S5** §2.3 says "15 CSVs / 504 fills" but the parser that has computed that for months is `parse_grid_csv.py`.
 - **S1** pins the DB root but never says how bars get *into* it — that's `run_replay_pipeline.py` / `build_obv_mfi.py`.
 - **S2** needs OBV/MFI per bar (`06_signs_missed`) — the table is built by `build_obv_mfi.py`, unnamed.
@@ -96,8 +96,8 @@ omission found in this reconciliation pass.
 ### Classification the plan needs (proposed)
 | Class | Scripts | Disposition |
 |---|---|---|
-| **KEEP — market data build** | `build_obv_mfi`, `build_l1/l2_1sec`, `rollup_l1_mtf`, `build_trades`, `create_trade_view`, `add_null_safe_views`, `setup_schema`, `run_*_pipeline` | live tooling → S5 extract |
-| **KEEP — trade record** | `parse_grid_csv`, `csv_to_index_md`, `migrate_index_md`, `commit_trades`, `create_trades_schema`, `session_aggregator`, `session_queries` | live tooling → S5 extract; these ARE the CSV authority |
+| **KEEP — market data build** | `build_obv_mfi`, `build_l1/l2_1sec`, `rollup_l1_mtf`, `build_trades`, `create_trade_view`, `add_null_safe_views`, `setup_schema`, `run_*_pipeline` | live scripts → S5 extract |
+| **KEEP — trade record** | `parse_grid_csv`, `csv_to_index_md`, `migrate_index_md`, `commit_trades`, `create_trades_schema`, `session_aggregator`, `session_queries` | live scripts → S5 extract; these ARE the CSV authority |
 | **RETIRE** | `session_display` (Streamlit), `fix_schema`, `_check_db`, `_verify_db` | archive (deprecated UI / one-off) |
 | **REFERENCE** | `support_tools/audit_ninjatrader_replay`, `review_trades` | archive, keep for audits |
 
@@ -109,8 +109,8 @@ omission found in this reconciliation pass.
 - **24 are data processing** (14 market-data build + 10 trades-report) — **95% of the folder**.
 - **27 of 27 are unmentioned** in S1–S6. **0% coverage.** The word "etl" is absent from all six plans.
 - **6,572 lines** — larger than the entire `scribe_v1/` (797) by 8×, and bigger than any single section's
-  own tooling the plan does describe.
+  own scripts the plan does describe.
 
 **This should be a numbered item in the production plan, not a footnote** — most naturally folded into
-**S5 (tooling extract)**, which is the section that owns "what live code exists." ETL is the biggest piece
+**S5 (scripts extract)**, which is the section that owns "what live code exists." ETL is the biggest piece
 of live code and it was missing from the census entirely.

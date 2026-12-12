@@ -1,0 +1,47 @@
+{
+  "date": "2026-09-02",
+  "has_data": true,
+  "status": "OK",
+  "window": {
+    "start": "10:00:00",
+    "end": "11:00:00",
+    "baseline": "10:00:00"
+  },
+  "baseline": 29273.0,
+  "abs_peak_high": 29319.25,
+  "abs_peak_time": "10:06",
+  "phase": "CLEAR_1000",
+  "total_bars": 61,
+  "event1": {
+    "start_time": "10:02",
+    "end_time": "10:10",
+    "start_index": 2,
+    "end_index": 10,
+    "length_bars": 9,
+    "length_minutes": 9,
+    "direction": "UP",
+    "peak_high": 29319.25,
+    "peak_time": "10:06",
+    "peak_ticks_above_baseline": 46.25,
+    "trough_after_high": 29223.5,
+    "trough_time": "10:36",
+    "drop_from_peak_ticks": 95.75,
+    "volume_at_peak": 863
+  },
+  "event2": {
+    "start_time": "10:31",
+    "end_time": "10:55",
+    "start_index": 31,
+    "end_index": 55,
+    "length_bars": 25,
+    "length_minutes": 25,
+    "direction": "DOWN",
+    "peak_high": 29274.5,
+    "peak_time": "10:31",
+    "peak_ticks_above_baseline": 1.5,
+    "volume_at_peak": 990
+  },
+  "avg_volume": 794,
+  "max_volume": 1947,
+  "volume_ratio_peak_to_avg": 2.45
+}

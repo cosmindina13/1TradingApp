@@ -1,0 +1,21 @@
+{
+  "date": "2026-08-14",
+  "has_data": true,
+  "status": "OK",
+  "window": {
+    "start": "10:00:00",
+    "end": "11:00:00",
+    "baseline": "10:00:00"
+  },
+  "baseline": 30221.25,
+  "abs_peak_high": 30238.5,
+  "abs_peak_time": "11:00",
+  "phase": "LATE_BUILD",
+  "total_bars": 61,
+  "event1": null,
+  "event2": null,
+  "note": "No sustained event detected (all bars within +/-15 ticks of baseline)",
+  "avg_volume": 2551,
+  "max_volume": 6015,
+  "volume_ratio_peak_to_avg": 2.36
+}

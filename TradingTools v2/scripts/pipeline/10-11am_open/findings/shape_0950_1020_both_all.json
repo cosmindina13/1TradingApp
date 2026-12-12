@@ -1,0 +1,5498 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-11-22T22:39:09.403319Z",
+  "window": {
+    "core": "09:50:00-10:20:00 UTC",
+    "context": "09:45:00-10:25:00 UTC",
+    "core_is_half_open": true
+  },
+  "instrument": "NQ",
+  "database": "E:/1TradingApp/TradingTools/data/replaydata.duckdb",
+  "paired_session_count": 17,
+  "resolutions": {
+    "1min": {
+      "schema_version": "1.0",
+      "generated_utc": "2026-11-22T22:39:09.302327Z",
+      "window": {
+        "core": "09:50:00-10:20:00 UTC",
+        "context": "09:45:00-10:25:00 UTC",
+        "core_is_half_open": true
+      },
+      "resolution": "1min",
+      "instrument": "NQ",
+      "database": "E:/1TradingApp/TradingTools/data/replaydata.duckdb",
+      "data": {
+        "valid_sessions": 17,
+        "valid_dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-01",
+          "2026-09-02",
+          "2026-09-15"
+        ],
+        "excluded_sessions": [
+          {
+            "date": "2026-07-31",
+            "reason": "no bars in context window",
+            "observed_bars": 0
+          },
+          {
+            "date": "2026-08-05",
+            "reason": "no bars in context window",
+            "observed_bars": 0
+          },
+          {
+            "date": "2026-08-11",
+            "reason": "no bars in context window",
+            "observed_bars": 0
+          }
+        ],
+        "requested_dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-01",
+          "2026-09-02",
+          "2026-09-15"
+        ],
+        "expected_bars_per_session": 40
+      },
+      "calibration": {
+        "base_resolution": "1min",
+        "base_thresholds": {
+          "source": "robust 1-minute calibration sample",
+          "sample_sessions": 17,
+          "impulse_net_min_ticks": 22.0,
+          "chop_net_max_ticks": 11.0,
+          "large_bar_range_ticks": 82.0,
+          "rejection_wick_min_ticks": 8.0,
+          "consolidation_band_max_ticks": 60.0,
+          "consolidation_band_max_points": 15.0,
+          "retracement_min_ratio": 0.5,
+          "continuation_efficiency_min": 0.25,
+          "volume_spike_ratio": 1.3,
+          "min_consolidation_bars": 3,
+          "calibration_diagnostics": {
+            "initial_abs_net_p25_ticks": 22.0,
+            "core_bar_range_median_ticks": 41.0,
+            "core_bar_range_p75_ticks": 60.0,
+            "response_range_p25_ticks": 28.0
+          }
+        },
+        "effective_thresholds": {
+          "source": "robust 1-minute calibration sample",
+          "sample_sessions": 17,
+          "impulse_net_min_ticks": 22.0,
+          "chop_net_max_ticks": 11.0,
+          "large_bar_range_ticks": 82.0,
+          "rejection_wick_min_ticks": 8.0,
+          "consolidation_band_max_ticks": 60.0,
+          "consolidation_band_max_points": 15.0,
+          "retracement_min_ratio": 0.5,
+          "continuation_efficiency_min": 0.25,
+          "volume_spike_ratio": 1.3,
+          "min_consolidation_bars": 3,
+          "calibration_diagnostics": {
+            "initial_abs_net_p25_ticks": 22.0,
+            "core_bar_range_median_ticks": 41.0,
+            "core_bar_range_p75_ticks": 60.0,
+            "response_range_p25_ticks": 28.0
+          },
+          "resolution_overlay": "stabilized 1-minute definitions",
+          "bar_seconds": 60
+        }
+      },
+      "scenario_distribution": {
+        "ACCELERATION_THEN_CONSOLIDATION": {
+          "sessions": 1,
+          "pct_of_sessions": 5.9
+        },
+        "CHOPPY_NO_CLEAR_LEG": {
+          "sessions": 7,
+          "pct_of_sessions": 41.2
+        },
+        "CONTINUATION_WITH_COUNTER": {
+          "sessions": 2,
+          "pct_of_sessions": 11.8
+        },
+        "COUNTER_REVERSAL": {
+          "sessions": 4,
+          "pct_of_sessions": 23.5
+        },
+        "MIXED": {
+          "sessions": 3,
+          "pct_of_sessions": 17.6
+        }
+      },
+      "construct_frequencies": {
+        "ACCELERATION": {
+          "sessions": 9,
+          "pct_of_sessions": 52.9,
+          "avg_duration_min": 4.29,
+          "direction": {
+            "DOWN": 4,
+            "FLAT": 2,
+            "UP": 3
+          }
+        },
+        "BREAKOUT": {
+          "sessions": 4,
+          "pct_of_sessions": 23.5,
+          "avg_duration_min": 3.0,
+          "direction": {
+            "DOWN": 2,
+            "UP": 2
+          }
+        },
+        "CONSOLIDATION": {
+          "sessions": 12,
+          "pct_of_sessions": 70.6,
+          "avg_duration_min": 3.82,
+          "direction": {
+            "DOWN": 6,
+            "FLAT": 2,
+            "UP": 4
+          }
+        },
+        "CONTINUATION": {
+          "sessions": 8,
+          "pct_of_sessions": 47.1,
+          "avg_duration_min": 2.0,
+          "direction": {
+            "DOWN": 3,
+            "UP": 5
+          }
+        },
+        "COUNTER_LEG": {
+          "sessions": 8,
+          "pct_of_sessions": 47.1,
+          "avg_duration_min": 2.83,
+          "direction": {
+            "DOWN": 5,
+            "UP": 3
+          }
+        },
+        "IMPULSE": {
+          "sessions": 5,
+          "pct_of_sessions": 29.4,
+          "avg_duration_min": 3.25,
+          "direction": {
+            "DOWN": 1,
+            "UP": 4
+          }
+        },
+        "REJECTION": {
+          "sessions": 10,
+          "pct_of_sessions": 58.8,
+          "avg_duration_min": 3.4,
+          "direction": {
+            "DOWN": 4,
+            "FLAT": 1,
+            "UP": 5
+          }
+        },
+        "REVERSAL": {
+          "sessions": 8,
+          "pct_of_sessions": 47.1,
+          "avg_duration_min": 2.83,
+          "direction": {
+            "DOWN": 5,
+            "UP": 3
+          }
+        }
+      },
+      "anchor_metrics": {
+        "initial": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": 6.06,
+            "median": 17.0,
+            "p25": -22.0,
+            "p75": 48.0,
+            "min": -235.0,
+            "max": 92.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 90.06,
+            "median": 84.0,
+            "p25": 48.0,
+            "p75": 94.0,
+            "min": 29.0,
+            "max": 304.0
+          },
+          "duration_min": {
+            "n": 9,
+            "avg": 3.89,
+            "median": 4.0,
+            "p25": 4.0,
+            "p75": 4.0,
+            "min": 2.0,
+            "max": 5.0
+          },
+          "direction": {
+            "DOWN": 5,
+            "FLAT": 2,
+            "UP": 10
+          }
+        },
+        "response": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": 2.24,
+            "median": 4.0,
+            "p25": -15.0,
+            "p75": 16.0,
+            "min": -67.0,
+            "max": 57.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 51.65,
+            "median": 54.0,
+            "p25": 28.0,
+            "p75": 68.0,
+            "min": 14.0,
+            "max": 99.0
+          },
+          "duration_min": {
+            "n": 3,
+            "avg": 1.0,
+            "median": 1.0,
+            "p25": 1.0,
+            "p75": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "direction": {
+            "DOWN": 5,
+            "FLAT": 6,
+            "UP": 6
+          }
+        },
+        "follow": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": -14.35,
+            "median": -10.0,
+            "p25": -81.0,
+            "p75": 23.0,
+            "min": -229.0,
+            "max": 234.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 156.0,
+            "median": 139.0,
+            "p25": 102.0,
+            "p75": 211.0,
+            "min": 64.0,
+            "max": 284.0
+          },
+          "duration_min": {
+            "n": 16,
+            "avg": 5.62,
+            "median": 5.0,
+            "p25": 3.75,
+            "p75": 8.0,
+            "min": 1.0,
+            "max": 11.0
+          },
+          "direction": {
+            "DOWN": 7,
+            "FLAT": 3,
+            "UP": 7
+          }
+        },
+        "counter": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": -22.94,
+            "median": -3.0,
+            "p25": -85.0,
+            "p75": 12.0,
+            "min": -110.0,
+            "max": 152.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 86.71,
+            "median": 74.0,
+            "p25": 51.0,
+            "p75": 118.0,
+            "min": 31.0,
+            "max": 182.0
+          },
+          "duration_min": {
+            "n": 15,
+            "avg": 2.73,
+            "median": 3.0,
+            "p25": 1.5,
+            "p75": 4.0,
+            "min": 1.0,
+            "max": 4.0
+          },
+          "direction": {
+            "DOWN": 8,
+            "FLAT": 4,
+            "UP": 5
+          }
+        },
+        "bridge": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": -0.76,
+            "median": -6.0,
+            "p25": -29.0,
+            "p75": 24.0,
+            "min": -83.0,
+            "max": 114.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 97.53,
+            "median": 90.0,
+            "p25": 51.0,
+            "p75": 120.0,
+            "min": 27.0,
+            "max": 246.0
+          },
+          "duration_min": {
+            "n": 12,
+            "avg": 2.83,
+            "median": 3.0,
+            "p25": 1.0,
+            "p75": 4.25,
+            "min": 1.0,
+            "max": 5.0
+          },
+          "direction": {
+            "DOWN": 6,
+            "FLAT": 5,
+            "UP": 6
+          }
+        },
+        "late": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": -6.35,
+            "median": -1.0,
+            "p25": -42.0,
+            "p75": 20.0,
+            "min": -105.0,
+            "max": 101.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 97.53,
+            "median": 96.0,
+            "p25": 80.0,
+            "p75": 121.0,
+            "min": 42.0,
+            "max": 152.0
+          },
+          "duration_min": {
+            "n": 11,
+            "avg": 3.36,
+            "median": 3.0,
+            "p25": 3.0,
+            "p75": 4.0,
+            "min": 2.0,
+            "max": 5.0
+          },
+          "direction": {
+            "DOWN": 7,
+            "FLAT": 4,
+            "UP": 6
+          }
+        }
+      },
+      "volume": {
+        "pre_core_avg": {
+          "n": 17,
+          "avg": 4695.2,
+          "median": 3823.8,
+          "p25": 2409.8,
+          "p75": 7175.2,
+          "min": 383.8,
+          "max": 10121.2
+        },
+        "core_avg": {
+          "n": 17,
+          "avg": 4727.92,
+          "median": 4772.8,
+          "p25": 2807.4,
+          "p75": 6362.7,
+          "min": 982.1,
+          "max": 9431.2
+        },
+        "post_core_avg": {
+          "n": 17,
+          "avg": 4601.09,
+          "median": 3717.2,
+          "p25": 2583.2,
+          "p75": 5814.8,
+          "min": 738.0,
+          "max": 12507.4
+        },
+        "core_to_pre_ratio": {
+          "n": 17,
+          "avg": 1.13,
+          "median": 1.03,
+          "p25": 0.91,
+          "p75": 1.24,
+          "min": 0.76,
+          "max": 2.56
+        },
+        "post_to_pre_ratio": {
+          "n": 17,
+          "avg": 1.14,
+          "median": 0.97,
+          "p25": 0.74,
+          "p75": 1.03,
+          "min": 0.51,
+          "max": 4.16
+        }
+      },
+      "sessions": [
+        {
+          "date": "2026-07-30",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -38.0,
+              "range_ticks": 88.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -31.0,
+              "range_ticks": 60.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 160.0,
+              "range_ticks": 211.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-07-30T10:04:00",
+              "detected_end_utc": "2026-07-30T10:04:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 22.0,
+              "range_ticks": 68.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-07-30T10:07:00",
+              "detected_end_utc": "2026-07-30T10:09:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "BREAKOUT",
+              "direction": "UP",
+              "net_ticks": 114.0,
+              "range_ticks": 246.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-07-30T10:14:00",
+              "detected_end_utc": "2026-07-30T10:14:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "CONSOLIDATION",
+                "CONTINUATION",
+                "BREAKOUT"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 16.0,
+              "range_ticks": 110.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "REJECTION"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 7976.2,
+            "core_avg": 7284.1,
+            "post_core_avg": 7853.6,
+            "core_to_pre_ratio": 0.913,
+            "post_to_pre_ratio": 0.985
+          }
+        },
+        {
+          "date": "2026-08-03",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CONTINUATION_WITH_COUNTER",
+            "candidates": [
+              "CONTINUATION_WITH_COUNTER"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": true,
+              "counter_attempt": true,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "IMPULSE",
+              "direction": "UP",
+              "net_ticks": 58.0,
+              "range_ticks": 104.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-03T09:50:00",
+              "detected_end_utc": "2026-08-03T09:53:00",
+              "flags": [],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "CONTINUATION",
+              "direction": "UP",
+              "net_ticks": 57.0,
+              "range_ticks": 68.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": "2026-08-03T09:55:00",
+              "detected_end_utc": "2026-08-03T09:55:00",
+              "flags": [
+                "CONTINUATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "FLAT",
+              "net_ticks": -10.0,
+              "range_ticks": 135.0,
+              "duration_bars": 2,
+              "duration_min": 2.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-03T10:05:00",
+              "detected_end_utc": "2026-08-03T10:06:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -63.0,
+              "range_ticks": 95.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-03T10:06:00",
+              "detected_end_utc": "2026-08-03T10:06:00",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -64.0,
+              "range_ticks": 133.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-03T10:11:00",
+              "detected_end_utc": "2026-08-03T10:11:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 63.0,
+              "range_ticks": 114.0,
+              "duration_bars": 2,
+              "duration_min": 2.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-03T10:18:00",
+              "detected_end_utc": "2026-08-03T10:19:00",
+              "flags": [
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 7175.2,
+            "core_avg": 5871.8,
+            "post_core_avg": 4357.0,
+            "core_to_pre_ratio": 0.818,
+            "post_to_pre_ratio": 0.607
+          }
+        },
+        {
+          "date": "2026-08-04",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "COUNTER_REVERSAL",
+            "candidates": [
+              "COUNTER_REVERSAL"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": true,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 17.0,
+              "range_ticks": 45.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-04T09:50:00",
+              "detected_end_utc": "2026-08-04T09:53:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "CONTINUATION",
+              "direction": "UP",
+              "net_ticks": 25.0,
+              "range_ticks": 54.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": "2026-08-04T09:55:00",
+              "detected_end_utc": "2026-08-04T09:55:00",
+              "flags": [
+                "CONTINUATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "follow",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -148.0,
+              "range_ticks": 182.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-04T10:02:00",
+              "detected_end_utc": "2026-08-04T10:06:00",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "counter",
+              "primary": "CONTINUATION",
+              "direction": "DOWN",
+              "net_ticks": -85.0,
+              "range_ticks": 121.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-04T10:06:00",
+              "detected_end_utc": "2026-08-04T10:08:00",
+              "flags": [
+                "REJECTION",
+                "CONTINUATION",
+                "BREAKOUT"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 41.0,
+              "range_ticks": 109.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-04T10:14:00",
+              "detected_end_utc": "2026-08-04T10:14:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -41.0,
+              "range_ticks": 121.0,
+              "duration_bars": 2,
+              "duration_min": 2.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-04T10:15:00",
+              "detected_end_utc": "2026-08-04T10:16:00",
+              "flags": [
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 7898.0,
+            "core_avg": 6362.7,
+            "post_core_avg": 5814.8,
+            "core_to_pre_ratio": 0.806,
+            "post_to_pre_ratio": 0.736
+          }
+        },
+        {
+          "date": "2026-08-06",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CONTINUATION_WITH_COUNTER",
+            "candidates": [
+              "CONTINUATION_WITH_COUNTER"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": true,
+              "counter_attempt": true,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "IMPULSE",
+              "direction": "UP",
+              "net_ticks": 92.0,
+              "range_ticks": 129.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-06T09:52:00",
+              "detected_end_utc": "2026-08-06T09:54:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -31.0,
+              "range_ticks": 41.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -192.0,
+              "range_ticks": 245.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-06T10:00:00",
+              "detected_end_utc": "2026-08-06T10:04:00",
+              "flags": [
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "counter",
+              "primary": "CONTINUATION",
+              "direction": "DOWN",
+              "net_ticks": -98.0,
+              "range_ticks": 121.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-06T10:06:00",
+              "detected_end_utc": "2026-08-06T10:08:00",
+              "flags": [
+                "CONTINUATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -29.0,
+              "range_ticks": 76.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 101.0,
+              "range_ticks": 152.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-06T10:15:00",
+              "detected_end_utc": "2026-08-06T10:17:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 5705.6,
+            "core_avg": 5576.3,
+            "post_core_avg": 4100.8,
+            "core_to_pre_ratio": 0.977,
+            "post_to_pre_ratio": 0.719
+          }
+        },
+        {
+          "date": "2026-08-07",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": false,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -22.0,
+              "range_ticks": 43.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-07T09:51:00",
+              "detected_end_utc": "2026-08-07T09:54:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 50.0,
+              "range_ticks": 63.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "COUNTER_LEG",
+              "direction": "UP",
+              "net_ticks": 23.0,
+              "range_ticks": 104.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-07T10:01:00",
+              "detected_end_utc": "2026-08-07T10:03:00",
+              "flags": [
+                "CONSOLIDATION",
+                "COUNTER_LEG"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -1.0,
+              "range_ticks": 69.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-07T10:07:00",
+              "detected_end_utc": "2026-08-07T10:09:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 24.0,
+              "range_ticks": 69.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-07T10:12:00",
+              "detected_end_utc": "2026-08-07T10:14:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -57.0,
+              "range_ticks": 90.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-07T10:16:00",
+              "detected_end_utc": "2026-08-07T10:19:00",
+              "flags": [
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 3823.8,
+            "core_avg": 3537.4,
+            "post_core_avg": 3717.2,
+            "core_to_pre_ratio": 0.925,
+            "post_to_pre_ratio": 0.972
+          }
+        },
+        {
+          "date": "2026-08-10",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": true,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": false,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "IMPULSE",
+              "direction": "UP",
+              "net_ticks": 39.0,
+              "range_ticks": 58.0,
+              "duration_bars": 2,
+              "duration_min": 2.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-10T09:51:00",
+              "detected_end_utc": "2026-08-10T09:52:00",
+              "flags": [],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 16.0,
+              "range_ticks": 28.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 28.0,
+              "range_ticks": 73.0,
+              "duration_bars": 8,
+              "duration_min": 8.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-10T09:59:00",
+              "detected_end_utc": "2026-08-10T10:06:00",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": 9.0,
+              "range_ticks": 41.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-10T10:06:00",
+              "detected_end_utc": "2026-08-10T10:09:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -6.0,
+              "range_ticks": 50.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-10T10:10:00",
+              "detected_end_utc": "2026-08-10T10:14:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -42.0,
+              "range_ticks": 80.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-10T10:15:00",
+              "detected_end_utc": "2026-08-10T10:17:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 3021.8,
+            "core_avg": 3343.6,
+            "post_core_avg": 3022.0,
+            "core_to_pre_ratio": 1.106,
+            "post_to_pre_ratio": 1.0
+          }
+        },
+        {
+          "date": "2026-08-12",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": true,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": false,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "IMPULSE",
+              "direction": "UP",
+              "net_ticks": 28.0,
+              "range_ticks": 29.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": 4.0,
+              "range_ticks": 21.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 12.0,
+              "range_ticks": 64.0,
+              "duration_bars": 8,
+              "duration_min": 8.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-12T09:56:00",
+              "detected_end_utc": "2026-08-12T10:03:00",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONTINUATION",
+              "direction": "UP",
+              "net_ticks": 44.0,
+              "range_ticks": 51.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-12T10:06:00",
+              "detected_end_utc": "2026-08-12T10:09:00",
+              "flags": [
+                "CONTINUATION",
+                "BREAKOUT"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -7.0,
+              "range_ticks": 27.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-12T10:10:00",
+              "detected_end_utc": "2026-08-12T10:14:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -1.0,
+              "range_ticks": 47.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-12T10:15:00",
+              "detected_end_utc": "2026-08-12T10:19:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 2371.8,
+            "core_avg": 2444.3,
+            "post_core_avg": 9865.0,
+            "core_to_pre_ratio": 1.031,
+            "post_to_pre_ratio": 4.159
+          }
+        },
+        {
+          "date": "2026-08-13",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": false,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 16.0,
+              "range_ticks": 84.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 32.0,
+              "range_ticks": 44.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -81.0,
+              "range_ticks": 102.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-13T09:57:00",
+              "detected_end_utc": "2026-08-13T10:00:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -3.0,
+              "range_ticks": 35.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-13T10:06:00",
+              "detected_end_utc": "2026-08-13T10:09:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -59.0,
+              "range_ticks": 87.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 32.0,
+              "range_ticks": 84.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 3396.8,
+            "core_avg": 3238.9,
+            "post_core_avg": 2542.2,
+            "core_to_pre_ratio": 0.954,
+            "post_to_pre_ratio": 0.748
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": false,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -28.0,
+              "range_ticks": 43.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-14T09:50:00",
+              "detected_end_utc": "2026-08-14T09:53:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": -6.0,
+              "range_ticks": 14.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -38.0,
+              "range_ticks": 70.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-14T10:02:00",
+              "detected_end_utc": "2026-08-14T10:06:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -3.0,
+              "range_ticks": 40.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-14T10:06:00",
+              "detected_end_utc": "2026-08-14T10:09:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": 10.0,
+              "range_ticks": 44.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-14T10:10:00",
+              "detected_end_utc": "2026-08-14T10:14:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 20.0,
+              "range_ticks": 42.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-14T10:15:00",
+              "detected_end_utc": "2026-08-14T10:17:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 2058.6,
+            "core_avg": 2647.7,
+            "post_core_avg": 2583.2,
+            "core_to_pre_ratio": 1.286,
+            "post_to_pre_ratio": 1.255
+          }
+        },
+        {
+          "date": "2026-08-17",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": false,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -5.0,
+              "range_ticks": 54.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-17T09:50:00",
+              "detected_end_utc": "2026-08-17T09:54:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": -7.0,
+              "range_ticks": 20.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -5.0,
+              "range_ticks": 72.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-17T09:57:00",
+              "detected_end_utc": "2026-08-17T10:01:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 18.0,
+              "range_ticks": 31.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-17T10:06:00",
+              "detected_end_utc": "2026-08-17T10:08:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 14.0,
+              "range_ticks": 43.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-17T10:10:00",
+              "detected_end_utc": "2026-08-17T10:12:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -62.0,
+              "range_ticks": 85.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-17T10:15:00",
+              "detected_end_utc": "2026-08-17T10:17:00",
+              "flags": [
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 2409.8,
+            "core_avg": 2807.4,
+            "post_core_avg": 2217.8,
+            "core_to_pre_ratio": 1.165,
+            "post_to_pre_ratio": 0.92
+          }
+        },
+        {
+          "date": "2026-08-18",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 48.0,
+              "range_ticks": 91.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": -2.0,
+              "range_ticks": 71.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "FLAT",
+              "net_ticks": -11.0,
+              "range_ticks": 139.0,
+              "duration_bars": 9,
+              "duration_min": 9.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-18T09:57:00",
+              "detected_end_utc": "2026-08-18T10:05:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 12.0,
+              "range_ticks": 69.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 49.0,
+              "range_ticks": 99.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -105.0,
+              "range_ticks": 150.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 5965.8,
+            "core_avg": 7383.3,
+            "post_core_avg": 5925.2,
+            "core_to_pre_ratio": 1.238,
+            "post_to_pre_ratio": 0.993
+          }
+        },
+        {
+          "date": "2026-08-19",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "ACCELERATION_THEN_CONSOLIDATION",
+            "candidates": [
+              "ACCELERATION_THEN_CONSOLIDATION",
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -32.0,
+              "range_ticks": 84.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -15.0,
+              "range_ticks": 38.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -56.0,
+              "range_ticks": 130.0,
+              "duration_bars": 6,
+              "duration_min": 6.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-19T10:01:00",
+              "detected_end_utc": "2026-08-19T10:06:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -100.0,
+              "range_ticks": 111.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-19T10:06:00",
+              "detected_end_utc": "2026-08-19T10:06:00",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION",
+                "CONTINUATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -19.0,
+              "range_ticks": 51.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-19T10:10:00",
+              "detected_end_utc": "2026-08-19T10:13:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -2.0,
+              "range_ticks": 57.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-19T10:15:00",
+              "detected_end_utc": "2026-08-19T10:19:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 3521.4,
+            "core_avg": 4772.8,
+            "post_core_avg": 3621.8,
+            "core_to_pre_ratio": 1.355,
+            "post_to_pre_ratio": 1.029
+          }
+        },
+        {
+          "date": "2026-08-20",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 57.0,
+              "range_ticks": 94.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -67.0,
+              "range_ticks": 99.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 234.0,
+              "range_ticks": 261.0,
+              "duration_bars": 6,
+              "duration_min": 6.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-20T10:01:00",
+              "detected_end_utc": "2026-08-20T10:06:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 152.0,
+              "range_ticks": 182.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-20T10:06:00",
+              "detected_end_utc": "2026-08-20T10:06:00",
+              "flags": [
+                "ACCELERATION",
+                "CONTINUATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -61.0,
+              "range_ticks": 134.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-20T10:10:00",
+              "detected_end_utc": "2026-08-20T10:13:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": 6.0,
+              "range_ticks": 96.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 10121.2,
+            "core_avg": 7662.7,
+            "post_core_avg": 5154.0,
+            "core_to_pre_ratio": 0.757,
+            "post_to_pre_ratio": 0.509
+          }
+        },
+        {
+          "date": "2026-08-21",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": false,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 39.0,
+              "range_ticks": 86.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": 5.0,
+              "range_ticks": 15.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -125.0,
+              "range_ticks": 160.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-21T09:56:00",
+              "detected_end_utc": "2026-08-21T09:58:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONTINUATION",
+              "direction": "DOWN",
+              "net_ticks": -39.0,
+              "range_ticks": 74.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-21T10:06:00",
+              "detected_end_utc": "2026-08-21T10:09:00",
+              "flags": [
+                "CONTINUATION",
+                "BREAKOUT"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "BREAKOUT",
+              "direction": "UP",
+              "net_ticks": 77.0,
+              "range_ticks": 120.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-21T10:10:00",
+              "detected_end_utc": "2026-08-21T10:10:00",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION",
+                "COUNTER_LEG",
+                "REVERSAL",
+                "BREAKOUT"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": 2.0,
+              "range_ticks": 65.0,
+              "duration_bars": 3,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-21T10:17:00",
+              "detected_end_utc": "2026-08-21T10:19:00",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 4009.0,
+            "core_avg": 5661.3,
+            "post_core_avg": 3131.2,
+            "core_to_pre_ratio": 1.412,
+            "post_to_pre_ratio": 0.781
+          }
+        },
+        {
+          "date": "2026-09-01",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "COUNTER_REVERSAL",
+            "candidates": [
+              "COUNTER_REVERSAL",
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": true,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 60.0,
+              "range_ticks": 147.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": 11.0,
+              "range_ticks": 88.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -229.0,
+              "range_ticks": 284.0,
+              "duration_bars": 9,
+              "duration_min": 9.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-09-01T09:58:00",
+              "detected_end_utc": "2026-09-01T10:06:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -60.0,
+              "range_ticks": 118.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-09-01T10:06:00",
+              "detected_end_utc": "2026-09-01T10:06:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": -11.0,
+              "range_ticks": 106.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "REJECTION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -27.0,
+              "range_ticks": 108.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "REJECTION"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 1774.0,
+            "core_avg": 1367.1,
+            "post_core_avg": 1067.4,
+            "core_to_pre_ratio": 0.771,
+            "post_to_pre_ratio": 0.602
+          }
+        },
+        {
+          "date": "2026-09-02",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "COUNTER_REVERSAL",
+            "candidates": [
+              "COUNTER_REVERSAL"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": true,
+              "counter_attempt": true,
+              "counter_success": true,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "IMPULSE",
+              "direction": "DOWN",
+              "net_ticks": -235.0,
+              "range_ticks": 304.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-02T09:51:00",
+              "detected_end_utc": "2026-09-02T09:54:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "REJECTION",
+              "direction": "UP",
+              "net_ticks": 13.0,
+              "range_ticks": 97.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": "2026-09-02T09:55:00",
+              "detected_end_utc": "2026-09-02T09:55:00",
+              "flags": [
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 178.0,
+              "range_ticks": 272.0,
+              "duration_bars": 11,
+              "duration_min": 11.0,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-09-02T09:56:00",
+              "detected_end_utc": "2026-09-02T10:06:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -110.0,
+              "range_ticks": 146.0,
+              "duration_bars": 2,
+              "duration_min": 2.0,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-09-02T10:06:00",
+              "detected_end_utc": "2026-09-02T10:07:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -83.0,
+              "range_ticks": 174.0,
+              "duration_bars": 1,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-02T10:14:00",
+              "detected_end_utc": "2026-09-02T10:14:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 61.0,
+              "range_ticks": 129.0,
+              "duration_bars": 4,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-02T10:15:00",
+              "detected_end_utc": "2026-09-02T10:18:00",
+              "flags": [
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 383.8,
+            "core_avg": 982.1,
+            "post_core_avg": 738.0,
+            "core_to_pre_ratio": 2.559,
+            "post_to_pre_ratio": 1.923
+          }
+        },
+        {
+          "date": "2026-09-15",
+          "resolution": "1min",
+          "scenario": {
+            "primary": "COUNTER_REVERSAL",
+            "candidates": [
+              "COUNTER_REVERSAL",
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": true,
+              "resumed_initial": false,
+              "acceleration": false,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": 9.0,
+              "range_ticks": 48.0,
+              "duration_bars": 5,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-15T09:50:00",
+              "detected_end_utc": "2026-09-15T09:54:00",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -16.0,
+              "range_ticks": 57.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 1,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 16.0,
+              "range_ticks": 148.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 11,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "counter",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -85.0,
+              "range_ticks": 102.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": -3.0,
+              "range_ticks": 90.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -72.0,
+              "range_ticks": 128.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 5,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 8205.6,
+            "core_avg": 9431.2,
+            "post_core_avg": 12507.4,
+            "core_to_pre_ratio": 1.149,
+            "post_to_pre_ratio": 1.524
+          }
+        }
+      ]
+    },
+    "15sec": {
+      "schema_version": "1.0",
+      "generated_utc": "2026-11-22T22:39:09.403311Z",
+      "window": {
+        "core": "09:50:00-10:20:00 UTC",
+        "context": "09:45:00-10:25:00 UTC",
+        "core_is_half_open": true
+      },
+      "resolution": "15sec",
+      "instrument": "NQ",
+      "database": "E:/1TradingApp/TradingTools/data/replaydata.duckdb",
+      "data": {
+        "valid_sessions": 17,
+        "valid_dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-01",
+          "2026-09-02",
+          "2026-09-15"
+        ],
+        "excluded_sessions": [
+          {
+            "date": "2026-07-31",
+            "reason": "no bars in context window",
+            "observed_bars": 0
+          },
+          {
+            "date": "2026-08-05",
+            "reason": "no bars in context window",
+            "observed_bars": 0
+          },
+          {
+            "date": "2026-08-11",
+            "reason": "no bars in context window",
+            "observed_bars": 0
+          }
+        ],
+        "requested_dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-01",
+          "2026-09-02",
+          "2026-09-15"
+        ],
+        "expected_bars_per_session": 160
+      },
+      "calibration": {
+        "base_resolution": "1min",
+        "base_thresholds": {
+          "source": "robust 1-minute calibration sample",
+          "sample_sessions": 17,
+          "impulse_net_min_ticks": 22.0,
+          "chop_net_max_ticks": 11.0,
+          "large_bar_range_ticks": 82.0,
+          "rejection_wick_min_ticks": 8.0,
+          "consolidation_band_max_ticks": 60.0,
+          "consolidation_band_max_points": 15.0,
+          "retracement_min_ratio": 0.5,
+          "continuation_efficiency_min": 0.25,
+          "volume_spike_ratio": 1.3,
+          "min_consolidation_bars": 3,
+          "calibration_diagnostics": {
+            "initial_abs_net_p25_ticks": 22.0,
+            "core_bar_range_median_ticks": 41.0,
+            "core_bar_range_p75_ticks": 60.0,
+            "response_range_p25_ticks": 28.0
+          }
+        },
+        "effective_thresholds": {
+          "source": "robust 1-minute calibration sample",
+          "sample_sessions": 17,
+          "impulse_net_min_ticks": 22.0,
+          "chop_net_max_ticks": 11.0,
+          "large_bar_range_ticks": 36.9,
+          "rejection_wick_min_ticks": 4.0,
+          "consolidation_band_max_ticks": 60.0,
+          "consolidation_band_max_points": 15.0,
+          "retracement_min_ratio": 0.5,
+          "continuation_efficiency_min": 0.25,
+          "volume_spike_ratio": 1.3,
+          "min_consolidation_bars": 12,
+          "calibration_diagnostics": {
+            "initial_abs_net_p25_ticks": 22.0,
+            "core_bar_range_median_ticks": 41.0,
+            "core_bar_range_p75_ticks": 60.0,
+            "response_range_p25_ticks": 28.0
+          },
+          "resolution_overlay": "15-second duration/range mapping from stabilized 1-minute definitions",
+          "bar_seconds": 15
+        }
+      },
+      "scenario_distribution": {
+        "ACCELERATION_THEN_CONSOLIDATION": {
+          "sessions": 3,
+          "pct_of_sessions": 17.6
+        },
+        "CHOPPY_NO_CLEAR_LEG": {
+          "sessions": 4,
+          "pct_of_sessions": 23.5
+        },
+        "COUNTER_REVERSAL": {
+          "sessions": 4,
+          "pct_of_sessions": 23.5
+        },
+        "MIXED": {
+          "sessions": 6,
+          "pct_of_sessions": 35.3
+        }
+      },
+      "construct_frequencies": {
+        "ACCELERATION": {
+          "sessions": 15,
+          "pct_of_sessions": 88.2,
+          "avg_duration_min": 1.62,
+          "direction": {
+            "DOWN": 8,
+            "UP": 7
+          }
+        },
+        "BREAKOUT": {
+          "sessions": 2,
+          "pct_of_sessions": 11.8,
+          "avg_duration_min": 1.62,
+          "direction": {
+            "DOWN": 1,
+            "UP": 1
+          }
+        },
+        "CONSOLIDATION": {
+          "sessions": 15,
+          "pct_of_sessions": 88.2,
+          "avg_duration_min": 3.95,
+          "direction": {
+            "DOWN": 7,
+            "FLAT": 2,
+            "UP": 6
+          }
+        },
+        "CONTINUATION": {
+          "sessions": 2,
+          "pct_of_sessions": 11.8,
+          "avg_duration_min": 1.62,
+          "direction": {
+            "DOWN": 1,
+            "UP": 1
+          }
+        },
+        "COUNTER_LEG": {
+          "sessions": 10,
+          "pct_of_sessions": 58.8,
+          "avg_duration_min": 0.66,
+          "direction": {
+            "DOWN": 6,
+            "UP": 4
+          }
+        },
+        "IMPULSE": {
+          "sessions": 1,
+          "pct_of_sessions": 5.9,
+          "avg_duration_min": 2.25,
+          "direction": {
+            "DOWN": 1
+          }
+        },
+        "REJECTION": {
+          "sessions": 14,
+          "pct_of_sessions": 82.4,
+          "avg_duration_min": 3.35,
+          "direction": {
+            "DOWN": 7,
+            "FLAT": 1,
+            "UP": 6
+          }
+        },
+        "REVERSAL": {
+          "sessions": 10,
+          "pct_of_sessions": 58.8,
+          "avg_duration_min": 0.66,
+          "direction": {
+            "DOWN": 6,
+            "UP": 4
+          }
+        }
+      },
+      "anchor_metrics": {
+        "initial": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": 6.06,
+            "median": 17.0,
+            "p25": -22.0,
+            "p75": 48.0,
+            "min": -235.0,
+            "max": 92.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 90.06,
+            "median": 84.0,
+            "p25": 48.0,
+            "p75": 94.0,
+            "min": 29.0,
+            "max": 304.0
+          },
+          "duration_min": {
+            "n": 9,
+            "avg": 4.11,
+            "median": 4.25,
+            "p25": 3.75,
+            "p75": 4.75,
+            "min": 2.25,
+            "max": 5.0
+          },
+          "direction": {
+            "DOWN": 5,
+            "FLAT": 2,
+            "UP": 10
+          }
+        },
+        "response": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": 2.24,
+            "median": 4.0,
+            "p25": -15.0,
+            "p75": 16.0,
+            "min": -67.0,
+            "max": 57.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 51.65,
+            "median": 54.0,
+            "p25": 28.0,
+            "p75": 68.0,
+            "min": 14.0,
+            "max": 99.0
+          },
+          "duration_min": {
+            "n": 1,
+            "avg": 0.25,
+            "median": 0.25,
+            "p25": 0.25,
+            "p75": 0.25,
+            "min": 0.25,
+            "max": 0.25
+          },
+          "direction": {
+            "DOWN": 5,
+            "FLAT": 6,
+            "UP": 6
+          }
+        },
+        "follow": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": -14.35,
+            "median": -10.0,
+            "p25": -81.0,
+            "p75": 23.0,
+            "min": -229.0,
+            "max": 234.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 156.0,
+            "median": 139.0,
+            "p25": 102.0,
+            "p75": 211.0,
+            "min": 64.0,
+            "max": 284.0
+          },
+          "duration_min": {
+            "n": 17,
+            "avg": 5.94,
+            "median": 6.25,
+            "p25": 3.0,
+            "p75": 9.25,
+            "min": 0.25,
+            "max": 10.5
+          },
+          "direction": {
+            "DOWN": 7,
+            "FLAT": 3,
+            "UP": 7
+          }
+        },
+        "counter": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": -22.94,
+            "median": -3.0,
+            "p25": -85.0,
+            "p75": 12.0,
+            "min": -110.0,
+            "max": 152.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 86.71,
+            "median": 74.0,
+            "p25": 51.0,
+            "p75": 118.0,
+            "min": 31.0,
+            "max": 182.0
+          },
+          "duration_min": {
+            "n": 15,
+            "avg": 2.58,
+            "median": 3.0,
+            "p25": 1.5,
+            "p75": 3.5,
+            "min": 0.25,
+            "max": 4.0
+          },
+          "direction": {
+            "DOWN": 8,
+            "FLAT": 4,
+            "UP": 5
+          }
+        },
+        "bridge": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": -0.76,
+            "median": -6.0,
+            "p25": -29.0,
+            "p75": 24.0,
+            "min": -83.0,
+            "max": 114.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 97.53,
+            "median": 90.0,
+            "p25": 51.0,
+            "p75": 120.0,
+            "min": 27.0,
+            "max": 246.0
+          },
+          "duration_min": {
+            "n": 16,
+            "avg": 2.66,
+            "median": 2.62,
+            "p25": 0.94,
+            "p75": 4.75,
+            "min": 0.25,
+            "max": 5.0
+          },
+          "direction": {
+            "DOWN": 6,
+            "FLAT": 5,
+            "UP": 6
+          }
+        },
+        "late": {
+          "sessions": 17,
+          "net_ticks": {
+            "n": 17,
+            "avg": -6.35,
+            "median": -1.0,
+            "p25": -42.0,
+            "p75": 20.0,
+            "min": -105.0,
+            "max": 101.0
+          },
+          "range_ticks": {
+            "n": 17,
+            "avg": 97.53,
+            "median": 96.0,
+            "p25": 80.0,
+            "p75": 121.0,
+            "min": 42.0,
+            "max": 152.0
+          },
+          "duration_min": {
+            "n": 16,
+            "avg": 2.05,
+            "median": 1.25,
+            "p25": 0.75,
+            "p75": 3.31,
+            "min": 0.25,
+            "max": 5.0
+          },
+          "direction": {
+            "DOWN": 7,
+            "FLAT": 4,
+            "UP": 6
+          }
+        }
+      },
+      "volume": {
+        "pre_core_avg": {
+          "n": 17,
+          "avg": 1173.81,
+          "median": 956.0,
+          "p25": 602.5,
+          "p75": 1793.8,
+          "min": 96.0,
+          "max": 2530.3
+        },
+        "core_avg": {
+          "n": 17,
+          "avg": 1181.99,
+          "median": 1193.2,
+          "p25": 701.9,
+          "p75": 1590.7,
+          "min": 245.5,
+          "max": 2357.8
+        },
+        "post_core_avg": {
+          "n": 17,
+          "avg": 1150.27,
+          "median": 929.3,
+          "p25": 645.8,
+          "p75": 1453.7,
+          "min": 184.5,
+          "max": 3126.8
+        },
+        "core_to_pre_ratio": {
+          "n": 17,
+          "avg": 1.13,
+          "median": 1.03,
+          "p25": 0.91,
+          "p75": 1.24,
+          "min": 0.76,
+          "max": 2.56
+        },
+        "post_to_pre_ratio": {
+          "n": 17,
+          "avg": 1.14,
+          "median": 0.97,
+          "p25": 0.74,
+          "p75": 1.03,
+          "min": 0.51,
+          "max": 4.16
+        }
+      },
+      "sessions": [
+        {
+          "date": "2026-07-30",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -38.0,
+              "range_ticks": 88.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -31.0,
+              "range_ticks": 60.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 160.0,
+              "range_ticks": 211.0,
+              "duration_bars": 17,
+              "duration_min": 4.25,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-07-30T10:01:00",
+              "detected_end_utc": "2026-07-30T10:05:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 22.0,
+              "range_ticks": 68.0,
+              "duration_bars": 12,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-07-30T10:07:00",
+              "detected_end_utc": "2026-07-30T10:09:45",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 114.0,
+              "range_ticks": 246.0,
+              "duration_bars": 18,
+              "duration_min": 4.5,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-07-30T10:10:30",
+              "detected_end_utc": "2026-07-30T10:14:45",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 16.0,
+              "range_ticks": 110.0,
+              "duration_bars": 13,
+              "duration_min": 3.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-07-30T10:15:15",
+              "detected_end_utc": "2026-07-30T10:18:15",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 1994.0,
+            "core_avg": 1821.0,
+            "post_core_avg": 1963.4,
+            "core_to_pre_ratio": 0.913,
+            "post_to_pre_ratio": 0.985
+          }
+        },
+        {
+          "date": "2026-08-03",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 58.0,
+              "range_ticks": 104.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 57.0,
+              "range_ticks": 68.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "FLAT",
+              "net_ticks": -10.0,
+              "range_ticks": 135.0,
+              "duration_bars": 40,
+              "duration_min": 10.0,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-03T09:56:00",
+              "detected_end_utc": "2026-08-03T10:05:45",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -63.0,
+              "range_ticks": 95.0,
+              "duration_bars": 13,
+              "duration_min": 3.25,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-03T10:06:45",
+              "detected_end_utc": "2026-08-03T10:09:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -64.0,
+              "range_ticks": 133.0,
+              "duration_bars": 12,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-03T10:10:45",
+              "detected_end_utc": "2026-08-03T10:13:30",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 63.0,
+              "range_ticks": 114.0,
+              "duration_bars": 3,
+              "duration_min": 0.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-03T10:18:45",
+              "detected_end_utc": "2026-08-03T10:19:15",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 1793.8,
+            "core_avg": 1468.0,
+            "post_core_avg": 1089.2,
+            "core_to_pre_ratio": 0.818,
+            "post_to_pre_ratio": 0.607
+          }
+        },
+        {
+          "date": "2026-08-04",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "COUNTER_REVERSAL",
+            "candidates": [
+              "COUNTER_REVERSAL"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": true,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 17.0,
+              "range_ticks": 45.0,
+              "duration_bars": 19,
+              "duration_min": 4.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-04T09:50:00",
+              "detected_end_utc": "2026-08-04T09:54:30",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 25.0,
+              "range_ticks": 54.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -148.0,
+              "range_ticks": 182.0,
+              "duration_bars": 2,
+              "duration_min": 0.5,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-04T10:02:15",
+              "detected_end_utc": "2026-08-04T10:02:30",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "CONSOLIDATION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -85.0,
+              "range_ticks": 121.0,
+              "duration_bars": 5,
+              "duration_min": 1.25,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-04T10:06:00",
+              "detected_end_utc": "2026-08-04T10:07:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 41.0,
+              "range_ticks": 109.0,
+              "duration_bars": 4,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-04T10:13:45",
+              "detected_end_utc": "2026-08-04T10:14:30",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -41.0,
+              "range_ticks": 121.0,
+              "duration_bars": 3,
+              "duration_min": 0.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-04T10:15:45",
+              "detected_end_utc": "2026-08-04T10:16:15",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 1974.5,
+            "core_avg": 1590.7,
+            "post_core_avg": 1453.7,
+            "core_to_pre_ratio": 0.806,
+            "post_to_pre_ratio": 0.736
+          }
+        },
+        {
+          "date": "2026-08-06",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 92.0,
+              "range_ticks": 129.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -31.0,
+              "range_ticks": 41.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -192.0,
+              "range_ticks": 245.0,
+              "duration_bars": 25,
+              "duration_min": 6.25,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-06T10:00:30",
+              "detected_end_utc": "2026-08-06T10:06:30",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -98.0,
+              "range_ticks": 121.0,
+              "duration_bars": 7,
+              "duration_min": 1.75,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-06T10:06:30",
+              "detected_end_utc": "2026-08-06T10:08:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -29.0,
+              "range_ticks": 76.0,
+              "duration_bars": 5,
+              "duration_min": 1.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-06T10:12:15",
+              "detected_end_utc": "2026-08-06T10:13:15",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 101.0,
+              "range_ticks": 152.0,
+              "duration_bars": 3,
+              "duration_min": 0.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-06T10:17:15",
+              "detected_end_utc": "2026-08-06T10:17:45",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 1426.4,
+            "core_avg": 1394.1,
+            "post_core_avg": 1025.2,
+            "core_to_pre_ratio": 0.977,
+            "post_to_pre_ratio": 0.719
+          }
+        },
+        {
+          "date": "2026-08-07",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -22.0,
+              "range_ticks": 43.0,
+              "duration_bars": 19,
+              "duration_min": 4.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-07T09:50:15",
+              "detected_end_utc": "2026-08-07T09:54:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 50.0,
+              "range_ticks": 63.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 23.0,
+              "range_ticks": 104.0,
+              "duration_bars": 1,
+              "duration_min": 0.25,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-07T09:57:30",
+              "detected_end_utc": "2026-08-07T09:57:30",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "CONSOLIDATION",
+                "COUNTER_LEG"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -1.0,
+              "range_ticks": 69.0,
+              "duration_bars": 12,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-07T10:07:00",
+              "detected_end_utc": "2026-08-07T10:09:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 24.0,
+              "range_ticks": 69.0,
+              "duration_bars": 4,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-07T10:10:30",
+              "detected_end_utc": "2026-08-07T10:11:15",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -57.0,
+              "range_ticks": 90.0,
+              "duration_bars": 8,
+              "duration_min": 2.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-07T10:16:00",
+              "detected_end_utc": "2026-08-07T10:17:45",
+              "flags": [
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 956.0,
+            "core_avg": 884.4,
+            "post_core_avg": 929.3,
+            "core_to_pre_ratio": 0.925,
+            "post_to_pre_ratio": 0.972
+          }
+        },
+        {
+          "date": "2026-08-10",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": false,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 39.0,
+              "range_ticks": 58.0,
+              "duration_bars": 15,
+              "duration_min": 3.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-10T09:50:15",
+              "detected_end_utc": "2026-08-10T09:53:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 16.0,
+              "range_ticks": 28.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 28.0,
+              "range_ticks": 73.0,
+              "duration_bars": 36,
+              "duration_min": 9.0,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-10T09:57:45",
+              "detected_end_utc": "2026-08-10T10:06:30",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": 9.0,
+              "range_ticks": 41.0,
+              "duration_bars": 16,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-10T10:06:00",
+              "detected_end_utc": "2026-08-10T10:09:45",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -6.0,
+              "range_ticks": 50.0,
+              "duration_bars": 20,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-10T10:10:00",
+              "detected_end_utc": "2026-08-10T10:14:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -42.0,
+              "range_ticks": 80.0,
+              "duration_bars": 14,
+              "duration_min": 3.5,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-10T10:15:00",
+              "detected_end_utc": "2026-08-10T10:18:15",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 755.5,
+            "core_avg": 835.9,
+            "post_core_avg": 755.5,
+            "core_to_pre_ratio": 1.106,
+            "post_to_pre_ratio": 1.0
+          }
+        },
+        {
+          "date": "2026-08-12",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": false,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 28.0,
+              "range_ticks": 29.0,
+              "duration_bars": 16,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-12T09:51:00",
+              "detected_end_utc": "2026-08-12T09:54:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": 4.0,
+              "range_ticks": 21.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 12.0,
+              "range_ticks": 64.0,
+              "duration_bars": 34,
+              "duration_min": 8.5,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-12T09:56:00",
+              "detected_end_utc": "2026-08-12T10:04:15",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 44.0,
+              "range_ticks": 51.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -7.0,
+              "range_ticks": 27.0,
+              "duration_bars": 20,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-12T10:10:00",
+              "detected_end_utc": "2026-08-12T10:14:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -1.0,
+              "range_ticks": 47.0,
+              "duration_bars": 20,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-12T10:15:00",
+              "detected_end_utc": "2026-08-12T10:19:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 593.0,
+            "core_avg": 611.1,
+            "post_core_avg": 2466.2,
+            "core_to_pre_ratio": 1.031,
+            "post_to_pre_ratio": 4.159
+          }
+        },
+        {
+          "date": "2026-08-13",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 16.0,
+              "range_ticks": 84.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 32.0,
+              "range_ticks": 44.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -81.0,
+              "range_ticks": 102.0,
+              "duration_bars": 1,
+              "duration_min": 0.25,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-13T10:01:45",
+              "detected_end_utc": "2026-08-13T10:01:45",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -3.0,
+              "range_ticks": 35.0,
+              "duration_bars": 16,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-13T10:06:00",
+              "detected_end_utc": "2026-08-13T10:09:45",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -59.0,
+              "range_ticks": 87.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 32.0,
+              "range_ticks": 84.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 849.2,
+            "core_avg": 809.7,
+            "post_core_avg": 635.5,
+            "core_to_pre_ratio": 0.954,
+            "post_to_pre_ratio": 0.748
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "ACCELERATION_THEN_CONSOLIDATION",
+            "candidates": [
+              "ACCELERATION_THEN_CONSOLIDATION",
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -28.0,
+              "range_ticks": 43.0,
+              "duration_bars": 17,
+              "duration_min": 4.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-14T09:50:30",
+              "detected_end_utc": "2026-08-14T09:54:30",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": -6.0,
+              "range_ticks": 14.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -38.0,
+              "range_ticks": 70.0,
+              "duration_bars": 1,
+              "duration_min": 0.25,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-14T10:00:45",
+              "detected_end_utc": "2026-08-14T10:00:45",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -3.0,
+              "range_ticks": 40.0,
+              "duration_bars": 16,
+              "duration_min": 4.0,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-14T10:06:00",
+              "detected_end_utc": "2026-08-14T10:09:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": 10.0,
+              "range_ticks": 44.0,
+              "duration_bars": 20,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-14T10:10:00",
+              "detected_end_utc": "2026-08-14T10:14:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 20.0,
+              "range_ticks": 42.0,
+              "duration_bars": 1,
+              "duration_min": 0.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-14T10:16:30",
+              "detected_end_utc": "2026-08-14T10:16:30",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 514.6,
+            "core_avg": 661.9,
+            "post_core_avg": 645.8,
+            "core_to_pre_ratio": 1.286,
+            "post_to_pre_ratio": 1.255
+          }
+        },
+        {
+          "date": "2026-08-17",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "ACCELERATION_THEN_CONSOLIDATION",
+            "candidates": [
+              "ACCELERATION_THEN_CONSOLIDATION",
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -5.0,
+              "range_ticks": 54.0,
+              "duration_bars": 20,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-17T09:50:00",
+              "detected_end_utc": "2026-08-17T09:54:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": -7.0,
+              "range_ticks": 20.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -5.0,
+              "range_ticks": 72.0,
+              "duration_bars": 24,
+              "duration_min": 6.0,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-17T09:56:45",
+              "detected_end_utc": "2026-08-17T10:02:30",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 18.0,
+              "range_ticks": 31.0,
+              "duration_bars": 14,
+              "duration_min": 3.5,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-17T10:06:00",
+              "detected_end_utc": "2026-08-17T10:09:15",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 14.0,
+              "range_ticks": 43.0,
+              "duration_bars": 19,
+              "duration_min": 4.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-17T10:10:00",
+              "detected_end_utc": "2026-08-17T10:14:30",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -62.0,
+              "range_ticks": 85.0,
+              "duration_bars": 4,
+              "duration_min": 1.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-17T10:15:00",
+              "detected_end_utc": "2026-08-17T10:15:45",
+              "flags": [
+                "ACCELERATION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 602.5,
+            "core_avg": 701.9,
+            "post_core_avg": 554.5,
+            "core_to_pre_ratio": 1.165,
+            "post_to_pre_ratio": 0.92
+          }
+        },
+        {
+          "date": "2026-08-18",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 48.0,
+              "range_ticks": 91.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": -2.0,
+              "range_ticks": 71.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "FLAT",
+              "net_ticks": -11.0,
+              "range_ticks": 139.0,
+              "duration_bars": 32,
+              "duration_min": 8.0,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-18T09:57:30",
+              "detected_end_utc": "2026-08-18T10:05:15",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 12.0,
+              "range_ticks": 69.0,
+              "duration_bars": 14,
+              "duration_min": 3.5,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-18T10:06:30",
+              "detected_end_utc": "2026-08-18T10:09:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 49.0,
+              "range_ticks": 99.0,
+              "duration_bars": 12,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-18T10:10:45",
+              "detected_end_utc": "2026-08-18T10:13:30",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -105.0,
+              "range_ticks": 150.0,
+              "duration_bars": 3,
+              "duration_min": 0.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-18T10:18:30",
+              "detected_end_utc": "2026-08-18T10:19:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 1491.5,
+            "core_avg": 1845.8,
+            "post_core_avg": 1481.3,
+            "core_to_pre_ratio": 1.238,
+            "post_to_pre_ratio": 0.993
+          }
+        },
+        {
+          "date": "2026-08-19",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "ACCELERATION_THEN_CONSOLIDATION",
+            "candidates": [
+              "ACCELERATION_THEN_CONSOLIDATION",
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": true,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -32.0,
+              "range_ticks": 84.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -15.0,
+              "range_ticks": 38.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -56.0,
+              "range_ticks": 130.0,
+              "duration_bars": 21,
+              "duration_min": 5.25,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-19T10:01:15",
+              "detected_end_utc": "2026-08-19T10:06:15",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -100.0,
+              "range_ticks": 111.0,
+              "duration_bars": 2,
+              "duration_min": 0.5,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-19T10:06:00",
+              "detected_end_utc": "2026-08-19T10:06:15",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION",
+                "CONTINUATION",
+                "BREAKOUT"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -19.0,
+              "range_ticks": 51.0,
+              "duration_bars": 19,
+              "duration_min": 4.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-19T10:10:00",
+              "detected_end_utc": "2026-08-19T10:14:30",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": -2.0,
+              "range_ticks": 57.0,
+              "duration_bars": 20,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-19T10:15:00",
+              "detected_end_utc": "2026-08-19T10:19:45",
+              "flags": [
+                "REJECTION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 880.4,
+            "core_avg": 1193.2,
+            "post_core_avg": 905.5,
+            "core_to_pre_ratio": 1.355,
+            "post_to_pre_ratio": 1.029
+          }
+        },
+        {
+          "date": "2026-08-20",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "MIXED",
+            "candidates": [
+              "MIXED"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": false,
+              "counter_success": false,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "UP",
+              "net_ticks": 57.0,
+              "range_ticks": 94.0,
+              "duration_bars": 13,
+              "duration_min": 3.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-20T09:50:45",
+              "detected_end_utc": "2026-08-20T09:53:45",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -67.0,
+              "range_ticks": 99.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 234.0,
+              "range_ticks": 261.0,
+              "duration_bars": 41,
+              "duration_min": 10.25,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-20T09:56:45",
+              "detected_end_utc": "2026-08-20T10:06:45",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 152.0,
+              "range_ticks": 182.0,
+              "duration_bars": 11,
+              "duration_min": 2.75,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-08-20T10:06:15",
+              "detected_end_utc": "2026-08-20T10:08:45",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "CONTINUATION",
+                "BREAKOUT"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -61.0,
+              "range_ticks": 134.0,
+              "duration_bars": 3,
+              "duration_min": 0.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-20T10:11:00",
+              "detected_end_utc": "2026-08-20T10:11:30",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "ACCELERATION",
+              "direction": "FLAT",
+              "net_ticks": 6.0,
+              "range_ticks": 96.0,
+              "duration_bars": 12,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-20T10:15:45",
+              "detected_end_utc": "2026-08-20T10:18:30",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 2530.3,
+            "core_avg": 1915.7,
+            "post_core_avg": 1288.5,
+            "core_to_pre_ratio": 0.757,
+            "post_to_pre_ratio": 0.509
+          }
+        },
+        {
+          "date": "2026-08-21",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "CHOPPY_NO_CLEAR_LEG",
+            "candidates": [
+              "CHOPPY_NO_CLEAR_LEG"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": false,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": true
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 39.0,
+              "range_ticks": 86.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": 5.0,
+              "range_ticks": 15.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "CONSOLIDATION",
+              "direction": "DOWN",
+              "net_ticks": -125.0,
+              "range_ticks": 160.0,
+              "duration_bars": 12,
+              "duration_min": 3.0,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-08-21T09:56:00",
+              "detected_end_utc": "2026-08-21T09:58:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -39.0,
+              "range_ticks": 74.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "REJECTION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 77.0,
+              "range_ticks": 120.0,
+              "duration_bars": 3,
+              "duration_min": 0.75,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-21T10:10:30",
+              "detected_end_utc": "2026-08-21T10:11:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "CONSOLIDATION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "late",
+              "primary": "ACCELERATION",
+              "direction": "FLAT",
+              "net_ticks": 2.0,
+              "range_ticks": 65.0,
+              "duration_bars": 2,
+              "duration_min": 0.5,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-08-21T10:15:45",
+              "detected_end_utc": "2026-08-21T10:16:00",
+              "flags": [
+                "ACCELERATION",
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 1002.2,
+            "core_avg": 1415.3,
+            "post_core_avg": 782.8,
+            "core_to_pre_ratio": 1.412,
+            "post_to_pre_ratio": 0.781
+          }
+        },
+        {
+          "date": "2026-09-01",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "COUNTER_REVERSAL",
+            "candidates": [
+              "COUNTER_REVERSAL"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": true,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "MIXED",
+              "direction": "UP",
+              "net_ticks": 60.0,
+              "range_ticks": 147.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "response",
+              "primary": "FLAT",
+              "direction": "FLAT",
+              "net_ticks": 11.0,
+              "range_ticks": 88.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -229.0,
+              "range_ticks": 284.0,
+              "duration_bars": 38,
+              "duration_min": 9.5,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-09-01T09:56:45",
+              "detected_end_utc": "2026-09-01T10:06:00",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -60.0,
+              "range_ticks": 118.0,
+              "duration_bars": 14,
+              "duration_min": 3.5,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-09-01T10:06:00",
+              "detected_end_utc": "2026-09-01T10:09:15",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "FLAT",
+              "net_ticks": -11.0,
+              "range_ticks": 106.0,
+              "duration_bars": 9,
+              "duration_min": 2.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-01T10:10:00",
+              "detected_end_utc": "2026-09-01T10:12:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -27.0,
+              "range_ticks": 108.0,
+              "duration_bars": 17,
+              "duration_min": 4.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-01T10:15:15",
+              "detected_end_utc": "2026-09-01T10:19:15",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 443.5,
+            "core_avg": 341.8,
+            "post_core_avg": 266.9,
+            "core_to_pre_ratio": 0.771,
+            "post_to_pre_ratio": 0.602
+          }
+        },
+        {
+          "date": "2026-09-02",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "COUNTER_REVERSAL",
+            "candidates": [
+              "COUNTER_REVERSAL"
+            ],
+            "direction": "UP",
+            "evidence": {
+              "initial_impulse": true,
+              "counter_attempt": true,
+              "counter_success": true,
+              "resumed_initial": true,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "IMPULSE",
+              "direction": "DOWN",
+              "net_ticks": -235.0,
+              "range_ticks": 304.0,
+              "duration_bars": 9,
+              "duration_min": 2.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-02T09:50:45",
+              "detected_end_utc": "2026-09-02T09:52:45",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "REJECTION",
+              "direction": "UP",
+              "net_ticks": 13.0,
+              "range_ticks": 97.0,
+              "duration_bars": 1,
+              "duration_min": 0.25,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": "2026-09-02T09:55:15",
+              "detected_end_utc": "2026-09-02T09:55:15",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 178.0,
+              "range_ticks": 272.0,
+              "duration_bars": 42,
+              "duration_min": 10.5,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-09-02T09:56:30",
+              "detected_end_utc": "2026-09-02T10:06:45",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -110.0,
+              "range_ticks": 146.0,
+              "duration_bars": 2,
+              "duration_min": 0.5,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-09-02T10:07:15",
+              "detected_end_utc": "2026-09-02T10:07:30",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -83.0,
+              "range_ticks": 174.0,
+              "duration_bars": 1,
+              "duration_min": 0.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-02T10:11:00",
+              "detected_end_utc": "2026-09-02T10:11:00",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "REVERSAL",
+              "direction": "UP",
+              "net_ticks": 61.0,
+              "range_ticks": 129.0,
+              "duration_bars": 2,
+              "duration_min": 0.5,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-02T10:17:30",
+              "detected_end_utc": "2026-09-02T10:17:45",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 96.0,
+            "core_avg": 245.5,
+            "post_core_avg": 184.5,
+            "core_to_pre_ratio": 2.559,
+            "post_to_pre_ratio": 1.923
+          }
+        },
+        {
+          "date": "2026-09-15",
+          "resolution": "15sec",
+          "scenario": {
+            "primary": "COUNTER_REVERSAL",
+            "candidates": [
+              "COUNTER_REVERSAL"
+            ],
+            "direction": "DOWN",
+            "evidence": {
+              "initial_impulse": false,
+              "counter_attempt": true,
+              "counter_success": true,
+              "resumed_initial": false,
+              "acceleration": true,
+              "consolidation_after": false,
+              "late_breakout": false,
+              "no_clear_leg": false
+            }
+          },
+          "constructs": [
+            {
+              "name": "initial",
+              "primary": "CONSOLIDATION",
+              "direction": "FLAT",
+              "net_ticks": 9.0,
+              "range_ticks": 48.0,
+              "duration_bars": 20,
+              "duration_min": 5.0,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-15T09:50:00",
+              "detected_end_utc": "2026-09-15T09:54:45",
+              "flags": [
+                "CONSOLIDATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "response",
+              "primary": "MIXED",
+              "direction": "DOWN",
+              "net_ticks": -16.0,
+              "range_ticks": 57.0,
+              "duration_bars": null,
+              "duration_min": null,
+              "anchor_duration_bars": 4,
+              "anchor_duration_min": 1.0,
+              "detected_start_utc": null,
+              "detected_end_utc": null,
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "follow",
+              "primary": "ACCELERATION",
+              "direction": "UP",
+              "net_ticks": 16.0,
+              "range_ticks": 148.0,
+              "duration_bars": 37,
+              "duration_min": 9.25,
+              "anchor_duration_bars": 44,
+              "anchor_duration_min": 11.0,
+              "detected_start_utc": "2026-09-15T09:57:45",
+              "detected_end_utc": "2026-09-15T10:06:45",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "counter",
+              "primary": "REVERSAL",
+              "direction": "DOWN",
+              "net_ticks": -85.0,
+              "range_ticks": 102.0,
+              "duration_bars": 1,
+              "duration_min": 0.25,
+              "anchor_duration_bars": 16,
+              "anchor_duration_min": 4.0,
+              "detected_start_utc": "2026-09-15T10:07:45",
+              "detected_end_utc": "2026-09-15T10:07:45",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION",
+                "COUNTER_LEG",
+                "REVERSAL"
+              ],
+              "confidence": "PARTIAL"
+            },
+            {
+              "name": "bridge",
+              "primary": "ACCELERATION",
+              "direction": "FLAT",
+              "net_ticks": -3.0,
+              "range_ticks": 90.0,
+              "duration_bars": 1,
+              "duration_min": 0.25,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-15T10:14:45",
+              "detected_end_utc": "2026-09-15T10:14:45",
+              "flags": [
+                "ACCELERATION",
+                "REJECTION"
+              ],
+              "confidence": "HIGH"
+            },
+            {
+              "name": "late",
+              "primary": "ACCELERATION",
+              "direction": "DOWN",
+              "net_ticks": -72.0,
+              "range_ticks": 128.0,
+              "duration_bars": 6,
+              "duration_min": 1.5,
+              "anchor_duration_bars": 20,
+              "anchor_duration_min": 5.0,
+              "detected_start_utc": "2026-09-15T10:15:00",
+              "detected_end_utc": "2026-09-15T10:16:15",
+              "flags": [
+                "ACCELERATION"
+              ],
+              "confidence": "HIGH"
+            }
+          ],
+          "volume": {
+            "pre_core_avg": 2051.4,
+            "core_avg": 2357.8,
+            "post_core_avg": 3126.8,
+            "core_to_pre_ratio": 1.149,
+            "post_to_pre_ratio": 1.524
+          }
+        }
+      ]
+    }
+  },
+  "paired_comparison": {
+    "scenario_agreement_sessions": 8,
+    "scenario_agreement_pct": 47.1
+  }
+}

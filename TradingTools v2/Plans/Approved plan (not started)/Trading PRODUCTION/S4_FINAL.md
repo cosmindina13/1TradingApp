@@ -17,9 +17,11 @@
 
 ## 0. One-line finding
 
-**S4 is not a migration problem — it is a conflict-resolution problem, and the conflicts are in the corpus, not the plans.** The 20-file corpus (4,468 lines) hides a 3-name byte-identical triple, a 07-27 day that is two non-overlapping windows, a trade log truncated at 35 of 52 trades, a validation oracle (79) that no file supports, and a **11-24 current session that must be migrated, not archived**. The frozen design: **collapse the triple, split 07-27 into two windows, gate the truncated log (reported vs extracted), replace the oracle with 44, extract live tooling to `D-LIVE-TOOLING`, migrate 11-24 into the 8-section current report, and load evidence to DB before any archive (O1).**
+**S4 is not a migration problem — it is a conflict-resolution problem, and the conflicts are in the corpus, not the plans.** The 20-file corpus (4,468 lines) hides a 3-name byte-identical triple, a 07-27 day that is two non-overlapping sections, a trade log truncated at 35 of 52 trades, a validation oracle (79) that no file supports, and a **11-24 current session that must be migrated, not archived**. The frozen design: **collapse the triple, split 07-27 into two sections, gate the truncated log (reported vs extracted), replace the oracle with 44, extract live scripts to `D-LIVE-TOOLING`, migrate 11-24 into the 8-section current report, and load evidence to DB before any archive (O1).**
 
 ---
+
+> **ERRATUM 2026-12-10 (owner ruling — supersedes any BST reading of §6/§8/M1 below): Grid CSV timestamps are already UTC; NO timezone conversion is applied to CSV rows anywhere in this plan.** Evidence: `csv_to_index_md.py:103,229` ('already UTC', keep as-is); 11-26 CSV trade #1 `6:57:18 AM` == report `06:57:18 UTC`. `bst_labeled_ambiguous` survives only as an *md-provenance label* for the 07-27 `_0815` file; it never authorises shifting CSV/fills clocks. `parse_grid_csv.py`'s hardcoded -1h 'BST->UTC' is a rejected legacy bug.
 
 ## 1. Build order this section sits in (HANDOVER §3)
 
@@ -40,7 +42,7 @@
 | `Trading sessons/` (misspelled dir) | 9 | 1,440 | 08-10 files, OpeningUS, index, event-list, 2 classifier docs, 2 `.py` |
 | **Total** | **20** | **4,468** | `S4_MANIFEST.tsv` (md5 / H2 / trade-block / numbered-row per file) |
 
-**The actual old-model session corpus is 11 reports across 6 trading days (07-27 → 08-10); 9 files are not session reports** (4 tooling/plan, 1 index, 1 study doc, 1 event list, 2 templates).
+**The actual old-model session corpus is 11 reports across 6 trading days (07-27 → 08-10); 9 files are not session reports** (4 scripts/plan, 1 index, 1 study doc, 1 event list, 2 templates).
 
 ---
 
@@ -53,7 +55,7 @@
 | **F3** | `_0815` trade log is **truncated at #35** — claims 52 trades / $982.04 (phase table reconciles 14+21+3+2+12=52, $142.76+111.64+99.52−290.32+918.44=$982.04) but the table holds 35 / $254.40. **17 trades / $727.64 exist only as prose.** | phase-table sum vs table-row count |
 | **F4** | P3_S4 §6's **79-row oracle is fictional** — 07-27=52 (no file), 07-28 S1=5 (8 blocks/5 rows), S2=5 (11), 07-29=12 (**no 07-29 file exists**), 08-03 EU=5. The corpus holds **44 `### Trade` headers**. | `grep -cE '^#{2,4}\s*Trade\b'` summed over 20 files |
 | **F5** | **Dual encoding** — 44 `### Trade` headers but blockless/row-heavy files (`_0815` 0 blocks/35 rows; `07-28_Summary` 0/16; `08-07` 10/26). The richest file has **zero** blocks; any single-extractor count is fiction. | manifest `trd` vs `tab` per file |
-| **F6** | `Trading sessons/` (misspelled) holds **11 of 20 files**; any `sessions/` glob drops 55% of the section. It also parks **live tooling** (`event-list.md`, `event_phase_classifier_{plan,status}.md`, `measure_0900_event.py`, `measure_event_bars.py`) — running code an archive sweep would kill. | `ls "Trading sessons"` → 13 entries |
+| **F6** | `Trading sessons/` (misspelled) holds **11 of 20 files**; any `sessions/` glob drops 55% of the section. It also parks **live scripts** (`event-list.md`, `event_phase_classifier_{plan,status}.md`, `measure_0900_event.py`, `measure_event_bars.py`) — running code an archive sweep would kill. | `ls "Trading sessons"` → 13 entries |
 | **F7** | **08-03 US scope contradiction** — Session Summary says 7 committed trades / 8 rows / +$2,358.88, but the TEMPO narrative claims trades 9–54 / 54 total / net negative. | `grep -n 'TEMPO\|Session Summary' 2026-08-03_NQ_US.md` |
 | **F8** | **Dead rule citations** — corpus cites 30 R-IDs; 5 do not exist (`R-EXIT-01`, `R-MGMT-07`, `R-TEMP-01/02/03`) = **14 dead citations**; 8 rulebook IDs never cited; **0 `L-NN`**. | `comm -23/-13` corpus IDs vs `TradingRuleBook.md` |
 | **F9** | **No canonical session key** — all 20 filenames are date+state-word; 12 resolve mechanically, **8 need a human call**, 0 carry an `instrument-day-window` key. | `ls` + date-parse per filename |
@@ -100,7 +102,7 @@
 
 ### 4b. Net
 
-**20 files → 6 day files + 1 pattern schema + 2 guidance docs + 5 live-tooling files + 1 canonical template + `fills_raw` + 11-24 current-session merge.**
+**20 files → 6 day files + 1 pattern schema + 2 guidance docs + 5 live-scripts files + 1 canonical template + `fills_raw` + 11-24 current-session merge.**
 
 ### 4c. Prose disposition
 
@@ -118,10 +120,10 @@ Prose blocks J (raccoon/lessons/coaching, **RE** 1,037 l / 41,616 chars) → **E
 | 2 | **G1** | Collapse the triple | 1 canonical name; 2 retired; md5 `4a827785` ×3 | — |
 | 3 | **G1b** | Filename→day_key table | 20 rows; 12 mechanical, 8 human-signed; 0 null | **M3** |
 | 4 | **G1c** | Closure register | 08-07=`partial`, 08-10=`no_us_window`, 08-02=`template_only` | — |
-| 5 | **G2** | Resolve 07-27 windows | both migrated; 13+35=48 preserved; 0 overlap asserted | **M1** |
+| 5 | **G2** | Resolve 07-27 sections | both migrated; 13+35=48 preserved; 0 overlap asserted | **M1** |
 | 6 | **G3** | Fix row-count oracle | measured **44** replaces 79; one extractor proven across 20 files | **M6** |
 | 7 | **G3b** | Dual-encoding extractor proof (N7) | the same extractor returns the manifest's `trd`+`tab` per file; 0 unexplained files | — |
-| 8 | **G4** | Extract live tooling | 5 files → `D-LIVE-TOOLING`; classifier still runs | — |
+| 8 | **G4** | Extract live scripts | 5 files → `D-LIVE-TOOLING`; classifier still runs | — |
 | 9 | **G5** | **DB-first evidence load (O1)** | trades/fills_raw/predictions/rule_violations/rule_candidates + lessons with `source_path,source_line,session_window,clock_basis,provenance_type` | **M2** |
 | 10 | **G5b** | Truncated-log gate | `reported=52`/`extracted=35`/gap 36–52 recorded; never silently 35 | — |
 | 11 | **G5c** | Lesson extraction | every `For Next Time` sentence has `source_line` + `resolution_state` | — |
@@ -142,7 +144,7 @@ Prose blocks J (raccoon/lessons/coaching, **RE** 1,037 l / 41,616 chars) → **E
 |---|---|---|
 | `source_path` + `source_line` | on every row | 20→6 merge auditable; extractors disagree (F5) |
 | `session_window` | per window | 07-27 has two (F2) |
-| `clock_basis` + `tz_provenance` | `utc_like_csv_match`\|`bst_labeled_ambiguous`\|`us_locale_no_tz`\|`unknown` | md/CSV clocks not uniform (F7) |
+| `clock_basis` + `tz_provenance` | `utc_like_csv_match`\|`bst_labeled_ambiguous`\|`us_locale_no_tz`\|`unknown` | md/CSV clocks not uniform (F7). **CSV-sourced rows = `utc_like_csv_match` (proven, erratum §0); `bst_labeled_ambiguous` labels md text only — never a conversion instruction** |
 | `reported_net_usd` / `computed_net_usd` / `reconciliation_delta_usd` | store all three | `_0815` 52 rows sum $956.68 vs reported $982.04 (Δ$25.36) |
 | `trade_count_reported` / `trade_count_extracted` / `missing_trade_seq` / `recovery_status` | hard gate on `_0815` | truncated log (F3) |
 | `mae_usd` + `mae_ticks` | never one parsed column | old files write `$20 (0.5 pts)` |
@@ -172,7 +174,7 @@ Prose blocks J (raccoon/lessons/coaching, **RE** 1,037 l / 41,616 chars) → **E
 | S4-D2 | 07-27 halves | one day file, two `session_window`s | two files — fragments the day |
 | S4-D3 | `_0815` gap | `reported`/`extracted` hard gate | silently migrate 35 — loses $727.64 |
 | S4-D4 | row oracle | replace 79 with measured 44 | trust P3's 79 — no file supports it |
-| S4-D5 | live tooling | `D-LIVE-TOOLING` before archive | archive with the rest — kills the classifier |
+| S4-D5 | live scripts | `D-LIVE-TOOLING` before archive | archive with the rest — kills the classifier |
 | S4-D6 | `OpeningUS` | `D-GUIDANCE` | archive — it is old-model knowledge |
 | S4-D7 | CSVs | `fills_raw` + join key + clock tag | import as session — 110 rows ≠ 12-trade slice |
 | S4-D8 | 07-28 Summary | `derived_summary` companion | drop (loses rules) or import as trades (double-count) |
@@ -193,13 +195,13 @@ Prose blocks J (raccoon/lessons/coaching, **RE** 1,037 l / 41,616 chars) → **E
 |---|---|
 | P3's 79-row oracle | 52/5/5/12/5 matches no file; measured 44 headers (F4/F13) |
 | "48 trade blocks" as the corpus count | verified count is 44; 48 only if template blocks are counted (F13) |
-| "07-27 subset duplicate" | 0/48 overlap, different windows/results (F2) |
+| "07-27 subset duplicate" | 0/48 overlap, different sections/results (F2) |
 | `_0815` as newer copy of Session_Live | would delete 13 trades / +$1,728.51 (F2) |
 | silent 35-trade migration of `_0815` | loses 17 trades / $727.64 while checks pass (F3) |
 | "08-10 pair" / "orphan" framing | it is a 3-name triple, one file (F1) |
 | archive `Trading sessons/` wholesale | kills live classifier + 2 `.py` (F6) |
 | CSV as wholesale session source | 110 rows ≠ session slice; clock/TZ mixed (F7) |
-| single global timezone assumption | `_0815` BST label + 07-28 mismatch (F7) |
+| single global timezone assumption | `_0815` BST label + 07-28 mismatch (F7). **Applying any BST->UTC shift to CSV rows is likewise forbidden — CSV already UTC (erratum 2026-12-10)** |
 | drop prose J as decoration | contains rule-violation evidence (F5) |
 | keep pattern log unchanged | 27-vs-32 drift + post-corpus rows (F11) |
 | fix only R-EXIT-01 | 4 more dead IDs / 12 more cites (F8) |
@@ -216,7 +218,7 @@ Prose blocks J (raccoon/lessons/coaching, **RE** 1,037 l / 41,616 chars) → **E
 
 ## 9. Open / MEASURE-FIRST (do not block the build; each blocks only its gate)
 
-- **M1** (blocks **G2**) 07-27 clock offset — BST-labelled md vs CSV export clock; needs the one unambiguous 07:00–08:00 anchor join.
+- **M1** (blocks **G2**) 07-27 clock offset — BST-labelled **md** vs CSV export clock; needs the one unambiguous 07:00–08:00 anchor join. **The CSV side is UTC (erratum §0); the anchor join decides only how the `_0815` md labels are interpreted. No shift is ever applied to CSV/fills rows.**
 - **M2** (blocks **G5**) `_0815` $25.36 reported-vs-sum delta — row-by-row reconciliation against `fills_raw`.
 - **M3** (blocks **G1b**) the 8 human-judgment filename→day_key rows — no on-disk evidence for their true day/window.
 - **M4** (blocks **G5d**) pattern-log 14-day aggregates — recomputable from `bars_1min` but not yet checked.

@@ -1,0 +1,599 @@
+{
+  "module": "07_00am_opening",
+  "version": "1.0",
+  "generated_utc": "2026-12-08T23:46:43.022544+00:00",
+  "window_utc": "06:55/07:15",
+  "resolution": "1min",
+  "population": {
+    "candidate_dates": 21,
+    "valid_sessions": 19,
+    "excluded": {
+      "2026-08-06": "NO_LEGS (status=NO_LEGS)",
+      "2026-08-18": "NO_LEGS (status=NO_LEGS)"
+    },
+    "note": "exclusions are stated states, not zeros; NO_LEGS is distinct from a zero count"
+  },
+  "states": {
+    "definitions": {
+      "SINGLE_MOVE": "exactly one named leg in the window - no counter-leg",
+      "V_REVERSAL": "exactly two named legs in opposite directions - a V or reverse V",
+      "SEQUENCE_OF_VS": "three or more named legs - successive V reversals in sequence"
+    },
+    "counts": {
+      "SINGLE_MOVE": 3,
+      "V_REVERSAL": 4,
+      "SEQUENCE_OF_VS": 12
+    },
+    "denominator": 19,
+    "rates": {
+      "SINGLE_MOVE": 0.1579,
+      "V_REVERSAL": 0.2105,
+      "SEQUENCE_OF_VS": 0.6316
+    }
+  },
+  "first_leg_direction": {
+    "counts": {
+      "DOWN": 7,
+      "UP": 12
+    },
+    "denominator": 19,
+    "rates": {
+      "DOWN": 0.3684,
+      "UP": 0.6316
+    },
+    "caveat": "direction is reported descriptively; it is not tradeable in this section"
+  },
+  "leg_count_distribution": {
+    "min": 1,
+    "median": 3,
+    "max": 5,
+    "n": 19
+  },
+  "direction_sequences": {
+    "2026-07-30": "DUD",
+    "2026-08-03": "UDU",
+    "2026-08-04": "DUDU",
+    "2026-08-07": "UDU",
+    "2026-08-10": "DUD",
+    "2026-08-12": "U",
+    "2026-08-13": "UD",
+    "2026-08-14": "U",
+    "2026-08-17": "UD",
+    "2026-08-19": "UDUD",
+    "2026-08-20": "U",
+    "2026-08-21": "UDUD",
+    "2026-09-01": "DUD",
+    "2026-09-02": "DU",
+    "2026-09-15": "UDUD",
+    "2026-11-24": "DUDU",
+    "2026-11-25": "UDUDU",
+    "2026-11-26": "UD",
+    "2026-11-27": "DUD"
+  },
+  "per_session": {
+    "2026-07-30": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 3,
+      "first_leg_direction": "DOWN",
+      "legs": [
+        {
+          "start": "06:57",
+          "end": "07:01",
+          "direction": "DOWN",
+          "pts": 23.75,
+          "bars": 5
+        },
+        {
+          "start": "07:01",
+          "end": "07:07",
+          "direction": "UP",
+          "pts": 37.0,
+          "bars": 7
+        },
+        {
+          "start": "07:07",
+          "end": "07:10",
+          "direction": "DOWN",
+          "pts": 50.25,
+          "bars": 4
+        }
+      ]
+    },
+    "2026-08-03": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 3,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "07:00",
+          "end": "07:05",
+          "direction": "UP",
+          "pts": 26.25,
+          "bars": 6
+        },
+        {
+          "start": "07:05",
+          "end": "07:07",
+          "direction": "DOWN",
+          "pts": 24.5,
+          "bars": 3
+        },
+        {
+          "start": "07:07",
+          "end": "07:12",
+          "direction": "UP",
+          "pts": 29.0,
+          "bars": 6
+        }
+      ]
+    },
+    "2026-08-04": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 4,
+      "first_leg_direction": "DOWN",
+      "legs": [
+        {
+          "start": "07:00",
+          "end": "07:01",
+          "direction": "DOWN",
+          "pts": 15.5,
+          "bars": 2
+        },
+        {
+          "start": "07:01",
+          "end": "07:03",
+          "direction": "UP",
+          "pts": 15.0,
+          "bars": 3
+        },
+        {
+          "start": "07:03",
+          "end": "07:05",
+          "direction": "DOWN",
+          "pts": 13.5,
+          "bars": 3
+        },
+        {
+          "start": "07:05",
+          "end": "07:08",
+          "direction": "UP",
+          "pts": 21.75,
+          "bars": 4
+        }
+      ]
+    },
+    "2026-08-07": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 3,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "07:00",
+          "end": "07:01",
+          "direction": "UP",
+          "pts": 12.0,
+          "bars": 2
+        },
+        {
+          "start": "07:01",
+          "end": "07:03",
+          "direction": "DOWN",
+          "pts": 12.0,
+          "bars": 3
+        },
+        {
+          "start": "07:03",
+          "end": "07:08",
+          "direction": "UP",
+          "pts": 40.75,
+          "bars": 6
+        }
+      ]
+    },
+    "2026-08-10": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 3,
+      "first_leg_direction": "DOWN",
+      "legs": [
+        {
+          "start": "06:57",
+          "end": "06:59",
+          "direction": "DOWN",
+          "pts": 5.25,
+          "bars": 3
+        },
+        {
+          "start": "06:59",
+          "end": "07:02",
+          "direction": "UP",
+          "pts": 17.25,
+          "bars": 4
+        },
+        {
+          "start": "07:02",
+          "end": "07:06",
+          "direction": "DOWN",
+          "pts": 8.75,
+          "bars": 5
+        }
+      ]
+    },
+    "2026-08-12": {
+      "state": "SINGLE_MOVE",
+      "named_leg_count": 1,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "06:57",
+          "end": "07:04",
+          "direction": "UP",
+          "pts": 15.0,
+          "bars": 8
+        }
+      ]
+    },
+    "2026-08-13": {
+      "state": "V_REVERSAL",
+      "named_leg_count": 2,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "07:01",
+          "end": "07:06",
+          "direction": "UP",
+          "pts": 17.5,
+          "bars": 6
+        },
+        {
+          "start": "07:06",
+          "end": "07:08",
+          "direction": "DOWN",
+          "pts": 9.25,
+          "bars": 3
+        }
+      ]
+    },
+    "2026-08-14": {
+      "state": "SINGLE_MOVE",
+      "named_leg_count": 1,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "07:04",
+          "end": "07:10",
+          "direction": "UP",
+          "pts": 10.75,
+          "bars": 7
+        }
+      ]
+    },
+    "2026-08-17": {
+      "state": "V_REVERSAL",
+      "named_leg_count": 2,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "07:00",
+          "end": "07:07",
+          "direction": "UP",
+          "pts": 28.5,
+          "bars": 8
+        },
+        {
+          "start": "07:07",
+          "end": "07:11",
+          "direction": "DOWN",
+          "pts": 9.75,
+          "bars": 5
+        }
+      ]
+    },
+    "2026-08-19": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 4,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "06:58",
+          "end": "07:00",
+          "direction": "UP",
+          "pts": 21.25,
+          "bars": 3
+        },
+        {
+          "start": "07:00",
+          "end": "07:09",
+          "direction": "DOWN",
+          "pts": 36.5,
+          "bars": 10
+        },
+        {
+          "start": "07:09",
+          "end": "07:11",
+          "direction": "UP",
+          "pts": 17.25,
+          "bars": 3
+        },
+        {
+          "start": "07:11",
+          "end": "07:12",
+          "direction": "DOWN",
+          "pts": 18.0,
+          "bars": 2
+        }
+      ]
+    },
+    "2026-08-20": {
+      "state": "SINGLE_MOVE",
+      "named_leg_count": 1,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "06:58",
+          "end": "07:11",
+          "direction": "UP",
+          "pts": 64.25,
+          "bars": 14
+        }
+      ]
+    },
+    "2026-08-21": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 4,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "07:00",
+          "end": "07:01",
+          "direction": "UP",
+          "pts": 14.5,
+          "bars": 2
+        },
+        {
+          "start": "07:01",
+          "end": "07:05",
+          "direction": "DOWN",
+          "pts": 13.75,
+          "bars": 5
+        },
+        {
+          "start": "07:05",
+          "end": "07:07",
+          "direction": "UP",
+          "pts": 16.5,
+          "bars": 3
+        },
+        {
+          "start": "07:07",
+          "end": "07:09",
+          "direction": "DOWN",
+          "pts": 14.25,
+          "bars": 3
+        }
+      ]
+    },
+    "2026-09-01": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 3,
+      "first_leg_direction": "DOWN",
+      "legs": [
+        {
+          "start": "06:57",
+          "end": "07:05",
+          "direction": "DOWN",
+          "pts": 44.0,
+          "bars": 9
+        },
+        {
+          "start": "07:05",
+          "end": "07:08",
+          "direction": "UP",
+          "pts": 32.5,
+          "bars": 4
+        },
+        {
+          "start": "07:08",
+          "end": "07:09",
+          "direction": "DOWN",
+          "pts": 21.75,
+          "bars": 2
+        }
+      ]
+    },
+    "2026-09-02": {
+      "state": "V_REVERSAL",
+      "named_leg_count": 2,
+      "first_leg_direction": "DOWN",
+      "legs": [
+        {
+          "start": "07:00",
+          "end": "07:06",
+          "direction": "DOWN",
+          "pts": 49.0,
+          "bars": 7
+        },
+        {
+          "start": "07:06",
+          "end": "07:09",
+          "direction": "UP",
+          "pts": 19.25,
+          "bars": 4
+        }
+      ]
+    },
+    "2026-09-15": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 4,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "06:59",
+          "end": "07:04",
+          "direction": "UP",
+          "pts": 20.0,
+          "bars": 6
+        },
+        {
+          "start": "07:04",
+          "end": "07:06",
+          "direction": "DOWN",
+          "pts": 30.0,
+          "bars": 3
+        },
+        {
+          "start": "07:06",
+          "end": "07:08",
+          "direction": "UP",
+          "pts": 20.5,
+          "bars": 3
+        },
+        {
+          "start": "07:08",
+          "end": "07:11",
+          "direction": "DOWN",
+          "pts": 17.5,
+          "bars": 4
+        }
+      ]
+    },
+    "2026-11-24": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 4,
+      "first_leg_direction": "DOWN",
+      "legs": [
+        {
+          "start": "06:59",
+          "end": "07:00",
+          "direction": "DOWN",
+          "pts": 28.5,
+          "bars": 2
+        },
+        {
+          "start": "07:00",
+          "end": "07:03",
+          "direction": "UP",
+          "pts": 35.25,
+          "bars": 4
+        },
+        {
+          "start": "07:03",
+          "end": "07:06",
+          "direction": "DOWN",
+          "pts": 34.5,
+          "bars": 4
+        },
+        {
+          "start": "07:06",
+          "end": "07:08",
+          "direction": "UP",
+          "pts": 30.0,
+          "bars": 3
+        }
+      ]
+    },
+    "2026-11-25": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 5,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "06:57",
+          "end": "06:59",
+          "direction": "UP",
+          "pts": 51.5,
+          "bars": 3
+        },
+        {
+          "start": "06:59",
+          "end": "07:03",
+          "direction": "DOWN",
+          "pts": 61.0,
+          "bars": 5
+        },
+        {
+          "start": "07:03",
+          "end": "07:07",
+          "direction": "UP",
+          "pts": 59.0,
+          "bars": 5
+        },
+        {
+          "start": "07:07",
+          "end": "07:09",
+          "direction": "DOWN",
+          "pts": 39.25,
+          "bars": 3
+        },
+        {
+          "start": "07:09",
+          "end": "07:12",
+          "direction": "UP",
+          "pts": 36.25,
+          "bars": 4
+        }
+      ]
+    },
+    "2026-11-26": {
+      "state": "V_REVERSAL",
+      "named_leg_count": 2,
+      "first_leg_direction": "UP",
+      "legs": [
+        {
+          "start": "07:00",
+          "end": "07:01",
+          "direction": "UP",
+          "pts": 34.25,
+          "bars": 2
+        },
+        {
+          "start": "07:01",
+          "end": "07:11",
+          "direction": "DOWN",
+          "pts": 67.75,
+          "bars": 11
+        }
+      ]
+    },
+    "2026-11-27": {
+      "state": "SEQUENCE_OF_VS",
+      "named_leg_count": 3,
+      "first_leg_direction": "DOWN",
+      "legs": [
+        {
+          "start": "06:58",
+          "end": "07:01",
+          "direction": "DOWN",
+          "pts": 37.5,
+          "bars": 4
+        },
+        {
+          "start": "07:01",
+          "end": "07:03",
+          "direction": "UP",
+          "pts": 43.75,
+          "bars": 3
+        },
+        {
+          "start": "07:03",
+          "end": "07:09",
+          "direction": "DOWN",
+          "pts": 40.25,
+          "bars": 7
+        }
+      ]
+    }
+  },
+  "retired_states": {
+    "TWO_SAME_DIRECTION": {
+      "observed": "0/15",
+      "reason": "consecutive pivot legs ALWAYS alternate by construction; the state is undefined on pivot legs and cannot be measured here",
+      "authority": "smc_events.ladder_count docstring names this exact trap"
+    }
+  },
+  "limits": [
+    "n=19 valid sessions of 21 candidate dates",
+    "20-minute window; one shape per session by construction",
+    "descriptive only - no null model run, no predictive claim",
+    "direction is chance in this section and must not be traded"
+  ]
+}

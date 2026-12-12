@@ -1,0 +1,3302 @@
+{
+  "schema_version": "volume_regime_diagnostics/2",
+  "source": {
+    "table": "market_features_30m",
+    "feature_version": "market_features_30m/1"
+  },
+  "generated_utc": "2026-09-25T13:20:02Z",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "resolution": "1min",
+  "scope": {
+    "start_utc": "06:00",
+    "end_utc": "13:30",
+    "end_is_exclusive": true
+  },
+  "sample": {
+    "candidate_dates": 17,
+    "dates": [
+      "2026-07-30",
+      "2026-08-03",
+      "2026-08-04",
+      "2026-08-06",
+      "2026-08-07",
+      "2026-08-10",
+      "2026-08-12",
+      "2026-08-13",
+      "2026-08-14",
+      "2026-08-17",
+      "2026-08-18",
+      "2026-08-19",
+      "2026-08-20",
+      "2026-08-21",
+      "2026-09-01",
+      "2026-09-02",
+      "2026-09-15"
+    ]
+  },
+  "regime_summary": {
+    "pre_european": {
+      "count": 17,
+      "mean": 4316.46,
+      "median": 3910.52,
+      "minimum": 334.23,
+      "maximum": 12474.18
+    },
+    "europe_open": {
+      "count": 17,
+      "mean": 4214.79,
+      "median": 3838.55,
+      "minimum": 468.08,
+      "maximum": 8527.67
+    },
+    "london_open": {
+      "count": 17,
+      "mean": 5280.97,
+      "median": 4942.02,
+      "minimum": 766.4,
+      "maximum": 12651.4
+    },
+    "europe_active": {
+      "count": 17,
+      "mean": 6225.59,
+      "median": 6011.73,
+      "minimum": 940.08,
+      "maximum": 11842.37
+    },
+    "late_europe": {
+      "count": 17,
+      "mean": 4355.34,
+      "median": 4346.45,
+      "minimum": 796.72,
+      "maximum": 8380.55
+    },
+    "digestion": {
+      "count": 17,
+      "mean": 4082.4,
+      "median": 3933.43,
+      "minimum": 548.03,
+      "maximum": 7296.13
+    },
+    "pre_us_transition": {
+      "count": 17,
+      "mean": 5658.53,
+      "median": 5922.95,
+      "minimum": 670.15,
+      "maximum": 11174.6
+    },
+    "pre_us_final": {
+      "count": 17,
+      "mean": 6844.58,
+      "median": 6551.07,
+      "minimum": 855.83,
+      "maximum": 17315.4
+    }
+  },
+  "regime_change_pct": [
+    {
+      "from": "pre_european",
+      "to": "europe_open",
+      "change_pct": -2.36
+    },
+    {
+      "from": "europe_open",
+      "to": "london_open",
+      "change_pct": 25.3
+    },
+    {
+      "from": "london_open",
+      "to": "europe_active",
+      "change_pct": 17.89
+    },
+    {
+      "from": "europe_active",
+      "to": "late_europe",
+      "change_pct": -30.04
+    },
+    {
+      "from": "late_europe",
+      "to": "digestion",
+      "change_pct": -6.27
+    },
+    {
+      "from": "digestion",
+      "to": "pre_us_transition",
+      "change_pct": 38.61
+    },
+    {
+      "from": "pre_us_transition",
+      "to": "pre_us_final",
+      "change_pct": 20.96
+    }
+  ],
+  "subwindow_summary": {
+    "06:00_06:30": {
+      "count": 17,
+      "mean": 4455.33,
+      "median": 3771.07,
+      "minimum": 270.77,
+      "maximum": 12978.23
+    },
+    "06:30_07:00": {
+      "count": 17,
+      "mean": 4177.59,
+      "median": 3979.23,
+      "minimum": 397.7,
+      "maximum": 11970.13
+    },
+    "07:00_07:30": {
+      "count": 17,
+      "mean": 4903.57,
+      "median": 4470.3,
+      "minimum": 510.83,
+      "maximum": 10245.83
+    },
+    "07:30_08:00": {
+      "count": 17,
+      "mean": 3526.0,
+      "median": 3253.23,
+      "minimum": 425.33,
+      "maximum": 6809.5
+    },
+    "08:00_08:30": {
+      "count": 17,
+      "mean": 6114.83,
+      "median": 5620.27,
+      "minimum": 730.17,
+      "maximum": 15539.67
+    },
+    "08:30_09:00": {
+      "count": 17,
+      "mean": 4447.12,
+      "median": 4189.23,
+      "minimum": 611.1,
+      "maximum": 11307.3
+    },
+    "09:00_09:30": {
+      "count": 17,
+      "mean": 7494.02,
+      "median": 7330.77,
+      "minimum": 1062.03,
+      "maximum": 13958.17
+    },
+    "09:30_10:00": {
+      "count": 17,
+      "mean": 4957.16,
+      "median": 4393.43,
+      "minimum": 818.13,
+      "maximum": 9726.57
+    },
+    "10:00_10:30": {
+      "count": 17,
+      "mean": 4807.96,
+      "median": 4507.37,
+      "minimum": 896.0,
+      "maximum": 10604.97
+    },
+    "10:30_11:00": {
+      "count": 17,
+      "mean": 3902.71,
+      "median": 4096.3,
+      "minimum": 697.43,
+      "maximum": 7345.13
+    },
+    "11:00_11:30": {
+      "count": 17,
+      "mean": 4070.62,
+      "median": 3596.03,
+      "minimum": 555.63,
+      "maximum": 7399.83
+    },
+    "11:30_12:00": {
+      "count": 17,
+      "mean": 4094.17,
+      "median": 4192.2,
+      "minimum": 540.43,
+      "maximum": 9728.17
+    },
+    "12:00_12:30": {
+      "count": 17,
+      "mean": 5841.58,
+      "median": 5569.27,
+      "minimum": 727.23,
+      "maximum": 10793.87
+    },
+    "12:30_13:00": {
+      "count": 17,
+      "mean": 5475.48,
+      "median": 5600.47,
+      "minimum": 605.17,
+      "maximum": 11813.23
+    },
+    "13:00_13:30": {
+      "count": 17,
+      "mean": 6844.58,
+      "median": 6551.07,
+      "minimum": 855.83,
+      "maximum": 17315.4
+    }
+  },
+  "sessions": [
+    {
+      "session_date": "2026-07-30",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 12978.23
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 11970.13
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 10245.83
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6809.5
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 15539.67
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9763.13
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 12007.03
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7649.4
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7845.43
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5952.43
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7399.83
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7192.43
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8065.13
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7377.6
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9685.87
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-03",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3771.07
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4320.97
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4957.03
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3648.9
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8218.0
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5368.23
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9612.83
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6950.27
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5702.47
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5765.43
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6871.83
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5097.93
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9615.87
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8185.73
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9473.6
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-04",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6227.67
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5076.6
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4392.57
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3253.23
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8599.2
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4657.57
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8901.4
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6893.37
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6390.97
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4137.17
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4560.37
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9728.17
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8123.93
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 10767.57
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7105.63
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-06",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7896.2
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6249.57
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7222.13
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4593.5
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7264.23
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5466.13
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9641.67
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6032.1
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5454.77
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4096.3
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4154.7
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4152.4
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 10793.87
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8710.9
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8489.6
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-07",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5579.8
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3979.23
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5162.23
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3597.7
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5754.97
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4129.07
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5269.4
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3956.2
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3391.7
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3053.87
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3479.6
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2644.6
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4223.77
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3859.3
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6409.2
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-10",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3129.2
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2753.7
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4071.07
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2984.93
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5620.27
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3603.47
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6162.3
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3360.7
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3183.27
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2737.8
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3557.97
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4192.2
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7621.6
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6241.23
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6771.2
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-12",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2647.83
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2465.87
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3059.93
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2640.43
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3557.83
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2187.5
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4067.13
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2884.33
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4507.37
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4185.53
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2669.53
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4265.07
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4157.4
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3185.37
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6133.07
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-13",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2435.57
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2566.97
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3482.57
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3042.77
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4373.67
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3222.67
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6773.77
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3529.43
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3200.63
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2050.37
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2561.07
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2014.8
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2998.3
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2963.7
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5178.27
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-14",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2443.53
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2244.33
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2519.27
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1686.03
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3212.5
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2024.6
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5442.13
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2974.9
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2567.63
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2513.8
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2285.77
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2342.23
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2914.87
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2808.27
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4893.8
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-17",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1318.1
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1958.67
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2500.93
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2445.0
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3985.1
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2768.47
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4905.27
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3080.83
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2663.4
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2805.87
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3596.03
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4270.83
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3683.43
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2913.2
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5850.97
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-18",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3913.6
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3907.43
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8159.93
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3868.03
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5594.2
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5012.23
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 11279.93
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6799.6
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7467.23
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7345.13
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5386.47
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3945.03
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5506.03
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5123.77
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6551.07
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-19",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7007.23
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5935.27
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7278.1
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6245.67
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7039.93
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4798.97
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7630.03
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4393.43
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4493.53
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4391.0
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5770.87
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4727.0
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7341.93
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6038.03
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8302.7
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-20",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5102.43
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4390.3
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5506.57
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3894.1
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6535.63
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5686.43
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 11375.63
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8665.9
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6972.7
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6226.63
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6242.1
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6380.27
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 10535.97
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 11813.23
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 17315.4
+        }
+      }
+    },
+    {
+      "session_date": "2026-08-21",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3322.17
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4048.93
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4470.3
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3206.8
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4773.23
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4189.23
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7330.77
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4906.63
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5168.4
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3447.0
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 3367.77
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 2626.47
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6302.97
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5600.47
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4642.2
+        }
+      }
+    },
+    {
+      "session_date": "2026-09-01",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 270.77
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 397.7
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 510.83
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 425.33
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 730.17
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 804.9
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1978.9
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1649.87
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1224.93
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 784.13
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 555.63
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 540.43
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 727.23
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 613.07
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 855.83
+        }
+      }
+    },
+    {
+      "session_date": "2026-09-02",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 527.6
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 517.6
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 726.1
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 791.03
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 921.7
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 611.1
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1062.03
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 818.13
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 896.0
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 697.43
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 567.83
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 540.97
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1125.27
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 605.17
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 1220.6
+        }
+      }
+    },
+    {
+      "session_date": "2026-09-15",
+      "hourly_coverage": {
+        "pre_european": "COMPLETE",
+        "europe_open": "COMPLETE",
+        "london_open": "COMPLETE",
+        "europe_active": "COMPLETE",
+        "late_europe": "COMPLETE",
+        "digestion": "COMPLETE",
+        "pre_us_transition": "COMPLETE",
+        "pre_us_final": "COMPLETE"
+      },
+      "subwindows": {
+        "06:00_06:30": {
+          "start_utc": "06:00",
+          "end_utc": "06:30",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7169.63
+        },
+        "06:30_07:00": {
+          "start_utc": "06:30",
+          "end_utc": "07:00",
+          "parent_regime": "pre_european",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 8235.83
+        },
+        "07:00_07:30": {
+          "start_utc": "07:00",
+          "end_utc": "07:30",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9095.37
+        },
+        "07:30_08:00": {
+          "start_utc": "07:30",
+          "end_utc": "08:00",
+          "parent_regime": "europe_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6809.07
+        },
+        "08:00_08:30": {
+          "start_utc": "08:00",
+          "end_utc": "08:30",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 12231.77
+        },
+        "08:30_09:00": {
+          "start_utc": "08:30",
+          "end_utc": "09:00",
+          "parent_regime": "london_open",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 11307.3
+        },
+        "09:00_09:30": {
+          "start_utc": "09:00",
+          "end_utc": "09:30",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 13958.17
+        },
+        "09:30_10:00": {
+          "start_utc": "09:30",
+          "end_utc": "10:00",
+          "parent_regime": "europe_active",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 9726.57
+        },
+        "10:00_10:30": {
+          "start_utc": "10:00",
+          "end_utc": "10:30",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 10604.97
+        },
+        "10:30_11:00": {
+          "start_utc": "10:30",
+          "end_utc": "11:00",
+          "parent_regime": "late_europe",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6156.13
+        },
+        "11:00_11:30": {
+          "start_utc": "11:00",
+          "end_utc": "11:30",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6173.23
+        },
+        "11:30_12:00": {
+          "start_utc": "11:30",
+          "end_utc": "12:00",
+          "parent_regime": "digestion",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 4940.03
+        },
+        "12:00_12:30": {
+          "start_utc": "12:00",
+          "end_utc": "12:30",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 5569.27
+        },
+        "12:30_13:00": {
+          "start_utc": "12:30",
+          "end_utc": "13:00",
+          "parent_regime": "pre_us_transition",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 6276.63
+        },
+        "13:00_13:30": {
+          "start_utc": "13:00",
+          "end_utc": "13:30",
+          "parent_regime": "pre_us_final",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "coverage_status": "COMPLETE",
+          "volume_average": 7478.87
+        }
+      }
+    }
+  ]
+}

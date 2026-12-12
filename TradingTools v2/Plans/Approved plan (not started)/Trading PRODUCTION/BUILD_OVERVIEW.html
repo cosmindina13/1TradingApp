@@ -11,7 +11,7 @@
 
   <h3 style="font-size:1.05rem;margin:16px 0 8px">Build order — one sequence, all six sections</h3>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px">
-    <div style="border:1px solid var(--border);border-radius:8px;padding:9px 11px"><b>01 · S5-G0</b><br><span style="font-size:.83rem;color:var(--muted-foreground)">Extract live tooling; archive excludes it (O3)</span></div>
+    <div style="border:1px solid var(--border);border-radius:8px;padding:9px 11px"><b>01 · S5-G0</b><br><span style="font-size:.83rem;color:var(--muted-foreground)">Extract live scripts; archive excludes it (O3)</span></div>
     <div style="border:1px solid var(--border);border-radius:8px;padding:9px 11px"><b>02 · S4 fills</b><br><span style="font-size:.83rem;color:var(--muted-foreground)">504 fills / $22,374.36 anchored before reports (O2)</span></div>
     <div style="border:1px solid var(--border);border-radius:8px;padding:9px 11px"><b>03 · S3-G9</b><br><span style="font-size:.83rem;color:var(--muted-foreground)">Evidence → DB <em>before</em> archive (O1)</span></div>
     <div style="border:1px solid var(--border);border-radius:8px;padding:9px 11px"><b>04 · S1-G0</b><br><span style="font-size:.83rem;color:var(--muted-foreground)">FORBIDDEN_DB hard error before any query</span></div>
@@ -32,7 +32,7 @@ TradingTools v2/                     .role=target_root
 │   ├── OBV_MFI_RuleBook.md
 │   ├── query-catalog.md
 │   ├── R-RETIRED.md                tombstoned IDs + redirects
-│   └── event-list.md               → tooling/live/event-list.md
+│   └── event-list.md               → scripts/live/event-list.md
 ├── observations/R-MGMT-09.md       non-penalizable observation
 ├── guidance/                       README · prep/ · old-model/
 ├── reference/                      ONE node, THREE typed children
@@ -49,11 +49,11 @@ TradingTools v2/                     .role=target_root
 │   ├── fills/normalized/           5 fills files · 504 fills total
 │   ├── findings/                   54 legacy JSON
 │   └── reconciliation/             5 per-date Δ reports
-├── tooling/
+├── scripts/
 │   ├── live/query-ai/              _raccoon_query · session_startup · TOOL-ISSUES
 │   ├── live/event-classifier/      classifier + 2 measurers
 │   ├── live/event-list.md          scanner input, single home
-│   ├── shared/ · shared_features/ · charttools/ · windows/ (6 verbatim packages)
+│   ├── shared/ · shared_features/ · charttools/ · sections/ (6 verbatim packages)
 │   └── pipeline/ · tests/ · docs/
 ├── index/                          Trading_Index.md · sessions.tsv (generated)
 └── _plan/                          13_STRUCTURE_CONTRACT.md · manifests/

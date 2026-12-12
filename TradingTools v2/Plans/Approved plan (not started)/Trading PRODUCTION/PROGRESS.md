@@ -10,7 +10,7 @@
 **Phase 1 (Material) is complete. Phase 2 (Structure) is in flight.**
 
 `TradingTools v2/miniend/` now contains a working, non-destructive copy of the live trading
-tooling and the ETL keepers, with a single path resolver. The original tree is untouched —
+scripts and the ETL keepers, with a single path resolver. The original tree is untouched —
 `scripts/`, the DBs and the `TradingWorkflow` corpus all stay in place until their own section.
 
 ---
@@ -27,7 +27,7 @@ tooling and the ETL keepers, with a single path resolver. The original tree is u
 ### What was copied (and what deliberately was not)
 
 ```
-tooling/live/query-ai/   _raccoon_query.py 404 · session_startup.py 278 · TOOL-ISSUES.md 164
+scripts/live/query-ai/   _raccoon_query.py 404 · session_startup.py 278 · TOOL-ISSUES.md 164
 etl/                     config.py 204 · build_obv_mfi.py 145
 etl/trades_report/       parse_grid_csv 277 · csv_to_index_md 936 · migrate_index_md 445
                          commit_trades 247 · create_trades_schema 191 · session_aggregator 326
@@ -73,7 +73,7 @@ own section — it does not block the build.
 | # | Issue | When it bites |
 |---|---|---|
 | **A** | **`13_STRUCTURE_CONTRACT.md` is a ghost** — S1 §2 lists it under `_plan/` and S1-G10 says "keep 13", but `find` returns nothing anywhere on disk. | S1-G10 delete gate — you cannot "keep" a file that does not exist. Needs a ruling: source it from the archive, or drop the claim. |
-| **B** | **`event-list.md` sits inside the folder S4 archives.** It is the live scanner input the `daily-events` skill points at, and S1's frozen tree promises it at `tooling/live/event-list.md`. | S5-G0 extraction — miss it and the skill points at an archived file. This is risk R2 exactly. |
+| **B** | **`event-list.md` sits inside the folder S4 archives.** It is the live scanner input the `daily-events` skill points at, and S1's frozen tree promises it at `scripts/live/event-list.md`. | S5-G0 extraction — miss it and the skill points at an archived file. This is risk R2 exactly. |
 | **C** | **`06_datasource.tsv` vs my `.json`.** G0's pass condition names a **TSV** with exactly 1 ACTIVE + 1 FORBIDDEN row; I produced a JSON with 7 datasources. | S1-G0 sign-off. Conversion is in flight; the JSON stays as the measurement record. |
 | **D** | **`charttools-old/` (~10k lines) and `TradingTools v2 (ignore)/` are deleted from disk but still tracked in git.** Not this build's doing. | Any future commit — it would silently land a 10k-line deletion. |
 | **E** | **`run_daily.py` is uninventoried** though it orchestrates the whole DB build (4th perf.db writer). | S5-G0 "archive 19" would break it. |

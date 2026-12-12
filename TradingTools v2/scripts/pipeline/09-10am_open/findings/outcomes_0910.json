@@ -1,0 +1,640 @@
+{
+  "schema": "miniend.outcomes_0910/1",
+  "generated_at_utc": "2026-11-27T03:54:57Z",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "windows_utc": {
+    "scan": [
+      "09:00",
+      "10:30"
+    ],
+    "search": [
+      "09:00",
+      "09:45"
+    ],
+    "pre": [
+      "08:30",
+      "09:00"
+    ],
+    "resolution": [
+      "09:45",
+      "10:30"
+    ],
+    "peak": [
+      "09:00",
+      "09:35"
+    ],
+    "post_window": [
+      "09:35",
+      "10:30"
+    ]
+  },
+  "minute_windows": {
+    "scan": [
+      540,
+      630
+    ],
+    "search": [
+      540,
+      585
+    ],
+    "pre": [
+      510,
+      540
+    ],
+    "resolution": [
+      585,
+      630
+    ],
+    "peak": [
+      540,
+      575
+    ],
+    "post_window": [
+      575,
+      630
+    ]
+  },
+  "constants": {
+    "no_peak_min_pct": 0.1,
+    "notable_pct": 50.0,
+    "full_pct": 100.0,
+    "rollover_excluded": [
+      "2026-07-31",
+      "2026-08-05",
+      "2026-08-11"
+    ]
+  },
+  "population": {
+    "n_sessions": 17,
+    "sessions": [
+      "2026-07-30",
+      "2026-08-03",
+      "2026-08-04",
+      "2026-08-06",
+      "2026-08-07",
+      "2026-08-10",
+      "2026-08-12",
+      "2026-08-13",
+      "2026-08-14",
+      "2026-08-17",
+      "2026-08-18",
+      "2026-08-19",
+      "2026-08-20",
+      "2026-08-21",
+      "2026-09-01",
+      "2026-09-02",
+      "2026-09-15"
+    ],
+    "all_dates_in_table": 20
+  },
+  "summary": {
+    "consumption": {
+      "n_sessions": 17,
+      "n_graded": 15,
+      "status_counts": {
+        "HELD": 5,
+        "PARTIAL": 5,
+        "FULL": 5
+      },
+      "ungraded": [
+        {
+          "date": "2026-08-10",
+          "status": "NO_WIDE_EVENT"
+        },
+        {
+          "date": "2026-09-15",
+          "status": "NO_WIDE_EVENT"
+        }
+      ]
+    },
+    "resolution": {
+      "n_sessions": 17,
+      "status_counts": {
+        "RESOLVED_DOWN": 6,
+        "RESOLVED_UP": 8,
+        "CHOPPED": 1,
+        "NO_PEAK": 2
+      },
+      "n_timed": 14,
+      "median_time_to_resolve_min": 4
+    },
+    "giveback": {
+      "n_with_leg": 15,
+      "median_clock_utc": "09:52",
+      "median_lag_min": 28
+    }
+  },
+  "sessions": [
+    {
+      "date": "2026-07-30",
+      "consumption": {
+        "status": "HELD",
+        "graded": true,
+        "wipe_pct": 35.3,
+        "consumed_at_time": null,
+        "move_pts": 191.25,
+        "direction": "UP",
+        "start_time": "09:02",
+        "peak_time": "09:37",
+        "pre_level_reached": false,
+        "date": "2026-07-30"
+      },
+      "resolution": {
+        "label": "RESOLVED_UP",
+        "leg_direction": "UP",
+        "origin_price": 27393.25,
+        "extreme_price": 27525.0,
+        "extreme_time": "09:33",
+        "resolved_time": "09:37",
+        "time_to_resolve_min": 2
+      },
+      "giveback": {
+        "clock_utc": "09:57",
+        "lag_from_extreme_min": 24,
+        "giveback_pts": 65.0,
+        "giveback_pct_of_leg": 49.3
+      }
+    },
+    {
+      "date": "2026-08-03",
+      "consumption": {
+        "status": "FULL",
+        "graded": true,
+        "wipe_pct": 100.0,
+        "consumed_at_time": "09:57",
+        "move_pts": 121.25,
+        "direction": "DOWN",
+        "start_time": "09:00",
+        "peak_time": "09:34",
+        "pre_level_reached": false,
+        "date": "2026-08-03"
+      },
+      "resolution": {
+        "label": "RESOLVED_UP",
+        "leg_direction": "DOWN",
+        "origin_price": 28585.0,
+        "extreme_price": 28471.0,
+        "extreme_time": "09:34",
+        "resolved_time": "09:56",
+        "time_to_resolve_min": 21
+      },
+      "giveback": {
+        "clock_utc": "10:00",
+        "lag_from_extreme_min": 26,
+        "giveback_pts": 131.0,
+        "giveback_pct_of_leg": 114.9
+      }
+    },
+    {
+      "date": "2026-08-04",
+      "consumption": {
+        "status": "FULL",
+        "graded": true,
+        "wipe_pct": 100.0,
+        "consumed_at_time": "09:45",
+        "move_pts": 65.75,
+        "direction": "UP",
+        "start_time": "09:00",
+        "peak_time": "09:21",
+        "pre_level_reached": true,
+        "date": "2026-08-04"
+      },
+      "resolution": {
+        "label": "RESOLVED_DOWN",
+        "leg_direction": "UP",
+        "origin_price": 29072.0,
+        "extreme_price": 29132.25,
+        "extreme_time": "09:21",
+        "resolved_time": "09:36",
+        "time_to_resolve_min": 1
+      },
+      "giveback": {
+        "clock_utc": "10:17",
+        "lag_from_extreme_min": 56,
+        "giveback_pts": 125.5,
+        "giveback_pct_of_leg": 208.3
+      }
+    },
+    {
+      "date": "2026-08-06",
+      "consumption": {
+        "status": "FULL",
+        "graded": true,
+        "wipe_pct": 100.0,
+        "consumed_at_time": "10:10",
+        "move_pts": 89.5,
+        "direction": "UP",
+        "start_time": "09:11",
+        "peak_time": "09:34",
+        "pre_level_reached": true,
+        "date": "2026-08-06"
+      },
+      "resolution": {
+        "label": "RESOLVED_UP",
+        "leg_direction": "DOWN",
+        "origin_price": 29507.25,
+        "extreme_price": 29443.5,
+        "extreme_time": "09:10",
+        "resolved_time": "09:35",
+        "time_to_resolve_min": 0
+      },
+      "giveback": {
+        "clock_utc": "09:38",
+        "lag_from_extreme_min": 28,
+        "giveback_pts": 88.5,
+        "giveback_pct_of_leg": 138.8
+      }
+    },
+    {
+      "date": "2026-08-07",
+      "consumption": {
+        "status": "PARTIAL",
+        "graded": true,
+        "wipe_pct": 51.3,
+        "consumed_at_time": null,
+        "move_pts": 65.75,
+        "direction": "UP",
+        "start_time": "09:00",
+        "peak_time": "09:34",
+        "pre_level_reached": false,
+        "date": "2026-08-07"
+      },
+      "resolution": {
+        "label": "RESOLVED_UP",
+        "leg_direction": "UP",
+        "origin_price": 29584.25,
+        "extreme_price": 29648.0,
+        "extreme_time": "09:34",
+        "resolved_time": "10:02",
+        "time_to_resolve_min": 27
+      },
+      "giveback": {
+        "clock_utc": "09:38",
+        "lag_from_extreme_min": 4,
+        "giveback_pts": 39.0,
+        "giveback_pct_of_leg": 61.2
+      }
+    },
+    {
+      "date": "2026-08-10",
+      "consumption": {
+        "status": "NO_WIDE_EVENT",
+        "graded": false,
+        "wipe_pct": null,
+        "consumed_at_time": null,
+        "move_pts": null,
+        "direction": null,
+        "start_time": null,
+        "peak_time": null,
+        "pre_level_reached": null,
+        "date": "2026-08-10"
+      },
+      "resolution": {
+        "label": "NO_PEAK",
+        "leg_direction": null,
+        "origin_price": 29953.5,
+        "extreme_price": null,
+        "extreme_time": null,
+        "resolved_time": null,
+        "time_to_resolve_min": null
+      },
+      "giveback": {
+        "clock_utc": null,
+        "lag_from_extreme_min": null,
+        "giveback_pts": null,
+        "giveback_pct_of_leg": null
+      }
+    },
+    {
+      "date": "2026-08-12",
+      "consumption": {
+        "status": "HELD",
+        "graded": true,
+        "wipe_pct": 49.5,
+        "consumed_at_time": null,
+        "move_pts": 46.0,
+        "direction": "UP",
+        "start_time": "09:00",
+        "peak_time": "09:23",
+        "pre_level_reached": false,
+        "date": "2026-08-12"
+      },
+      "resolution": {
+        "label": "RESOLVED_UP",
+        "leg_direction": "UP",
+        "origin_price": 29751.5,
+        "extreme_price": 29793.25,
+        "extreme_time": "09:23",
+        "resolved_time": "09:50",
+        "time_to_resolve_min": 15
+      },
+      "giveback": {
+        "clock_utc": "09:35",
+        "lag_from_extreme_min": 12,
+        "giveback_pts": 30.0,
+        "giveback_pct_of_leg": 71.9
+      }
+    },
+    {
+      "date": "2026-08-13",
+      "consumption": {
+        "status": "FULL",
+        "graded": true,
+        "wipe_pct": 100.0,
+        "consumed_at_time": "10:15",
+        "move_pts": 39.25,
+        "direction": "UP",
+        "start_time": "09:17",
+        "peak_time": "09:42",
+        "pre_level_reached": true,
+        "date": "2026-08-13"
+      },
+      "resolution": {
+        "label": "RESOLVED_UP",
+        "leg_direction": "DOWN",
+        "origin_price": 29859.5,
+        "extreme_price": 29826.75,
+        "extreme_time": "09:17",
+        "resolved_time": "09:41",
+        "time_to_resolve_min": 6
+      },
+      "giveback": {
+        "clock_utc": "09:52",
+        "lag_from_extreme_min": 35,
+        "giveback_pts": 49.25,
+        "giveback_pct_of_leg": 150.4
+      }
+    },
+    {
+      "date": "2026-08-14",
+      "consumption": {
+        "status": "PARTIAL",
+        "graded": true,
+        "wipe_pct": 57.6,
+        "consumed_at_time": null,
+        "move_pts": 54.25,
+        "direction": "UP",
+        "start_time": "09:02",
+        "peak_time": "09:41",
+        "pre_level_reached": false,
+        "date": "2026-08-14"
+      },
+      "resolution": {
+        "label": "RESOLVED_UP",
+        "leg_direction": "UP",
+        "origin_price": 30193.75,
+        "extreme_price": 30236.0,
+        "extreme_time": "09:05",
+        "resolved_time": "09:35",
+        "time_to_resolve_min": 0
+      },
+      "giveback": {
+        "clock_utc": "10:00",
+        "lag_from_extreme_min": 55,
+        "giveback_pts": 26.0,
+        "giveback_pct_of_leg": 61.5
+      }
+    },
+    {
+      "date": "2026-08-17",
+      "consumption": {
+        "status": "HELD",
+        "graded": true,
+        "wipe_pct": 46.0,
+        "consumed_at_time": null,
+        "move_pts": 40.75,
+        "direction": "DOWN",
+        "start_time": "09:10",
+        "peak_time": "09:44",
+        "pre_level_reached": false,
+        "date": "2026-08-17"
+      },
+      "resolution": {
+        "label": "NO_PEAK",
+        "leg_direction": null,
+        "origin_price": 30313.25,
+        "extreme_price": null,
+        "extreme_time": null,
+        "resolved_time": null,
+        "time_to_resolve_min": null
+      },
+      "giveback": {
+        "clock_utc": null,
+        "lag_from_extreme_min": null,
+        "giveback_pts": null,
+        "giveback_pct_of_leg": null
+      }
+    },
+    {
+      "date": "2026-08-18",
+      "consumption": {
+        "status": "PARTIAL",
+        "graded": true,
+        "wipe_pct": 60.1,
+        "consumed_at_time": null,
+        "move_pts": 79.5,
+        "direction": "DOWN",
+        "start_time": "09:00",
+        "peak_time": "09:25",
+        "pre_level_reached": false,
+        "date": "2026-08-18"
+      },
+      "resolution": {
+        "label": "RESOLVED_DOWN",
+        "leg_direction": "DOWN",
+        "origin_price": 29810.75,
+        "extreme_price": 29735.25,
+        "extreme_time": "09:25",
+        "resolved_time": "10:19",
+        "time_to_resolve_min": 44
+      },
+      "giveback": {
+        "clock_utc": "09:35",
+        "lag_from_extreme_min": 10,
+        "giveback_pts": 57.75,
+        "giveback_pct_of_leg": 76.5
+      }
+    },
+    {
+      "date": "2026-08-19",
+      "consumption": {
+        "status": "PARTIAL",
+        "graded": true,
+        "wipe_pct": 80.7,
+        "consumed_at_time": null,
+        "move_pts": 41.5,
+        "direction": "DOWN",
+        "start_time": "09:11",
+        "peak_time": "09:32",
+        "pre_level_reached": true,
+        "date": "2026-08-19"
+      },
+      "resolution": {
+        "label": "RESOLVED_DOWN",
+        "leg_direction": "UP",
+        "origin_price": 29601.0,
+        "extreme_price": 29641.5,
+        "extreme_time": "09:11",
+        "resolved_time": "10:06",
+        "time_to_resolve_min": 31
+      },
+      "giveback": {
+        "clock_utc": "10:27",
+        "lag_from_extreme_min": 76,
+        "giveback_pts": 75.5,
+        "giveback_pct_of_leg": 186.4
+      }
+    },
+    {
+      "date": "2026-08-20",
+      "consumption": {
+        "status": "PARTIAL",
+        "graded": true,
+        "wipe_pct": 56.4,
+        "consumed_at_time": null,
+        "move_pts": 142.25,
+        "direction": "DOWN",
+        "start_time": "09:02",
+        "peak_time": "09:35",
+        "pre_level_reached": false,
+        "date": "2026-08-20"
+      },
+      "resolution": {
+        "label": "RESOLVED_DOWN",
+        "leg_direction": "DOWN",
+        "origin_price": 29595.0,
+        "extreme_price": 29466.5,
+        "extreme_time": "09:34",
+        "resolved_time": "09:35",
+        "time_to_resolve_min": 0
+      },
+      "giveback": {
+        "clock_utc": "10:10",
+        "lag_from_extreme_min": 36,
+        "giveback_pts": 77.5,
+        "giveback_pct_of_leg": 60.3
+      }
+    },
+    {
+      "date": "2026-08-21",
+      "consumption": {
+        "status": "FULL",
+        "graded": true,
+        "wipe_pct": 100.0,
+        "consumed_at_time": "09:51",
+        "move_pts": 73.75,
+        "direction": "DOWN",
+        "start_time": "09:01",
+        "peak_time": "09:23",
+        "pre_level_reached": true,
+        "date": "2026-08-21"
+      },
+      "resolution": {
+        "label": "RESOLVED_UP",
+        "leg_direction": "DOWN",
+        "origin_price": 29446.75,
+        "extreme_price": 29390.5,
+        "extreme_time": "09:23",
+        "resolved_time": "09:41",
+        "time_to_resolve_min": 6
+      },
+      "giveback": {
+        "clock_utc": "09:51",
+        "lag_from_extreme_min": 28,
+        "giveback_pts": 77.5,
+        "giveback_pct_of_leg": 137.8
+      }
+    },
+    {
+      "date": "2026-09-01",
+      "consumption": {
+        "status": "HELD",
+        "graded": true,
+        "wipe_pct": 17.8,
+        "consumed_at_time": null,
+        "move_pts": 231.75,
+        "direction": "DOWN",
+        "start_time": "09:06",
+        "peak_time": "09:43",
+        "pre_level_reached": false,
+        "date": "2026-09-01"
+      },
+      "resolution": {
+        "label": "RESOLVED_DOWN",
+        "leg_direction": "DOWN",
+        "origin_price": 29729.75,
+        "extreme_price": 29568.5,
+        "extreme_time": "09:29",
+        "resolved_time": "09:37",
+        "time_to_resolve_min": 2
+      },
+      "giveback": {
+        "clock_utc": "09:35",
+        "lag_from_extreme_min": 6,
+        "giveback_pts": 36.25,
+        "giveback_pct_of_leg": 22.5
+      }
+    },
+    {
+      "date": "2026-09-02",
+      "consumption": {
+        "status": "HELD",
+        "graded": true,
+        "wipe_pct": 19.2,
+        "consumed_at_time": null,
+        "move_pts": 74.25,
+        "direction": "DOWN",
+        "start_time": "09:05",
+        "peak_time": "09:44",
+        "pre_level_reached": false,
+        "date": "2026-09-02"
+      },
+      "resolution": {
+        "label": "RESOLVED_DOWN",
+        "leg_direction": "UP",
+        "origin_price": 29355.0,
+        "extreme_price": 29390.25,
+        "extreme_time": "09:05",
+        "resolved_time": "09:35",
+        "time_to_resolve_min": 0
+      },
+      "giveback": {
+        "clock_utc": "09:55",
+        "lag_from_extreme_min": 50,
+        "giveback_pts": 150.75,
+        "giveback_pct_of_leg": 427.7
+      }
+    },
+    {
+      "date": "2026-09-15",
+      "consumption": {
+        "status": "NO_WIDE_EVENT",
+        "graded": false,
+        "wipe_pct": null,
+        "consumed_at_time": null,
+        "move_pts": null,
+        "direction": null,
+        "start_time": null,
+        "peak_time": null,
+        "pre_level_reached": null,
+        "date": "2026-09-15"
+      },
+      "resolution": {
+        "label": "CHOPPED",
+        "leg_direction": "DOWN",
+        "origin_price": 29317.25,
+        "extreme_price": 29230.75,
+        "extreme_time": "09:11",
+        "resolved_time": null,
+        "time_to_resolve_min": null
+      },
+      "giveback": {
+        "clock_utc": "09:38",
+        "lag_from_extreme_min": 27,
+        "giveback_pts": 61.5,
+        "giveback_pct_of_leg": 71.1
+      }
+    }
+  ]
+}

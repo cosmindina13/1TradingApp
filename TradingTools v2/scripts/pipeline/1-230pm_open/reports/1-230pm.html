@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1-230pm Open - review report (8 chapters)</title>
+<style>
+:root{--fg:#1a1d21;--mut:#6b7280;--bd:#e5e7eb;--bg:#fff;--acc:#2563eb;
+      --up:#059669;--dn:#dc2626;--chip:#f3f4f6;--warnbg:#fffbeb;--warn:#b45309;
+      --badbg:#fef2f2;--bad:#b91c1c;--table-bg:#08090a;--table-fg:#e5e7eb}
+@media(prefers-color-scheme:dark){:root{--fg:#e5e7eb;--mut:#9ca3af;
+      --bd:#374151;--bg:#0f1115;--acc:#60a5fa;--chip:#1f2937;
+      --warnbg:#2a1f08;--warn:#fbbf24;--badbg:#2a1215;--bad:#f87171;
+      --table-bg:#08090a;--table-fg:#e5e7eb}}
+*{box-sizing:border-box}
+body{font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+     color:var(--fg);background:var(--bg);max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem}
+h1{font-size:1.9rem;letter-spacing:-.02em;margin:0 0 .3rem;font-weight:650}
+/* sticky-ish: the reader scrolls a long table and keeps the chapter name. */
+h2{font-size:1.15rem;margin:2.4rem 0 .8rem;padding:.45rem 0 .4rem;
+   border-bottom:2px solid var(--bd);font-weight:620;position:sticky;top:0;
+   background:var(--bg);z-index:3}
+h3{font-size:1rem;margin:1.7rem 0 .6rem;font-weight:620;color:var(--mut)}
+p{margin:.6rem 0}
+a{color:var(--acc)}
+code{background:var(--chip);padding:.12rem .35rem;border-radius:4px;
+     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.87em}
+strong{color:var(--fg)}
+hr{border:0;border-top:1px solid var(--bd);margin:2rem 0}
+blockquote{margin:1rem 0;padding:.7rem 1rem;background:var(--chip);
+           border-left:3px solid var(--acc);border-radius:0 6px 6px 0;
+           color:var(--mut);font-size:.92rem}
+blockquote p{margin:.2rem 0}
+.tablewrap{overflow-x:auto;margin:.9rem 0 1.4rem}
+table{border-collapse:separate;border-spacing:0;width:100%;margin:0;
+      font-size:.9rem;font-variant-numeric:tabular-nums;
+      box-shadow:0 1px 2px rgba(0,0,0,.05);border-radius:8px;overflow:hidden}
+th,td{padding:.5rem .7rem;border-bottom:1px solid var(--bd);
+      white-space:nowrap;vertical-align:middle;text-align:left}
+/* Alignment comes from the markdown delimiter row (`---:` -> right), not
+   from a fixed column index: the tables here have different column counts,
+   so position 6 is numeric in one table and a label in the next. */
+th.num,td.num{text-align:right}
+th.cen,td.cen{text-align:center}
+th.wrap,td.wrap{white-space:normal;min-width:20rem}
+thead th{background:var(--chip);font-weight:620;font-size:.78rem;
+         text-transform:uppercase;letter-spacing:.05em;color:var(--mut);
+         border-bottom:1px solid var(--bd)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--chip) 45%,transparent)}
+tbody tr:hover{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+ul{padding-left:1.2rem;margin:.6rem 0}
+li{margin:.35rem 0}
+ul ul{margin:.2rem 0}
+/* ---- review chrome ---- */
+.banner{display:flex;align-items:center;gap:.55rem;background:var(--badbg);
+        color:var(--bad);border-left:5px solid var(--bad);border-radius:0 6px 6px 0;
+        padding:.65rem 1rem;margin:0 0 1.8rem;font-weight:650;font-size:.9rem;
+        letter-spacing:.03em}
+.part-title{margin:3rem 0 1.2rem;padding:.45rem 0 .45rem .9rem;
+        border-left:5px solid var(--warn);background:var(--warnbg);color:var(--fg);
+        font-size:1.35rem;font-weight:650;letter-spacing:-.01em}
+.chart-wrap{border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:#08090a}
+.table-section{background:var(--table-bg);color:var(--table-fg);border-radius:8px;padding:1.2rem;margin-top:1.6rem;overflow-x:auto}
+.table-section h2,.table-section h3,.table-section p,.table-section ul,.table-section li{color:var(--table-fg)}
+.table-section a{color:var(--acc)}
+.table-section table{border-color:var(--bd)}
+.table-section th, .table-section td{border-bottom-color:var(--bd)}
+.table-section tbody tr:nth-child(even){background:color-mix(in srgb,var(--table-fg) 8%,transparent)}
+.table-section tbody tr:hover{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.table-section code{background:rgba(255,255,255,0.08);color:var(--table-fg)}
+.toolbar{margin:3rem 0 1rem;padding-top:1.4rem;border-top:1px solid var(--bd)}
+#filter{width:100%;max-width:340px;padding:.5rem .7rem;margin:.5rem 0 1rem;
+        border:1px solid var(--bd);border-radius:7px;background:var(--bg);
+        color:var(--fg);font:inherit;font-size:.9rem}
+#sorthelp{color:var(--mut);font-size:.85rem;margin:-.6rem 0 1.2rem}
+#sorthelp code{background:var(--chip);padding:.1rem .3rem;border-radius:4px;
+  font-family:ui-monospace,Menlo,monospace;font-size:.9em}
+th.sortable{cursor:pointer;user-select:none;position:relative;padding-right:1.1rem}
+th.sortable:hover{color:var(--acc)}
+th.sortable:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+th.sortable::after{content:"\21C5";opacity:.28;font-size:.85em;margin-left:.35rem}
+th.sortable.sort-asc::after{content:"\2191";opacity:1;color:var(--acc)}
+th.sortable.sort-desc::after{content:"\2193";opacity:1;color:var(--acc)}
+</style>
+<script src="https://cdn.plot.ly/plotly-3.7.0.min.js" charset="utf-8"></script>
+</head><body>
+<h3>Chart</h3>
+<div class="chart-wrap"><div style="height:900px; width:100%;">                            <div id="chart-panel" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("chart-panel")) {                    Plotly.newPlot(                        "chart-panel",                        [{"line":{"color":"#93c5fd","width":1.4},"mode":"lines","name":"2026-09-15 close","x":{"dtype":"i4","bdata":"DAMAAA0DAAAOAwAADwMAABADAAARAwAAEgMAABMDAAAUAwAAFQMAABYDAAAXAwAAGAMAABkDAAAaAwAAGwMAABwDAAAdAwAAHgMAAB8DAAAgAwAAIQMAACIDAAAjAwAAJAMAACUDAAAmAwAAJwMAACgDAAApAwAAKgMAACsDAAAsAwAALQMAAC4DAAAvAwAAMAMAADEDAAAyAwAAMwMAADQDAAA1AwAANgMAADcDAAA4AwAAOQMAADoDAAA7AwAAPAMAAD0DAAA+AwAAPwMAAEADAABBAwAAQgMAAEMDAABEAwAARQMAAEYDAABHAwAASAMAAEkDAABKAwAASwMAAEwDAABNAwAATgMAAE8DAABQAwAAUQMAAFIDAABTAwAAVAMAAFUDAABWAwAAVwMAAFgDAABZAwAAWgMAAFsDAABcAwAAXQMAAF4DAABfAwAAYAMAAGEDAABiAwAAYwMAAGQDAABlAwAAZgMAAA=="},"y":{"dtype":"f4","bdata":"gOLlRoDZ5UYAweVGAMHlRgDb5UaAzuVGgNblRoDb5UaA0+VGANrlRgDp5UYA\u002feVGAPXlRgDr5UYA9uVGAOTlRoDu5UaA++VGgOrlRoDw5UaA2+VGgNzlRoDY5UYAu+VGgL7lRoDN5UaA0uVGAOvlRoDY5UYA4OVGAM7lRoDG5UYAvuVGALvlRoDq5UYA5OVGANflRoDT5UaA3uVGgOTlRoDu5UaAz+VGgL\u002flRoDM5UYA2uVGgOblRgD55UaA9OVGgDLmRgAn5kYAIuZGABzmRoAf5kaAPeZGAD7mRoAf5kYADeZGAP\u002flRoDw5UYA9eVGAPPlRgDm5UYA6eVGAPnlRgAG5kYA+uVGgPnlRoD+5UaACuZGAP7lRoAJ5kYA+OVGAPXlRgDy5UaA6eVGAOPlRoDi5UaA6uVGAM\u002flRgDZ5UYA2OVGgOHlRgDL5UYA2OVGgNLlRgDy5UaA4uVGgOXlRgDe5UYA2uVGAMvlRg=="},"type":"scatter","xaxis":"x","yaxis":"y"},{"hovertemplate":"%{text}\u003cbr\u003e%{y:.2f}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#f87171","line":{"color":"#fecaca","width":1},"size":8},"mode":"markers","name":"spike minute","text":["13:23","13:34","13:36","13:40","13:44","13:45","13:46","13:47","13:48","13:49","13:50","13:51","13:52","13:53","14:26","14:29","14:30"],"x":{"dtype":"i4","bdata":"IwMAAC4DAAAwAwAANAMAADgDAAA5AwAAOgMAADsDAAA8AwAAPQMAAD4DAAA\u002fAwAAQAMAAEEDAABiAwAAZQMAAGYDAAA="},"y":{"dtype":"f4","bdata":"ALvlRoDq5UYA1+VGgO7lRgDa5UaA5uVGAPnlRoD05UaAMuZGACfmRgAi5kYAHOZGgB\u002fmRoA95kaA4uVGANrlRgDL5UY="},"type":"scatter","xaxis":"x","yaxis":"y"},{"marker":{"color":"#4b5563"},"name":"volume","x":{"dtype":"i4","bdata":"DAMAAA0DAAAOAwAADwMAABADAAARAwAAEgMAABMDAAAUAwAAFQMAABYDAAAXAwAAGAMAABkDAAAaAwAAGwMAABwDAAAdAwAAHgMAAB8DAAAgAwAAIQMAACIDAAAjAwAAJAMAACUDAAAmAwAAJwMAACgDAAApAwAAKgMAACsDAAAsAwAALQMAAC4DAAAvAwAAMAMAADEDAAAyAwAAMwMAADQDAAA1AwAANgMAADcDAAA4AwAAOQMAADoDAAA7AwAAPAMAAD0DAAA+AwAAPwMAAEADAABBAwAAQgMAAEMDAABEAwAARQMAAEYDAABHAwAASAMAAEkDAABKAwAASwMAAEwDAABNAwAATgMAAE8DAABQAwAAUQMAAFIDAABTAwAAVAMAAFUDAABWAwAAVwMAAFgDAABZAwAAWgMAAFsDAABcAwAAXQMAAF4DAABfAwAAYAMAAGEDAABiAwAAYwMAAGQDAABlAwAAZgMAAA=="},"y":{"dtype":"i4","bdata":"CzIAAMclAAAeJgAARR8AALgiAACAIwAA7BwAAAMbAADeGQAAjBkAALsiAAAqJAAAlA4AAM8VAACvEQAAIxkAANUcAADGHAAAWiMAAIYbAADeIwAAJhoAAI4fAABVKQAAVB8AAAMaAAA2FgAAqhcAAMMOAAAyEgAAux4AAHkcAAAzIAAAChgAAGoyAAAiIAAAdCgAAKcgAAC6HgAA1xoAACMtAABrJAAAPh4AAIYfAACHKgAAbW4AAPcxAAAsXgAAhaAAAEacAAAQWwAA\u002fFgAACNCAAAOSAAAYzcAAHVFAACzIwAAbBwAAE8dAAC+JwAABUkAAI42AAApKAAAqzUAAJU1AACRLQAAUzEAAKEwAABxIQAA9iAAAPAhAABkHQAA1xcAAJgbAAB6JgAAbygAALxDAACEJAAANCkAAIgjAAAFJQAAfigAALw3AABtKAAAESEAAGE1AABzQAAAfi4AALk1AAAQQgAAEKABAA=="},"type":"bar","xaxis":"x2","yaxis":"y2"},{"line":{"color":"#fbbf24","dash":"dot","width":1.2},"mode":"lines","name":"1.3x trailing30","x":{"dtype":"i4","bdata":"DAMAAA0DAAAOAwAADwMAABADAAARAwAAEgMAABMDAAAUAwAAFQMAABYDAAAXAwAAGAMAABkDAAAaAwAAGwMAABwDAAAdAwAAHgMAAB8DAAAgAwAAIQMAACIDAAAjAwAAJAMAACUDAAAmAwAAJwMAACgDAAApAwAAKgMAACsDAAAsAwAALQMAAC4DAAAvAwAAMAMAADEDAAAyAwAAMwMAADQDAAA1AwAANgMAADcDAAA4AwAAOQMAADoDAAA7AwAAPAMAAD0DAAA+AwAAPwMAAEADAABBAwAAQgMAAEMDAABEAwAARQMAAEYDAABHAwAASAMAAEkDAABKAwAASwMAAEwDAABNAwAATgMAAE8DAABQAwAAUQMAAFIDAABTAwAAVAMAAFUDAABWAwAAVwMAAFgDAABZAwAAWgMAAFsDAABcAwAAXQMAAF4DAABfAwAAYAMAAGEDAABiAwAAYwMAAGQDAABlAwAAZgMAAA=="},"y":{"dtype":"f8","bdata":"MzMzM5ND0EBnZmZmporMQFVVVVVVSctAAAAAANCLyUDYo3A9SvPIQGdmZmZGo8hAAAAAAMDNx0AAAAAA4AXHQGzBFmxBVcZAfBSuR6HCxUC\u002fYe0bltXFQDMzMzND+cVAZ2ZmZiYDxUC\u002f4iu+IobEQOF6FK4H7MNAMzMzM7Oyw0AJCQkJSaTDQDmO4zjulsNADeU1lJfEw0CF61G4jqzDQBut0Rrt2MNATwnylMC3w0DqTW96k8DDQERERER0DMRAGQRWDq0PxEAAAAAAoPDDQDMzMzNzvMNAMzMzM6OUw0DWlwpafTzDQJ020GlD\u002fcJAGEt+sSSSwkCJiIiIiF7CQFZVVVW1PcJAQacNdJoVwkBcj8L1qGzCQLy7u7v7WcJA5RdLfvGZwkAVrkfhOrnCQO\u002fu7u4u1MJAFa5H4VrbwkAzMzMzExXDQLy7u7t7FsNA3t3d3V1tw0DUBjptQKPDQKHTBjoNLcRAWfKLJR8GxkDRaQOdVnvGQIFOG+gU5sdA8oslv1icykAVrkfhembNQHwUrkehmM5AXI\u002fC9Sj1z0DNzMzMfFrQQBERERGxr9BAbqDTBmry0ECkcD0K52rRQML1KFxPkNFAexSuR4Gd0UDGkl8s2cXRQBWuR+GaAdJAyS+W\u002fOJ20kCJiIiIOL\u002fSQGPJL5ZM1dJAH4XrUXgn00DlF0t+QTDTQMkvlvyCVdNAodMGOh1u00CPwvUobJrTQAc6baDzodNAC9ejcO2y00Cy5BdL3pPTQBERERFhgNNALPnFkp9u00CamZmZuWPTQHTaQKd9WNNAEREREWGW0kBcj8L1qMfSQPYoXI\u002fCJ9JAfrHkF9vc0ECF61G4\u002fhvPQGPJL5Y88M1ARURERETjzEDmF0t+kanMQCIiIiIi+stAr0fhelR+y0BnZmZmJiXLQN\u002fd3d2dxMtA8oslv9gozECdNtBpQ7DMQKgNdNpAQs1AlvxiyX9Y0kA="},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"marker":{"color":"#34d399"},"name":"sessions spiking","x":[780,781,782,783,784,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,810,811,812,813,814,815,816,817,818,819,820,821,822,823,824,825,826,827,828,829,830,831,832,833,834,835,836,837,838,839,840,841,842,843,844,845,846,847,848,849,850,851,852,853,854,855,856,857,858,859,860,861,862,863,864,865,866,867,868,869,870],"y":[0,1,0,0,2,2,0,0,2,0,1,0,1,1,0,1,2,1,0,2,5,3,0,2,2,2,2,2,1,3,12,7,7,6,5,5,9,5,4,5,6,2,2,2,1,4,2,5,1,1,4,2,2,2,1,0,2,0,1,0,14,8,3,6,5,5,5,3,1,2,2,3,0,1,2,3,4,4,2,2,4,3,2,2,2,14,6,14,12,16,17],"type":"bar","xaxis":"x3","yaxis":"y3"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"matches":"x3","showticklabels":false,"tickvals":[780,795,810,825,840,855,870],"ticktext":["13:00","13:15","13:30","13:45","14:00","14:15","14:30"],"range":[780,870]},"yaxis":{"anchor":"x","domain":[0.53,1.0],"title":{"text":"price"}},"xaxis2":{"anchor":"y2","domain":[0.0,1.0],"matches":"x3","showticklabels":false,"tickvals":[780,795,810,825,840,855,870],"ticktext":["13:00","13:15","13:30","13:45","14:00","14:15","14:30"],"range":[780,870]},"yaxis2":{"anchor":"x2","domain":[0.31199999999999994,0.49999999999999994],"title":{"text":"vol"}},"xaxis3":{"anchor":"y3","domain":[0.0,1.0],"tickvals":[780,795,810,825,840,855,870],"ticktext":["13:00","13:15","13:30","13:45","14:00","14:15","14:30"],"range":[780,870],"title":{"text":""}},"yaxis3":{"anchor":"x3","domain":[0.0,0.282],"title":{"text":"sessions (of 17)"}},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Price (1-min close)","x":0.5,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Volume vs spike threshold","x":0.5,"xanchor":"center","xref":"paper","y":0.49999999999999994,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Sessions spiking at each minute (live)","x":0.5,"xanchor":"center","xref":"paper","y":0.282,"yanchor":"bottom","yref":"paper"}],"font":{"color":"#e5e7eb"},"margin":{"l":60,"r":30,"t":50,"b":40},"legend":{"orientation":"h","yanchor":"bottom","y":1.01,"x":0},"paper_bgcolor":"#08090a","plot_bgcolor":"#08090a","height":900,"bargap":0.0,"showlegend":true,"title":{"text":"1-230pm open - 2026-09-15 - focus session vs 17 canonical sessions"}},                        {"responsive": true}                    )                };            </script>        </div></div>
+<div class="table-section"><h1>1–2:30pm Open — One Report (v2, 8 chapters)</h1>
+<ul><li>Section: <code>1-230pm_open</code> — NQ, 1-minute basis, UTC literal (never converted)</li><li>Window: <code>13:00</code>–<code>14:30</code> UTC = half-open minutes-of-day <code>[780, 870)</code> = 90 bars per session</li><li>Sessions: <strong>17</strong> with intraday data (<code>2026-07-30</code> → <code>2026-09-15</code>)</li><li>Excluded minutes: <code>14:25–14:29</code> (settlement ramp, minutes 865–869) — measured, never a rate denominator</li><li>Baseline: <code>cross_day_hour_slot</code>, leave-one-out, statistic = median volume of the same clock minute on the other sessions</li><li>Source of bars: <code>TradingTools/data/replaydata.duckdb</code> (<code>bars_1min</code>, <code>NQ</code>), read-only</li><li>Evidence: <code>findings/*_event_data.json</code> (17 files), <code>event_data/normalized/</code>, <code>event_data/manifest.json</code> (schema <code>miniend.manifest/1</code>)</li></ul>
+<h2>1. Scope &amp; Coverage</h2>
+<div class="tablewrap"><table><thead><tr><th>Module</th><th>Window (UTC)</th><th class="num">Records</th><th class="num">Complete</th><th class="num">Bars observed/expected</th><th class="num">Eligible minutes</th><th class="num">Spikes</th></tr></thead><tbody>
+<tr><td>13:00–13:30 Opening</td><td>13:00–13:30</td><td class="num">17</td><td class="num">17</td><td class="num">510/510</td><td class="num">510</td><td class="num">18</td></tr>
+<tr><td>13:30–14:00 Mid</td><td>13:30–14:00</td><td class="num">17</td><td class="num">17</td><td class="num">510/510</td><td class="num">510</td><td class="num">26</td></tr>
+<tr><td>14:00–14:25 Hour</td><td>14:00–14:25</td><td class="num">17</td><td class="num">17</td><td class="num">425/425</td><td class="num">425</td><td class="num">0</td></tr>
+<tr><td>14:25–14:30 Close (excluded from rates)</td><td>14:25–14:30</td><td class="num">17</td><td class="num">17</td><td class="num">85/85</td><td class="num">0</td><td class="num">0</td></tr>
+</tbody></table></div>
+<p><strong>Population is 17 sessions, not one date and not 20.</strong> <code>SELECT DISTINCT CAST(bucket AS DATE) FROM bars_1min WHERE instrument = &#x27;NQ&#x27;</code> lists 20 distinct dates in <code>bars_1min</code>; 3 of them are rollover days with no session (<code>2026-07-31, 2026-08-05, 2026-08-11</code>) and are excluded, leaving <strong>n = 17</strong>.</p>
+<p><strong>Window encoding.</strong> Half-open <code>[780, 870)</code> — 90 bars per session — is the settled encoding: <code>&gt;= 780 AND &lt; 870</code> returns 1530 rows = 90 × 90. The closed form <code>BETWEEN 780 AND 870</code> returns 1547 = 17 × 91 and no date at 90 bars. Of the 90 bars per session, the last 5 (<code>865–869</code>, 14:25–14:29 UTC) are settlement, not market.</p>
+<p><strong>Valid denominator.</strong> Eligible 1-minute slots = 1445 bar-slots over 17 sessions (90 − 5 excluded minutes per session). Spike counting uses <code>3×</code> the cross-day hour-slot median; module denominators are per-module (13:00–13:30 = 30, 13:30–14:00 = 30, 14:00–14:25 = 25, 14:25–14:30 = 0 excluded).</p>
+<blockquote><p>Source: <code>findings/*_event_data.json</code> (<code>window</code>, <code>baseline.population_provenance</code>, <code>modules</code>), <code>event_data/normalized/&lt;module&gt;/&lt;date&gt;.json</code> (<code>coverage</code>, <code>events</code>), <code>event_data/manifest.json</code>.</p></blockquote>
+<blockquote><p>Every rate in this report carries its count <strong>and</strong> its denominator in the same paragraph. Descriptive evidence only: no prediction, no trading instruction.</p></blockquote>
+<h2>2. The 13:00 Opening</h2>
+<p>Minute <code>780</code> = <strong>13:00 UTC</strong> is the anchor bar. Its direction is DOWN 14 / UP 3 over 17 sessions, and the phase classifier calls it a real spike on <strong>15/17 = 88.2%</strong> of them (<code>phase.result.spike.is_real_spike</code>; the classifier&#x27;s own configuration is still marked <code>unvalidated</code>, see chapter 7).</p>
+<div class="tablewrap"><table><thead><tr><th>13:00 bar (minute 780)</th><th>Value across sessions</th></tr></thead><tbody>
+<tr><td>Volume</td><td>10012.3 mean · 7968 median · 1526–20519 range</td></tr>
+<tr><td>Body (pts)</td><td>-6.13 mean · -19.5–16.5</td></tr>
+<tr><td>Range (pts)</td><td>17.34 mean · 7–34.5</td></tr>
+<tr><td>Range as fraction of the 12:00–13:00 range</td><td>0.22 mean · 0.06–0.42</td></tr>
+</tbody></table></div>
+<p>For reference, the 12:00–13:00 flow window it follows has fraction 0.79 mean (0.55–0.98) on a denominator of 60 1-minute bars.</p>
+<p><strong>The half-hour after the open (13:00–13:30)</strong> — module <code>1300_open</code>, 17 records, 17 complete, 510/510 bars observed:</p>
+<div class="tablewrap"><table><thead><tr><th>Measure</th><th class="num">13:00–13:30</th></tr></thead><tbody>
+<tr><td>Range (pts)</td><td class="num">mean 72.4 / median 72.5 / min 36.8 / max 113.2</td></tr>
+<tr><td>Net (pts)</td><td class="num">mean -1.7 / median -4.2 / min -82.0 / max 71.5</td></tr>
+<tr><td>Eligible minutes</td><td class="num">510</td></tr>
+<tr><td>Volume spikes (cross-day <code>3×</code>)</td><td class="num">18 / 510 = 3.5%</td></tr>
+</tbody></table></div>
+<p>The window opens wide and closes nearly where it started: the range average and the net average above are the two numbers to compare — the net is not a drift estimate, it is the close-minus-open of each session&#x27;s own half-hour, averaged over the sessions.</p>
+<blockquote><p>Source: <code>findings/*_event_data.json</code> → <code>phase.result.spike</code>, <code>phase.result.flow</code>, <code>modules.1300_open</code>; <code>event_data/normalized/1300_open/*.json</code> → <code>measurements</code>, <code>events</code>.</p></blockquote>
+<h2>3. Legs &amp; Phase Decomposition</h2>
+<h3>Phase windows (fixed literal)</h3>
+<div class="tablewrap"><table><thead><tr><th>Phase</th><th>Minutes of day</th><th>UTC</th></tr></thead><tbody>
+<tr><td>Flow</td><td>[720, 780)</td><td>12:00–13:00</td></tr>
+<tr><td>Event bar</td><td>[780, 781)</td><td>13:00</td></tr>
+<tr><td>Post reaction</td><td>[781, 827)</td><td>13:01–13:47</td></tr>
+<tr><td>Priming floor</td><td>775</td><td>12:55</td></tr>
+</tbody></table></div>
+<p><code>PhaseWindows(flow_lo=720, flow_hi=780, event_min=780, post_lo=781, post_hi=827, priming_lo=775)</code> — applied to <strong>17</strong> sessions, all with <code>phase.status = OK 17</code>.</p>
+<h3>Phase outcome</h3>
+<div class="tablewrap"><table><thead><tr><th>Phase field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Flow direction (12:00–13:00)</td><td>UP 9 / DOWN 8</td></tr>
+<tr><td>Flow fraction of range</td><td>0.79 mean · 0.55–0.98</td></tr>
+<tr><td>Flow range (pts)</td><td>mean 99.9 / median 81.8 / min 31.2 / max 254.8</td></tr>
+<tr><td>Priming detected</td><td>10/17</td></tr>
+<tr><td>Priming opposes flow</td><td>17/17 (direction: DOWN 9 / UP 8)</td></tr>
+<tr><td>Event bar is a real spike</td><td>15/17</td></tr>
+<tr><td>Post reaction is real</td><td>10/17 (direction: UP 17)</td></tr>
+<tr><td>Post fraction</td><td>0.86 mean · 0.01–2.99</td></tr>
+<tr><td>Residual fraction (to 13:47)</td><td>0.16 mean</td></tr>
+<tr><td>Recovery holds</td><td>0 17 (attempts mean 1.59)</td></tr>
+<tr><td>Normalizer (<code>pre_13_00_range_pts</code>)</td><td>99.87 mean · 31.25–254.75</td></tr>
+</tbody></table></div>
+<p>Priming is detected on a minority of sessions but *opposes* the flow on every one of them (17/17) — that is the field&#x27;s definition doing its job, not an independent finding. <code>recovery_holds = 0 17</code> across all 17 sessions, so the post reaction is a continuation read, never a recovery read, on this population.</p>
+<h3>Phase sequence</h3>
+<p>6 distinct 5-phase sequences over 17 sessions:</p>
+<div class="tablewrap"><table><thead><tr><th>Sequence (5 phases)</th><th class="num">Sessions</th></tr></thead><tbody>
+<tr><td>DOWN → UP → DOWN → UP → DOWN</td><td class="num">6</td></tr>
+<tr><td>UP → DOWN → DOWN → UP → UP</td><td class="num">5</td></tr>
+<tr><td>UP → DOWN → DOWN → UP → DOWN</td><td class="num">2</td></tr>
+<tr><td>UP → DOWN → UP → UP → UP</td><td class="num">2</td></tr>
+<tr><td>DOWN → UP → DOWN → UP → UP</td><td class="num">1</td></tr>
+<tr><td>DOWN → UP → UP → UP → DOWN</td><td class="num">1</td></tr>
+</tbody></table></div>
+<p>The two most frequent sequences cover 11/17 = 64.7% of sessions. The sequence is descriptive of the phase classifier&#x27;s own call order; it is not a forecast.</p>
+<h3>Legs (rated sub-windows)</h3>
+<div class="tablewrap"><table><thead><tr><th>Leg</th><th>Window (UTC)</th><th>Range (pts)</th><th class="num">Net (pts)</th><th class="num">Eligible minutes</th><th class="num">Spikes</th></tr></thead><tbody>
+<tr><td>13:00–13:30 Opening</td><td>13:00–13:30</td><td>mean 72.4 / median 72.5 / min 36.8 / max 113.2</td><td class="num">mean -1.7 / median -4.2 / min -82.0 / max 71.5</td><td class="num">510</td><td class="num">18</td></tr>
+<tr><td>13:30–14:00 Mid</td><td>13:30–14:00</td><td>mean 92.0 / median 71.0 / min 36.0 / max 226.2</td><td class="num">mean 16.8 / median 1.2 / min -64.2 / max 169.8</td><td class="num">510</td><td class="num">26</td></tr>
+<tr><td>14:00–14:25 Hour</td><td>14:00–14:25</td><td>mean 61.5 / median 54.8 / min 27.5 / max 137.2</td><td class="num">mean -2.8 / median 2.0 / min -115.8 / max 49.8</td><td class="num">425</td><td class="num">0</td></tr>
+<tr><td>14:25–14:30 Close (excluded from rates)</td><td>14:25–14:30</td><td>mean 39.4 / median 34.8 / min 17.2 / max 75.5</td><td class="num">mean -2.6 / median 2.5 / min -51.8 / max 34.5</td><td class="num">0 (excluded)</td><td class="num">0</td></tr>
+</tbody></table></div>
+<p>Rated legs: <strong>3 of 4</strong> windows — <code>1425_close</code> carries 0 eligible minutes (the <code>865–869</code> settlement ramp), so its range and net are measured and published but never enter a rate denominator (chapter 7 records this as parked).</p>
+<blockquote><p>Source: <code>findings/*_event_data.json</code> → <code>phase.windows</code>, <code>phase.result</code> (flow, priming, spike, post, residual, sequence, normalizer), <code>modules.&lt;key&gt;</code>; <code>event_data/normalized/&lt;module&gt;/*.json</code> → <code>measurements</code>.</p></blockquote>
+<h2>4. Drop / Reversal Check</h2>
+<p><strong>No scheduled drop event exists in the 13:00–14:30 window.</strong> Unlike the 09:00–10:00 section (which owns the 09:19 drop), this section&#x27;s window starts at 13:00 and ends at 14:30 — there is no comparable single-minute event to scan for.</p>
+<p>The closest analogues are:</p>
+<div class="tablewrap"><table><thead><tr><th>Candidate</th><th>Window (UTC)</th><th>What it is</th><th>Why it is not a drop</th></tr></thead><tbody>
+<tr><td><code>1300_open</code></td><td>13:00–13:30</td><td>First 30 minutes after the 12:00 hour</td><td>The 12:00→13:00 leg is the *setup* (Q1 anchor), not a drop</td></tr>
+<tr><td><code>1330_mid</code></td><td>13:30–14:00</td><td>Mid-window, contains the 13:30 round hour</td><td class="wrap">13:30 is a round-hour volume artifact (2.34× median), not a directional drop</td></tr>
+<tr><td><code>1400_hour</code></td><td>14:00–14:25</td><td>Contains the 14:00 round hour</td><td class="wrap">14:00 is a round-hour volume artifact (1.90× median), not a directional drop</td></tr>
+</tbody></table></div>
+<h3>What this chapter would contain if a drop existed</h3>
+<p>If a future iteration adds a drop scanner (e.g. a 13:05–13:10 window), this chapter would report:</p>
+<ul><li>Drop direction (UP / DOWN / FLAT) per session</li><li>Drop magnitude (points and ticks)</li><li>Volume at the drop bar vs cross-day hour-slot baseline</li><li>Post-drop recovery (HELD / PARTIAL / FULL consumption grade)</li><li>The same 7-block spike measurement structure used in chapter 5</li></ul>
+<p><strong>Verdict: no drop in this window.</strong> The 13:00–14:30 window is a continuation/extension window (Q1), not a reversal window. The 12:00→13:00 leg is the anchor, not the event.</p>
+<blockquote><p>Source: <code>findings/*_event_data.json</code> (<code>continuation_q1</code> field), <code>event_data/normalized/&lt;module&gt;/*.json</code> (<code>events</code> arrays — no drop events).</p></blockquote>
+<blockquote><p>This chapter is intentionally short. It exists so the reader knows the question was asked, not forgotten.</p></blockquote>
+<h2>5. Volume &amp; Spikes</h2>
+<h3>5a. Baseline definition</h3>
+<ul><li><strong>Kind:</strong> <code>cross_day_hour_slot</code></li><li><strong>Leave-one-out:</strong> <code>True</code></li><li><strong>Statistic:</strong> median volume of the same clock minute on the other sessions</li><li><strong>Spike threshold:</strong> 3.0× the cross-day hour-slot median</li><li><strong>Sessions in population:</strong> 17</li></ul>
+<p>A <strong>trailing</strong> baseline (30-min lookback) is deliberately NOT used. At round hours (13:30, 14:00) the trailing window straddles dead air at the session boundary and collapses the denominator, producing false 2–3× spikes. The cross-day hour-slot baseline compares each minute to the same clock minute on the *other* sessions, which eliminates this artifact.</p>
+<h3>5b. Global spike summary</h3>
+<ul><li><strong>Total spike events:</strong> 44</li><li><strong>By module:</strong> 1330_mid 26 / 1300_open 18</li><li><strong>By date (top 5):</strong> 2026-08-20 13 / 2026-08-19 9 / 2026-08-12 8 / 2026-08-07 6 / 2026-09-15 4 / 2026-08-06 1 / 2026-08-17 1 / 2026-07-30 1 / 2026-08-13 1</li><li><strong>Round-hour flagged:</strong> 3 (6.8% of total)</li></ul>
+<h3>5c. Spike ratios (volume / baseline)</h3>
+<div class="tablewrap"><table><thead><tr><th>Statistic</th><th class="num">Value</th></tr></thead><tbody>
+<tr><td>Count</td><td class="num">44</td></tr>
+<tr><td>Mean</td><td class="num">3.87</td></tr>
+<tr><td>Median</td><td class="num">3.54</td></tr>
+<tr><td>Min</td><td class="num">3</td></tr>
+<tr><td>Max</td><td class="num">7.23</td></tr>
+</tbody></table></div>
+<h3>5d. Spike volumes</h3>
+<div class="tablewrap"><table><thead><tr><th>Statistic</th><th class="num">Value</th></tr></thead><tbody>
+<tr><td>Count</td><td class="num">44</td></tr>
+<tr><td>Mean</td><td class="num">27800.2</td></tr>
+<tr><td>Median</td><td class="num">24359.5</td></tr>
+<tr><td>Min</td><td class="num">17312</td></tr>
+<tr><td>Max</td><td class="num">79307</td></tr>
+</tbody></table></div>
+<h3>5e. Per-module spike counts</h3>
+<div class="tablewrap"><table><thead><tr><th>Module</th><th>Window (UTC)</th><th class="num">Spikes</th><th class="num">Eligible minutes</th><th>Range (pts)</th></tr></thead><tbody>
+<tr><td>13:00–13:30 Opening</td><td>13:00–13:30</td><td class="num">18</td><td class="num">510</td><td>mean 72.4 / median 72.5 / min 36.8 / max 113.2</td></tr>
+<tr><td>13:30–14:00 Mid</td><td>13:30–14:00</td><td class="num">26</td><td class="num">510</td><td>mean 92.0 / median 71.0 / min 36.0 / max 226.2</td></tr>
+<tr><td>14:00–14:25 Hour</td><td>14:00–14:25</td><td class="num">0</td><td class="num">425</td><td>mean 61.5 / median 54.8 / min 27.5 / max 137.2</td></tr>
+<tr><td>14:25–14:30 Close (excluded from rates)</td><td>14:25–14:30</td><td class="num">0</td><td class="num">0</td><td>mean 39.4 / median 34.8 / min 17.2 / max 75.5</td></tr>
+</tbody></table></div>
+<h3>5f. Round-hour artifact guard</h3>
+<p>The following minutes are <strong>round hours</strong> and are flagged as potential artifacts. Any volume figure at these minutes must be reported against the cross-day hour-slot baseline, never the trailing one:</p>
+<div class="tablewrap"><table><thead><tr><th>Minute (UTC)</th><th>Measured ratio vs median</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>13:30</td><td>2.34×</td><td>Round-hour artifact — not a market event</td></tr>
+<tr><td>14:00</td><td>1.90×</td><td>Round-hour artifact — not a market event</td></tr>
+</tbody></table></div>
+<p>Of the 44 spike events detected, <strong>3</strong> fall on flagged round-hour minutes. These are reported for completeness but must not be interpreted as market events.</p>
+<blockquote><p>Source: <code>event_data/normalized/&lt;module&gt;/*.json</code> (<code>events</code>, <code>features.round_hour_spike_minutes</code>), <code>findings/*_event_data.json</code> (<code>rates.volume_spike_cross_day</code>, <code>baseline</code>).</p></blockquote>
+<blockquote><p>Every rate carries its count and denominator. Spike ratios are <code>volume / cross_day_hour_slot_median</code>, never <code>volume / trailing_mean</code>.</p></blockquote>
+<h2>6. Cross-event Combination</h2>
+<h3>6a. Q1 — Does the afternoon extend or retrace the 12:00 move?</h3>
+<p><strong>Question:</strong> Q1 — does the afternoon extend or retrace the 12:00 move?</p>
+<ul><li><strong>Measured sessions:</strong> 17</li><li><strong>Verdict:</strong> EXTENDS 13 / RETRACES 4</li><li><strong>Sign agreement (12:00→13:00 vs 12:00→14:29):</strong> True 13 / False 4</li><li><strong>Direction 12:00→13:00:</strong> UP 10 / DOWN 7</li><li><strong>Direction 12:00→14:29:</strong> DOWN 9 / UP 8</li></ul>
+<p>The plan&#x27;s falsifier measured <strong>71% continuation</strong> (12/17 dates). This section&#x27;s pipeline measures <strong>17 sessions</strong> with the same anchors (11:59 close, 12:59 close, 14:29 close).</p>
+<h3>6b. Leg measurements</h3>
+<div class="tablewrap"><table><thead><tr><th>Leg</th><th>Points (mean / median)</th><th>Ticks (mean / median)</th></tr></thead><tbody>
+<tr><td>12:00→13:00</td><td>-1.4 / 9.25</td><td>-5.59 / 37</td></tr>
+<tr><td>12:00→14:29</td><td>8.85 / -8.75</td><td>35.41 / -35</td></tr>
+</tbody></table></div>
+<h3>6c. Spike × Phase co-occurrence</h3>
+<ul><li><strong>Total spike events:</strong> 44</li><li><strong>Sessions with a real spike (event bar):</strong> 15/17</li><li><strong>Post-reaction is real:</strong> 10/17</li></ul>
+<p>The phase decomposition (chapter 3) already establishes the sequence (FLOW → PRIMING → SPIKE → POST → RESIDUAL). This section answers whether the spike bars coincide with the volume-spike events from chapter 5:</p>
+<ul><li><strong>Spike events on phase event bar:</strong> 32 of 44 spike events land on the phase event bar (13:00).</li></ul>
+<h3>6d. Interpretation</h3>
+<p>The 13:00–14:30 window is a <strong>continuation window</strong>, not a reversal window. The 70.6% continuation rate measured in the plan&#x27;s falsifier is the strongest signal in this section. The phase sequence (chapter 3) and the spike measurements (chapter 5) are supporting evidence, not the primary finding.</p>
+<blockquote><p>Source: <code>findings/*_event_data.json</code> (<code>continuation_q1</code>, <code>phase</code>), <code>event_data/normalized/&lt;module&gt;/*.json</code> (<code>events</code>).</p></blockquote>
+<blockquote><p>Q1 anchors: 12:00 = close of 11:59 bar (minute 719), 13:00 = close of 12:59 bar (minute 779), 14:29 = close of 14:29 bar (minute 869). The 14:29 anchor is a measurement endpoint, never a rate input.</p></blockquote>
+<h2>7. Parked / Low-confidence</h2>
+<h3>7a. Parked work</h3>
+<p>The following items were measured but are <strong>not promoted to findings</strong> because they lack sufficient evidence or are known artifacts:</p>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Window</th><th>Reason parked</th></tr></thead><tbody>
+<tr><td><code>1425_close</code> module</td><td>14:25–14:30</td><td class="wrap">0 eligible minutes — settlement ramp, not market. Range and net are measured but never enter a rate denominator.</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Round-hour spike events</th><th>13:30, 14:00</th><th>3 events flagged — round-hour artifacts, not market events.</th></tr></thead><tbody>
+</tbody></table></div>
+<h3>7b. Known defects and limitations</h3>
+<div class="tablewrap"><table><thead><tr><th>Defect</th><th>Impact</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Settlement ramp (14:25–14:29)</td><td>1.65× body volume, not market</td><td class="wrap">Excluded from event rates; <code>1425_close</code> module has 0 eligible minutes</td></tr>
+<tr><td>Round-hour artifacts (13:30, 14:00)</td><td>2.34× / 1.90× median volume</td><td>Cross-day hour-slot baseline; flagged in chapter 5</td></tr>
+<tr><td>Phase config status <code>unvalidated</code></td><td>Phase thresholds calibrated for 11:00 event</td><td class="wrap">Windows shifted to 13:00; thresholds inherited — interpret with caution</td></tr>
+<tr><td>Single-instrument (NQ only)</td><td>No cross-instrument validation</td><td>Out of scope for this section</td></tr>
+</tbody></table></div>
+<h3>7c. What is NOT in this report</h3>
+<ul><li><strong>No 09:19-style drop scan</strong> — no scheduled drop exists in 13:00–14:30 (chapter 4).</li><li><strong>No 15-second resolution analysis</strong> — 1-min basis only; 15s data available but not used (blueprint rule).</li><li><strong>No cross-sectional comparison</strong> — this section reports 1-230pm only; other windows own their windows.</li><li><strong>No trading signals or predictions</strong> — descriptive evidence only.</li></ul>
+<blockquote><p>Source: <code>findings/*_event_data.json</code> (<code>baseline</code>, <code>excluded_minutes</code>, <code>warnings</code>), <code>event_data/normalized/&lt;module&gt;/*.json</code> (<code>coverage</code>, <code>features</code>).</p></blockquote>
+<blockquote><p>This chapter is mandatory per the section blueprint. It must be present even when empty of findings.</p></blockquote>
+<h2>8. Reading Rules &amp; Limits</h2>
+<h3>8.1 Window definition</h3>
+<ul><li><strong>Window:</strong> <code>13:00</code>–<code>14:30</code> UTC = half-open minutes-of-day <code>[780, 870)</code> = <strong>90 one-minute bars</strong> per session.</li><li>**Closed form <code>[780, 870]</code> returns 91 bars** — 0 of 17 dates have 90 bars in the closed form. The half-open form is the only encoding that returns 90.</li><li><strong>15-second data exists</strong> (<code>bars_15sec</code>, 360 bars/date × 17) but is NOT used in this report. The 1-minute basis is the standard. If 15s is added later, it is an overlay, never a replacement.</li></ul>
+<h3>8.2 Population denominator</h3>
+<ul><li><strong>Population:</strong> <strong>17 sessions</strong> with intraday data.</li><li><strong>Excluded:</strong> <code>07-31</code>, <code>08-05</code>, <code>08-11</code> — overnight rollover days with only 300 bars (00:00–04:59), no 13:00–14:30 session. They are <strong>excluded, not missing</strong>.</li><li><strong>Every rate carries its count AND denominator</strong> in the same paragraph. A rate without a denominator is not a measurement.</li></ul>
+<h3>8.3 Settlement ramp exclusion</h3>
+<ul><li><strong>Excluded minutes:</strong> <code>865–869</code> (14:25–14:29 UTC).</li><li><strong>Why:</strong> The last 5 minutes of the window (14:25–14:29) carry <strong>1.65× the body volume</strong> (median). This is settlement mechanics, not market behaviour. Including it in event rates silently mixes a market measurement with a settlement artifact.</li><li><strong>Effect:</strong> The <code>1425_close</code> module has <strong>0 eligible minutes</strong> by design. Its range and net are measured and published (chapter 3) but never enter a rate denominator.</li></ul>
+<h3>8.4 Round-hour artifact guard</h3>
+<ul><li><strong>Flagged minutes:</strong> <code>13:30</code> (2.34× median) and <code>14:00</code> (1.90× median).</li><li><strong>Why:</strong> A trailing baseline (30-min lookback) at a round hour straddles dead air at the session boundary and collapses the denominator, producing false 2–3× spikes. The cross-day hour-slot baseline eliminates this.</li><li><strong>Rule:</strong> Any volume figure at 13:30 or 14:00 must be reported against the <strong>cross-day hour-slot baseline</strong>, never the trailing one.</li><li><strong>Measured:</strong> 3 spike events fall on flagged round-hour minutes. They are reported for completeness but must not be interpreted as market events.</li></ul>
+<h3>8.5 Baseline rule</h3>
+<ul><li><strong>Baseline:</strong> <code>cross_day_hour_slot</code>, leave-one-out.</li><li><strong>Statistic:</strong> median volume of the same clock minute on the <strong>other</strong> sessions.</li><li><strong>Spike threshold:</strong> 3.0× the cross-day hour-slot median.</li><li><strong>NOT trailing:</strong> A trailing baseline answers &quot;is this minute big RIGHT NOW&quot; (reactive). The hour-slot baseline answers &quot;is this minute big FOR Its TIME OF DAY&quot; (structural). This report uses the structural baseline because the section&#x27;s question (Q1) is about continuation, not reaction.</li></ul>
+<h3>8.6 Q1 interpretation</h3>
+<ul><li><strong>Question:</strong> Does the afternoon extend or retrace the 12:00 move?</li><li><strong>Anchors:</strong> 12:00 = close of 11:59 bar, 13:00 = close of 12:59 bar, 14:29 = close of 14:29 bar.</li><li><strong>Measured continuation:</strong> 17 sessions, Counter({&#x27;EXTENDS&#x27;: 13, &#x27;RETRACES&#x27;: 4}).</li><li><strong>Plan&#x27;s falsifier:</strong> 71% continuation (12/17 dates).</li><li><strong>Rule:</strong> The 14:29 anchor is a measurement endpoint, never a rate input. It is used only to measure the full leg, not to compute event rates.</li></ul>
+<h3>8.7 What this report is NOT</h3>
+<ul><li><strong>Not a prediction.</strong> Every number is descriptive evidence.</li><li><strong>Not a trading instruction.</strong> No signal, no entry, no stop.</li><li><strong>Not a cross-sectional comparison.</strong> Other windows own their windows.</li><li><strong>Not a 15-second analysis.</strong> 1-min basis only.</li><li><strong>Not a complete market picture.</strong> NQ only, 17 sessions, one window.</li></ul>
+<h3>8.8 Source authority</h3>
+<ul><li><strong>Evidence:</strong> <code>findings/&lt;date&gt;_event_data.json</code> (17 files).</li><li><strong>Normalized modules:</strong> <code>event_data/normalized/&lt;module&gt;/&lt;date&gt;.json</code> (4 modules).</li><li><strong>Manifest:</strong> <code>event_data/manifest.json</code> (schema <code>miniend.manifest/1</code>).</li><li><strong>Bars:</strong> <code>TradingTools/data/replaydata.duckdb</code> (<code>bars_1min</code>, NQ), read-only.</li><li><strong>Never write to:</strong> <code>replaydata.duckdb</code>.</li></ul>
+<blockquote><p>This chapter is mandatory per the section blueprint. It must be present and must be the last chapter.</p></blockquote>
+<blockquote><p>Every rate in this report carries its count and its denominator in the same paragraph. A rate without a denominator is not a measurement.</p></blockquote></div>
+<div class="toolbar">
+<input id="filter" placeholder="filter rows, e.g. 09:  " autocomplete="off">
+<div id="sorthelp">Click any column header to sort. Click again to reverse.
+Numeric columns sort by value; <code>n/days</code> sorts on the numerator.</div>
+</div>
+<script>
+const q = document.getElementById('filter');
+if (q) {
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    document.querySelectorAll('tbody tr').forEach(tr => {
+      tr.style.display = (!v || tr.textContent.toLowerCase().includes(v)) ? '' : 'none';
+    });
+  });
+}
+
+// ---- column sorting -------------------------------------------------------
+// Numeric-aware so "10/17" ranks above "8/17" and "57.7" above "15.6".
+// A cell carrying data-sort is authoritative. Non-numeric cells are left
+// unsorted (the click is a no-op) rather than throwing.
+function cellValue(td) {
+  if (!td) return NaN;
+  const forced = td.getAttribute('data-sort');
+  if (forced !== null) return parseFloat(forced);
+  const t = td.textContent.trim().replace(/[%,~+\u2014]/g, '').replace(/\s+/g, '');
+  const frac = t.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if (frac) return parseFloat(frac[1]);
+  const first = t.match(/^(-?\d+(?:\.\d+)?)/);
+  return first ? parseFloat(first[1]) : NaN;
+}
+document.querySelectorAll('table').forEach(tbl => {
+  const ths = tbl.querySelectorAll('thead th');
+  ths.forEach((th, ci) => {
+    th.classList.add('sortable');
+    th.setAttribute('tabindex', '0');
+    let asc = true;
+    const run = () => {
+      const body = tbl.tBodies[0];
+      if (!body) return;
+      const rows = Array.from(body.rows);
+      if (!rows.length) return;
+      const keyed = rows.map(tr => ({tr: tr, v: cellValue(tr.cells[ci])}));
+      const allNum = keyed.every(k => !isNaN(k.v));
+      if (!allNum) return;                 // leave mixed/text tables alone
+      keyed.sort((a, b) => asc ? a.v - b.v : b.v - a.v);
+      keyed.forEach(k => body.appendChild(k.tr));
+      ths.forEach(x => x.classList.remove('sort-asc', 'sort-desc'));
+      th.classList.add(asc ? 'sort-asc' : 'sort-desc');
+      asc = !asc;
+    };
+    th.addEventListener('click', run);
+    th.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); }
+    });
+  });
+});
+</script>
+</body></html>

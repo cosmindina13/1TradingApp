@@ -29,7 +29,7 @@ Generated 2026-12-04 by Hermes (raccoon). Canonical skill store: `E:\1TradingApp
 - **Load when:** An open trade, a timestamp, session start, or a request for live coaching.
 ### daily-events
 - **What it is:** NQ daily event patterns: two-pass resistance detection on 15-sec bars, buildup length, sell-off measurement.
-- **Load when:** Event pattern questions, pre-London / 09-10 / 10-11 windows.
+- **Load when:** Event pattern questions, pre-London / 09-10 / 10-11 sections.
 
 ## 2. Reference files that ship INSIDE the skills
 

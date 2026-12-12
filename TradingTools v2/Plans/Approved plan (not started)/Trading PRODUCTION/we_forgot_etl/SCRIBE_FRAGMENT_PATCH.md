@@ -76,4 +76,4 @@ That is a **second, separate** change: move the `trade` formatting out of Bonsai
 It is NOT done here (this patch only re-routes the write). Doing it means `auto_grid()` writes the
 formatted Markdown `trade` fragment itself in Python and Bonsai is invoked only for observation/
 prediction/lesson prose. That is a ~40-line addition and aligns with S5 D3 + S2 ("trades: script").
-**Recommend doing it as its own small change before S5 tooling-extract**, since it sets the boundary.
+**Recommend doing it as its own small change before S5 scripts-extract**, since it sets the boundary.

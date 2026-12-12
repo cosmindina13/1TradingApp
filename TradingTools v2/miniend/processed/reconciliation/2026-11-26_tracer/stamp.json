@@ -1,0 +1,11 @@
+{
+ "created_at": "2026-12-12T02:00:07.432184+00:00",
+ "fragments": [
+  {
+   "path": "E:\\1TradingApp\\TradingTools v2\\tests\\fixtures\\fragments\\2026-11-26\\065500_prediction.md",
+   "sha256": "f7a7ccd4520d1fc58e036205964df5bb7d870ea789eae16ae45f4b50d2f7db98"
+  }
+ ],
+ "render_sha256": "17786d2463acfe7792136cc5375635773417f913592e1f9310adddf04cd67129",
+ "session_id": "2026-11-26_NQ"
+}

@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared Tool Census — miniend/scripts/shared vs. every section</title>
+<style>
+:root{
+--imp:#4ade80;--impbg:#12351f;--frk:#fbbf24;--frkbg:#3a2a06;--acc:#60a5fa;
+--fg:#d6d9e0;--dim:#8b93a7;--line:#2d3444;--bg:#14171f;--soft:#1b1f2b;
+--panel:#1b1f2b;--panel2:#202634;--row:#181c26;--rowalt:#1b202b;
+--impbr:#1f5133;--frkbr:#5c4410;--accbr:#2f4d7a;--shadow:0 2px 8px rgba(0,0,0,.35);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+ font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.88em;
+ background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:.08em .34em;}
+h1{font-size:1.75rem;margin:0 0 .35rem;letter-spacing:-.01em;line-height:1.25;}
+h2{font-size:1.3rem;margin:2.6rem 0 .8rem;padding-bottom:.35rem;border-bottom:2px solid var(--line);}
+h3{font-size:1.06rem;margin:2rem 0 .5rem;color:#c3ccdd;}
+p{margin:.6rem 0;}
+a{color:var(--acc);}
+.wrap{max-width:1180px;margin:0 auto;padding:2rem 1.4rem 6rem;}
+
+/* sticky contents */
+.toc{position:sticky;top:0;z-index:20;background:rgba(20,23,31,.92);backdrop-filter:blur(8px);
+ border-bottom:1px solid var(--line);box-shadow:var(--shadow);
+ margin:0 0 1.6rem;padding:.5rem 0;}
+.toc-h{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);
+ font-weight:700;padding:.15rem 0 .35rem;}
+.toc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.2rem .3rem;}
+.toc li{margin:0;}
+.toc a{display:block;text-decoration:none;color:var(--fg);font-size:.78rem;
+ padding:.22rem .5rem;border-radius:5px;white-space:nowrap;}
+.toc a:hover{background:var(--panel2);color:var(--acc);box-shadow:inset 2px 0 0 var(--acc);}
+.toc-l3 a{color:var(--dim);font-size:.73rem;padding-left:.35rem;}
+
+/* tables */
+table{border-collapse:collapse;width:100%;margin:1rem 0 1.4rem;font-size:.85rem;}
+th,td{border:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-weight:650;font-size:.78rem;white-space:nowrap;}
+tbody tr:nth-child(even){background:var(--rowalt);}
+tbody tr:hover{background:#243049;}
+
+/* master matrix */
+.matrix-wrap{overflow-x:auto;}
+table.matrix{width:auto;min-width:640px;}
+table.matrix th.c,table.matrix td.c{text-align:center;width:3.1rem;}
+table.matrix td.n{color:var(--dim);width:2.2rem;}
+table.matrix td.loc{color:var(--dim);text-align:right;width:3.4rem;}
+table.matrix td.sites{text-align:right;font-weight:650;}
+table.matrix td.m{white-space:nowrap;}
+.st-import{color:var(--imp);font-weight:700;}
+.st-fork{color:var(--frk);font-weight:700;}
+.st-none{color:#4a5266;}
+tr.t-orph{background:var(--frkbg);box-shadow:inset 3px 0 0 var(--frk);}
+tr.t-orph:hover{background:#4a350a;}
+tr.t-uni{background:var(--impbg);box-shadow:inset 3px 0 0 var(--imp);}
+tr.t-uni:hover{background:#1a4a2a;}
+
+/* callouts */
+blockquote{margin:1rem 0;padding:.7rem 1rem;border-left:3px solid var(--acc);
+ background:var(--panel);color:#c3ccdd;border-radius:0 6px 6px 0;}
+blockquote p{margin:.3rem 0;}
+
+hr{border:0;border-top:1px solid var(--line);margin:2.4rem 0;}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:1.1rem;margin:.9rem 0 1.2rem;
+ font-size:.82rem;color:#a8b0c2;}
+.legend span{display:inline-flex;align-items:center;gap:.35rem;}
+.sw{font-weight:700;font-size:1rem;}
+
+/* orphan badge */
+.badge{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.04em;
+ text-transform:uppercase;padding:.13em .45em;border-radius:4px;
+ background:var(--frkbg);color:var(--frk);border:1px solid var(--frkbr);border-radius:5px;}
+
+footer{margin-top:3.5rem;padding-top:1rem;border-top:1px solid var(--line);
+ color:var(--dim);font-size:.78rem;}
+
+/* per-section column accents (header underline) */
+table.matrix thead th:nth-child(4){box-shadow:inset 0 -2px 0 #a78bfa;}
+table.matrix thead th:nth-child(5){box-shadow:inset 0 -2px 0 #60a5fa;}
+table.matrix thead th:nth-child(6){box-shadow:inset 0 -2px 0 #34d399;}
+table.matrix thead th:nth-child(7){box-shadow:inset 0 -2px 0 #fbbf24;}
+table.matrix thead th:nth-child(8){box-shadow:inset 0 -2px 0 #fb7185;}
+table.matrix thead th:nth-child(9){box-shadow:inset 0 -2px 0 #22d3ee;}
+table.matrix thead th:nth-child(10){box-shadow:inset 0 -2px 0 #94a3b8;}
+table.matrix td.c{font-size:.92rem;}
+tbody tr{transition:background .12s ease;}
+@media print{.toc{display:none;}body{font-size:11pt;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="topline" style="color:#666;font-size:.8rem;margin:0 0 .2rem">
+Generated from <code>_shared_tool_usadge.md</code> + <code>_shared_usage.json</code>
+&middot; 20 shared modules &middot; 4,580 lines &middot; 70 import sites &middot; 5 orphans
+</p>
+<nav class="toc"><div class="toc-h">Contents</div><ul>
+<li class="toc-l2"><a href="#1-how-to-read-the-matrix">1. How to read the matrix</a></li>
+<li class="toc-l3"><a href="#section-inventory">Section inventory</a></li>
+<li class="toc-l2"><a href="#2-master-matrix-all-20-global-tools-7-windows">2. Master matrix — all 20 global tools × 7 windows</a></li>
+<li class="toc-l3"><a href="#same-matrix-grouped-by-adoption">Same matrix, grouped by adoption</a></li>
+<li class="toc-l2"><a href="#3-module-by-module-detail">3. Module-by-module detail</a></li>
+<li class="toc-l3"><a href="#31-anchorspy-174-lines">3.1 anchors.py — 174 lines</a></li>
+<li class="toc-l3"><a href="#32-consumptionpy-414-lines">3.2 consumption.py — 414 lines</a></li>
+<li class="toc-l3"><a href="#33-coveragepy-23-lines">3.3 coverage.py — 23 lines</a></li>
+<li class="toc-l3"><a href="#34-event_phasepy-297-lines">3.4 event_phase.py — 297 lines</a></li>
+<li class="toc-l3"><a href="#35-measurementspy-19-lines">3.5 measurements.py — 19 lines</a></li>
+<li class="toc-l3"><a href="#36-populationpy-71-lines">3.6 population.py — 71 lines</a></li>
+<li class="toc-l3"><a href="#37-price_normalizerpy-279-lines">3.7 price_normalizer.py — 279 lines</a></li>
+<li class="toc-l3"><a href="#38-querypy-99-lines">3.8 query.py — 99 lines</a></li>
+<li class="toc-l3"><a href="#39-returnspy-247-lines">3.9 returns.py — 247 lines</a></li>
+<li class="toc-l3"><a href="#310-smc_eventspy-378-lines">3.10 smc_events.py — 378 lines</a></li>
+<li class="toc-l3"><a href="#311-smc_structurepy-110-lines">3.11 smc_structure.py — 110 lines</a></li>
+<li class="toc-l3"><a href="#312-spike_builderpy-418-lines">3.12 spike_builder.py — 418 lines</a></li>
+<li class="toc-l3"><a href="#313-spike_measurementpy-223-lines">3.13 spike_measurement.py — 223 lines</a></li>
+<li class="toc-l3"><a href="#314-spike_recurrencepy-311-lines">3.14 spike_recurrence.py — 311 lines</a></li>
+<li class="toc-l3"><a href="#315-start_of_hourpy-368-lines">3.15 start_of_hour.py — 368 lines</a></li>
+<li class="toc-l3"><a href="#316-structurepy-332-lines">3.16 structure.py — 332 lines</a></li>
+<li class="toc-l3"><a href="#317-trendpy-157-lines">3.17 trend.py — 157 lines</a></li>
+<li class="toc-l3"><a href="#318-volumepy-160-lines">3.18 volume.py — 160 lines</a></li>
+<li class="toc-l3"><a href="#319-window_registrypy-190-lines">3.19 window_registry.py — 190 lines</a></li>
+<li class="toc-l3"><a href="#320-zigzagpy-310-lines">3.20 zigzag.py — 310 lines</a></li>
+<li class="toc-l2"><a href="#part-ii-modification-forensics">PART II — Modification forensics</a></li>
+<li class="toc-l2"><a href="#4-local-forks-of-shared-tools">4. Local forks of shared tools (◐)</a></li>
+<li class="toc-l3"><a href="#verdict-on-the-forks">Verdict on the forks</a></li>
+<li class="toc-l2"><a href="#5-clone-families-duplicated-blocks-measured">5. Clone families — duplicated blocks, measured</a></li>
+<li class="toc-l3"><a href="#headline-clone-pairs-direct-diff">Headline clone pairs (direct diff)</a></li>
+<li class="toc-l3"><a href="#the-two-biggest-carcasses">The two biggest carcasses</a></li>
+<li class="toc-l2"><a href="#6-per-section-adoption-profile">6. Per-section adoption profile</a></li>
+<li class="toc-l2"><a href="#7-implementation-backlog-where-to-drop-a-global-tool-next">7. Implementation backlog — where to drop a global tool next</a></li>
+<li class="toc-l3"><a href="#orphan-rescue-order">Orphan rescue order</a></li>
+<li class="toc-l2"><a href="#8-method-how-this-was-produced">8. Method — how this was produced</a></li>
+</ul></nav>
+<h1 id="shared-tool-census-miniendscriptsshared-vs-every-section">Shared Tool Census — miniend/scripts/shared vs. every section</h1>
+<p><strong>Question answered:</strong> which global tools in <code>TradingTools/miniend/scripts/shared/</code> does each section import, which section runs a <em>modified/local fork</em> instead, and which section uses none of them.</p>
+<p><strong>Generated:</strong> 2026-11-16 · <strong>Source of truth:</strong> AST parse of every <code>.py</code> under <code>scripts/</code> (retired/ and <strong>pycache</strong> excluded) · <strong>Companion data:</strong> <code>_shared_usage.json</code></p>
+<p><strong>Scope:</strong> 7 windows · 20 shared modules (4,580 lines) · 70 import sites · 8 shared test files excluded</p>
+<hr />
+<h2 id="1-how-to-read-the-matrix">1. How to read the matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>●</code></td>
+<td>Section <strong>imports</strong> the shared module</td>
+</tr>
+<tr>
+<td><code>◐</code></td>
+<td>Section runs a <strong>modified / local fork</strong> instead of the shared one</td>
+</tr>
+<tr>
+<td><code>○</code></td>
+<td>Section does <strong>not</strong> use it</td>
+</tr>
+</tbody>
+</table>
+<p>Section key: <strong>A</strong> = 07-09am · <strong>B</strong> = 09-10am · <strong>C</strong> = 10-11am · <strong>D</strong> = 11-12am · <strong>E</strong> = 12-1pm · <strong>F</strong> = 1-230pm · <strong>G</strong> = 30min map prototype</p>
+<h3 id="section-inventory">Section inventory</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Section dir</th>
+<th>.py files (excl. .retired)</th>
+<th>Shared imports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong></td>
+<td><code>07-09am_open/</code></td>
+<td>42</td>
+<td>6</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td><code>09-10am_open/</code></td>
+<td>39</td>
+<td>26</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td><code>10-11am_open/</code></td>
+<td>18</td>
+<td>14</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td><code>11-12am_open/</code></td>
+<td>13</td>
+<td>10</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td><code>12-1pm_open/</code></td>
+<td>9</td>
+<td>8</td>
+</tr>
+<tr>
+<td><strong>F</strong></td>
+<td><code>1-230pm_open/</code></td>
+<td>20</td>
+<td>6</td>
+</tr>
+<tr>
+<td><strong>G</strong></td>
+<td><code>30min_map_prototype/</code></td>
+<td>11</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>30min_map_prototype/</code> is <strong>not a section</strong> — README flags it UNFINISHED and bars any section from citing it. It is included for completeness only.</p>
+</blockquote>
+<hr />
+<h2 id="2-master-matrix-all-20-global-tools-7-windows">2. Master matrix — all 20 global tools × 7 windows</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Shared module</th>
+<th>LOC</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+<th>G</th>
+<th>Import sites</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>anchors.py</code></td>
+<td>174</td>
+<td>●</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>consumption.py</code></td>
+<td>414</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>coverage.py</code></td>
+<td>23</td>
+<td>○</td>
+<td>●</td>
+<td>◐</td>
+<td>◐</td>
+<td>◐</td>
+<td>●</td>
+<td>○</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>event_phase.py</code></td>
+<td>297</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td><strong>2</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>measurements.py</code></td>
+<td>19</td>
+<td>○</td>
+<td>●</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>population.py</code></td>
+<td>71</td>
+<td>○</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>○</td>
+<td><strong>25</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>price_normalizer.py</code></td>
+<td>279</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>query.py</code></td>
+<td>99</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>returns.py</code></td>
+<td>247</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>smc_events.py</code></td>
+<td>378</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>smc_structure.py</code></td>
+<td>110</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>spike_builder.py</code></td>
+<td>418</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td><strong>6</strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>spike_measurement.py</code></td>
+<td>223</td>
+<td>○</td>
+<td>◐</td>
+<td>◐</td>
+<td>◐</td>
+<td>◐</td>
+<td>◐</td>
+<td>○</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>spike_recurrence.py</code></td>
+<td>311</td>
+<td>●</td>
+<td>●</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>start_of_hour.py</code></td>
+<td>368</td>
+<td>○</td>
+<td>○</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>structure.py</code></td>
+<td>332</td>
+<td>○</td>
+<td>●</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>trend.py</code></td>
+<td>157</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>volume.py</code></td>
+<td>160</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>window_registry.py</code></td>
+<td>190</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>zigzag.py</code></td>
+<td>310</td>
+<td>●</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+<td><strong>1</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="same-matrix-grouped-by-adoption">Same matrix, grouped by adoption</h3>
+<p><strong>Tier 1 — universal (5+ windows)</strong></p>
+<ul>
+<li><code>population.py</code> — 5/7 windows, 25 call sites</li>
+<li><code>smc_events.py</code> — 5/7 windows, 6 call sites</li>
+<li><code>spike_builder.py</code> — 5/7 windows, 6 call sites</li>
+</ul>
+<p><strong>Tier 2 — established (2–4 windows)</strong></p>
+<ul>
+<li><code>anchors.py</code> — 2/7 windows, 3 call sites</li>
+<li><code>consumption.py</code> — 3/7 windows, 5 call sites</li>
+<li><code>coverage.py</code> — 2/7 windows, 3 call sites</li>
+<li><code>event_phase.py</code> — 2/7 windows, 2 call sites</li>
+<li><code>measurements.py</code> — 3/7 windows, 5 call sites</li>
+<li><code>price_normalizer.py</code> — 2/7 windows, 3 call sites</li>
+<li><code>spike_recurrence.py</code> — 3/7 windows, 3 call sites</li>
+<li><code>structure.py</code> — 2/7 windows, 3 call sites</li>
+</ul>
+<p><strong>Tier 3 — single-section specialists (1 section)</strong></p>
+<ul>
+<li><code>returns.py</code> — only <strong>12-1</strong> (3 call site)</li>
+<li><code>smc_structure.py</code> — only <strong>11-12</strong> (1 call site)</li>
+<li><code>start_of_hour.py</code> — only <strong>10-11</strong> (1 call site)</li>
+<li><code>zigzag.py</code> — only <strong>07-09</strong> (1 call site)</li>
+</ul>
+<p><strong>Tier 4 — ORPHANED (0 windows import them)</strong></p>
+<ul>
+<li><code>query.py</code> — 99 lines, 4 public defs, <strong>zero importers</strong></li>
+<li><code>spike_measurement.py</code> — 223 lines, 8 public defs, <strong>zero importers</strong></li>
+<li><code>trend.py</code> — 157 lines, 8 public defs, <strong>zero importers</strong></li>
+<li><code>volume.py</code> — 160 lines, 6 public defs, <strong>zero importers</strong></li>
+<li><code>window_registry.py</code> — 190 lines, 9 public defs, <strong>zero importers</strong></li>
+</ul>
+<hr />
+<h2 id="3-module-by-module-detail">3. Module-by-module detail</h2>
+<p>Each entry: what it owns → exactly which files call it → what it is missing.</p>
+<h3 id="31-anchorspy-174-lines">3.1 <code>anchors.py</code> — 174 lines</h3>
+<p><strong>Owns:</strong> StartOfHour anchor table — <code>ANCHORS</code>, <code>TOLERANCE_LADDER</code>, <code>anchor_for</code></p>
+<p><strong>Public constants:</strong> <code>TOLERANCE_LADDER</code></p>
+<p><strong>Public defs:</strong> <code>StartOfHourConfig:</code>, <code>_hm</code>, <code>anchor_for</code></p>
+<p><strong>Used by 3 file(s) in 2 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>07-09</td>
+<td><code>07-09am_open/pipelines/scan_start_of_hour.py</code></td>
+<td><code>ANCHORS</code>, <code>TOLERANCE_LADDER</code>, <code>anchor_for</code></td>
+</tr>
+<tr>
+<td>07-09</td>
+<td><code>07-09am_open/tests/live_check_start_of_hour.py</code></td>
+<td><code>ANCHORS</code>, <code>TOLERANCE_LADDER</code>, <code>anchor_for</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/tools/start_of_hour_cli.py</code></td>
+<td><code>ANCHORS</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="32-consumptionpy-414-lines">3.2 <code>consumption.py</code> — 414 lines</h3>
+<p><strong>Owns:</strong> Wide-event detection + wipe grading (<code>HELD/PARTIAL/FULL</code>), <code>detect_event7</code>, <code>count_secondary_attempts</code></p>
+<p><strong>Public constants:</strong> <code>NOT_FOUND</code>, <code>HELD</code>, <code>PARTIAL</code>, <code>FULL</code>, <code>GRADES</code>, <code>NOTABLE_PCT</code>, <code>FULL_PCT</code></p>
+<p><strong>Public defs:</strong> <code>minute_of</code>, <code>window</code>, <code>_extreme</code>, <code>_origin_before</code>, <code>find_wide_event</code>, <code>measure_wipe</code>, <code>grade_wipe</code>, <code>section_wipe</code>, <code>count_secondary_attempts</code>, <code>measure_event_geometry</code>, <code>detect_event7</code></p>
+<p><strong>Used by 5 file(s) in 3 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/outcomes.py</code></td>
+<td><code>FULL</code>, <code>FULL_PCT</code>, <code>HELD</code>, <code>NOTABLE_PCT</code>, <code>PARTIAL</code>, <code>detect_event7</code>, <code>grade_wipe</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tests/test_outcomes.py</code></td>
+<td><code>FULL</code>, <code>FULL_PCT</code>, <code>HELD</code>, <code>NOTABLE_PCT</code>, <code>PARTIAL</code>, <code>detect_event7</code>, <code>grade_wipe</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/consumption_0910.py</code></td>
+<td><code>FULL</code>, <code>FULL_PCT</code>, <code>HELD</code>, <code>NOTABLE_PCT</code>, <code>PARTIAL</code>, <code>detect_event7</code>, <code>grade_wipe</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/run_consumption.py</code></td>
+<td><code>FULL</code>, <code>HELD</code>, <code>NOT_FOUND</code>, <code>PARTIAL</code>, <code>count_secondary_attempts</code>, <code>detect_event7</code>, <code>window</code></td>
+</tr>
+<tr>
+<td>1-230</td>
+<td><code>1-230pm_open/pipelines/build_event_data.py</code></td>
+<td><code>NOT_FOUND</code>, <code>find_wide_event</code>, <code>grade_wipe</code>, <code>measure_wipe</code>, <code>window</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="33-coveragepy-23-lines">3.3 <code>coverage.py</code> — 23 lines</h3>
+<p><strong>Owns:</strong> Half-open UTC coverage: <code>expected_timestamps</code>, <code>coverage</code>, <code>coverage_from_counts</code></p>
+<p><strong>Public defs:</strong> <code>expected_timestamps</code>, <code>coverage</code>, <code>coverage_from_counts</code></p>
+<p><strong>Used by 3 file(s) in 2 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/build_context_buffer.py</code></td>
+<td><code>coverage</code>, <code>coverage_from_counts</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/build_event_data.py</code></td>
+<td><code>coverage</code>, <code>coverage_from_counts</code></td>
+</tr>
+<tr>
+<td>1-230</td>
+<td><code>1-230pm_open/pipelines/build_event_data.py</code></td>
+<td><code>coverage_from_counts</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="34-event_phasepy-297-lines">3.4 <code>event_phase.py</code> — 297 lines</h3>
+<p><strong>Owns:</strong> <code>PhaseWindows</code> + <code>decompose</code> — priming / flow / post phase split</p>
+<p><strong>Public constants:</strong> <code>TICK</code>, <code>DEFAULT_WINDOWS</code>, <code>FLOW_LO</code>, <code>FLOW_HI</code>, <code>EVENT_MIN</code>, <code>POST_LO</code>, <code>POST_HI</code>, <code>PRIMING_LO</code></p>
+<p><strong>Public defs:</strong> <code>PhaseWindows:</code>, <code>PhaseConfig:</code>, <code>_m</code>, <code>_win</code>, <code>_dir</code>, <code>_hhmm</code>, <code>decompose</code>, <code>_count_recoveries</code></p>
+<p><strong>Used by 2 file(s) in 2 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/phase_decompose.py</code></td>
+<td><code>PhaseWindows</code>, <code>decompose</code></td>
+</tr>
+<tr>
+<td>1-230</td>
+<td><code>1-230pm_open/pipelines/build_event_data.py</code></td>
+<td><code>PhaseWindows</code>, <code>decompose</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="35-measurementspy-19-lines">3.5 <code>measurements.py</code> — 19 lines</h3>
+<p><strong>Owns:</strong> <code>segment_metrics</code> (net/range/path), <code>ticks_to_points</code>, <code>points_to_ticks</code>, TICK=0.25</p>
+<p><strong>Public constants:</strong> <code>TICK</code></p>
+<p><strong>Public defs:</strong> <code>segment_metrics</code>, <code>ticks_to_points</code>, <code>points_to_ticks</code></p>
+<p><strong>Used by 5 file(s) in 3 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/build_context_buffer.py</code></td>
+<td><code>segment_metrics</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/event_0919_drop_scanner.py</code></td>
+<td><code>segment_metrics</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/legs.py</code></td>
+<td><code>segment_metrics</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/tools/shape_0950_1020.py</code></td>
+<td><code>segment_metrics</code></td>
+</tr>
+<tr>
+<td>1-230</td>
+<td><code>1-230pm_open/pipelines/build_event_data.py</code></td>
+<td><code>points_to_ticks</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="36-populationpy-71-lines">3.6 <code>population.py</code> — 71 lines</h3>
+<p><strong>Owns:</strong> <code>usable_sessions</code>, <code>stamp_population</code>, <code>ROLLOVER_SESSIONS</code> — the session roster</p>
+<p><strong>Public constants:</strong> <code>ROLLOVER_SESSIONS</code>, <code>INSTRUMENT</code></p>
+<p><strong>Public defs:</strong> <code>usable_sessions</code>, <code>stamp_population</code></p>
+<p><strong>Used by 25 file(s) in 5 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/outcomes.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/spike_measurements.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/consumption_0910.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/event_0900_0910_patterns.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/event_0915_1000_patterns.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/event_0919_drop_scanner.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/event_box_pattern_scanner.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/event_london_opening.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/legs.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/phase_decompose.py</code></td>
+<td><code>ROLLOVER_SESSIONS</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/pipelines/late_hour_cli.py</code></td>
+<td><code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/pipelines/spike_measurements.py</code></td>
+<td><code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/tools/event_length_measurer.py</code></td>
+<td><code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/tools/event_phase_classifier.py</code></td>
+<td><code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/tools/shape_0950_1020.py</code></td>
+<td><code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/tools/start_of_hour_cli.py</code></td>
+<td><code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/measure_four_directions.py</code></td>
+<td><code>stamp_population</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/run_ab.py</code></td>
+<td><code>stamp_population</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/run_consumption.py</code></td>
+<td><code>stamp_population</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/run_pilot.py</code></td>
+<td><code>stamp_population</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/run_smc.py</code></td>
+<td><code>stamp_population</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/run_structures.py</code></td>
+<td><code>stamp_population</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>12-1</td>
+<td><code>12-1pm_open/pipelines/run_events.py</code></td>
+<td><code>stamp_population</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>12-1</td>
+<td><code>12-1pm_open/pipelines/run_major_moves.py</code></td>
+<td><code>stamp_population</code>, <code>usable_sessions</code></td>
+</tr>
+<tr>
+<td>1-230</td>
+<td><code>1-230pm_open/pipelines/build_event_data.py</code></td>
+<td><code>usable_sessions</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="37-price_normalizerpy-279-lines">3.7 <code>price_normalizer.py</code> — 279 lines</h3>
+<p><strong>Owns:</strong> <code>normalize_surge</code>, <code>normalize_sessions</code>, <code>available_days</code> — cross-day clock normalisation</p>
+<p><strong>Public constants:</strong> <code>DB_PATH</code>, <code>TICK</code></p>
+<p><strong>Public defs:</strong> <code>_hhmm</code>, <code>_clock</code>, <code>normalize_surge</code>, <code>normalize_sessions</code>, <code>available_days</code>, <code>summarize</code>, <code>_print_table</code>, <code>main</code></p>
+<p><strong>Used by 3 file(s) in 2 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/build_event_data.py</code></td>
+<td><code>normalize_surge</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/event_london_opening.py</code></td>
+<td><code>normalize_surge</code></td>
+</tr>
+<tr>
+<td>1-230</td>
+<td><code>1-230pm_open/pipelines/build_event_data.py</code></td>
+<td><code>normalize_surge</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="38-querypy-99-lines">3.8 <code>query.py</code> — 99 lines</h3>
+<p><strong>Owns:</strong> <code>query_feature_rows</code>, <code>query_period_rows</code>, <code>query_prior_session_rows</code> — DuckDB read helpers</p>
+<p><strong>Public defs:</strong> <code>resolve_period</code>, <code>query_feature_rows</code>, <code>query_period_rows</code>, <code>query_prior_session_rows</code></p>
+<p><strong>Used by: NOBODY.</strong> No section imports this module.</p>
+<hr />
+<h3 id="39-returnspy-247-lines">3.9 <code>returns.py</code> — 247 lines</h3>
+<p><strong>Owns:</strong> <code>return_to_origin</code>, <code>containment</code>, <code>minute_census</code> — return-to-origin arithmetic</p>
+<p><strong>Public constants:</strong> <code>RETURN_TOL_PTS</code>, <code>RETURN_TOL_LADDER</code></p>
+<p><strong>Public defs:</strong> <code>return_to_origin</code>, <code>containment</code>, <code>minute_census</code></p>
+<p><strong>Used by 3 file(s) in 1 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12-1</td>
+<td><code>12-1pm_open/pipelines/run_events.py</code></td>
+<td><code>containment</code>, <code>minute_census</code>, <code>return_to_origin</code></td>
+</tr>
+<tr>
+<td>12-1</td>
+<td><code>12-1pm_open/renderers/render_events.py</code></td>
+<td><code>containment</code>, <code>minute_census</code>, <code>return_to_origin</code></td>
+</tr>
+<tr>
+<td>12-1</td>
+<td><code>12-1pm_open/tests/test_events.py</code></td>
+<td><code>containment</code>, <code>minute_census</code>, <code>return_to_origin</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="310-smc_eventspy-378-lines">3.10 <code>smc_events.py</code> — 378 lines</h3>
+<p><strong>Owns:</strong> <code>build_legs</code>, <code>analyse</code>, <code>retrace</code>, <code>classify</code>, <code>market_direction</code>, <code>ladder_count</code></p>
+<p><strong>Public constants:</strong> <code>BOX_PCT_LADDER</code>, <code>MIN_LEG_BARS</code>, <code>LEG_RANGE_FRAC</code>, <code>COUNTER_LEG_FRAC</code>, <code>COUNTER_LEG_LADDER</code>, <code>BOX</code>, <code>LADDER_STEP</code></p>
+<p><strong>Public defs:</strong> <code>_hm</code>, <code>_pivots</code>, <code>build_legs</code>, <code>_verdicts</code>, <code>retrace</code>, <code>classify</code>, <code>market_direction</code>, <code>ladder_count</code>, <code>analyse</code></p>
+<p><strong>Used by 6 file(s) in 5 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>07-09</td>
+<td><code>07-09am_open/pipelines/scan_07_09am.py</code></td>
+<td><code>LEG_RANGE_FRAC</code>, <code>MIN_LEG_BARS</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/spike_measurements.py</code></td>
+<td><code>LEG_RANGE_FRAC</code>, <code>MIN_LEG_BARS</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/pipelines/spike_measurements.py</code></td>
+<td><code>LEG_RANGE_FRAC</code>, <code>MIN_LEG_BARS</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/run_structures.py</code></td>
+<td><code>BOX</code>, <code>BOX_PCT_LADDER</code>, <code>COUNTER_LEG_LADDER</code>, <code>LADDER_STEP</code>, <code>V</code>, <code>analyse</code>, <code>ladder_count</code></td>
+</tr>
+<tr>
+<td>12-1</td>
+<td><code>12-1pm_open/pipelines/run_events.py</code></td>
+<td><code>analyse</code>, <code>build_legs</code>, <code>market_direction</code>, <code>retrace</code></td>
+</tr>
+<tr>
+<td>12-1</td>
+<td><code>12-1pm_open/pipelines/run_major_moves.py</code></td>
+<td><code>analyse</code>, <code>build_legs</code>, <code>market_direction</code>, <code>retrace</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="311-smc_structurepy-110-lines">3.11 <code>smc_structure.py</code> — 110 lines</h3>
+<p><strong>Owns:</strong> <code>swings</code>, <code>structure_breaks</code> — pivot structure (needs smc_events)</p>
+<p><strong>Public defs:</strong> <code>_require</code>, <code>swings</code>, <code>structure_breaks</code>, <code>_as_dict</code></p>
+<p><strong>Used by 1 file(s) in 1 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/pipelines/run_smc.py</code></td>
+<td><code>structure_breaks</code>, <code>swings</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="312-spike_builderpy-418-lines">3.12 <code>spike_builder.py</code> — 418 lines</h3>
+<p><strong>Owns:</strong> <code>build_spike_events</code> — THE cross-day leave-one-out spike builder (SPIKE_X=2.0)</p>
+<p><strong>Public constants:</strong> <code>FLOOR</code>, <code>SPIKE_X</code>, <code>NEAR</code>, <code>LEG_BARS</code>, <code>TOL</code>, <code>MIN_DAYS</code>, <code>KEYS</code></p>
+<p><strong>Public defs:</strong> <code>_m</code>, <code>_hm</code>, <code>_leg_stats</code>, <code>_scan</code>, <code>_consumption_stats</code>, <code>cluster</code>, <code>build_spike_events</code></p>
+<p><strong>Used by 6 file(s) in 5 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>07-09</td>
+<td><code>07-09am_open/pipelines/scan_07_09am.py</code></td>
+<td><code>build_spike_events</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/spike_measurements.py</code></td>
+<td><code>build_spike_events</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/chart/build_1010_payload.py</code></td>
+<td><code>FLOOR</code>, <code>LEG_BARS</code>, <code>MIN_DAYS</code>, <code>NEAR</code>, <code>SPIKE_X</code>, <code>TOL</code>, <code>build_spike_events</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/pipelines/spike_measurements.py</code></td>
+<td><code>FLOOR</code>, <code>LEG_BARS</code>, <code>MIN_DAYS</code>, <code>NEAR</code>, <code>SPIKE_X</code>, <code>TOL</code>, <code>build_spike_events</code></td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>11-12am_open/chart/build_1110_payload.py</code></td>
+<td><code>SPIKE_X</code>, <code>build_spike_events</code></td>
+</tr>
+<tr>
+<td>12-1</td>
+<td><code>12-1pm_open/chart/build_1200_payload.py</code></td>
+<td><code>SPIKE_X</code>, <code>build_spike_events</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="313-spike_measurementpy-223-lines">3.13 <code>spike_measurement.py</code> — 223 lines</h3>
+<p><strong>Owns:</strong> <code>spike_minutes_by_date</code>, <code>recurrence_table</code>, <code>published_rate</code> — spike reporting arithmetic</p>
+<p><strong>Public defs:</strong> <code>minute_of</code>, <code>hhmm</code>, <code>window_minutes</code>, <code>in_window</code>, <code>spike_minutes_by_date</code>, <code>published_rate</code>, <code>recurrence_table</code>, <code>_selftest</code></p>
+<p><strong>Used by: NOBODY.</strong> No section imports this module.</p>
+<hr />
+<h3 id="314-spike_recurrencepy-311-lines">3.14 <code>spike_recurrence.py</code> — 311 lines</h3>
+<p><strong>Owns:</strong> <code>SpikeConfig</code>, <code>episodes</code>, <code>session_spikes</code>, <code>find_recurring_windows</code></p>
+<p><strong>Public defs:</strong> <code>SpikeConfig:</code>, <code>mark_spike_bars</code>, <code>_representative</code>, <code>session_spikes</code>, <code>episodes</code>, <code>_cluster_minutes</code>, <code>find_recurring_windows</code>, <code>_fmt</code>, <code>build</code></p>
+<p><strong>Used by 3 file(s) in 3 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>07-09</td>
+<td><code>07-09am_open/pipelines/scan_07_09am.py</code></td>
+<td><code>SpikeConfig</code>, <code>episodes</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/pipelines/spike_measurements.py</code></td>
+<td><code>SpikeConfig</code>, <code>episodes</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/pipelines/spike_measurements.py</code></td>
+<td><code>SpikeConfig</code>, <code>episodes</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="315-start_of_hourpy-368-lines">3.15 <code>start_of_hour.py</code> — 368 lines</h3>
+<p><strong>Owns:</strong> <code>measure</code>, <code>measure_ladder</code>, <code>locate_event</code> + padding/aftermath/coin-flip</p>
+<p><strong>Public constants:</strong> <code>ST_COMPLETE</code>, <code>ST_NO_EVENT</code>, <code>ST_NO_BARS</code>, <code>ST_UNSCALABLE</code></p>
+<p><strong>Public defs:</strong> <code>_dir</code>, <code>_mean</code>, <code>_safe_median</code>, <code>_terciles</code>, <code>locate_event</code>, <code>measure_paddding</code>, <code>measure_aftermath</code>, <code>measure_coin_flip</code>, <code>measure</code>, <code>measure_ladder</code></p>
+<p><strong>Used by 1 file(s) in 1 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/tools/start_of_hour_cli.py</code></td>
+<td><code>measure_ladder</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="316-structurepy-332-lines">3.16 <code>structure.py</code> — 332 lines</h3>
+<p><strong>Owns:</strong> <code>LegConfig/RunConfig/BoxConfig</code>, <code>detect_legs</code>, <code>detect_boxes</code>, <code>bucket_by_start</code></p>
+<p><strong>Public constants:</strong> <code>TICK</code></p>
+<p><strong>Public defs:</strong> <code>LegConfig:</code>, <code>RunConfig:</code>, <code>BoxConfig:</code>, <code>bar_sign</code>, <code>_build_leg</code>, <code>detect_legs</code>, <code>bucket_by_start</code>, <code>filter_by_report_floor</code>, <code>detect_runs</code>, <code>detect_boxes</code></p>
+<p><strong>Used by 3 file(s) in 2 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/event_box_pattern_scanner.py</code></td>
+<td><code>BoxConfig</code>, <code>LegConfig</code>, <code>detect_boxes</code>, <code>detect_legs</code></td>
+</tr>
+<tr>
+<td>09-10</td>
+<td><code>09-10am_open/tools/legs.py</code></td>
+<td><code>BoxConfig</code>, <code>LegConfig</code>, <code>detect_boxes</code>, <code>detect_legs</code></td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>10-11am_open/tools/event_phase_classifier.py</code></td>
+<td><code>LegConfig</code>, <code>bucket_by_start</code>, <code>detect_legs</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="317-trendpy-157-lines">3.17 <code>trend.py</code> — 157 lines</h3>
+<p><strong>Owns:</strong> <code>measure_hours</code>, <code>classify_trend</code>, <code>persistence</code>, <code>rollup</code> — hourly trend</p>
+<p><strong>Public constants:</strong> <code>TICK</code></p>
+<p><strong>Public defs:</strong> <code>TrendConfig:</code>, <code>_minute</code>, <code>slice_hour</code>, <code>hour_move</code>, <code>classify_trend</code>, <code>measure_hours</code>, <code>persistence</code>, <code>rollup</code></p>
+<p><strong>Used by: NOBODY.</strong> No section imports this module.</p>
+<hr />
+<h3 id="318-volumepy-160-lines">3.18 <code>volume.py</code> — 160 lines</h3>
+<p><strong>Owns:</strong> <code>session_regime_metrics</code>, <code>build_prior_session_baselines</code>, <code>score_session_against_prior_baseline</code></p>
+<p><strong>Public defs:</strong> <code>_minutes</code>, <code>_in_window</code>, <code>_expected_minutes</code>, <code>session_regime_metrics</code>, <code>build_prior_session_baselines</code>, <code>score_session_against_prior_baseline</code></p>
+<p><strong>Used by: NOBODY.</strong> No section imports this module.</p>
+<hr />
+<h3 id="319-window_registrypy-190-lines">3.19 <code>window_registry.py</code> — 190 lines</h3>
+<p><strong>Owns:</strong> <code>load</code>, <code>window_for</code>, <code>window_at</code>, <code>catalog_rows</code>, <code>view_sql</code> — section window registry</p>
+<p><strong>Public constants:</strong> <code>HERE</code>, <code>SCRIPTS</code>, <code>REGISTRY</code>, <code>INSTRUMENT</code></p>
+<p><strong>Public defs:</strong> <code>Window:</code>, <code>minutes</code>, <code>load</code>, <code>window_for</code>, <code>window_at</code>, <code>catalog_rows</code>, <code>view_sql</code>, <code>check</code>, <code>main</code></p>
+<p><strong>Used by: NOBODY.</strong> No section imports this module.</p>
+<hr />
+<h3 id="320-zigzagpy-310-lines">3.20 <code>zigzag.py</code> — 310 lines</h3>
+<p><strong>Owns:</strong> <code>ZigzagConfig</code>, <code>detect_zigzag</code>, <code>classify_legs</code>, <code>measure_retraces</code></p>
+<p><strong>Public defs:</strong> <code>_minute_of_day</code>, <code>ZigzagConfig:</code>, <code>_wick_ok</code>, <code>_confirmed_pivots</code>, <code>_zone_for</code>, <code>classify_legs</code>, <code>measure_retraces</code>, <code>detect_zigzag</code></p>
+<p><strong>Used by 1 file(s) in 1 section(s):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>File</th>
+<th>Symbols imported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>07-09</td>
+<td><code>07-09am_open/pipelines/scan_start_of_hour.py</code></td>
+<td><code>ZigzagConfig</code>, <code>detect_zigzag</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-ii-modification-forensics">PART II — Modification forensics</h2>
+<h2 id="4-local-forks-of-shared-tools">4. Local forks of shared tools (<code>◐</code>)</h2>
+<p>Every row is a section re-implementing or wrapping something <code>shared/</code> already owns. <strong>Adapter</strong> = thin call-site wrapper, thresholds owned by caller, correct. <strong>Wrapper</strong> = 1-line delegate, correct. <strong>Copy</strong> = duplicated body, consolidation candidate.</p>
+<table>
+<thead>
+<tr>
+<th>Shared owner</th>
+<th>Section</th>
+<th>Local site</th>
+<th>Kind</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coverage.coverage_from_counts</code></td>
+<td>09-10</td>
+<td><code>pipelines/build_event_data.py:91</code></td>
+<td>Wrapper</td>
+<td><code>coverage(status,expected,observed)</code> → delegates. 1 line.</td>
+</tr>
+<tr>
+<td><code>coverage.coverage_from_counts</code></td>
+<td>1-230</td>
+<td><code>pipelines/build_event_data.py:287</code></td>
+<td>Wrapper</td>
+<td>Byte-identical to 09-10's wrapper.</td>
+</tr>
+<tr>
+<td><code>structure.detect_legs</code></td>
+<td>09-10</td>
+<td><code>tools/legs.py:359</code></td>
+<td>Adapter</td>
+<td>Owns <code>start_ticks</code>/<code>start_min_bars</code>/<code>end_opp_bars</code>; calls <code>LegConfig</code>. Correct.</td>
+</tr>
+<tr>
+<td><code>structure.detect_legs</code></td>
+<td>10-11</td>
+<td><code>tools/event_phase_classifier.py:116</code></td>
+<td>Adapter</td>
+<td>Docstring confirms the old line-by-line copy was deleted; passes <code>LEG_CONFIG</code>.</td>
+</tr>
+<tr>
+<td><code>coverage.expected_timestamps</code></td>
+<td>10-11</td>
+<td><code>tools/late_hour_windows.py:49</code></td>
+<td><strong>Copy</strong></td>
+<td>Verbatim duplicate of shared/coverage.py.</td>
+</tr>
+<tr>
+<td><code>coverage.expected_timestamps</code></td>
+<td>10-11</td>
+<td><code>tools/market_movement_layer.py:105</code></td>
+<td><strong>Copy</strong></td>
+<td>Verbatim duplicate — second copy in the same section.</td>
+</tr>
+<tr>
+<td><code>coverage.coverage_for_rows</code></td>
+<td>10-11</td>
+<td><code>late_hour_windows.py:59</code> + <code>market_movement_layer.py:115</code></td>
+<td><strong>Copy ×2</strong></td>
+<td>Hand-rolled coverage; shared has <code>coverage()</code> already.</td>
+</tr>
+<tr>
+<td><code>spike_measurement.spike_minutes_by_date</code></td>
+<td>10-11</td>
+<td><code>chart/build_1010_payload.py:246</code></td>
+<td><strong>Copy</strong></td>
+<td>17 lines. Shared module exists and is imported by NOBODY.</td>
+</tr>
+<tr>
+<td><code>spike_measurement.spike_minutes_by_date</code></td>
+<td>11-12</td>
+<td><code>chart/build_1110_payload.py:330</code></td>
+<td><strong>Copy</strong></td>
+<td>17 lines.</td>
+</tr>
+<tr>
+<td><code>spike_measurement.spike_minutes_by_date</code></td>
+<td>12-1</td>
+<td><code>chart/build_1200_payload.py:119</code></td>
+<td><strong>Copy</strong></td>
+<td>17 lines.</td>
+</tr>
+<tr>
+<td><code>spike_measurement.in_window</code></td>
+<td>10-11</td>
+<td><code>tools/shape_0950_1020.py:164</code></td>
+<td><strong>Copy</strong></td>
+<td>Shared has <code>in_window(minute,lo,hi)</code>.</td>
+</tr>
+<tr>
+<td><code>spike_measurement.hhmm</code></td>
+<td>07-09 ×3, 09-10, 1-230</td>
+<td><code>chart/report_parser.py:30</code>, <code>docs/Tutorials/normalize_trades.py:83</code>, <code>tools/measure_event_extension.py:75</code>, <code>pipelines/outcomes.py:86</code>, <code>pipelines/build_event_data.py:176</code></td>
+<td><strong>Copy ×5</strong></td>
+<td>5 local <code>hhmm</code>/<code>_hhmm</code> across 3 windows.</td>
+</tr>
+<tr>
+<td><code>spike_builder._hm</code></td>
+<td>10-11, 12-1, 1-230, 07-09</td>
+<td>4 payload builders + report_parts/common.py</td>
+<td><strong>Copy ×5</strong></td>
+<td>Minute→HH:MM formatter, 5 copies.</td>
+</tr>
+<tr>
+<td><code>population.usable_sessions</code></td>
+<td>10-11</td>
+<td><code>pipelines/late_hour_cli.py:17</code></td>
+<td>Adapter</td>
+<td>Direct import, own SQL filter. Fine.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verdict-on-the-forks">Verdict on the forks</h3>
+<ul>
+<li><strong>Healthy adapters:</strong> 09-10 <code>tools/legs.py</code>, 10-11 <code>event_phase_classifier.py</code>, both <code>coverage()</code> wrappers. These are correct call-site shims — leave them.</li>
+<li><strong>Real duplication:</strong> the three <code>spike_minutes_by_date</code> copies and the two <code>expected_timestamps</code> copies. <strong>5 functions, ~90 duplicated lines.</strong></li>
+<li><strong>Root cause:</strong> <code>shared/spike_measurement.py</code> is complete and tested but has <strong>zero importers</strong>. Sections were written before it existed and never migrated.</li>
+</ul>
+<hr />
+<h2 id="5-clone-families-duplicated-blocks-measured">5. Clone families — duplicated blocks, measured</h2>
+<p>Whitespace-normalised, comment-stripped, <code>difflib</code> ratio &gt; 0.86, same function name, across windows. These are <strong>not</strong> shared-tool failures — no shared module owns them at all.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Copies</th>
+<th>Similarity</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>load_stage()</code> (297 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/run_section.py:108</code>; <code>1-230pm_open/run_section.py:98</code></td>
+</tr>
+<tr>
+<td><code>stage_build()</code> (274 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/run_section.py:131</code>; <code>1-230pm_open/run_section.py:121</code></td>
+</tr>
+<tr>
+<td><code>check_consistency()</code> (152 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/run_section.py:253</code>; <code>1-230pm_open/run_section.py:316</code></td>
+</tr>
+<tr>
+<td><code>report_stale_check()</code> (107 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/run_section.py:298</code>; <code>1-230pm_open/run_section.py:365</code></td>
+</tr>
+<tr>
+<td><code>run_single_session()</code> (90 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/run_section.py:315</code>; <code>1-230pm_open/run_section.py:382</code></td>
+</tr>
+<tr>
+<td><code>main()</code> (45 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/run_section.py:360</code>; <code>1-230pm_open/run_section.py:427</code></td>
+</tr>
+<tr>
+<td><code>_hhmm()</code> (139 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/build_section_chart.py:17</code>; <code>1-230pm_open/chart/build_section_chart.py:17</code></td>
+</tr>
+<tr>
+<td><code>_trailing_mean()</code> (134 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/build_section_chart.py:22</code>; <code>1-230pm_open/chart/build_section_chart.py:22</code></td>
+</tr>
+<tr>
+<td><code>build()</code> (126 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/build_section_chart.py:30</code>; <code>1-230pm_open/chart/build_section_chart.py:30</code></td>
+</tr>
+<tr>
+<td><code>_prose()</code> (473 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:65</code>; <code>1-230pm_open/chart/render_report_html.py:66</code></td>
+</tr>
+<tr>
+<td><code>inline_md()</code> (465 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:73</code>; <code>1-230pm_open/chart/render_report_html.py:74</code></td>
+</tr>
+<tr>
+<td><code>_cells()</code> (449 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:89</code>; <code>1-230pm_open/chart/render_report_html.py:90</code></td>
+</tr>
+<tr>
+<td><code>_align_class()</code> (440 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:98</code>; <code>1-230pm_open/chart/render_report_html.py:99</code></td>
+</tr>
+<tr>
+<td><code>_cell_class()</code> (431 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:107</code>; <code>1-230pm_open/chart/render_report_html.py:108</code></td>
+</tr>
+<tr>
+<td><code>_table()</code> (420 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:118</code>; <code>1-230pm_open/chart/render_report_html.py:119</code></td>
+</tr>
+<tr>
+<td><code>_plain()</code> (396 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:142</code>; <code>1-230pm_open/chart/render_report_html.py:143</code></td>
+</tr>
+<tr>
+<td><code>_ul()</code> (391 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:147</code>; <code>1-230pm_open/chart/render_report_html.py:148</code></td>
+</tr>
+<tr>
+<td><code>_is_block()</code> (369 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:169</code>; <code>1-230pm_open/chart/render_report_html.py:170</code></td>
+</tr>
+<tr>
+<td><code>render_blocks()</code> (359 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:179</code>; <code>1-230pm_open/chart/render_report_html.py:180</code></td>
+</tr>
+<tr>
+<td><code>plotly_tag()</code> (133 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:405</code>; <code>1-230pm_open/chart/render_report_html.py:406</code></td>
+</tr>
+<tr>
+<td><code>build_page()</code> (112 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:426</code>; <code>1-230pm_open/chart/render_report_html.py:427</code></td>
+</tr>
+<tr>
+<td><code>build_chart()</code> (83 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:455</code>; <code>1-230pm_open/chart/render_report_html.py:456</code></td>
+</tr>
+<tr>
+<td><code>render()</code> (64 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:474</code>; <code>1-230pm_open/chart/render_report_html.py:475</code></td>
+</tr>
+<tr>
+<td><code>write()</code> (39 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:499</code>; <code>1-230pm_open/chart/render_report_html.py:500</code></td>
+</tr>
+<tr>
+<td><code>main()</code> (28 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/render_report_html.py:510</code>; <code>1-230pm_open/chart/render_report_html.py:511</code></td>
+</tr>
+<tr>
+<td><code>hm()</code> (161 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/report_parser.py:45</code>; <code>1-230pm_open/chart/report_parser.py:45</code></td>
+</tr>
+<tr>
+<td><code>_cell()</code> (155 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/report_parser.py:51</code>; <code>1-230pm_open/chart/report_parser.py:51</code></td>
+</tr>
+<tr>
+<td><code>_sep_row()</code> (150 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/report_parser.py:56</code>; <code>1-230pm_open/chart/report_parser.py:56</code></td>
+</tr>
+<tr>
+<td><code>parse_recurring_windows()</code> (146 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/report_parser.py:60</code>; <code>1-230pm_open/chart/report_parser.py:60</code></td>
+</tr>
+<tr>
+<td><code>parse_spike_totals()</code> (89 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/report_parser.py:117</code>; <code>1-230pm_open/chart/report_parser.py:117</code></td>
+</tr>
+<tr>
+<td><code>parse_report()</code> (79 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/report_parser.py:127</code>; <code>1-230pm_open/chart/report_parser.py:127</code></td>
+</tr>
+<tr>
+<td><code>load()</code> (23 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/chart/report_parser.py:183</code>; <code>1-230pm_open/chart/report_parser.py:183</code></td>
+</tr>
+<tr>
+<td><code>render()</code> (112 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/renderers/compose_report.py:78</code>; <code>1-230pm_open/renderers/compose_report.py:71</code></td>
+</tr>
+<tr>
+<td><code>write()</code> (103 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/renderers/compose_report.py:87</code>; <code>1-230pm_open/renderers/compose_report.py:80</code></td>
+</tr>
+<tr>
+<td><code>read_day()</code> (77 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/renderers/compose_report.py:113</code>; <code>1-230pm_open/renderers/compose_report.py:106</code></td>
+</tr>
+<tr>
+<td><code>render_report()</code> (69 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/renderers/compose_report.py:121</code>; <code>1-230pm_open/renderers/compose_report.py:114</code></td>
+</tr>
+<tr>
+<td><code>main()</code> (24 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>09-10am_open/renderers/compose_report.py:166</code>; <code>1-230pm_open/renderers/compose_report.py:159</code></td>
+</tr>
+<tr>
+<td><code>main()</code> (74 lines)</td>
+<td>2</td>
+<td>—</td>
+<td><code>10-11am_open/chart/build_1010_payload.py:405</code>; <code>12-1pm_open/chart/build_1200_payload.py:317</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="headline-clone-pairs-direct-diff">Headline clone pairs (direct diff)</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Sections</th>
+<th>Measured similarity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>load_bars()</code></td>
+<td>10 vs 12</td>
+<td><strong>100%</strong></td>
+</tr>
+<tr>
+<td><code>spike_minutes_by_date()</code></td>
+<td>10 vs 12</td>
+<td><strong>100%</strong></td>
+</tr>
+<tr>
+<td><code>payload_kb()</code></td>
+<td>10 vs 12</td>
+<td><strong>100%</strong></td>
+</tr>
+<tr>
+<td><code>to_sessions()</code></td>
+<td>10 vs 12</td>
+<td><strong>94%</strong></td>
+</tr>
+<tr>
+<td><code>check_payload()</code></td>
+<td>10 vs 12</td>
+<td><strong>98%</strong></td>
+</tr>
+<tr>
+<td><code>build_payload()</code></td>
+<td>10 vs 11</td>
+<td><strong>~88%</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-two-biggest-carcasses">The two biggest carcasses</h3>
+<p><strong>1. <code>09-10am_open</code> ≡ <code>1-230pm_open</code></strong> — near-clones. Identical or near-identical:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Functions duplicated</th>
+<th>Lines each</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chart/render_report_html.py</code></td>
+<td><code>render_blocks</code>, <code>inline_md</code>, <code>plotly_tag</code>, <code>build_page</code>, <code>build_chart</code>, <code>render</code>, <code>main</code></td>
+<td>~224 (render_blocks alone)</td>
+</tr>
+<tr>
+<td><code>chart/report_parser.py</code></td>
+<td><code>parse_report</code>, <code>parse_recurring_windows</code>, <code>load</code></td>
+<td>55 + 54 + 23</td>
+</tr>
+<tr>
+<td><code>chart/build_section_chart.py</code></td>
+<td><code>build</code></td>
+<td>126</td>
+</tr>
+<tr>
+<td><code>renderers/compose_report.py</code></td>
+<td><code>render_report</code>, <code>write</code>, <code>main</code></td>
+<td>43 + 24 + 24</td>
+</tr>
+<tr>
+<td><code>run_section.py</code></td>
+<td><code>load_stage</code>, <code>stage_buffer</code>, <code>stage_volume_context</code>, <code>render_one</code>, <code>check_consistency</code>, <code>report_stale_check</code>, <code>run_single_session</code>, <code>main</code></td>
+<td>8 funcs</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2. <code>10-11am</code> ≡ <code>12-1pm</code> chart payloads</strong> — <code>load_bars</code> and <code>spike_minutes_by_date</code> at <strong>100%</strong>, <code>payload_kb</code> <strong>100%</strong> across all three of 10/11/12.</p>
+<hr />
+<h2 id="6-per-section-adoption-profile">6. Per-section adoption profile</h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Imports</th>
+<th>Forks</th>
+<th>Orphans it could adopt</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>07-09</td>
+<td><code>anchors</code>, <code>zigzag</code>, <code>smc_events</code>, <code>spike_builder</code>, <code>spike_recurrence</code></td>
+<td>5× <code>hhmm</code>/<code>_hm</code></td>
+<td><code>spike_measurement</code>, <code>query</code>, <code>coverage</code></td>
+<td>Zigzag + anchors are unique to this section.</td>
+</tr>
+<tr>
+<td>09-10</td>
+<td>10 modules — widest</td>
+<td><code>coverage</code> wrapper, <code>detect_legs</code> adapter</td>
+<td><code>spike_measurement</code>, <code>window_registry</code></td>
+<td>Self-maintaining per README; the reference section.</td>
+</tr>
+<tr>
+<td>10-11</td>
+<td><code>population</code>, <code>spike_builder</code>, <code>measurements</code>, <code>structure</code>, <code>anchors</code>, <code>start_of_hour</code></td>
+<td>2× <code>expected_timestamps</code>, 1× <code>spike_minutes_by_date</code>, 1× <code>in_window</code></td>
+<td><code>spike_measurement</code>, <code>coverage</code>, <code>query</code></td>
+<td>Most forks of any section. Only user of <code>start_of_hour</code>.</td>
+</tr>
+<tr>
+<td>11-12</td>
+<td><code>population</code>, <code>smc_events</code>, <code>smc_structure</code>, <code>spike_builder</code>, <code>consumption</code></td>
+<td>1× <code>spike_minutes_by_date</code></td>
+<td><code>structure</code> (has own), <code>coverage</code>, <code>query</code></td>
+<td>Only user of <code>smc_structure</code>.</td>
+</tr>
+<tr>
+<td>12-1</td>
+<td><code>population</code>, <code>returns</code>, <code>smc_events</code>, <code>spike_builder</code></td>
+<td>1× <code>spike_minutes_by_date</code></td>
+<td><code>spike_measurement</code>, <code>coverage</code>, <code>consumption</code></td>
+<td>Only user of <code>returns</code>. Thinnest section (9 files).</td>
+</tr>
+<tr>
+<td>1-230</td>
+<td><code>population</code>, <code>consumption</code>, <code>coverage</code>, <code>event_phase</code>, <code>measurements</code>, <code>price_normalizer</code></td>
+<td><code>coverage</code> wrapper</td>
+<td><code>spike_builder</code>, <code>spike_measurement</code>, <code>returns</code></td>
+<td>Clone twin of 09-10. No spike_builder!</td>
+</tr>
+<tr>
+<td>30map</td>
+<td><strong>none</strong></td>
+<td>n/a</td>
+<td>all 20</td>
+<td>Not a section. Closed island, own duckdb.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-implementation-backlog-where-to-drop-a-global-tool-next">7. Implementation backlog — where to drop a global tool next</h2>
+<p>Ranked by ROI (duplicated lines removed ÷ effort).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Tool to use</th>
+<th>Sections touched</th>
+<th>Lines removed</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Replace 3× <code>spike_minutes_by_date</code> + <code>load_bars</code> + <code>to_sessions</code> + <code>payload_kb</code> with imports</td>
+<td><code>spike_measurement</code></td>
+<td>10-11, 11-12, 12-1</td>
+<td>~150</td>
+<td><strong>Low</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Wire <code>window_registry</code> into every <code>run_section.py</code>; delete hard-coded windows</td>
+<td><code>window_registry</code></td>
+<td>all 6</td>
+<td>~80</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Collapse the 2 <code>expected_timestamps</code> + <code>coverage_for_rows</code> copies</td>
+<td><code>coverage</code></td>
+<td>10-11</td>
+<td>~70</td>
+<td><strong>Very low</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Merge <code>render_report_html.py</code> + <code>report_parser.py</code> + <code>compose_report.py</code> between 09-10 and 1-230</td>
+<td>new shared <code>report_parts</code></td>
+<td>09-10, 1-230</td>
+<td><strong>~600</strong></td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Merge the 8-function <code>run_section.py</code> stage machinery</td>
+<td>new shared <code>section_runner</code></td>
+<td>09-10, 1-230</td>
+<td>~200</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Route section SQL through <code>query_feature_rows</code></td>
+<td><code>query</code></td>
+<td>all 6</td>
+<td>~120</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Replace local hour-move math with <code>measure_hours</code></td>
+<td><code>trend</code></td>
+<td>07-09, 1-230</td>
+<td>~90</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Adopt <code>spike_builder</code> in 1-230 (currently has no spike detection at all)</td>
+<td><code>spike_builder</code></td>
+<td>1-230</td>
+<td>new capability</td>
+<td>Medium</td>
+</tr>
+</tbody>
+</table>
+<h3 id="orphan-rescue-order">Orphan rescue order</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>LOC</th>
+<th>Why it is free real estate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spike_measurement.py</code></td>
+<td>223</td>
+<td>Complete, tested, <strong>0 importers</strong> — and cloned 3× by hand. Pure waste.</td>
+</tr>
+<tr>
+<td><code>window_registry.py</code></td>
+<td>190</td>
+<td>Built today (2026-11-16). All 6 windows still hard-code windows.</td>
+</tr>
+<tr>
+<td><code>query.py</code></td>
+<td>99</td>
+<td>Only <code>tools/volume_regime_diagnostics.py</code> uses it; windows write raw SQL everywhere.</td>
+</tr>
+<tr>
+<td><code>trend.py</code></td>
+<td>157</td>
+<td>Only <code>tools/migrate_derived.py</code>. No section measures hourly trend.</td>
+</tr>
+<tr>
+<td><code>volume.py</code></td>
+<td>160</td>
+<td>Only <code>tools/</code> writers. 09-10 has its own <code>volume_context.py</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-method-how-this-was-produced">8. Method — how this was produced</h2>
+<p><code>1. os.walk every .py under scripts/  (skip .retired/, __pycache__)
+2. ast.parse each file -&gt; ImportFrom / Import nodes
+3. resolve 'shared.X' / 'from shared import X' -&gt; module + symbol set
+4. build module x section x file matrix  (JSON: _shared_usage.json)
+5. extract every top-level def/class with line ranges
+6. normalise bodies (strip ws + comments) -&gt; difflib ratio &gt; 0.86
+7. keep only cross-section clusters -&gt; clone families</code></p>
+<p><strong>Companion file:</strong> <code>_shared_usage.json</code> — machine-readable <code>{module: {section: [files]}}</code> + shared-module metadata (LOC, defs, constants). Regenerate with the same AST pass.</p>
+<p><strong>Exclusions:</strong> <code>.retired/</code> (deliberately dead), <code>__pycache__/</code>, and <code>tests/</code> for clone analysis (test helpers collide by name).</p>
+<footer>
+Source of truth: an AST parse of every <code>.py</code> under <code>scripts/</code>
+(<code>.retired/</code> and <code>__pycache__/</code> excluded).
+Regenerate with <code>python _render_census.py</code>.
+</footer>
+</div>
+<script>
+// sticky-column highlight on the master matrix
+document.querySelectorAll('#matrix tbody tr').forEach(function(tr){
+  tr.addEventListener('mouseover',function(){
+    var ths=document.querySelectorAll('#matrix thead th');
+    var tds=tr.querySelectorAll('td');
+    tds.forEach(function(td,i){
+      if(i>=3 && i<=9) td.style.background='rgba(96,165,250,.13)';
+    });
+  });
+  tr.addEventListener('mouseleave',function(){
+    tr.querySelectorAll('td').forEach(function(td){td.style.background='';});
+  });
+});
+</script>
+</body>
+</html>

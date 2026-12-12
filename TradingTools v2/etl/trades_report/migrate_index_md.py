@@ -18,15 +18,29 @@ import sys
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # v2 root: _paths.py
+import _paths  # noqa: E402
 
 # ── Paths ────────────────────────────────────────────────────────────────────
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-# DB paths come from miniend/_paths.py (canonical root, read in place) — 2 up.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from _paths import PERF_DB as _PERF_DB, REPLAY_DB as _REPLAY_DB, TRADING_SESSONS as _SESSONS  # noqa: E402
-PERF_DB = str(_PERF_DB)
+# P1.2: the dirname(dirname(SCRIPT_DIR)) hop sequence landed on 'TradingTools v2'
+# and appended 'miniend/TradingWorkflow/Trading sessons' -> a v2 node that does
+# NOT exist (the corpus is either the v1 tree or v2's data/raw/TradingWorkflow).
+# Everything now resolves through _paths.py.
+import pathlib as _pl
+_HERE = _pl.Path(__file__).resolve()
+_V2_ROOT = _HERE.parents[2]
+if str(_V2_ROOT) not in sys.path:
+    sys.path.insert(0, str(_V2_ROOT))
+from _paths import (                                  # noqa: E402
+    PERF_DB as _PERF_DB,
+    REPLAY_DB as _REPLAY_DB,
+    V2_TRADING_SESSONS as _V2_TRADING_SESSONS,
+    V2_INDEX_MD as _V2_INDEX_MD,
+)
+SCRIPT_DIR = str(_HERE.parent)
+INDEX_MD = str(_V2_INDEX_MD)
 REPLAY_DB = str(_REPLAY_DB)
-INDEX_MD = str(_SESSONS / 'Trading_Index.md')
+PERF_DB = str(_PERF_DB)
 OUTPUT_JSON = os.path.join(SCRIPT_DIR, 'migrated_trades.json')
 
 # ── Config ───────────────────────────────────────────────────────────────────
@@ -387,7 +401,7 @@ def main():
     # Enrich with exit quality metrics from DuckDB (only for trades missing enrichment data)
     try:
         import duckdb
-        conn = duckdb.connect(REPLAY_DB, read_only=True)
+        conn = duckdb.connect(REPLAY_DB)
         # Only enrich trades that don't already have enrichment data from Markdown
         trades_to_enrich = [t for t in trades if t.get('potential_ticks_2min') is None]
         if trades_to_enrich:
@@ -424,7 +438,7 @@ def main():
     if '--commit' in sys.argv:
         replace = '--replace' in sys.argv
         print(f"\n📥 Committing to perf.db...")
-        conn = sqlite3.connect(f'file:PERF_DB?mode=ro', uri=True)
+        conn = sqlite3.connect(PERF_DB)
 
         # Filter trades: only commit those with grades (manually reviewed)
         # Filter trades: only commit those with grades (manually reviewed)

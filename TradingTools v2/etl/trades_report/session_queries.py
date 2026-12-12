@@ -1,4 +1,8 @@
 """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # v2 root: _paths.py
+import _paths  # noqa: E402
 Session Queries — Database query functions for session and trade data.
 
 All queries against perf.db for loading sessions, trades, and computing
@@ -12,15 +16,21 @@ Usage:
 """
 
 import sqlite3
-import sys
 import pandas as pd
 import json
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 
-# DB path comes from miniend/_paths.py (canonical root, read in place) — 2 up.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from _paths import PERF_DB  # noqa: E402
+
+# P1.2: parent.parent.parent from etl/trades_report lands on 'TradingTools v2'
+# and then appends 'data' -> TradingTools v2/data/perf.db (DEAD: real DB is
+# data/duckdb/perf.db). Derived from _paths.py instead.
+import sys as _sys
+_V2_ROOT = Path(__file__).resolve().parents[2]
+if str(_V2_ROOT) not in _sys.path:
+    _sys.path.insert(0, str(_V2_ROOT))
+from _paths import PERF_DB as _PERF_DB      # noqa: E402
+PERF_DB = _PERF_DB
 
 
 def get_connection():
@@ -41,7 +51,7 @@ def load_sessions(db_path: str = None, instrument_filter: str = "") -> pd.DataFr
     if db_path is None:
         db_path = str(PERF_DB)
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
 
     query = """
@@ -117,7 +127,7 @@ def load_session_trades(db_path: str = None, session_id: str = None) -> pd.DataF
     if session_id is None:
         return pd.DataFrame()
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     
     query = """
@@ -149,7 +159,7 @@ def get_grade_distribution(db_path: str = None, session_id: str = None) -> Dict[
     if session_id is None:
         return {}
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     
     cur.execute("""
@@ -175,7 +185,7 @@ def get_rule_violation_summary(db_path: str = None, session_id: str = None) -> L
     if session_id is None:
         return []
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     
     cur.execute("""
@@ -206,7 +216,7 @@ def get_pattern_summary(db_path: str = None, session_id: str = None) -> List[Dic
     if session_id is None:
         return []
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     
     cur.execute("""
@@ -237,7 +247,7 @@ def get_exit_type_distribution(db_path: str = None, session_id: str = None) -> L
     if session_id is None:
         return []
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     
     cur.execute("""
@@ -276,7 +286,7 @@ def get_session_summary_stats(db_path: str = None, session_id: str = None) -> Di
     if session_id is None:
         return {}
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     
     # Basic stats
@@ -368,7 +378,7 @@ def get_all_sessions_summary(db_path: str = None) -> pd.DataFrame:
     if db_path is None:
         db_path = str(PERF_DB)
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     
     query = """
         SELECT 
@@ -407,7 +417,7 @@ def get_trades_for_sessions(db_path: str = None, session_ids: List[str] = None) 
     if db_path is None:
         db_path = str(PERF_DB)
     
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     
     if session_ids:
         placeholders = ','.join(['?' for _ in session_ids])
@@ -451,7 +461,7 @@ def load_session_full(db_path: str = None, session_name: str = None) -> Dict[str
         return {}
     
     # Load session metadata
-    conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
     cur.execute("SELECT * FROM sessions WHERE session_name = ?", (session_name,))

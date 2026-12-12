@@ -1,0 +1,11 @@
+{
+  "schema": "miniend.orchestrator/1.0",
+  "runs": [
+    {
+      "module": "early_london",
+      "date": "2026-08-10",
+      "result": "early_london_2026-08-10.json",
+      "status": "COMPLETE"
+    }
+  ]
+}

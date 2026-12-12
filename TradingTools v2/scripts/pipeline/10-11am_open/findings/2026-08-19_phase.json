@@ -1,0 +1,103 @@
+{
+  "detected": [
+    {
+      "start_idx": 0,
+      "end_idx": 9,
+      "start_time": "10:00",
+      "end_time": "10:09",
+      "start_hm": "10:00",
+      "end_hm": "10:09",
+      "start_price": 29607.5,
+      "end_price": 29599.5,
+      "duration_min": 9,
+      "bars": 10,
+      "direction": "DOWN",
+      "net_pts": 8.0,
+      "net_ticks": 32.0,
+      "range_pts": 33.0,
+      "range_ticks": 132.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_1"
+    },
+    {
+      "start_idx": 10,
+      "end_idx": 34,
+      "start_time": "10:10",
+      "end_time": "10:34",
+      "start_hm": "10:10",
+      "end_hm": "10:34",
+      "start_price": 29599.25,
+      "end_price": 29581.0,
+      "duration_min": 24,
+      "bars": 25,
+      "direction": "DOWN",
+      "net_pts": 18.25,
+      "net_ticks": 73.0,
+      "range_pts": 41.25,
+      "range_ticks": 165.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_1"
+    },
+    {
+      "start_idx": 35,
+      "end_idx": 39,
+      "start_time": "10:35",
+      "end_time": "10:39",
+      "start_hm": "10:35",
+      "end_hm": "10:39",
+      "start_price": 29582.0,
+      "end_price": 29572.75,
+      "duration_min": 4,
+      "bars": 5,
+      "direction": "DOWN",
+      "net_pts": 9.25,
+      "net_ticks": 37.0,
+      "range_pts": 15.75,
+      "range_ticks": 63.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_2"
+    },
+    {
+      "start_idx": 40,
+      "end_idx": 57,
+      "start_time": "10:40",
+      "end_time": "10:57",
+      "start_hm": "10:40",
+      "end_hm": "10:57",
+      "start_price": 29573.0,
+      "end_price": 29546.0,
+      "duration_min": 17,
+      "bars": 18,
+      "direction": "DOWN",
+      "net_pts": 27.0,
+      "net_ticks": 108.0,
+      "range_pts": 39.0,
+      "range_ticks": 156.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_2"
+    }
+  ],
+  "summary": [
+    "EVENT_1",
+    "EVENT_1",
+    "EVENT_2",
+    "EVENT_2"
+  ],
+  "primary_fired": true
+}

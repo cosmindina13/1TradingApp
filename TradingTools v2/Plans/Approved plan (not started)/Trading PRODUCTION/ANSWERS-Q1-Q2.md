@@ -10,7 +10,7 @@
 
 | # | Gate | Status | Proof condition met? |
 |---|---|---|---|
-| 1 | **S5-G0** tooling extract → `tooling/live/` | ✅ files present | yes |
+| 1 | **S5-G0** scripts extract → `scripts/live/` | ✅ files present | yes |
 | 2 | **S4** fills census | ✅ measured | **no — anchor changed to 544, plan says 504** |
 | 3 | **S3-G9** evidence → DB | ⬜ | — |
 | 4 | **S1-G0** datasource pin | ✅ | yes, 18 tables, decoy raises |
@@ -28,13 +28,13 @@ remaining work, and it is listed here in S1's own words.
 | Gate | What it must do | Its stated proof | Status |
 |---|---|---|---|
 | **G0** | Pin roots, datasource; `root_manifest.json` + `.role` + junction registry + MF3 breakdown | every path has `.role` or hard error; `.agents/skills` registered; `06_datasource.tsv` = 1 ACTIVE + 1 FORBIDDEN | ✅ done |
-| **G1** | Extract live code → `tooling/live/`; call S6-G0a; per-date fill census | **`_raccoon_query.py --help` & `session_startup.py --help` exit 0 at new path**; 0 descriptions >60 chars | ❌ **FAILS NOW** — both scripts raise `ModuleNotFoundError: _paths` |
+| **G1** | Extract live code → `scripts/live/`; call S6-G0a; per-date fill census | **`_raccoon_query.py --help` & `session_startup.py --help` exit 0 at new path**; 0 descriptions >60 chars | ❌ **FAILS NOW** — both scripts raise `ModuleNotFoundError: _paths` |
 | **G2** | Resolve 3-name triple + 2 cross-tree pairs; `Trading sessons/` split | md5 3 dead names → 1 survivor; `grep -ri sessons` → 0 in NEW paths | ⬜ |
 | **G3** | Report grain: 5 fragments → 2 day files | Σ block net = day net, diff 0.00; second render no-op | ⬜ |
 | **G4** | Broker fields + `NOT-RECOVERABLE`; verbatim transplant + duplicate census | 7 columns in `fills` rows; 0 fabricated; **6 window packages child-for-child = `04_verbatim-packages.tsv`** | ⬜ **and its premise is now FALSE** (see §R4) |
 | **G5** | Reference split into 3 typed children + C8 stubs | each child passes admission test; stubs carry expiry grep | ⬜ |
 | **G6** | S3 labels → S2 template freeze → S5 schema; tombstone 5 dead IDs | 32/31 census resolves; `bars_1min` 26-col | ⬜ |
-| **G7** | Migrate old reports → `miniend/archive/old-model/` by true session date | 6 day files; both 07-27 windows preserved; `Trading sessons/` empty of content | ⬜ |
+| **G7** | Migrate old reports → `miniend/archive/old-model/` by true session date | 6 day files; both 07-27 sections preserved; `Trading sessons/` empty of content | ⬜ |
 | **G8** | Findings → DB; `global_processed` rebuild + `--check` + freshness | `--check` green; processed `bars` = raw's `(count, max(bucket))` | ⬜ **NOT green** (19,161/2026-09-15 vs 22,984/2026-11-27) |
 | **G9** | Full validation + copy-never-move audit + rollback rehearsal | all §6 green; DB re-hashed = G0 value | ⬜ |
 | **G10** | Delete old folders, 21 plan docs (keep 13), empty `Trading sessons/` | manifest sign-off; rollback possible | ⬜ |
@@ -53,7 +53,7 @@ remaining work, and it is listed here in S1's own words.
 
 **Roughly 40 gates remain** across S1 (10), S2, S3, S4 (partial), S5, S6. What is
 genuinely done: **G0 (pin), the pointer audit, the fills census (with a changed anchor),
-and the live-code files physically being in `tooling/live/`** — but that last one does not
+and the live-code files physically being in `scripts/live/`** — but that last one does not
 pass its own `--help` proof, so **G1 is not closed.**
 
 ---
@@ -69,7 +69,7 @@ S1_FINAL line 39:
 
 The plan's frozen tree has **9 top-level nodes at `TradingTools v2/`**:
 
-    miniend/rules/  observations/  guidance/  reference/  miniend/  miniend/evidence/  tooling/  index/  _plan/
+    miniend/rules/  observations/  guidance/  reference/  miniend/  miniend/evidence/  scripts/  index/  _plan/
 
 and **`miniend/` does not appear in that tree at all** — zero occurrences. The word
 `miniend` appears only as the *source* (`SRC = .../TradingTools/miniend/`).
@@ -80,11 +80,11 @@ content across nine typed nodes at the v2 root.
 
 ## This is a plan defect, and it is causing real breakage
 
-Because the plan moves files out of `miniend/` into `tooling/live/query-ai/`, the scripts
+Because the plan moves files out of `miniend/` into `scripts/live/query-ai/`, the scripts
 that bootstrap `_paths.py` by counting parents now count wrong:
 
     _raccoon_query.py:36   sys.path.insert(0, parents[3])
-    from tooling/live/query-ai/, parents[3] = TradingTools v2      <- _paths.py is in miniend/
+    from scripts/live/query-ai/, parents[3] = TradingTools v2      <- _paths.py is in miniend/
     -> ModuleNotFoundError: No module named '_paths'
 
     session_startup.py    same failure
@@ -102,7 +102,7 @@ Two readings of S1 are possible and I cannot settle it from the document:
 2. **`TradingTools v2/miniend/` is the new root, and the nine nodes go inside it.** (What
    you say the section was supposed to be.)
 
-Reading 2 would fix everything at once: `tooling/live/query-ai/_raccoon_query.py` would sit
+Reading 2 would fix everything at once: `scripts/live/query-ai/_raccoon_query.py` would sit
 at the same *depth* relative to `miniend/` as the v1 file did, so `parents[n]` still finds
 `_paths.py`, the 110 sibling-import files still resolve, and **the whole shim in
 `_bootstrap.py` becomes unnecessary.**

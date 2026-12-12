@@ -1,0 +1,15 @@
+{
+  "name": "news_sentiment",
+  "section": "shared_features",
+  "entrypoints": {
+    "daily": "run_daily.py",
+    "historical": "run_historical.py --date YYYY-MM-DD",
+    "prototype": "prototype.py --date YYYY-MM-DD",
+    "storage": "store.py"
+  },
+  "platforms": ["danelfin", "stocktwits", "quotelinks", "marketaux", "tipranks", "sentimeter"],
+  "metrics_per_day": 31,
+  "storage": "news_sentiment.duckdb (table sentiment_daily) + data/*.jsonl",
+  "nq_proxy": "QQQ",
+  "history": {"danelfin": "years", "marketaux": "days", "sentimeter": "~8mo (scrape)", "others": "today-only"}
+}

@@ -1,0 +1,258 @@
+{
+  "generated_utc": "2026-12-08T23:54:23.277826+00:00",
+  "spec": "S1_FINAL.md §2",
+  "nodes": [
+    {
+      "path": "miniend",
+      "role": "4 grains + nested rules/evidence, ONE store (O4)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "miniend/rules",
+      "role": "C1: rules live WITH the sessions that use them",
+      "source": "pre-existing"
+    },
+    {
+      "path": "miniend/raw",
+      "role": "S7 Tier0 RAW: incoming drops + backlog + verbatim fills + archive (immutable)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/raw/incoming",
+      "role": "live Grid CSV/user-note drop zone, per date subfolders",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/raw/backlog",
+      "role": "old sessions copied in awaiting unification + MANIFEST.tsv",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/raw/fills",
+      "role": "verbatim historical fills ledger",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/raw/fills/raw",
+      "role": "15 CSVs byte-verbatim; names in 01_fill-sources.tsv",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/raw/archive",
+      "role": "frozen terminal archive (was miniend/archive)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/raw/archive/old-model",
+      "role": "6 archived old-model day files",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/processed",
+      "role": "S7 Tier1 PROCESSED: working session data (journal/findings/reconciliation/normalized)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/processed/journal",
+      "role": "append-only live fragments (S2 N1)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/processed/journal/2026-11-24",
+      "role": "S2 fragments for 2026-11-24",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/processed/journal/2026-11-25",
+      "role": "S2 fragments for 2026-11-25",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/processed/findings",
+      "role": "54 legacy JSON; names in 00_source-inventory.tsv (MF3)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/processed/reconciliation",
+      "role": "per-session reconciliation, incl NOT-RECOVERABLE rows (A4)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/processed/fills",
+      "role": "normalised fills rows (was evidence/fills/normalized)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/processed/observations",
+      "role": "OBSERVATION only, non-penalizable (was root observations/)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/trading_sessions",
+      "role": "trading session templates: T1/T2/T3 origins feed GENERATED session_template.md",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/trading_sessions/prep",
+      "role": "prep prose (NOT a template); was guidance/prep",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/rules/reports",
+      "role": "rules FOR reports: format/assembly/render rules",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/rules/analysis",
+      "role": "rules FOR analysing reports: rulebook pointers, counters (S3 lands here)",
+      "source": "S7 consolidation 2026-12-10"
+    },
+    {
+      "path": "miniend/reports",
+      "role": "S2 day grain: 2 day files",
+      "source": "pre-existing"
+    },
+    {
+      "path": "etl",
+      "role": "C4: ETL code at ROOT (was miniend/etl/)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "tests",
+      "role": "C4: guards at ROOT (was miniend/tests/)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "reference",
+      "role": "ONE node, THREE typed children (A5)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "reference/lookup",
+      "role": "pointer stubs + lookup tables (C8): pattern-log, perf-db-schema, trading-reference, trade-analysis",
+      "source": "pre-existing"
+    },
+    {
+      "path": "reference/content-library",
+      "role": "reference reference content",
+      "source": "pre-existing"
+    },
+    {
+      "path": "reference/pointer-map",
+      "role": "skill-pointer-map.json (12 dead pointers, I7) + junction-registry.json",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts",
+      "role": "extracted scripts: live/, shared/, shared_features/, charttools/, sections/, pipeline/, tests/, docs/",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/live",
+      "role": "A2 — extracted at G1 BEFORE any archive",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/live/query-ai",
+      "role": "LIVE query scripts: _raccoon_query.py, session_startup.py (+ 2 delete candidates)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/live/event-classifier",
+      "role": "event phase classifier plan/status + measure scripts",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/shared",
+      "role": "41 files from scripts/shared/ (P9 inventory)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/shared_features",
+      "role": "77 files from scripts/shared_features/ (P9 inventory)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/charttools",
+      "role": "76 files from scripts/charttools/ (P9 inventory)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/sections",
+      "role": "6 section-packages, VERBATIM (493 non-pyc — IN10)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/sections/07-09am_open",
+      "role": "VERBATIM section package (IN10)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/sections/09-10am_open",
+      "role": "VERBATIM section package (IN10)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/sections/10-11am_open",
+      "role": "VERBATIM section package (IN10)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/sections/11-12am_open",
+      "role": "VERBATIM section package (IN10)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/sections/12-1pm_open",
+      "role": "VERBATIM section package (IN10)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/sections/1-230pm_open",
+      "role": "VERBATIM section package (IN10)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/pipeline",
+      "role": "278 copied pipeline scripts (P1.1)",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/tests",
+      "role": "scripts test guards",
+      "source": "pre-existing"
+    },
+    {
+      "path": "scripts/docs",
+      "role": "scripts documentation",
+      "source": "pre-existing"
+    },
+    {
+      "path": "index",
+      "role": "NEW rewritten master index: Trading_Index.md + generated sessions.tsv",
+      "source": "pre-existing"
+    },
+    {
+      "path": "_plan",
+      "role": "plan artefacts: briefs/, 13_STRUCTURE_CONTRACT.md (survives G10), manifests/",
+      "source": "pre-existing"
+    },
+    {
+      "path": "_plan/briefs",
+      "role": "existing; not S1 content",
+      "source": "pre-existing"
+    },
+    {
+      "path": "_plan/manifests",
+      "role": "manifest TSVs 00-08: source inventory, fill sources, clock offsets, verbatim packages, survivor map, datasource, path ledger, overlay",
+      "source": "pre-existing"
+    },
+    {
+      "path": "_plan/manifests/03_reconciliation",
+      "role": "03_reconciliation/ manifest row",
+      "source": "pre-existing"
+    }
+  ],
+  "count": 50,
+  "amended_utc": "2026-12-10 (S7 consolidation: miniend = raw/processed/reports/rules/templates)"
+}

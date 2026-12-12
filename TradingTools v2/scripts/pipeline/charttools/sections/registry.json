@@ -1,0 +1,307 @@
+{
+  "schema": "miniend.sections/1",
+  "note": "Per-section chart capability registry. The GLOBAL tool (charttools/pages/spike_chart.html) must render every feature listed under a section's `features` when it displays that section. Nothing here is invented: each entry names the file and constant it was read from. A section with `chart.status` = \"none\" has no chart to inherit \u2014 its features arrive with its first emitter.",
+  "inheritance_rule": "The global tool is one page. A section contributes a PAYLOAD and a FEATURE LIST, never a page. If a feature cannot be expressed as payload keys + a declared overlay, it is not inheritable and must be argued for before it is ported.",
+  "spike_rule_of_record": {
+    "value": 2.0,
+    "method": "cross-day hour-slot baseline (loose-one-out), shared/spike_builder.py",
+    "authority": "PLAN_UPDATE.md decision D15",
+    "conflict": "07-09am and 1-230pm/09-10am legacy modules still default to a trailing 1.3x mask; that mask manufactures spikes at round hours (13:30 = 2.34x, 14:00 = 1.90x are measured artifacts). Legacy values are recorded below as `legacy_default_spike_x` and must NOT be inherited."
+  },
+  "sections": {
+    "07-09am_open": {
+      "window_min": [
+        420,
+        540
+      ],
+      "bars_per_date": 150,
+      "chart": {
+        "status": "payload_emitter",
+        "source": "07-09am_open/chart/build_0700_payload.py",
+        "note": "2026-11-25: replaced the legacy plotly overlay. Window widened to 06:45-09:15 UTC (150 bars) with buffer dots; emits bands[] (artifact kind excluded), events[] family dots, ratio block (cross-day hour-slot) and an AVG recurrence pane. Rendered by charttools/pages/spike_chart.html."
+      },
+      "legacy_default_spike_x": 1.3,
+      "features": [
+        {
+          "id": "named_window_bands",
+          "what": "11 published time sections drawn as alternating labelled bands, each with start, end, label, kind, days, of and a note. Source: NAMED_WINDOWS in build_section_chart.py.",
+          "count": 11,
+          "kinds": [
+            "tool",
+            "signal",
+            "both",
+            "artifact",
+            "decay"
+          ],
+          "port": "payload.bands[] with {start,end,label,kind,days,of,note}; global tool colours by `kind`."
+        },
+        {
+          "id": "kind_style_map",
+          "what": "Five kind -> (fill, line, label) colour triples so adjacent ranges stay distinguishable.",
+          "source": "KIND_STYLE in build_section_chart.py",
+          "port": "one shared colour map in the global tool, keyed by the same 5 kind names."
+        },
+        {
+          "id": "four_panel_layout",
+          "what": "4 panels, with panel 4 sitting directly under panel 1 so the comparison is eye-level.",
+          "port": "NOT inheritable as-is \u2014 the global tool stacks per-session panes. Must be re-argued before porting."
+        },
+        {
+          "id": "cross_session_volume_ratio_band",
+          "what": "Cross-session panels: volume = mean, ratio = max/median/min range band.",
+          "source": "add_cross_session_panels() in build_section1_marks.py",
+          "port": "payload.cross_session {volume_mean, ratio_max, ratio_median, ratio_min}."
+        },
+        {
+          "id": "recurrence_panel",
+          "what": "Recurrence = sessions with a spike / sessions present, per minute-of-day, on its own right-hand 0-100% axis with an `n/days` box.",
+          "source": "recurrence() in build_section_chart.py",
+          "port": "payload.recurrence[] (per-minute rate) + a second axis declaration; rates keep numerator and denominator."
+        },
+        {
+          "id": "spike_marker_triangle_down",
+          "what": "Spike markers use the ORIGINAL triangle-down icon, not a circle.",
+          "source": "EVENT_ICON in build_section1_marks.py",
+          "port": "payload.spike_rule.icon = \"triangle-down\"."
+        },
+        {
+          "id": "published_rate_hover",
+          "what": "One customdata row per spike marker carrying the published rate AND its denominator; a missing window means NO PUBLISHED CLUSTER, never a zero. Denominator is read from findings so a truncated run cannot quote a wrong `of`.",
+          "source": "spike_hover_rows(), published_metrics(), published_denominator() in build_section_chart.py",
+          "port": "payload.spikes[].hover {rate, numerator, denominator, note}; the global tool must never synthesise a rate."
+        },
+        {
+          "id": "section_hover_header",
+          "what": "Hover box headed `SECTION 1 <range> UTC`.",
+          "port": "cosmetic; per-section title string in the section template."
+        }
+      ],
+      "buffer_min": 15
+    },
+    "09-10am_open": {
+      "window_min": [
+        540,
+        600
+      ],
+      "bars_per_date": 90,
+      "chart": {
+        "status": "payload_emitter",
+        "payload_emitter": "sections/09-10am_open/build_0910_payload.py",
+        "source": "charttools/sections/09-10am_open/build_0910_payload.py",
+        "note": "2026-11-27: supersedes the legacy plotly overlay; the section owns NO chart folder and NO html. The emitter lives with the chart tool (charttools/sections/09-10am_open/) and writes 0910_chart_payload.json there; window 08:45-10:15 (90 bars = 60 section minutes + 2x15 buffer), bands read from DuckDB section_findings. Rendered by charttools/pages/spike_chart.html."
+      },
+      "legacy_default_spike_x": 1.3,
+      "features": [
+        {
+          "id": "widened_context_window",
+          "what": "The chart's x domain is 08:15-10:15 (X0_MIN=495, X1_MIN=615), i.e. 45 min of lead-in and 15 min of run-out around the 09:00-10:00 section window. The section window is NOT the chart window.",
+          "source": "X0_MIN, X1_MIN in build_0910_chart.py",
+          "port": "payload.window_min stays the section window; payload.x_domain_min carries [495, 615]. The global tool must render the domain, not assume they are equal."
+        },
+        {
+          "id": "whole_day_detector",
+          "what": "Bars are loaded for the whole day and the detector walks the whole list, so a spike near 09:00 still has its trailing context.",
+          "source": "load_bars(), bars_by_session() in build_0910_chart.py",
+          "port": "emitter-side only; the payload still ships only the domain's bars."
+        },
+        {
+          "id": "report_parser_totals_and_warnings",
+          "what": "Hover/overlay data comes from parsing the section REPORT (rows + flags.totals + flags.warnings), not from recomputation.",
+          "source": "report_parser.load() in build_0910_chart.py",
+          "port": "payload.overlays[] sourced from the report parser; global tool displays, never re-derives."
+        },
+        {
+          "id": "shared_population_and_recurrence",
+          "what": "Uses shared.population + shared.spike_recurrence rather than a local copy.",
+          "source": "imports in build_0910_chart.py",
+          "port": "already global \u2014 the tool reads the same numbers."
+        }
+      ],
+      "buffer_min": 15
+    },
+    "10-11am_open": {
+      "window_min": [
+        600,
+        660
+      ],
+      "bars_per_date": 60,
+      "chart": {
+        "status": "payload_emitter",
+        "source": "charttools/sections/10-11am_open/build_1010_payload.py",
+        "note": "2026-11-29: the emitter lives with the chart tool (charttools/sections/10-11am_open/) and writes 1010_chart_payload.json there, beside itself; window 10:00-11:00 UTC (60 bars, no buffer), bands read from the section's OWN findings at runtime (a zero is a result, never an invented window). Rendered by charttools/pages/spike_chart.html. Measured 2026-11-29: 20.7 KB payload, 6 bands, 17 series."
+      },
+      "data_families": [
+        "findings/<DATE>_event_data.json (34 files in the family \u2014 the biggest in the corpus)",
+        "findings/<DATE>_phase.json",
+        "findings/start_of_hour_<DATE>.json",
+        "context/ (6 files \u2014 hand-made INPUTS, not tool output; never flatten into tables)",
+        "volume_filter_09_11.json (input/config)"
+      ],
+      "features": [
+        {
+          "id": "bands_from_own_findings",
+          "what": "bands come from the section's own findings files, not from a literal; an absent window yields an empty list and never a synthesised band",
+          "port": "band layer: one row per published window (start, end, kind, label)"
+        },
+        {
+          "id": "spike_x_imported_not_restated",
+          "what": "SPIKE_X imported from shared.spike_builder; cross-day leave-one-out mask with pre_roll 10:30 -- never a trailing baseline at a round hour",
+          "port": "spike mask + spike_rule.x recorded in the payload"
+        },
+        {
+          "id": "payload_budget_assert",
+          "what": "250 KB target, 400 KB hard fail; the checks dict is printed so a bad run is visible instead of silent",
+          "port": "global figure size gate"
+        }
+      ]
+    },
+    "11-12am_open": {
+      "window_min": [
+        660,
+        720
+      ],
+      "bars_per_date": 60,
+      "chart": {
+        "status": "payload_emitter",
+        "source": "11-12am_open/chart/build_1110_payload.py",
+        "note": "Emits the same 16-key miniend.chart_payload/1 as 12-1pm and 10-11am. Measured 2026-11-16: 122.5 KB, 1072 family-tagged markers, 5 bands, 81 in-window spikes over 17 sessions."
+      },
+      "data_families": [
+        "event_1100_consumption/",
+        "event_1100_ladder/ (per-date files)",
+        "event_1100_opening/",
+        "event_1100_smc/",
+        "event_1100_structures/",
+        "findings/ (22 files incl. event_1100_consumption.json bundle)"
+      ],
+      "features": [
+        {
+          "id": "five_event_families",
+          "what": "Five distinct event families, each with its own detector and evidence directory \u2014 a chart that shows only spikes would hide 4/5 of the section.",
+          "port": "marker layer: every marker carries family + kind; a spike-only chart would hide 4/5 of the section"
+        },
+        {
+          "id": "fractal_depth_keying",
+          "what": "inner integer-like keys of event_1100_smc/structures are FRACTAL DEPTHS of one session, not sessions; each row records its depth",
+          "port": "marker field `depth`; summary keyed by DATE so one day never multiplies into several"
+        },
+        {
+          "id": "per_family_summary",
+          "what": "opening (directions per session) and structures (direction, is_ladder, max_same_direction_steps) publish summaries, not timed markers; counts report summary length so 0 never means dropped",
+          "port": "family_summary table mirrored in the global figure"
+        },
+        {
+          "id": "event_window_bands",
+          "what": "5 bands read from consumption.sections and opening.event_window_utc: scan 10:30-13:00, search 10:40-12:00, pre 10:30-11:00, res 12:00-12:45, opening 10:40-11:27",
+          "port": "band layer, same shape as 10-11am"
+        },
+        {
+          "id": "spike_x_imported_not_restated",
+          "what": "SPIKE_X imported from shared.spike_builder; cross-day leave-one-out mask, pre_roll 10:30",
+          "port": "spike mask + spike_rule.x recorded in the payload"
+        }
+      ]
+    },
+    "12-1pm_open": {
+      "window_min": [
+        720,
+        780
+      ],
+      "bars_per_date": 60,
+      "chart": {
+        "status": "payload_emitter",
+        "source": "12-1pm_open/chart/build_1200_payload.py",
+        "note": "REFERENCE IMPLEMENTATION \u2014 the pattern the other four sections copy."
+      },
+      "features": [
+        {
+          "id": "spike_x_imported_not_restated",
+          "what": "SPIKE_X is imported from shared.spike_builder and never restated as a literal, so the section cannot drift from the shared rule.",
+          "source": "line 59 of build_1200_payload.py",
+          "port": "mandatory for every new emitter."
+        },
+        {
+          "id": "payload_budget_assert",
+          "what": "payload_kb() + check_payload() enforce the size budget as a hard assertion, not a warning.",
+          "source": "payload_kb(), check_payload() in build_1200_payload.py",
+          "port": "copy verbatim into all four new emitters."
+        },
+        {
+          "id": "session_index_keyed_bundles",
+          "what": "Its reports are single JSONs keyed by session date then by integer session index ({\"2026-07-30\": {\"2\": {...}}}), plus a `population` key. This shape is what made 24 corpus files unflattenable until core/flatten.py learned to escape numeric dict keys.",
+          "port": "emitters must emit per-date documents; the index-keyed bundle stays a legacy input only."
+        },
+        {
+          "id": "focus_session",
+          "what": "`focus` defaults to the latest usable session and is echoed in the payload so a screenshot is self-describing.",
+          "port": "payload.focus \u2014 required."
+        }
+      ]
+    },
+    "1-230pm_open": {
+      "window_min": [
+        780,
+        870
+      ],
+      "bars_per_date": 90,
+      "chart": {
+        "status": "payload_emitter",
+        "source": "1-230pm_open/chart/build_1230_chart.py (208 lines), build_section_chart.py, render_report_html.py",
+        "note": "Emits the 10-key miniend.chart payload (25,084 B) AND still builds the legacy plotly page via build_section_chart.build()."
+      },
+      "legacy_default_spike_x": 1.3,
+      "features": [
+        {
+          "id": "trailing_30_tie_in_flags",
+          "what": "Trailing-30 tie-in flags drawn by the figure \u2014 the payload carries exactly what the figure draws.",
+          "source": "build_1230_chart.py header + baseline field",
+          "port": "payload baseline field stays labelled `trailing 30 one-minute bars, inclusive of the current bar`."
+        },
+        {
+          "id": "two_budget_thresholds",
+          "what": "PAYLOAD_WARN_KB = 250 target; hard fail at 400 KB.",
+          "source": "build_1230_chart.py lines 12, 59",
+          "port": "adopt both thresholds globally."
+        },
+        {
+          "id": "settlement_ramp_and_round_hour_guards",
+          "what": "14:25-14:29 is a settlement ramp at 1.65x the body (exclude from event rates); 13:30 = 2.34x and 14:00 = 1.90x are round-hour artifacts. Both are reasons the spike mask is cross-day, not trailing.",
+          "source": "plans/FINAL_PLAN_1-230pm_SECTION.md, ROADMAP \u00a74",
+          "port": "payload.excluded_min[] + the D15 spike rule."
+        }
+      ]
+    }
+  },
+  "payload_tools": [
+    {
+      "id": "series",
+      "what": "per-date close/volume arrays, the same fields every pane draws",
+      "port": "price pane: one row per session",
+      "module": "core/tool_registry.py"
+    },
+    {
+      "id": "spike_mask",
+      "what": "(date, minute) for each volume spike; PRICE_ONLY breaks excluded",
+      "port": "marker layer: spike hits",
+      "module": "core/tool_registry.py"
+    },
+    {
+      "id": "bands",
+      "what": "published sections verbatim; a section that publishes none yields an empty list",
+      "port": "band layer: one row per published window",
+      "module": "core/tool_registry.py"
+    },
+    {
+      "id": "markers_by_family",
+      "what": "event markers grouped by family; a payload with no events yields {}",
+      "port": "marker layer: per-family tags",
+      "module": "core/tool_registry.py"
+    },
+    {
+      "id": "family_summary",
+      "what": "per-session summaries the marker layer cannot show (opening directions, structures verdicts)",
+      "port": "summary table",
+      "module": "core/tool_registry.py"
+    }
+  ]
+}

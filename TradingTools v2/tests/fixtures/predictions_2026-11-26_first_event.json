@@ -1,0 +1,30 @@
+{
+  "schema": "predictions_v1",
+  "source": "TradingTools/miniend/scripts/testing_trading-11_26/2026-11-26_NQ_EU.md lines 47-63 (read-only reference, transcribed verbatim 2026-12-11)",
+  "predictions": [
+    {
+      "lock_time": "06:55:00",
+      "window": "Pre-London",
+      "status": "⏸️ OBSERVING",
+      "status_note": "re-check of 06:48 V hypothesis",
+      "prediction": "V-shape open: give back 40-60%, then build upward",
+      "rationale": "User read: news signalled bullish for 26th (divergence 0.8754). Locked read @06:48: price 26,227.50, -2.18 ticks below VWAP; bounce 06:41-06:46 on fading vol; OBV net -11,631 (distribution).",
+      "key_levels": "26,300 support / 26,500 resistance; overnight 25,027.00-26,170.25; VWAP at open 26,403.31",
+      "scenario": "A: V gives back 40-60% then builds up / B: no give-back, straight up / C: MFI rises while OBV flat = seller accumulation, no V",
+      "outcome": "PENDING — score after 07:00",
+      "trade_ids": []
+    },
+    {
+      "lock_time": "06:55:00",
+      "window": "Pre-London",
+      "status": "✅ CONFIRMED",
+      "status_note": "V-shape directionally and structurally correct (both trades [supported])",
+      "prediction": "V-open: short 06:55 range, flip long 07:00-07:01",
+      "rationale": "User read: OBV+MFI rising, people priming. Locked read @06:55: price 26,222.25 +1.81 vs VWAP, OBV +22,528 from 06:52, MFI 45.12->53.96 [supported].",
+      "key_levels": "06:55 range 26,214.50-26,228.50; 06:52 low 26,206.75; support 26,300/26,200; resistance 26,500; VWAP open 26,403.31",
+      "scenario": "A: consume 06:55 range down then V up, flip long 07:00-01 / B: first up candle before :58, flip early / C: OBV+MFI diverge, stand aside",
+      "outcome": "CONFIRMED — short exit 06:59:38 @ 26,209.25, long exit 07:03:38 @ 26,229.25; V materialized (07:01 high 26,237.50, vol 14,919); OBV -160,305 -> -132,006 (+28K), MFI 31.26 -> 39.98; net +$504.68. News divergence 0.8754 added no edge; OBV/MFI agreement did.",
+      "trade_ids": [1, 2]
+    }
+  ]
+}

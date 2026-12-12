@@ -1,0 +1,77 @@
+{
+  "contract": "miniend.result/1.0",
+  "result_type": "normalized_measurement",
+  "module": "shared.measurements",
+  "module_version": "reusable-normalizer/1",
+  "generated_at_utc": "2026-11-22T22:39:21Z",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "session_date": "2026-08-21",
+  "resolution": "15sec",
+  "aggregation_period": "1d",
+  "sections": {
+    "afternoon_surge": {
+      "name": "afternoon_surge",
+      "start_utc": "12:58",
+      "end_utc": "13:15",
+      "baseline_utc": "12:58",
+      "min_range_ticks": 14.0,
+      "time_basis": "UTC",
+      "tick_size": 0.25,
+      "bar_count": 68,
+      "status": "COMPLETE",
+      "baseline": 29503.25,
+      "peak_ts": "12:58:30",
+      "peak_high": 29508.25,
+      "event_range_ticks": 20.0,
+      "minutes_to_peak": 0.5,
+      "trough_ts": "13:04:30",
+      "trough_low": 29479.0,
+      "drop_pct_of_event": 585.0,
+      "broke_below_baseline": true,
+      "last_close": 29487.0,
+      "last_ts": "13:14:45",
+      "last_drop_pct_of_event": 425.0,
+      "recovery_pct_of_drop": 27.4
+    }
+  },
+  "coverage": {
+    "status": "COMPLETE",
+    "expected_bars": 1,
+    "observed_bars": 1,
+    "missing_bars": 0,
+    "duplicate_bars": 0
+  },
+  "events": [],
+  "measurements": {
+    "afternoon_surge": {
+      "event_range_ticks": 20.0,
+      "minutes_to_peak": 0.5,
+      "drop_pct_of_event": 585.0,
+      "last_drop_pct_of_event": 425.0,
+      "recovery_pct_of_drop": 27.4,
+      "broke_below_baseline": true
+    }
+  },
+  "features": {
+    "afternoon_surge": "12:58:30"
+  },
+  "labels": {
+    "afternoon_surge_status": "COMPLETE"
+  },
+  "comparisons": {},
+  "warnings": [],
+  "source": {
+    "module": "shared.measurements.py",
+    "database": "E:\\1TradingApp\\TradingTools\\data\\replaydata.duckdb",
+    "table": "bars_15sec",
+    "source_schema": "reusable-normalizer"
+  },
+  "provenance": {
+    "source_tool": "1-230pm_open/pipelines/build_event_data.py",
+    "tool_version": "1-230pm-evidence/1",
+    "config_hash": "a612d10c1ed9cc07",
+    "derived_at_utc": "2026-11-22T22:39:21Z"
+  },
+  "legacy": {}
+}

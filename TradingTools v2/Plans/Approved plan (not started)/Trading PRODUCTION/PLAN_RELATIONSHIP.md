@@ -26,7 +26,7 @@ That risk is now retired, and it is *tested*.
 
 | # | Gate order step | Status | Evidence on disk |
 |---|---|---|---|
-| 1 | **S5-G0** extract `query-ai-scripts/` + classifier → `tooling/live/` | ✅ **done** | `tooling/live/query-ai/` 2 live scripts + TOOL-ISSUES; `tooling/live/event-classifier/` 4 files, all sha256 MATCH. (Archive of the dropped 2 is S5-G2, a later gate.) |
+| 1 | **S5-G0** extract `query-ai-scripts/` + classifier → `scripts/live/` | ✅ **done** | `scripts/live/query-ai/` 2 live scripts + TOOL-ISSUES; `scripts/live/event-classifier/` 4 files, all sha256 MATCH. (Archive of the dropped 2 is S5-G2, a later gate.) |
 | 2 | **S4** fills census — 504 fills / $22,374.36 | 🔵 **in flight** | Bonsai measuring now → `fills-census.md` |
 | 3 | **S3-G9** evidence load to DB before archive | ⬜ not started | — |
 | 4 | **S1-G0** `FORBIDDEN_DB` hard error + root pin | ✅ **done** | `06_datasource.tsv`, `root_manifest.json` |
@@ -63,9 +63,9 @@ were found by measurement, none by design review:
 | # | Finding | Why it matters |
 |---|---|---|
 | 1 | **Description-cap gate is broken.** It measures `description: \|` as 1 char. `modern-web-guidance` is **855**, not 1. Real count is **8 of 9** over cap, not 7. | S1 §6 I4 and S6 F12 carry a wrong denominator. M7 ("malformed, out of scope") is not malformed — it is invisible to the gate. **Fixing the gate is a prerequisite for S6, and it was never on the list.** |
-| 2 | **`chunk_writer.py` is relocated, not dead** | It sits in `Trading sessons/query-ai-scripts/`. Any "delete the dead ones" pass would have removed a live file on a false premise. |
+| 2 | **`chunk_writer.py` retired 2026-12-10 — not imported into v2** | No use in last 3 months (untouched since 2026-09-02; TOOL-ISSUES guidance last dated 2026-09-10; 0 callers). This ownership decision supersedes the earlier relocated-not-dead verdict. |
 | 3 | **`13_STRUCTURE_CONTRACT.md` is a ghost** | S1-G10 says "keep 13" of the plan docs; that file exists nowhere. The delete gate cannot be satisfied as written. |
-| 4 | **`event-list.md` lives inside the archive target** | The `daily-events` skill points at it. S1 already promises it at `tooling/live/`. Extraction is running now — this is R2 caught before it fired. |
+| 4 | **`event-list.md` lives inside the archive target** | The `daily-events` skill points at it. S1 already promises it at `scripts/live/`. Extraction is running now — this is R2 caught before it fired. |
 
 Plus one the code found: **`compileall` + a grep gate both passed while a broken path was
 live** (`miniend/miniend`). That is now a 6-assertion test with a proven negative control.

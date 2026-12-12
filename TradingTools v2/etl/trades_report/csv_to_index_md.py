@@ -57,10 +57,10 @@ Key sections to touch when the format changes:
       Delegates to migrate_index_md.py --commit --replace.
       See migrate_index_md.py for DB-side logic.
 
-Related docs (v1 tree, read-only reference):
-  • INSTRUCTIONS.md                        — master instruction index
-  • TradingTools/etl/trades_report/README.md
-  • TradingTools/etl/trades_report/PLAN.md
+Related docs:
+  • E:\\1TradingApp\\INSTRUCTIONS.md          — master instruction index
+  • E:\\1TradingApp\\TradingTools\\etl\\trades_report\\README.md
+  • E:\\1TradingApp\\TradingTools\\etl\\trades_report\\PLAN.md
   • Trading_Index.md (in Trading sessons/) — the target file
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
@@ -73,16 +73,37 @@ import glob
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # v2 root: _paths.py
+import _paths  # noqa: E402
 
 # ── Paths ────────────────────────────────────────────────────────────────────
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-# DB paths come from miniend/_paths.py (canonical root, read in place) — 2 up.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from _paths import PERF_DB as _PERF_DB, REPLAY_DB as _REPLAY_DB, TRADING_SESSONS as _SESSONS  # noqa: E402
-PERF_DB = str(_PERF_DB)
+# P1.2: the dirname(dirname(SCRIPT_DIR)) hops from TradingTools v2/etl/trades_report
+# land on 'TradingTools v2', so TRADING_TOOLS_DIR/miniend/... and
+# TRADING_TOOLS_DIR/data/perf.db are both DEAD. Every constant below now comes
+# from _paths.py (the single reader for the v2 tree).
+import pathlib as _pl
+_HERE = _pl.Path(__file__).resolve()
+_V2_ROOT = _HERE.parents[2]
+if str(_V2_ROOT) not in sys.path:
+    sys.path.insert(0, str(_V2_ROOT))
+from _paths import (                                  # noqa: E402
+    PERF_DB as _PERF_DB,
+    REPLAY_DB as _REPLAY_DB,
+    V2_TRADING_WORKFLOW_ROOT as _V2_TRADING_WORKFLOW_ROOT,
+    V2_TRADING_SESSONS as _V2_TRADING_SESSONS,
+    V2_INDEX_MD as _V2_INDEX_MD,
+    GRID_CSV_DIR as _GRID_CSV_DIR,
+)
+SCRIPT_DIR = str(_HERE.parent)
+# CSV_DIR must point at a directory that ACTUALLY CONTAINS Grid CSVs.
+# GRID_CSV_DIR is populated (Old TradingSessons, 6 CSVs); V2_TRADING_SESSONS is empty.
+# A dead dir returns an empty glob and raises nothing -- see tests/test_paths_resolve.py.
+CSV_DIR = str(_GRID_CSV_DIR) if os.path.isdir(str(_GRID_CSV_DIR)) \
+    else str(_V2_TRADING_SESSIONS) if os.path.isdir(str(_V2_TRADING_SESSIONS)) \
+    else str(_V2_TRADING_WORKFLOW_ROOT)
+INDEX_MD = str(_V2_INDEX_MD)
 REPLAY_DB = str(_REPLAY_DB)
-CSV_DIR = str(_SESSONS)
-INDEX_MD = os.path.join(CSV_DIR, 'Trading_Index.md')
+PERF_DB = str(_PERF_DB)
 
 # ── Config ───────────────────────────────────────────────────────────────────
 TICKS_PER_POINT = 4      # NQ: 0.25 tick = 1 point
@@ -190,7 +211,8 @@ def make_fingerprint(trade):
         entry = entry.split('T')[1][:8]  # "2026-07-28T08:12:15" -> "08:12:15"
     elif len(entry) >= 8 and ':' in entry:
         entry = entry[:8]  # Already HH:MM:SS format
-    return (entry, trade.get('entry_price'), trade.get('exit_price'), trade.get('direction'))
+    return (trade.get('session_id', ''), entry, trade.get('entry_price'),
+            trade.get('exit_price'), trade.get('direction'))
 
 
 def parse_csv(filepath):
@@ -391,7 +413,8 @@ def parse_index_md(filepath):
                         return [r.strip() for r in s.split(',') if r.strip()]
 
                     # Build fingerprint using time-of-day only (HH:MM:SS) to match across dates
-                    fingerprint = (entry_time, entry_price, exit_price, direction)
+                    # Fingerprint MUST match make_fingerprint(): session_id first.
+                    fingerprint = (session_id, entry_time, entry_price, exit_price, direction)
 
                     trades_by_fingerprint[fingerprint] = {
                         'session_id': session_id,
@@ -795,7 +818,12 @@ def main():
     parser.add_argument('csv_file', nargs='?', help='Path to CSV file (default: latest)')
     parser.add_argument('--commit', action='store_true', help='Also commit to perf.db via migrate_index_md.py')
     parser.add_argument('--dry-run', action='store_true', help='Preview changes without writing')
+    parser.add_argument('--index', default=None, help='Target Trading_Index.md path (default: v1 corpus)')
     args = parser.parse_args()
+
+    if args.index:
+        global INDEX_MD
+        INDEX_MD = args.index
 
     # Find CSV
     if args.csv_file:
@@ -829,7 +857,7 @@ def main():
     # Enrich with exit quality
     try:
         import duckdb
-        conn = duckdb.connect(REPLAY_DB, read_only=True)
+        conn = duckdb.connect(REPLAY_DB)
         enrich_exit_quality(csv_trades, conn)
         conn.close()
         print(f"📈 Enriched with 15-sec bar exit quality")

@@ -1,0 +1,30 @@
+{
+  "detected": [
+    {
+      "start_idx": 5,
+      "end_idx": 57,
+      "start_time": "10:05",
+      "end_time": "10:57",
+      "start_hm": "10:05",
+      "end_hm": "10:57",
+      "start_price": 29268.75,
+      "end_price": 29335.75,
+      "duration_min": 52,
+      "bars": 53,
+      "direction": "UP",
+      "net_pts": 67.0,
+      "net_ticks": 268.0,
+      "range_pts": 111.25,
+      "range_ticks": 445.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "OTHER",
+      "reason": "persistent_whole_window"
+    }
+  ],
+  "summary": [],
+  "primary_fired": false
+}

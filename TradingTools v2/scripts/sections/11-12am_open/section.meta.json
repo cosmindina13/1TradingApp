@@ -1,0 +1,64 @@
+{
+  "schema": "miniend.section_meta/1",
+  "section": "11-12am_open",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "resolution": "1min",
+  "window_min": [
+    660,
+    720
+  ],
+  "bars_per_date": 60,
+  "chart": {
+    "status": "payload_emitter",
+    "source": "11-12am_open/chart/build_1110_payload.py",
+    "note": "Emits the same 16-key miniend.chart_payload/1 as 12-1pm and 10-11am. Measured 2026-11-16: 122.5 KB, 1072 family-tagged markers, 5 bands, 81 in-window spikes over 17 sessions."
+  },
+  "stages": [
+    "opening",
+    "consumption",
+    "structures",
+    "smc",
+    "ladder",
+    "ladder_ab"
+  ],
+  "data_families": [
+    "event_1100_consumption/",
+    "event_1100_ladder/ (per-date files)",
+    "event_1100_opening/",
+    "event_1100_smc/",
+    "event_1100_structures/",
+    "findings/ (22 files incl. event_1100_consumption.json bundle)"
+  ],
+  "docs": {
+    "required": {
+      "section_index": "docs/EVENT_INVENTORY.md",
+      "section_index_layout": "legacy",
+      "readme": "README.md"
+    },
+    "optional": {
+      "status": null,
+      "plan": null,
+      "known_issues": null,
+      "handoff": "docs/SECTION_HANDOFF.md",
+      "data_contract": null,
+      "list_of_tools": null
+    },
+    "missing": []
+  },
+  "census": {
+    "findings_files": 22,
+    "report_files": 7,
+    "pipeline_modules": 6,
+    "tool_modules": 1,
+    "renderer_modules": 1,
+    "test_files": 0,
+    "chart_dir": true,
+    "has_run_section": true
+  },
+  "clock_utc": "11:00-12:00",
+  "promotion": {
+    "promoted": true,
+    "blockers": []
+  }
+}

@@ -1,4 +1,8 @@
 """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # v2 root: _paths.py
+import _paths  # noqa: E402
 Parse NinjaTrader Grid CSV export and enrich with bar data context.
 
 Reads a NinjaTrader Grid CSV file, converts BST timestamps to UTC,
@@ -16,17 +20,33 @@ import sys
 import glob
 import re
 from datetime import datetime, timedelta
-from pathlib import Path
 
 # ── Paths ────────────────────────────────────────────────────────────────────
-# Script lives at miniend/etl/trades_report/parse_grid_csv.py
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-# DB paths come from miniend/_paths.py (canonical root, read in place) — 2 up.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from _paths import PERF_DB as _PERF_DB, REPLAY_DB as _REPLAY_DB, TRADING_SESSONS as _SESSONS  # noqa: E402
+# P1.2: the "2 levels up = TradingTools" comment was written for the v1 tree.
+# From TradingTools v2/etl/trades_report/ those hops reach 'TradingTools v2',
+# so 'TradingTools v2/miniend/TradingWorkflow/Trading sessons' and
+# 'TradingTools v2/data/perf.db' are both DEAD (CSV corpus is under
+# data/raw/TradingWorkflow, DBs under data/duckdb/). Use _paths.py instead.
+import pathlib as _pl
+_HERE = _pl.Path(__file__).resolve()
+_V2_ROOT = _HERE.parents[2]
+if str(_V2_ROOT) not in sys.path:
+    sys.path.insert(0, str(_V2_ROOT))
+from _paths import (                                  # noqa: E402
+    PERF_DB as _PERF_DB,
+    REPLAY_DB as _REPLAY_DB,
+    V2_TRADING_WORKFLOW_ROOT as _V2_TRADING_WORKFLOW_ROOT,
+    V2_TRADING_SESSONS as _V2_TRADING_SESSONS,
+    GRID_CSV_DIR as _GRID_CSV_DIR,
+)
+SCRIPT_DIR = str(_HERE.parent)
+# CSV_DIR must point at a directory that ACTUALLY CONTAINS Grid CSVs.
+# GRID_CSV_DIR is populated (Old TradingSessons, 6 CSVs); V2_TRADING_SESSONS is empty.
+CSV_DIR = str(_GRID_CSV_DIR) if os.path.isdir(str(_GRID_CSV_DIR)) \
+    else str(_V2_TRADING_SESSIONS) if os.path.isdir(str(_V2_TRADING_SESSIONS)) \
+    else str(_V2_TRADING_WORKFLOW_ROOT)
 PERF_DB = str(_PERF_DB)
 REPLAY_DB = str(_REPLAY_DB)
-CSV_DIR = str(_SESSONS)
 
 # ── Config ───────────────────────────────────────────────────────────────────
 UTC_OFFSET_HOURS = -1  # BST (UTC+1) → UTC
@@ -240,7 +260,7 @@ def main():
     # Enrich with bar data
     try:
         import duckdb
-        conn = duckdb.connect(REPLAY_DB, read_only=True)
+        conn = duckdb.connect(REPLAY_DB)
         for trade in trades:
             fetch_bar_context(trade, conn)
         conn.close()

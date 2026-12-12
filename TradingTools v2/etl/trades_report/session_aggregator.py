@@ -1,4 +1,8 @@
 """
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # v2 root: _paths.py
+import _paths  # noqa: E402
 Aggregate session-level metrics from individual trades in perf.db.
 
 Reads all trades from perf.db, groups by session_id, and calculates
@@ -16,13 +20,18 @@ import sys
 import sqlite3
 from datetime import datetime
 from collections import Counter, defaultdict
-from pathlib import Path
 
 # ── Paths ────────────────────────────────────────────────────────────────────
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-# DB path comes from miniend/_paths.py (canonical root, read in place) — 2 up.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from _paths import PERF_DB as _PERF_DB  # noqa: E402
+# P1.2: dirname(dirname(SCRIPT_DIR)) from TradingTools v2/etl/trades_report
+# resolves to 'TradingTools v2', so 'TradingTools v2/data/perf.db' is DEAD
+# (the real DB is data/duckdb/perf.db). Derived from _paths.py instead.
+import pathlib as _pl
+_HERE = _pl.Path(__file__).resolve()
+_V2_ROOT = _HERE.parents[2]
+if str(_V2_ROOT) not in sys.path:
+    sys.path.insert(0, str(_V2_ROOT))
+from _paths import PERF_DB as _PERF_DB      # noqa: E402
+SCRIPT_DIR = str(_HERE.parent)
 PERF_DB = str(_PERF_DB)
 
 

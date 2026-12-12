@@ -1,0 +1,12 @@
+{
+  "platform": "marketaux",
+  "api_token": "e1GhUYkOP7dlp0sooliT61b7a2adeNTQrfpHHRnN",
+  "free_tier": {
+    "requests_per_day": 100,
+    "used": 0,
+    "remaining": 100
+  },
+  "base_url": "https://api.marketaux.com/v1",
+  "captured": "2026-11-24",
+  "source": "https://www.marketaux.com/account/dashboard"
+}

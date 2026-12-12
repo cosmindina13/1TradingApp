@@ -1,0 +1,8 @@
+{
+  "section": "09-10am_open",
+  "buffer_min": 15,
+  "bars_per_date": 90,
+  "phase_anchor": "09:00",
+  "layers": ["bands", "markers", "legEvents", "hover", "recurrence"],
+  "window_min": [525, 615]
+}

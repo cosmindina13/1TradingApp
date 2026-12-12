@@ -1,0 +1,54 @@
+{
+  "schema": "miniend.section_meta/1",
+  "section": "09-10am_open",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "resolution": "1min",
+  "window_min": [
+    540,
+    600
+  ],
+  "bars_per_date": 90,
+  "chart": {
+    "status": "payload_emitter",
+    "payload_emitter": "sections/09-10am_open/build_0910_payload.py",
+    "source": "charttools/sections/09-10am_open/build_0910_payload.py",
+    "note": "2026-11-27: supersedes the legacy plotly overlay; the section owns NO chart folder and NO html. The emitter lives with the chart tool (charttools/sections/09-10am_open/) and writes 0910_chart_payload.json there; window 08:45-10:15 (90 bars = 60 section minutes + 2x15 buffer), bands read from DuckDB section_findings. Rendered by charttools/pages/spike_chart.html."
+  },
+  "stages": [
+    "build",
+    "volume_context",
+    "outcomes"
+  ],
+  "data_families": [],
+  "docs": {
+    "required": {
+      "section_index": "docs/REPORT_INDEX.md",
+      "readme": "README.md"
+    },
+    "optional": {
+      "status": null,
+      "plan": null,
+      "known_issues": null,
+      "handoff": null,
+      "data_contract": null,
+      "list_of_tools": null
+    },
+    "missing": []
+  },
+  "census": {
+    "findings_files": 5,
+    "report_files": 8,
+    "pipeline_modules": 6,
+    "tool_modules": 6,
+    "renderer_modules": 8,
+    "test_files": 5,
+    "chart_dir": false,
+    "has_run_section": true
+  },
+  "clock_utc": "09:00-10:00",
+  "promotion": {
+    "promoted": true,
+    "blockers": []
+  }
+}

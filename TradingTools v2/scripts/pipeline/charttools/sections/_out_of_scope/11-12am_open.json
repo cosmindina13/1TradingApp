@@ -1,0 +1,11 @@
+{
+  "section": "11-12am_open",
+  "buffer_min": null,
+  "bars_per_date": 60,
+  "phase_anchor": null,
+  "layers": null,
+  "window_min": [
+    660,
+    720
+  ]
+}

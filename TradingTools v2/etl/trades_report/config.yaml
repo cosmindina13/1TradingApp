@@ -1,0 +1,179 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Trades Report Pipeline Configuration
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Data Sources ─────────────────────────────────────────────────────────────
+data_sources:
+  csv:
+    path: "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons"
+    pattern: "NinjaTrader Grid *.csv"
+    time_format: "%m/%d/%Y %I:%M:%S %p"
+
+  index_md:
+    path: "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/Trading_Index.md"
+    time_format: "%H:%M:%S"  # Already UTC, just time
+    timezone: "UTC"
+
+# ── Database ─────────────────────────────────────────────────────────────────
+database:
+  path: "E:/1TradingApp/TradingTools/data/perf.db"
+
+# ── Bar Data (for exit scan) ─────────────────────────────────────────────────
+bar_data:
+  replay_db: "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+  table: "bars_15sec"
+  columns:
+    bucket: "bucket"
+    open: "open"
+    high: "high"
+    low: "low"
+    close: "close"
+    volume: "volume"
+    delta: "delta"
+    vwap: "vwap"
+
+# ── Exit Scan ────────────────────────────────────────────────────────────────
+exit_scan:
+  window_minutes: 2
+  bar_interval_seconds: 15
+  # Number of 15-sec bars in the scan window
+  num_bars: 8  # 2 min / 15 sec = 8 bars
+
+# ── Grading Thresholds ───────────────────────────────────────────────────────
+grading:
+  # Grade thresholds based on P&L and rule compliance
+  grades:
+    A+:
+      min_pnl: 300
+      max_violations: 0
+      min_confidence: 0.95
+    A:
+      min_pnl: 200
+      max_violations: 0
+      min_confidence: 0.90
+    B+:
+      min_pnl: 100
+      max_violations: 1
+      min_confidence: 0.85
+    B:
+      min_pnl: 50
+      max_violations: 1
+      min_confidence: 0.80
+    B-:
+      min_pnl: 0
+      max_violations: 2
+      min_confidence: 0.75
+    C+:
+      min_pnl: -50
+      max_violations: 2
+      min_confidence: 0.70
+    C:
+      min_pnl: -100
+      max_violations: 3
+      min_confidence: 0.65
+    C-:
+      min_pnl: -200
+      max_violations: 3
+      min_confidence: 0.60
+    D:
+      min_pnl: -500
+      max_violations: 4
+      min_confidence: 0.50
+    F:
+      min_pnl: -999999
+      max_violations: 999
+      min_confidence: 0.0
+
+  # Confidence threshold for auto-approval (no human review needed)
+  auto_approve_threshold: 0.8
+
+  # Early exit detection: if price moves X ticks in favor within Y seconds
+  early_exit:
+    min_ticks: 5
+    max_seconds: 30
+
+  # MAE blowout: MAE exceeds X% of potential profit
+  mae_blowout_pct: 50
+
+# ── Rule Violation Severity ──────────────────────────────────────────────────
+violation_severity:
+  critical:
+    - "R-ENTRY-01"  # Bar Close
+    - "R-ENTRY-03"  # One-Bar Rule
+    - "R-ENTRY-07"  # Range Top/Bottom
+    - "R-MISTAKE-02"  # Revenge Trading
+    - "R-MISTAKE-03"  # Manual Close
+  major:
+    - "R-ENTRY-02"  # Pullback Entry
+    - "R-ENTRY-04"  # Volume Confirmation
+    - "R-ENTRY-05"  # Level Entry
+    - "R-ENTRY-06"  # Structure Entry
+    - "R-MGMT-01"  # Stop Loss
+    - "R-MGMT-03"  # Position Sizing
+    - "R-MGMT-04"  # Stop Placement
+    - "R-MGMT-06"  # Hope Trade Sizing
+  minor:
+    - "R-MGMT-02"  # Trailing Stop
+    - "R-MGMT-05"  # Profit Taking
+    - "R-LIQ-01"  # Liquidity
+    - "R-LIQ-02"  # Structure
+    - "R-LIQ-03"  # Volume
+    - "R-LIQ-04"  # VWAP
+    - "R-LIQ-05"  # Key Levels
+    - "R-LIQ-06"  # Spread
+    - "R-LIQ-07"  # Book Imbalance
+    - "R-SESSION-01"  # Session Structure
+    - "R-SESSION-02"  # Session Duration
+    - "R-SESSION-03"  # Session End
+
+# ── Pattern Tags ─────────────────────────────────────────────────────────────
+patterns:
+  auto_detected:
+    - "early-entry-anticipation"
+    - "averaging-into-loser"
+    - "trading-levels-backwards"
+    - "correct-level-trade"
+    - "manual-close-violation"
+    - "clean-scalp"
+    - "revenge-trade"
+    - "hope-trade"
+    - "structure-break"
+    - "range-trade"
+    - "trend-follow"
+    - "fade-trade"
+
+# ── Session Phases ───────────────────────────────────────────────────────────
+phases:
+  - name: "Pre-London / Early"
+    start: "06:50"
+    end: "08:00"
+  - name: "London Open"
+    start: "08:00"
+    end: "08:30"
+  - name: "Post-London Range"
+    start: "08:30"
+    end: "09:10"
+  - name: "Digestion"
+    start: "09:10"
+    end: "11:30"
+  - name: "Transition"
+    start: "11:30"
+    end: "12:00"
+  - name: "US Pre-market"
+    start: "12:00"
+    end: "12:30"
+  - name: "Economic Data"
+    start: "12:30"
+    end: "13:00"
+  - name: "US Cash Open"
+    start: "13:30"
+    end: "16:00"
+
+# ── Output ───────────────────────────────────────────────────────────────────
+output:
+  enriched_trades: "enriched_trades.json"
+  graded_trades: "graded_trades.json"
+  violations: "violations.json"
+  reviewed_trades: "reviewed_trades.json"
+  migration_report: "migration_report.json"
+  report_html: "report_enriched.html"

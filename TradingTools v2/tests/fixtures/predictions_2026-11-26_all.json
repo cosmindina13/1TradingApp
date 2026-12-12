@@ -1,0 +1,73 @@
+{
+  "schema": "predictions_v1",
+  "source": "TradingTools/miniend/scripts/testing_trading-11_26/2026-11-26_NQ_EU.md ## Predictions #1-#6 (read-only reference, transcribed verbatim 2026-12-11)",
+  "predictions": [
+    {
+      "lock_time": "06:55",
+      "window": "Pre-London",
+      "status": "⏸️ OBSERVING",
+      "status_note": "re-check of 06:48 V hypothesis",
+      "prediction": "V-shape open: give back 40-60%, then build upward",
+      "rationale": "User read: news signalled bullish for 26th (divergence 0.8754). Locked read @06:48: price 26,227.50, -2.18 ticks below VWAP; bounce 06:41-06:46 on fading vol; OBV net -11,631 (distribution).",
+      "key_levels": "26,300 support / 26,500 resistance; overnight 25,027.00-26,170.25; VWAP at open 26,403.31",
+      "scenario": "A: V gives back 40-60% then builds up / B: no give-back, straight up / C: MFI rises while OBV flat = seller accumulation, no V",
+      "outcome": "PENDING — score after 07:00",
+      "trade_ids": []
+    },
+    {
+      "lock_time": "06:55",
+      "window": "Pre-London",
+      "status": "✅ CONFIRMED",
+      "status_note": "V-shape directionally and structurally correct (both trades [supported])",
+      "prediction": "V-open: short 06:55 range, flip long 07:00-07:01",
+      "rationale": "User read: OBV+MFI rising, people priming. Locked read @06:55: price 26,222.25 +1.81 vs VWAP, OBV +22,528 from 06:52, MFI 45.12->53.96 [supported].",
+      "key_levels": "06:55 range 26,214.50-26,228.50; 06:52 low 26,206.75; support 26,300/26,200; resistance 26,500; VWAP open 26,403.31",
+      "scenario": "A: consume 06:55 range down then V up, flip long 07:00-01 / B: first up candle before :58, flip early / C: OBV+MFI diverge, stand aside",
+      "outcome": "CONFIRMED — short exit 06:59:38 @ 26,209.25, long exit 07:03:38 @ 26,229.25; V materialized (07:01 high 26,237.50, vol 14,919); OBV -160,305 -> -132,006 (+28K), MFI 31.26 -> 39.98; net +$504.68. News divergence 0.8754 added no edge; OBV/MFI agreement did.",
+      "trade_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "lock_time": "07:59",
+      "window": "06:30 → 07:59",
+      "status": "❌ WRONG",
+      "prediction": "V formation: long the drop, recover all lost value",
+      "rationale": "User waited to 07:59, reading the drop in price/OBV/MFI as the event; risk acknowledged that the drop has not ended yet, but the V formation looks most likely — go long, price should recover all the lost value. [subjective-unproven]",
+      "key_levels": "Support: 26215.00 (07:59 low); Resistance: 26258.25 (07:54 close) / 26264.75 (07:54 high); Current: 26223.50 (07:59 close, vol 16775)",
+      "scenario": "A) V holds — long at 26215-26223.50, recover to 26258.25-26264.75. B) Drop continues — long fails below 26215.00. C) Range — no recovery, sideways at 26223.50",
+      "outcome": "WRONG — Prediction #3 (07:59 V-recovery long) FAILED. Grid row entry 7:58:48 exit 8:02:28: long 26222.00 -> 26205.75, -$330.16, MAE $440 / MFE $355. Scenario B played out — price broke below 26215.00 (07:59 low) and kept dropping; no recovery to 26258.25/26264.75."
+    },
+    {
+      "lock_time": "08:02",
+      "window": "London Open",
+      "status": "PENDING",
+      "prediction": "Downward event over; go long for recovery",
+      "rationale": "User read: \"double dip down, i lost the exit in the first trade and now i'm going long again, under the presumption that the downward event is finally over and the market will recover. i go long at 8:03.\" Locked read @08:02: price 26,216.75 (close), +3.89 ticks vs VWAP, 08:02 range 26,200.00-26,222.00, vol 12,750; last-5 vol 12,773/16,775/27,570/22,110/12,750; trend BUYING. [subjective-unproven]",
+      "key_levels": "Current 26,216.75 (08:02 close, vol 12,750); support 26,200.00 (08:02 low); resistance 26,222.00 (08:02 high); VWAP +3.89 ticks; round 26,200/26,250/26,300",
+      "scenario": "A) Recovery — long at 8:03 ~26,216.75, rally to 26,222.00/26,250. B) Double dip — drops below 26,200.00, long fails. C) Range — no recovery, sideways 26,200.00-26,222.00",
+      "outcome": "PENDING"
+    },
+    {
+      "lock_time": "08:10",
+      "window": "London Open",
+      "status": "PENDING",
+      "prediction": "Upward momentum, possible V at 8:10, wait to 8:11",
+      "rationale": "User read: upward momentum but MFI very high, V shape event possible at 8:10 per charttool; spike flags 08:06-08:12 as large event, potentially upward; waiting until 8:11 to confirm upward continuation vs V event. Locked read @08:10: price 26,215.75 (close), -1.80 ticks vs VWAP, range 26,205.00-26,231.25, vol 12,709, trend SELLING (53 green / 48 red); 08:06-08:10 closes 26,216.25/26,219.75/26,221.00/26,224.25/26,215.75 [subjective-unproven].",
+      "key_levels": "Current 26,215.75 (08:10 close, vol 12,709); 08:06-08:10 range 26,192.25-26,235.00; support 26,205.00 (08:10 low) / 26,200.00; resistance 26,231.25 (08:10 high); VWAP -1.80 ticks; round 26,200/26,250/26,300",
+      "scenario": "A) Upward continuation — momentum holds past 8:11, rally toward 26,231.25/26,250. B) V event — reverses at 8:10, give-back then build up. C) Chop — sideways in 08:06-08:12 event window",
+      "outcome": "PENDING"
+    },
+    {
+      "lock_time": "08:44",
+      "window": "London Open",
+      "status": "PENDING",
+      "prediction": "Direction change at 08:44; short if chopped until 08:48",
+      "rationale": "User read (verbatim): \"at 8:44 the direction should change. if its still chopped i will wait until 8:48 and go short\". Locked read @08:44: price 26,235.25 (close, vol 8,466), -3.74 ticks vs VWAP, bar range 26,235.25-26,242.50; last-5 vol 15,962/12,258/11,879/14,846/8,466; trend SELLING (71 green / 64 red). [subjective-unproven]",
+      "key_levels": "Current 26,235.25 (08:44 close, vol 8,466); 08:43 close 26,240.00 (vol 14,846); support 26,217.25 (08:41 low); resistance 26,244.50 (08:43 high); VWAP -3.74 ticks; round 26,200/26,250/26,300",
+      "scenario": "A) Direction change holds — momentum shifts after 08:44, price builds above 26,242.50. B) Still chopped at 08:48 — wait, then go short below 26,235.25 toward 26,217.25. C) Chop continues past 08:48 — no entry, stand aside",
+      "outcome": "PENDING"
+    }
+  ]
+}

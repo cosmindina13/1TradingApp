@@ -1,0 +1,304 @@
+{
+  "schema": "miniend.manifest/1.1",
+  "root": "E:\\1TradingApp\\TradingTools\\miniend\\scripts",
+  "module_count": 49,
+  "modules": [
+    {
+      "path": "07-09am_open/early_london_adapter.py",
+      "section": "07-09am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "07-09am_open/early_london_measurement.py",
+      "section": "07-09am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "07-09am_open/event_french_market_v4.py",
+      "section": "07-09am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "07-09am_open/event_measurer.py",
+      "section": "07-09am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "07-09am_open/volume_filter_scanner.py",
+      "section": "07-09am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/analyze_context_diagnostics.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/build_event_data.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/compose_all_days_report.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/compose_event_report.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/compose_secondary_report.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/event_0900_0910_patterns.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/event_0915_1000_patterns.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/event_0919_drop_scanner.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/event_box_pattern_scanner.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/event_directional_run_counter.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/event_leg_segmenter.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/event_london_opening.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/run_section.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "09-10am_open/utility_price_normalizer.py",
+      "section": "09-10am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/_explore_shape.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/context/late_hour_cli.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/context/late_hour_core.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/context/market_movement_layer.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/context/resistance_outcome.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/event_0950_1020_shape_scanner.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/event_length_measurer.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/event_london_open_v1.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "10-11am_open/event_phase_classifier.py",
+      "section": "10-11am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "11-12am_open/build_evidence.py",
+      "section": "11-12am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "11-12am_open/build_spike_recurrence.py",
+      "section": "11-12am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "11-12am_open/build_volume.py",
+      "section": "11-12am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "11-12am_open/compose_detail_report.py",
+      "section": "11-12am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "11-12am_open/compose_reports.py",
+      "section": "11-12am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "11-12am_open/run_section.py",
+      "section": "11-12am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "11-12am_open/section_config.py",
+      "section": "11-12am_open",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "contract_validator.py",
+      "section": "contract_validator.py",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "orchestrator/__init__.py",
+      "section": "orchestrator",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "orchestrator/run.py",
+      "section": "orchestrator",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "shared/__init__.py",
+      "section": "shared",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "shared/coverage.py",
+      "section": "shared",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "shared/measurements.py",
+      "section": "shared",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "shared/query.py",
+      "section": "shared",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "shared/spike_recurrence.py",
+      "section": "shared",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "shared/structure.py",
+      "section": "shared",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "shared/volume.py",
+      "section": "shared",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "tools/build_manifest.py",
+      "section": "tools",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "tools/build_market_feature_baselines.py",
+      "section": "tools",
+      "status": "unknown",
+      "python_file": true
+    },
+    {
+      "path": "tools/build_market_features.py",
+      "section": "tools",
+      "status": "RETIRED",
+      "python_file": true,
+      "retired_date": "2026-11-22",
+      "retired_reason": "Deleted in the 30-minute merge: it was a shim delegating to shared/market_features.build_all, itself superseded by shared_features.features.",
+      "superseded_by": "shared_features/features.py"
+    },
+    {
+      "path": "tools/volume_regime_diagnostics.py",
+      "section": "tools",
+      "status": "unknown",
+      "python_file": true
+    }
+  ]
+}

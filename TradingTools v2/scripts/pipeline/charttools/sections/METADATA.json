@@ -1,0 +1,38 @@
+{
+  "schema": "miniend.section_metadata/1",
+  "generated_by": "tools/check_metadata.py",
+  "sections": {
+    "07-09am_open": {
+      "payload": "07-09am_open/chart/0700_chart_payload.json",
+      "instrument": "NQ",
+      "window_utc": ["06:45", "09:15"],
+      "expected_bars": 150,
+      "sessions": 18,
+      "axis_minutes": 151,
+      "band_grid": {
+        "start_min": 405,
+        "end_min": 549,
+        "bin_min": 6,
+        "bins": [405, 411, 417, 423, 429, 435, 441, 447, 453, 459, 465, 471, 477, 483, 489, 495, 501, 507, 513, 519, 525, 531, 537, 543, 549]
+      },
+      "bins": 25,
+      "spike_markers": 337
+    },
+    "09-10am_open": {
+      "payload": "charttools/sections/09-10am_open/0910_chart_payload.json",
+      "instrument": "NQ",
+      "window_utc": ["08:45", "10:15"],
+      "expected_bars": 90,
+      "sessions": 17,
+      "axis_minutes": 91,
+      "band_grid": {
+        "start_min": 525,
+        "end_min": 609,
+        "bin_min": 6,
+        "bins": [525, 531, 537, 543, 549, 555, 561, 567, 573, 579, 585, 591, 597, 603, 609]
+      },
+      "bins": 15,
+      "spike_markers": 51
+    }
+  }
+}

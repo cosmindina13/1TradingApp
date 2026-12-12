@@ -11,7 +11,7 @@
 
 ## 0. One-line finding
 
-**S5 is the only section about RUNNING code; its two live scripts and 504 real fills both sit inside folders S4 is about to archive.** Final plan: extract tooling FIRST (G0), carve the fills out of the archive (G2b — all 389 rows / 3 sessions in `Old TradingSessons/`, not v1's 111), fix the two live scripts, merge seven template artefacts into ONE frozen 8-section template whose per-trade block is broker-sourced, and never promise auto-fill for cells no source can supply.
+**S5 is the only section about RUNNING code; its two live scripts and 504 real fills both sit inside folders S4 is about to archive.** Final plan: extract scripts FIRST (G0), carve the fills out of the archive (G2b — all 389 rows / 3 sessions in `Old TradingSessons/`, not v1's 111), fix the two live scripts, merge seven template artefacts into ONE frozen 8-section template whose per-trade block is broker-sourced, and never promise auto-fill for cells no source can supply.
 ---
 
 ## 0b. v1 factual corrections (8 — carried from v2, all inline below)
@@ -35,11 +35,13 @@ Cmd: `cd "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/qu
 
 | Script | Lines | Disposition | Why |
 |---|---:|---|---|
-| `_raccoon_query.py` | 404 | **KEEP → `tooling/live/query-ai/`** | skill-referenced, 0 code callers (§8 M6) |
-| `session_startup.py` | 277 | **KEEP → `tooling/live/query-ai/`** | skill-referenced; produces pre-session block |
+| `_raccoon_query.py` | 404 | **KEEP → `scripts/live/query-ai/`** | skill-referenced, 0 code callers (§8 M6) |
+| `session_startup.py` | 277 | **KEEP → `scripts/live/query-ai/`** | skill-referenced; produces pre-session block |
 | `chunk_writer.py` | 223 | **REMOVE** | 0 callers, 0 skill refs, self-declared ~8KB workaround |
 | `benchmark_subagent.py` | 138 | **REMOVE** | 0 callers, 0 skill refs, one-off Sep-2026 |
 | `TOOL-ISSUES.md` | 164 | **KEEP** (widen) | 9 issues, **0 closed** (**RE**) |
+
+> **ERRATUM 2026-12-10 (S7 — _raccoon_query KEEP rationale + ownership boundary):** `_raccoon_query.py` (404L) is the locked-bar query tool: `--date/--from/--lock` (live, excludes future bars) / `--to` (review), `--levels`, `--compact`, `--digestion/--hourly/--mid-setup`; functions `query_bars/query_bars_raw(+extra_cols)`, `query_vwap_at/latest`, `query_overnight_hl`, `query_yesterday_hl`, `query_peak_vol/hourly_vol`, `run_bar_table/digestion/hourly/mid_setup` (example: locked 2026-11-26 06:30→07:00 = 31 bars + POSITION/VWAP + volume). **Why keep:** it is the perception layer for BOTH live coaching (raccoon-coach skill) and scribe `--raw` — correction to §8 M6 "0 code callers": `scribe_pro.py:211,252` embeds its CLI in briefs (measured 2026-12-10), plus START-template and END-prep measurement consumers (S7 plan). **Boundary:** S5 G3/G3a fixes below REMAIN S5-owned and land first (overnight split M14, stale-default purge M5/M15, DB guard+read_only, bound SQL); S7 owns only the later dissection (return-rows lib + byte-compatible CLI wrapper, S7-G2) and must not regress G3a grep=0. Skill pointers remain S6-owned.
 
 Line-count conflict is closed: raccoon v2's 278/139/132/61/148 vs `wc -l` 277/138/131/60/147 (**RE**) — trailing blank line counted; **`wc -l` wins**.
 
@@ -75,14 +77,16 @@ Cmd: `python -c "import glob;print(len(glob.glob('TradingTools/**/*.csv',recursi
 
 ## 3. What dies / merges / moves
 
-1. **4 scripts → 2 live + 2 dead.** Live two move as a unit to `tooling/live/query-ai/` (G0); dead two removed after census (G2).
-2. **7 template artefacts → 1 `session_template.md`** (frozen 8-section skeleton, §4) at `miniend/template/session_template.md`.
-3. **Pattern schema extracted** to `miniend/template/pattern_schema.md`; event entries + 14-day aggregates → DB-only.
+1. **4 scripts → 2 live + 2 dead.** Live two move as a unit to `scripts/live/query-ai/` (G0); dead two removed after census (G2).
+2. **7 template artefacts → 1 `session_template.md`** (frozen 8-section skeleton, §4) at `miniend/trading_sessions/session_template.md`.
+3. **Pattern schema extracted** to `miniend/trading_sessions/pattern_schema.md`; event entries + 14-day aggregates → DB-only.
 4. **2 name-deaths:** `template_NQ_EU_session` name removed (content = 08-10 report); `(-2026-08-03…` → S4's canonical name. **`SECTION_TEMPLATE.md` kept in `D-GUIDANCE`** — category error to treat as a session template.
 5. **NEW input class `grid_csv`** — a broker export the template *consumes*, not a template and not a destination. Carve **all 6 `Old TradingSessons/` CSVs (389 rows, 3 sessions)** out of the S4 sweep (G2b). **6 of 14 order-book columns dropped as `constant_zero`**; `weighted_mid` demoted to `derived`; broker `Bars` is the same species — constant `0` on 504/504 rows (**RE**). No microstructure block in the template.
 ---
 
 ## 4. FROZEN 8-section `session_template.md` skeleton (BUILD SPEC)
+
+> **ERRATUM 2026-12-10 (S7 template origins):** this `session_template.md` is a **GENERATED artifact** — never hand-edit it. Its editable origins are T1 `scribe_pro_prompt.md` (live block templates), T2 `trade-analysis.md` (feedback model), T3 `template_NQ_EU_session.md` (session structure), mapped in `Plans to expand/TEMPLATES.md`. Edit origins once; regeneration carries changes here. The 8-section skeleton below is unchanged.
 
 This is the fixed section list for S5-G4. Eight sections, no ninth. Source class: **AUTO** = self-contained read-only DuckDB query (§8 M1 list embedded); **BROKER** = `grid_csv` export via `miniend/evidence/fills/`; **AUTHOR** = trader/forecast/judgment; **DB-ONLY** = recomputed on demand, never a stored prose copy.
 
@@ -117,7 +121,7 @@ Inherited **S5-G0..G6**; hard rule **G1 before G2**.
 
 | Gate | Step | Pass condition |
 |---|---|---|
-| **G0** | Move `query-ai-scripts/` as unit → `tooling/live/query-ai/` | folder moved; S4 archive excludes it; skill pointers updated **in both skill trees** (§11 N4) |
+| **G0** | Move `query-ai-scripts/` as unit → `scripts/live/query-ai/` | folder moved; S4 archive excludes it; skill pointers updated **in both skill trees** (§11 N4) |
 | **G1** | Skill-ref + code-caller census before ANY deletion | every script's `.py` callers AND skill refs recorded; nothing removed on call-graph alone |
 | **G1b** | Rule-citation tombstone check | 5 dead R-IDs / 14 citations have tombstone records before any "cite by R-ID" step |
 | **G2** | Remove `chunk_writer.py`, `benchmark_subagent.py` | removed; TOOL-ISSUES updated |
@@ -149,7 +153,7 @@ Inherited **S5-G0..G6**; hard rule **G1 before G2**.
 | `db_identity` | `{path, size_bytes, bars_1min_rows, max_bucket}` | root stub (12,288 B) vs canonical (410,529,792 B) |
 | `etd_unit` | enum `seconds` \| `usd` — **resolved: `usd`** | CSV `ETD` is `$25.16`-shaped on 504/504 rows (§11 N2); closes the S2 `etd_usd` vs tinsel `etd_s` conflict by measurement |
 | `rule_tombstone` | text[] dead R-IDs + citation counts | 5 dead IDs / 14 citations; tombstone, don't invent |
-| `window_bounds` | `[start_utc, end_utc]` on pattern events | only viable join key to session windows |
+| `window_bounds` | `[start_utc, end_utc]` on pattern events | only viable join key to session sections |
 
 **Field × source (20 required Result-block fields): DB-proxy 4 / AUTHOR 10 / UNRECOVERABLE 6; moved: zero** (`IN`, hy4 §5C). With a grid export, 3 of the 4 "DB-proxy" fields (MAE / MFE / ETD) are **exact broker values**, not proxies (§11 N2); bar-proxy is the *fallback*. **`pnl_usd` is net of commission** — `120 ticks × $5 − $5.16 = $594.84` (**RE**); the 5 fee columns are constant `$5.16` and must not be subtracted twice.
 ---
@@ -232,7 +236,7 @@ All commands run from `E:/1TradingApp`; DB access `read_only=True`.
 - **N8 — Skill-layer drift quantified.** v2's G4f says "miniend optional" but gives no evidence. M20 adds the measured reason: 10/26 columns documented, one extension column named, example `0.15` occurring zero times, a hardcoded `E:\1TradingApp` path, a crashing `time_region` example, and 12 broken/wrong targets across 3 skills. Concrete fallback justification for G4f; pointer repair stays with S6.
 - **N9 — Cross-template unit/shape contract.** M21 measures three incompatible money/time notations across the merge inputs (`$XXX.XX (X.XX ticks)`, `+$X.XX`/`$ bled`, and an 11-25 skeleton with no MAE/MFE/Ticks/Duration/Exit reason). §7's `units` field is now backed by evidence, not assertion — a merged cell must pick one canonical unit per field.
 - **N10 — PHASE_* ↔ R-SESSION_* count makes the bridge load-bearing.** M22: 20 distinct PHASE_* tokens vs 3 R-SESSION IDs, zero overlap (coordinator's 22-token count is occurrence-based; logged, not re-run). G5's `window_bounds` is the only join key; there is no vocabulary-level join to rule violations.
-- **N11 — S1 landing map + ledger gap.** M23 shows T1/T2 are live code defects absent from TOOL-ISSUES, so a G3 fix can be "done" in chat and lost; G2/G3 must update the ledger. Combined with the S1 tree map (scripts agree at `tooling/live/query-ai/`; template node agrees but name differs `session_template.md` vs `template_NQ_session.md`; prep generic-vs-dated)** — CLOSED by S1 v3: A1/A11 accept `miniend/evidence/fills/` and reject `broker_export/`+`fills/`; S2 day grain accepted. No live fork remains; S5 lands artefacts at S1's frozen nodes.
+- **N11 — S1 landing map + ledger gap.** M23 shows T1/T2 are live code defects absent from TOOL-ISSUES, so a G3 fix can be "done" in chat and lost; G2/G3 must update the ledger. Combined with the S1 tree map (scripts agree at `scripts/live/query-ai/`; template node agrees but name differs `session_template.md` vs `template_NQ_session.md`; prep generic-vs-dated)** — CLOSED by S1 v3: A1/A11 accept `miniend/evidence/fills/` and reject `broker_export/`+`fills/`; S2 day grain accepted. No live fork remains; S5 lands artefacts at S1's frozen nodes.
 - **N12 — md is not a fallback record.** M24: the 07-27 md report claims 52 trades but tables 35 (17 missing / `$727.64`). Even where an md baseline exists it is incomplete; G4e must use `source_layer` and the broker file, never md as the record.
 ---
 
@@ -276,3 +280,24 @@ UNCERTAIN: 07-28 / 07-29 (and 11-24 reconciliation) md baselines absent from all
 NEXT: Build from §4 skeleton at G4; run §5 commands to close 07-28/07-29 before G4e is green;
       take M19/M20 into G3/G4f, coordinate S6 pointer repair and S1 node acceptance.
 ```
+
+
+---
+
+## Plan-drift corrections applied at gate P0.3 (2026-12-08)
+
+Source of truth for these: `BUILD_STRATEGY.md` §6. Each was measured against the live tree.
+
+**A — `run_daily.py` was uninventoried.** It is the only orchestrator that runs the DB build
+(`run_replay_pipeline` → … → `run_historical_pipeline`) and is the **4th** `perf.db` writer.
+It is now in the P1.1 copy set. S5-G0 must account for it when rewiring the root orchestrator.
+
+**B — the 1-min leg is not insertable by any counted script.** `bars_1min` is built by
+`add_null_safe_views.py:14` (`DROP VIEW bars_1min; ALTER TABLE bars_1min_raw RENAME TO bars_1min`)
+— a CTAS+rename, invisible to any `INSERT INTO bars_1min` grep. S5-G0 must either un-exclude
+`build_l1_1sec.py` / `rollup_l1_mtf.py` / `add_null_safe_views.py`, or declare `bars_1min` frozen
+with a named builder-owner. A rebuild is a reporting job, not a trading-record job.
+
+**D — S5-G0 does NOT complete `migrate_index_md` / `session_aggregator`.** Their acceptance
+(`ETL_ADJUSTMENT` A3.1/A6.1) needs a day file that does not exist until S2's renderer runs.
+They are stubbed against a frozen 21-column fixture at P1 and close at P3.4.

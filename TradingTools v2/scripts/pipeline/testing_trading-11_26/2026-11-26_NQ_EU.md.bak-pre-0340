@@ -1,0 +1,425 @@
+🔍 REVIEW DUE — handoff #6
+
+# 2026-11-26 NQ — EU Session (07:00–11:30 UTC)
+
+> **Market:** NQ Pre-London / London Open / Post-London
+> **Rule principle:** Pre-London = range-fade only. London Open = wait 08:00–08:05 confirmation, then trade NEW regime.
+> **Session folder is ISOLATED:** rules/doctrines inherited from 11-25, NO records (trades/CSV/P&L) copied.
+
+---
+
+## 🦝 Pre-Session (from session_startup.py 2026-11-26 + replaydata.duckdb)
+
+- **Overnight range:** 25,027.00 – 26,170.25 (1,143.25 ticks)
+- **Price at startup:** 26,409.75 (811 ticks above overnight midpoint 25,598.62)
+- **VWAP at open:** 26,403.31
+- **Regime:** Trending (ADX 25.50)
+- **Key levels:** Support 26,300 / Resistance 26,500
+- **Round numbers:** 26,200 / 26,300 / 26,500 / 26,600
+- **Bars verified:** 859 × 1min, 3,382 × 15sec, 05:00–23:59 UTC (2026-11-26)
+- **Sentiment (stored, news_sentiment.duckdb):** divergence 0.8754 — AI 0.90 / crowd 0.6154 / news 0.0246; Danelfin aiscore 7, TipRanks VeryNegative, StockTwits bullish_pct 0.6154. *AI-bullish vs news-flat/contrarian split — divergence is the product, not the average.*
+- **NT chart read (15sec):** last 26,397.25, VWMA 26,382.44, x-axis ~04:13–04:58 UTC, RSI 79 (overbought), no vertical event lines, no trade arrows.
+
+## 📅 Session Phase Schedule (UTC)
+
+| Window | Doctrine |
+|---|---|
+| 07:00–08:00 Pre-London | Range-fade only, tight stops (5–8 ticks) |
+| 08:00–08:15 London Open | Regime change — wait 08:00–08:05 confirmation |
+| 09:30–13:30 Digestion | NO ENTRIES — wait for structural event |
+| 12:00 Structural | Wait for bar close, trade delta direction |
+| 12:30 Data | Trend continuation |
+| 13:30 US Open | Primary session |
+
+## 📜 Carried-forward rules (from 11-25 — DOCTRINES ONLY)
+
+1. **L1 — size the stop to the section.** 11-25 had 56-pt single bars; a 31-pt stop was 0.6 min of that range.
+2. **#183 — don't enter before bar + volume confirm** (#2, #5, #9, #15, #17–19 early on 11-25).
+3. **Flat is a position in a whipsaw / no-edge window.**
+4. **Don't invent an event at every half-hour** — trade the named events (09:19, 09:50).
+5. **Don't short while delta is positive** (the #4 clone).
+6. **The 3-candle + negative-delta tell (rule 07) is the real reversal trigger.**
+7. **OBV/MFI leading tell:** MFI rising + OBV flat + price flat = buyers accumulating (don't short into it — 11-25 #12/#13 did).
+8. **Always set a target before entry** (11-25 EU lesson: +55 MFE, closed +31).
+
+---
+
+## 🎯 Predictions
+
+### Prediction #1 — 06:55 UTC (Pre-London)
+Status: ⏸️ OBSERVING — re-check of 06:48 V hypothesis
+Prediction (≤10 words): "V-shape open: give back 40-60%, then build upward"
+Entry rationale: User read: news signalled bullish for 26th (divergence 0.8754). Locked read @06:48: price 26,227.50, -2.18 ticks below VWAP; bounce 06:41-06:46 on fading vol; OBV net -11,631 (distribution).
+Key levels: 26,300 support / 26,500 resistance; overnight 25,027.00-26,170.25; VWAP at open 26,403.31
+Scenario: A: V gives back 40-60% then builds up / B: no give-back, straight up / C: MFI rises while OBV flat = seller accumulation, no V
+Outcome: PENDING — score after 07:00
+
+### Prediction #2 — 06:55 UTC (Pre-London)
+Status: ✅ CONFIRMED — V-shape directionally and structurally correct (both trades [supported])
+Prediction (≤10 words): "V-open: short 06:55 range, flip long 07:00-07:01"
+Entry rationale: User read: OBV+MFI rising, people priming. Locked read @06:55: price 26,222.25 +1.81 vs VWAP, OBV +22,528 from 06:52, MFI 45.12->53.96 [supported].
+Key levels: 06:55 range 26,214.50-26,228.50; 06:52 low 26,206.75; support 26,300/26,200; resistance 26,500; VWAP open 26,403.31
+Scenario: A: consume 06:55 range down then V up, flip long 07:00-01 / B: first up candle before :58, flip early / C: OBV+MFI diverge, stand aside
+Outcome: CONFIRMED — short exit 06:59:38 @ 26,209.25, long exit 07:03:38 @ 26,229.25; V materialized (07:01 high 26,237.50, vol 14,919); OBV -160,305 -> -132,006 (+28K), MFI 31.26 -> 39.98; net +$504.68. News divergence 0.8754 added no edge; OBV/MFI agreement did.
+
+---
+
+### 🕕 06:48 UTC — Observation logged (NO prediction committed)
+
+**Window:** Pre-London
+**Lock:** 06:48 UTC
+**Source:** replaydata.duckdb bars_1min + obv_mfi_1min; locked via _raccoon_query.py, no future bars
+
+**User's read:**
+"A bit early to make a prediction for the 7am opening, I will wait. OBV, MFI and market movement seem relatively in sync even though MFI shows large swings. If news signalled bullish for 26th, then I expect a V shape opening where it will give about 40-60% back before it will build upwards. Will wait until 06:55."
+
+**Locked read:**
+Price 26,227.50, -2.18 ticks below VWAP. 06:34->06:40: 26,276.50 -> 26,209.00 (-67.5 ticks, 6 red bars, vol 6.6K-11.6K). 06:41->06:46: bounce to 26,231.75, 8/10 green bars but volume faded 9.9K->6.2K. Last-5 avg vol 8,965. 72 min to London Open. OBV -155,176 (06:39) -> -166,807 (06:48), net -11,631: distribution never reversed, bounce not accumulated. MFI 31.6 -> 41.6 with swings 25.9 -> 40.4 -> 41.6. Rising MFI with falling/flat OBV is the seller-accumulation/loading divergence caution from 11-25 #12/#13. Rules: R-ENTRY-06, R-ENTRY-09 need bar+volume confirmation before calling a V; R-LIQ-06 pre-London range-fade only; 11-25 doctrine #4 no invented events. News divergence 0.8754 is a narrative, not an entry trigger; rule #182 says trade agreement of price+OBV+MFI.
+
+**Interpretation:** [subjective-unproven]
+User explicitly deferred the call to 06:55; no prediction committed.
+
+### 🕕 06:55 UTC — Observation logged (NO prediction committed)
+
+**Window:** Pre-London
+**Lock:** 06:55 UTC
+**Source:** N/A
+
+**User's read:**
+"N/A"
+
+**Locked read:**
+N/A
+
+**Interpretation:** N/A
+N/A — no observation text supplied in the inbox; fills only.
+
+---
+
+### 🕕 N/A UTC — Observation logged (NO prediction committed)
+
+**Window:** N/A
+**Lock:** POST-SESSION UTC
+**Source:** user statement + Grid CSV 2026-12-07 08-16 PM
+
+**User's read:**
+"I went in under the impression that it will be a bullish day, I went in using vibes in order to get some data, price went down, and I lost money but I recovered using the same vibe logic. Not the most accurate trade, just wanted to get some data."
+
+**Locked read:**
+Trades 3-6: #3 Long 26,234.25->26,208.75 -$515.16 (07:03:48-07:07:08); #4 Short 26,209.75->26,209.50 -$0.16 (07:07:12-07:08:08); #5 Short 26,194.50->26,180.00 +$284.84 (07:08:59-07:09:49); #6 Long 26,178.00->26,191.75 +$269.84 (07:12:18-07:13:58). Net 3-6 = +$39.36; day total +$544.04 (6 trades, 4W/2L, 66.7%). Grid MAE/MFE: #3 MAE $560 / MFE $15 (worst: long into a 25.5-pt drop, MAE 37x MFE); #4 MAE $90 / MFE $310 (scratch, held 56s); #5 MAE $120 / MFE $350; #6 MAE $35 / MFE $355.
+
+**Interpretation:** [subjective-unproven]
+User's "bullish vibe" was contradicted by price at 07:04-07:07 (26,234.25 -> 26,206.75). R-ENTRY-02 trend alignment violated on #3 (long into descent, MAE >> MFE = R-MISTAKE-01 counter-trend). The recovery (#5/#6) came from flipping to the actual tape direction. User's stated intent was data-gathering, not P&L — tag as DELIBERATE EXPERIMENT, not a rule violation to punish. Keep: reversal after a clear MAE signal turned a -$515 loss into +$554.68 on the next 3 trades.
+
+### Prediction #3 — 07:59 UTC (06:30 → 07:59)
+Status: ❌ WRONG
+Prediction (≤10 words): "V formation: long the drop, recover all lost value"
+Entry rationale: User waited to 07:59, reading the drop in price/OBV/MFI as the event; risk acknowledged that the drop has not ended yet, but the V formation looks most likely — go long, price should recover all the lost value. [subjective-unproven]
+Key levels: Support: 26215.00 (07:59 low); Resistance: 26258.25 (07:54 close) / 26264.75 (07:54 high); Current: 26223.50 (07:59 close, vol 16775)
+Scenario: A) V holds — long at 26215-26223.50, recover to 26258.25-26264.75. B) Drop continues — long fails below 26215.00. C) Range — no recovery, sideways at 26223.50
+Outcome: WRONG — Prediction #3 (07:59 V-recovery long) FAILED. Grid row entry 7:58:48 exit 8:02:28: long 26222.00 -> 26205.75, -$330.16, MAE $440 / MFE $355. Scenario B played out — price broke below 26215.00 (07:59 low) and kept dropping; no recovery to 26258.25/26264.75.
+
+### Prediction #4 — 08:02 UTC (London Open)
+Status: PENDING
+Prediction (≤10 words): "Downward event over; go long for recovery"
+Entry rationale: User read: "double dip down, i lost the exit in the first trade and now i'm going long again, under the presumption that the downward event is finally over and the market will recover. i go long at 8:03." Locked read @08:02: price 26,216.75 (close), +3.89 ticks vs VWAP, 08:02 range 26,200.00-26,222.00, vol 12,750; last-5 vol 12,773/16,775/27,570/22,110/12,750; trend BUYING. [subjective-unproven]
+Key levels: Current 26,216.75 (08:02 close, vol 12,750); support 26,200.00 (08:02 low); resistance 26,222.00 (08:02 high); VWAP +3.89 ticks; round 26,200/26,250/26,300
+Scenario: A) Recovery — long at 8:03 ~26,216.75, rally to 26,222.00/26,250. B) Double dip — drops below 26,200.00, long fails. C) Range — no recovery, sideways 26,200.00-26,222.00
+Outcome: PENDING
+
+### Prediction #5 — 08:10 UTC (London Open)
+Status: PENDING
+Prediction (≤10 words): "Upward momentum, possible V at 8:10, wait to 8:11"
+Entry rationale: User read: upward momentum but MFI very high, V shape event possible at 8:10 per charttool; spike flags 08:06-08:12 as large event, potentially upward; waiting until 8:11 to confirm upward continuation vs V event. Locked read @08:10: price 26,215.75 (close), -1.80 ticks vs VWAP, range 26,205.00-26,231.25, vol 12,709, trend SELLING (53 green / 48 red); 08:06-08:10 closes 26,216.25/26,219.75/26,221.00/26,224.25/26,215.75 [subjective-unproven].
+Key levels: Current 26,215.75 (08:10 close, vol 12,709); 08:06-08:10 range 26,192.25-26,235.00; support 26,205.00 (08:10 low) / 26,200.00; resistance 26,231.25 (08:10 high); VWAP -1.80 ticks; round 26,200/26,250/26,300
+Scenario: A) Upward continuation — momentum holds past 8:11, rally toward 26,231.25/26,250. B) V event — reverses at 8:10, give-back then build up. C) Chop — sideways in 08:06-08:12 event window
+Outcome: PENDING
+
+### Prediction #6 — 08:44 UTC (London Open)
+Status: PENDING
+Prediction (≤10 words): "Direction change at 08:44; short if chopped until 08:48"
+Entry rationale: User read (verbatim): "at 8:44 the direction should change. if its still chopped i will wait until 8:48 and go short". Locked read @08:44: price 26,235.25 (close, vol 8,466), -3.74 ticks vs VWAP, bar range 26,235.25-26,242.50; last-5 vol 15,962/12,258/11,879/14,846/8,466; trend SELLING (71 green / 64 red). [subjective-unproven]
+Key levels: Current 26,235.25 (08:44 close, vol 8,466); 08:43 close 26,240.00 (vol 14,846); support 26,217.25 (08:41 low); resistance 26,244.50 (08:43 high); VWAP -3.74 ticks; round 26,200/26,250/26,300
+Scenario: A) Direction change holds — momentum shifts after 08:44, price builds above 26,242.50. B) Still chopped at 08:48 — wait, then go short below 26,235.25 toward 26,217.25. C) Chop continues past 08:48 — no entry, stand aside
+Outcome: PENDING
+
+### 🕕 08:18 UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open
+**Lock:** 08:18 UTC
+**Source:** N/A
+
+**User's read:**
+"WAIT at 08:14 — chose NOT to enter long. Reason: chop, MFI 21.87 (down from 35.32, no upward acceleration), OBV -83,279, range compressed to 18.5 ticks. Counterfactual recorded at the time: would have jumped at 08:17 if 08:10 had not interested me. Outcome: WAIT AVOIDED A BAD ENTRY — price at 08:18 was 26,175.75, below the 08:14 close 26,185.25. Correct decision.
+
+EXIT at 08:12:26 — closed the 08:10:47 short at +$434.84 (MFE $485), reason: believed the move was over. Outcome: move was NOT over — 08:15 made a lower low at 26,154.50 on 18,426 vol. Exit was early by ~26 ticks of MFE, but still a solid win.
+
+WRONG-DIRECTION at 08:15:37 — opened SHORT at 26,158.75, closed 08:16:06 at 26,170.75 for -$245.16 (MAE $270, MFE $15). This WAS the bottom of the short movement (08:15 low 26,154.50 on peak volume 18,426; MFI turned 22.37 -> 30.20 at 08:16). Flipped LONG at 08:16:06, closed 08:17:46 +$174.84. Net of the two: -$70.32. Lesson: at a volume-climax low with MFI turning up from oversold, do NOT press the short — the bottom was there. Recuperating losses is not the same as making profit; the $245.16 loss became a -$70.32 net instead of a +$245 win.
+
+PLAN at 08:18 — chop phase until about 08:34. Close any trade within ~1-1:30 min or prepare for the unexpected. Do not force direction inside the chop."
+
+**Locked read:**
+N/A
+
+**Interpretation:** [subjective-unproven]
+Post-session decision log: WAIT at 08:14 was the correct decision (avoided bad entry); exit at 08:12:26 was early by ~26 ticks of MFE; wrong-direction short at 08:15:37 (bottom was at 26,154.50 on peak volume 18,426, MFI turning up from oversold) netted -$70.32.
+
+### 🕕 POST-SESSION UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open / Post-London
+**Lock:** POST-SESSION UTC
+**Source:** Grid CSV (.auto_grid_new_trades.csv) — 10 new fills 08:17:47–08:41:56
+
+**User's read:**
+"N/A"
+
+**Locked read:**
+N/A — post-session lock, no live bars read (no future data)
+
+**Interpretation:** [subjective-unproven]
+10 new grid fills appended to the Trades table (08:17–08:41); session totals updated.
+
+### 🕕 08:44 UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open (chop phase 08:18–08:34)
+**Lock:** 08:44 UTC
+**Source:** inbox (chop_review.md) — verified by scripts
+
+**User's read:**
+"many trades, many mistakes. The chop phase was hard to predict as anticipated. Managed to get out before large disasters, but the RATE of anticipating direction was bad."
+
+**Locked read:**
+Chop phase outcome (08:18→08:34): #6 short +$19.84, #7 long -$135.16, #8 long -$20.16, #9 long -$435.16, #10 long +$164.84, #11 short -$250.16. Net of chop = -$655.96 across 6 trades: direction calls were mostly wrong, but the two large losses were cut before becoming disasters. Then #12 long +$479.84 at 08:33:26 was the first clean read out of the chop.
+
+**Interpretation:** [subjective-unproven]
+Direction calls in the chop were mostly wrong; rate of anticipating direction was bad. Large losses were cut before they became disasters. The first clean read out of the chop (#12 long, +$479.84) came at 08:33:26.
+
+### 🕕 2026-11-26 08:44-09:01 UTC — Observation logged (NO prediction committed)
+
+**Window:** N/A
+**Lock:** 2026-11-26 09:01 UTC
+**Source:** Grid totals (inbox end_of_day.md) — verified by scripts
+
+**User's read:**
+"Terrible day. I read the section expecting the market to reset; it went the opposite way. The sell period was at best a chop and I had to wait until 9am to finally recuperate some losses. Almost no profit for the entire day."
+
+**Locked read:**
+N/A — POST-SESSION lock, no live bars read (no future data)
+
+**Interpretation:** [subjective-unproven]
+Post-session decision log: the expected market reset did not happen; the sell period was at best chop and recuperation required waiting until 09:00. Day net +$361.96 on 19 trades — almost no profit, as the trader said.
+
+### 🕕 09:03 UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open
+**Lock:** 09:03 UTC
+**Source:** replaydata.duckdb bars_1min + obv_mfi_15sec (via obv_mfi_15sec.py)
+
+**User's read:**
+"Waited 1 minute at the bottom around 09:03 instead of shorting the opening leg. Waited for a "flicker" of upward momentum in BOTH MFI and OBV (confirmation, rule 09/10) — did not enter on MFI alone. The box event at 09:03 had already passed by 09:04, so no deviation from it was likely. Went LONG expecting the reverse movement of the box event to happen — "and it did, precisely." Still under 26,290, which was the starting point of the event; using 26,290 to decide the next move."
+
+**Locked read:**
+09:03:00 MFI 19.19, OBV -30,424, price 26,236.50 (bottom). 09:04:30 MFI 44.32, OBV -20,795, price 26,244.75 — all three up = confirmed bounce. Entry 09:04:47 at 26,246.50 caught the confirmed move; Target1 hit 09:05:49 at 26,276.50.
+
+**Interpretation:** [subjective-unproven]
+Post-session decision log: the 09:03 bottom was the turning point — waiting 1 minute instead of shorting the opening leg, and waiting for the MFI+OBV flicker (both rising) before entering long, turned a dangerous section into a clean win. +$594.84, the second-largest win of the day (tied with the 08:57 short).
+
+### 🕕 09:07 UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open
+**Lock:** 09:07 UTC
+**Source:** replaydata.duckdb bars_1min + obv_mfi_15sec — verified by scripts
+
+**User's read:**
+"at 9:07 upward momentum seemed to have died while MFI was still high, so a dump of liquidity is plausible. I will wait another minute, hoping the market will pick a direction. Normally it should be counter-momentum rebound, but I will wait until 9:08 to see if it is confirmed and exhausted so I can go back on a long order."
+
+**Locked read:**
+09:07 close 26,276.50 (+7.63 ticks vs VWAP), 15sec MFI 81.07. Then 09:08:45 price 26,256.25 (-20.25 ticks), MFI 81.07->62.43, OBV 12,875->6,194 (-6,681) — all three down together. The dump happened as predicted. WAIT CORRECT — avoided entering at the high before a -20 tick drop.
+
+**Interpretation:** [subjective-unproven]
+WAIT at 09:07 (high MFI with dying upward momentum) was correct — the 09:08:45 dump confirmed the liquidity dump read.
+
+### 🕕 POST-SESSION UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open / Post-London
+**Lock:** POST-SESSION UTC
+**Source:** Grid CSV (.auto_grid_new_trades.csv) — 2 new fills 09:19:02–09:22:25
+
+**User's read:**
+"N/A"
+
+**Locked read:**
+N/A — POST-SESSION lock, no live bars read (no future data)
+
+**Interpretation:** [subjective-unproven]
+2 new grid fills appended to the Trades table (09:19–09:22); session totals updated.
+
+### 🕕 09:11 UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open
+**Lock:** 09:11 UTC
+**Source:** replaydata.duckdb bars_1min + obv_mfi_15sec — verified by scripts
+
+**User's read:**
+"price dropped but I didn't follow since I wanted to go long. At 9:11 the downward movement seems to be losing momentum but also I know at 9:11 I'm already in the choppy section of the market. If I make the wrong trade, I will get wiped in 1-1:30min. But at the same time I can't wait too long since the market usually is zig-zag for like 20-30min; if I'm indecided the gains will disappear even if I have the right decision."
+
+**Locked read:**
+Measured 15sec: 09:10:15 low 26,224.25, MFI 31.31, OBV -8,286 -> 09:11:45 price 26,241.25, MFI 31.35, OBV +6,152. Price recaptured +17 ticks from the low, OBV flipped from -8,286 to +6,152, MFI stayed 25-38 (no oversold extreme) — the down-move WAS losing momentum as the trader read, and the 1-min 09:11 bar closed green at 26,241.25. Counterfactual: had the trader shorted the 09:09-09:10 drop, the 09:11 bounce would have wiped the trade inside the 1-1:30min window. Waiting was correct so far.
+
+**Interpretation:** [subjective-unproven]
+WAIT at 09:11 was correct — the down-move was losing momentum as read, and waiting avoided a short that the 09:11 bounce would have wiped inside the 1-1:30min window.
+
+### 🕕 09:15 UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open
+**Lock:** 09:15 UTC
+**Source:** replaydata.duckdb bars_1min + obv_mfi_15sec — verified by scripts
+
+**User's read:**
+"Not a V event is expected at 9:15, which would be strange considering the shape of my chart, but I have to expect that the upward momentum will continue so it will have some momentum for the downward movement. I will wait until market is clear enough to signify a clear downward momentum, probably 1min tops."
+
+**Locked read:**
+09:14:15 15sec MFI 65.76, OBV +15,453, price 26,256 (the high of the bounce). 09:15:45 price 26,226.25, MFI 37.43, OBV +3,409 — all three down together. The 1-min 09:15 bar made a new low 26,225.00 and closed 26,226.25, -12.85 ticks vs VWAP. Downward momentum IS now confirmed by the trio, but price at the 09:15 close is already 20+ ticks below the 09:14 high.
+
+**Interpretation:** [subjective-unproven]
+09:15 WAIT was correct so far — avoided shorting into the start of the drop, but now that price has moved 20 ticks, CHASE RISK is high.
+
+### 🕕 2026-11-26 09:11-09:15 UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open (chop / zig-zag 09:11-09:15)
+**Lock:** 09:15 UTC
+**Source:** replaydata.duckdb bars_1min + obv_mfi_15sec (via obv_mfi_15sec.py) — verified by scripts
+
+**User's read:**
+"quite far from the data, but the basic patterns of chopped market + zig-zag expectation made me go long. Held open for longer than I should have but it paid off."
+
+**Locked read:**
+09:11 LONG, held longer than planned: the chop + zig-zag pattern was the reason, not a V-event call; patience paid even though MFE was left uncaptured. 09:15 WAIT, no short yet: "Not a V event is expected at 9:15, which would be strange considering the shape of my chart, but I have to expect that the upward momentum will continue so it will have some momentum for the downward movement. I will wait until market is clear enough to signify a clear downward momentum, probably 1min tops." Measured (15-sec via obv_mfi_15sec.py): at 09:14:15 MFI 65.76, OBV +15,453, price 26,256 (bounce high). At 09:15:45 price 26,226.25, MFI 37.43, OBV +3,409 — all three down together; 1-min 09:15 made a new low 26,225.00 and closed -12.85 ticks vs VWAP. Downward momentum IS confirmed, but price is already ~30 ticks below the 09:14 high — chasing the short here repeats the 09:02 opening-spike trap.
+
+**Interpretation:** [subjective-unproven]
+09:11 long was the chop + zig-zag pattern read, not a V-event call — it paid off because patience held the position through the move, but MFE was left uncaptured (held longer than planned). 09:15 wait was correct: downward momentum is confirmed by the trio (MFI/OBV/price all down together), but price is already ~30 ticks below the 09:14 high, so chasing the short here would repeat the 09:02 opening-spike trap.
+
+### 🕕 POST-SESSION UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open / Post-London
+**Lock:** POST-SESSION UTC
+**Source:** Grid CSV (.auto_grid_new_trades.csv) — 6 new fills 09:23:32–09:37:52
+
+**User's read:**
+"N/A"
+
+**Locked read:**
+N/A — POST-SESSION lock, no live bars read (no future data)
+
+**Interpretation:** [subjective-unproven]
+6 new grid fills appended to the Trades table (09:23–09:37); session totals updated.
+
+### 🕕 POST-SESSION UTC — Observation logged (NO prediction committed)
+
+**Window:** London Open / Post-London
+**Lock:** POST-SESSION UTC
+**Source:** Grid CSV (.auto_grid_new_trades.csv) — 1 new fill 09:38:36–09:41:12
+
+**User's read:**
+"N/A"
+
+**Locked read:**
+N/A — POST-SESSION lock, no live bars read (no future data)
+
+**Interpretation:** [subjective-unproven]
+1 new grid fill appended to the Trades table (09:38); session totals updated.
+
+## 📊 Trades
+
+| # | Dir | Entry → Exit | Time | Exit | P&L |
+|---|-----|--------------|------|------|-----|
+| 1 | Short | 26,220.00 → 26,209.25 | 06:57:18→06:59:38 | Close | +$209.84 |
+| 2 | Long | 26,214.25 → 26,229.25 | 06:59:48→07:03:38 | Close | +$294.84 |
+| 3 | Long | 26,234.25 → 26,208.75 | 07:03:48→07:07:08 | Close | -$515.16 |
+| 4 | Short | 26,209.75 → 26,209.50 | 07:07:12→07:08:08 | Close | -$0.16 |
+| 5 | Short | 26,194.50 → 26,180.00 | 07:08:59→07:09:48 | Close | +$284.84 |
+| 6 | Long | 26,178.00 → 26,191.75 | 07:12:18→07:13:58 | Close | +$269.84 |
+| 7 | Long | 26,222.00 → 26,205.75 | 07:58:48→08:02:28 | Close | -$330.16 |
+| 8 | Long | 26,211.00 → 26,227.75 | 08:02:55→08:09:56 | Close | +$329.84 |
+| 9 | Short | 26,211.00 → 26,189.00 | 08:10:47→08:12:26 | Close | +$434.84 |
+| 10 | Short | 26,158.75 → 26,170.75 | 08:15:37→08:16:06 | Entry | ($245.16) |
+| 11 | Long | 26,171.50 → 26,180.50 | 08:16:06→08:17:46 | Close | $174.84 |
+| 12 | Short | 26,182.25 → 26,181.00 | 08:17:47→08:18:36 | Close | $19.84 |
+| 13 | Long | 26,196.00 → 26,189.50 | 08:19:46→08:20:56 | Close | ($135.16) |
+| 14 | Long | 26,194.00 → 26,193.25 | 08:21:36→08:23:26 | Close | ($20.16) |
+| 15 | Long | 26,190.50 → 26,169.00 | 08:23:56→08:27:46 | Close | ($435.16) |
+| 16 | Long | 26,172.50 → 26,181.00 | 08:29:06→08:29:56 | Close | $164.84 |
+| 17 | Short | 26,180.50 → 26,192.75 | 08:31:08→08:33:16 | Close | ($250.16) |
+| 18 | Long | 26,188.75 → 26,213.00 | 08:33:26→08:35:26 | Close | $479.84 |
+| 19 | Long | 26,212.00 → 26,225.25 | 08:36:16→08:37:26 | Close | $259.84 |
+| 20 | Short | 26,239.25 → 26,234.50 | 08:38:47→08:40:26 | Close | $89.84 |
+| 21 | Long | 26,222.75 → 26,238.25 | 08:41:56→08:43:36 | Close | $304.84 |
+| 22 | Long | 26,233.50 → 26,262.50 | 08:45:07→08:46:57 | Close | ($585.16) |
+| 23 | Short | 26,296.50 → 26,302.50 | 08:49:41→08:54:57 | Close | ($125.16) |
+| 24 | Long | 26,308.75 → 26,290.75 | 08:55:47→08:57:17 | Close | ($365.16) |
+| 25 | Short | 26,294.00 → 26,264.00 | 08:57:19→09:00:44 | Target1 | $594.84 |
+| 26 | Long | 26,246.50 → 26,276.50 | 09:04:47→09:05:49 | Target1 | +$594.84 |
+| 27 | Long | 26,240.00 → 26,253.00 | 09:11:02→09:14:32 | Close | +$254.84 |
+| 28 | Long | 26,215.00 → 26,223.25 | 09:19:02→09:20:32 | Close | $159.84 |
+| 29 | Short | 26,205.00 → 26,188.75 | 09:21:32→09:22:25 | Stop1 | $319.84 |
+| 30 | Long | 26,185.50 → 26,192.25 | 09:23:32→09:26:22 | Close | $129.84 |
+| 31 | Short | 26,200.25 → 26,213.25 | 09:27:40→09:29:52 | Entry | ($265.16) |
+| 32 | Long | 26,213.25 → 26,204.75 | 09:29:52→09:30:42 | Close | ($175.16) |
+| 33 | Short | 26,204.75 → 26,200.50 | 09:30:43→09:32:02 | Close | $79.84 |
+| 34 | Long | 26,205.50 → 26,214.25 | 09:32:42→09:36:02 | Close | $169.84 |
+| 35 | Long | 26,220.25 → 26,233.25 | 09:36:32→09:37:52 | Close | $254.84 |
+| 36 | Short | 26,231.75 → 26,214.25 | 09:38:36→09:41:12 | Close | +$344.84 |
+| | | | | | **Net** | **+$2,774.24** |
+
+---
+
+## 📦 Session Summary
+
+| Metric | Value |
+|---|---|
+| **Trades committed** | 36 |
+| **P&L** | **+$2,774.24** |
+| **Win rate** | 23/36 (63.9%) |
+| **Predictions recorded** | 6 (3 scored, 3 pending) |
+
+---
+
+## 📦 Lessons — 2026-11-26
+- R-MGMT-05 — set the target from the impulse bar's high/low before entry; both trades left 80%+ of MFE uncaptured.
+- R-ENTRY-06/09 — trade 2 entered 12s before the 07:00 confirmation bar; it paid this time, but it's the exact 11-25 #183 early-entry pattern.
+- Keep: the V-shape frame with a named flip time (07:00-07:01) worked — 2/2, +$504.68.
+- R-ENTRY-02 — don't long into a descent on a vibe: #3 longed into a 25.5-pt drop, MAE $560 / MFE $15 (37x).
+- #9 Short 08:10:47 — +$434.84, MFE $485 / MAE $140: London Open entry aligned with the actual tape direction; the largest single P&L of the day.
+- R-MGMT-01 — MAE/MFE diagnostic before re-entry: reversal after a clear MAE signal turned a -$515 loss into +$554.68 on the next 3 trades.
+- R-LIQ-04 — read the regime before the first trade.
+- DELIBERATE EXPERIMENT: user's stated intent was data-gathering, not P&L — not a rule violation to punish.
+- Highest-volume green turn bar inside a flush (07:59 vol 16775 vs 12773 on the drop) is capitulation, not a reversal. Need OBV and MFI to turn WITH price before calling a V; price-only turn with deeply negative OBV/MFI is not confirmation. R-ENTRY-02 again: long into a still-falling tape.
+- R-ENTRY-02 — at a volume-climax low with MFI turning up from oversold, do NOT press the short: 08:15 low 26,154.50 on peak volume 18,426, MFI 22.37 -> 30.20 at 08:16 was the bottom; short at 08:15:37 netted -$70.32. Recuperating losses is not the same as making profit.
+- R-MGMT-05 — exit 08:12:26 was early by ~26 ticks of MFE (MFE $485, closed +$434.84); still a solid win, but the move was not over (08:15 lower low 26,154.50).
+- R-LIQ-06 — WAIT at 08:14 (chop, MFI 21.87 down from 35.32, OBV -83,279, range compressed to 18.5 ticks) avoided a bad entry; price at 08:18 was 26,175.75, below the 08:14 close 26,185.25. Correct decision.
+- PLAN 08:18 — chop phase until about 08:34; close any trade within ~1-1:30 min or prepare for the unexpected; do not force direction inside the chop.
+- R-ENTRY-02 — chop phase (08:18–08:34) direction calls were mostly wrong; rate of anticipating direction was bad (net -$655.96 across 6 trades). Large losses were cut before they became disasters; first clean read out of the chop was #12 long +$479.84 at 08:33:26.
+- 09:11 LONG — chop + zig-zag pattern was the reason, not a V-event call; held open longer than planned, patience paid but MFE was left uncaptured.
+- 09:15 WAIT — downward momentum IS confirmed (MFI/OBV/price all down together at 09:15:45, new 1-min low 26,225.00, -12.85 ticks vs VWAP), but price already ~30 ticks below the 09:14 high — chasing the short here repeats the 09:02 opening-spike trap. Wait for clear downward momentum, probably 1min tops.
+- Bullish day means the areas expected to be bullish are MORE bullish — instead of expecting an upward move to reset/fade all day. Do not fade a bullish-day trend just because MFI is high.
+- Chopped periods remain difficult — direction anticipation rate was bad all day.
+- MFI is a relatively weak metric: high MFI definitely does NOT mean the market moves down. At 08:44 MFI was 75.9; by 08:57 price was 26,308.75 (73 ticks higher) and the 08:45 short lost $585.16. MFI >70 in a trending day is a CONDITION (overbought), not a SHORT TRIGGER.
+- R-ENTRY-09/10 — the 09:03 bottom: waited 1 minute instead of shorting the opening leg, and waited for the "flicker" of upward momentum in BOTH MFI and OBV before going long — did not enter on MFI alone. +$594.84, the second-largest win of the day (tied with the 08:57 short). The box event at 09:03 had already passed by 09:04, so no deviation from it was likely.
+- R-ENTRY-06 — WAIT at 09:07 (high MFI, dying upward momentum) avoided the 09:08:45 -20-tick liquidity dump; MFI 81.07 -> 62.43, OBV -6,681.
+- R-ENTRY-06 — WAIT at 09:11 (down-move losing momentum) was correct: price recaptured +17 ticks from the 09:10:15 low, OBV flipped -8,286 -> +6,152; a short would have been wiped inside the 1-1:30min window.
+- R-MGMT-05 — Trade #27 (first in the NEW 9-10am list): LONG 09:11:02 @26,240.00, exit 09:14:32 @26,253.00, Close, +$254.84 (MAE $60, MFE $415, ETD $160.16) — held open longer than needed; MFE $415 left on the table by taking Close instead of Target.
+- 09:15 WAIT — correct so far: avoided shorting into the start of the drop, but with price already 20+ ticks below the 09:14 high, CHASE RISK is high.
+- UNRESOLVED TENSION (not a rule): chop penalty vs timing risk — the right direction may be correct, but 20-30min zig-zag evaporates gains if entry is indecided. To be resolved with data, not guessed.
+- #28 Long 09:19:02 @26,215.00 → exit 09:20:32 @26,223.25, Close, +$159.84 (MAE $170, MFE $190). #29 Short 09:21:32 @26,205.00 → exit 09:22:25 @26,188.75, Stop1, +$319.84 (MAE $50, MFE $480).
+- PATTERN OBSERVATION (trader's own words): "Could have made way more if I had been in a short mentality. Luckily the pattern has been consistent so far: leg up -> leg down, 3x in a row." Counted: 09:03-05 up -> 09:08-10 down -> 09:11-14 up -> 09:15-17 down -> 09:18-20 up -> 09:21-22 down = 3 consecutive pairs. OPEN, not a rule — one session is not a law; needs another date before graduating. Note the tension: being stuck in a long mentality cost the bigger short, but the long entries were the ones with clean confirmation (09:04, 09:11, 09:19).
+- 09:30 EVENT (trader's own words): "Very hard to read the 9:30 event. Will have to focus more on it to learn all the possibilities. Massive burst on 30sec then it dropped immediately with like no resistance, and the drop was the opposite — slow and over like 2min in comparison to the build up." Measured 15-sec: 09:29:30 vol 4,602, price 26,213.25; 09:30:00 price 26,209.5 (MFI 74.35, OBV +19,638) — the burst. Then 09:30:00->09:31:30 price 26,209.5->26,196.5 (-13 ticks) over 6 bars, MFI 74.35->45.97, OBV +19,638->+9,212 (-10,426) — the slow 2-min drip with no resistance. Then 09:32:15 MFI 48.49/OBV +17,248 (up) -> 09:33:15 MFI 37.03/OBV +14,369 (down) -> 09:34:30 vol 4,864, price 26,195, OBV +14,486, MFI 49.21 -> 09:35:00 price 26,202.25, OBV +14,236, MFI 55.76: the FAST burst up out of 09:34:45 low, then the slow drip down again. Asymmetry: burst = 1-2 bars at 3-5K vol; unwind = 6-8 bars at 2-3K vol. OPEN observation, needs more dates.
+- 09:38 READ (trader's own words): "Upward momentum, now at 9:38 this is usually either a short respite before another leg up or a price reset with a drop between 30-60% of the gains since 9:35." Measured: 09:35:00 price 26,202.25 -> 09:38:00 26,236.75 (+34.5 ticks), 15-sec MFI 55.76->79.63, OBV +14,236->+40,016 (+25,780) — all three up, strong confirmed leg. 09:38:45 price 26,232.5, MFI 71.98, OBV +36,065 (-3,951 from peak) — first small crack, not a reversal. 30-60% give-back of the 09:35 gain = target zone 26,215-26,226; short invalidation = new high above 26,237.
+- CRACK TRADE — 09:38:36 SHORT @26,231.75, exit 09:41:12 @26,214.25, Close, +$344.84 (MAE $45, MFE $420). Trader: "the crack did happen and I held it until it reached its 3rd contested candle at 9:41:15, exited just in time." Measured: 09:39:00-09:41:00 price 26,221.5->26,214.0, MFI 62.52->37.23, OBV +14,977->+2,275 (-12,702) — all three down. At 09:41:15 MFI 38.78, OBV +6,633 (reclaiming), price 26,219.75 — the 3rd contested candle; exit at 09:41:12 was 3 seconds before the bounce. HOLDING RULE CANDIDATE: exit on the 3rd contested candle (OBV reclaim + MFI recovering + price off low) — needs more examples before graduating.
+- 09:42 DECISION — trader: "usually the price should recover and be chopped for a while before it's going to drop from +:50. I will open long for about 1min since MFI is at the bottom and likely to recover, but my long trades have been quite fragile; I'm taking more risk than value. So far 9-10 has been following its common patterns and I feel more confident — 09:42-09:48 also said it's the least riskier." Measured 09:42:00 MFI 40.56, OBV +10,928, price 26,221.0 -> 09:42:45 MFI 52.33, OBV +13,878, price 26,224.75 — the 15-sec bounce has started (all three up). Note the trader's own risk warning: longs have been fragile today; a 1-min long is a short-duration trade inside a chop window, not a trend call. Invalidation = loss of 26,213.25 (09:42 low). FILE AS OPEN DECISION — outcome not yet known.
+- 09:23–09:37 fills (rows #30–35): +$129.84, ($265.16), ($175.16), +$79.84, +$169.84, +$254.84 — net +$194.04. The two losses (#31 short at 09:27:40, #32 long at 09:29:52) were cut at Entry/Close with small MFE; the final long #35 (+$254.84) was the largest gain of the batch.
+
+CORRECTED: 06:52 low 26,206.75 (inbox had close 26,207.50) — verified against replaydata
+
+- #36 Short 09:38:36 @26,231.75 → exit 09:41:12 @26,214.25, Close, +$344.84 (MAE $45, MFE $420) — the final fill of the session, part of the 3-consecutive leg-up/leg-down pattern.
+
+*Session staged. Awaiting playback start on 2026-11-26. ⏸️ Pause playback before posing a read.*

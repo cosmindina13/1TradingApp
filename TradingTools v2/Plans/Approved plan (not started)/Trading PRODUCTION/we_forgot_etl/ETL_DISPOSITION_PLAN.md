@@ -14,7 +14,7 @@ Everything that builds a tick-store (Parquet/L1/L2), renders Streamlit, or audit
 
 | # | Script | Lines | Role in our flow | Verdict |
 |---|---|---:|---|---|
-| 1 | `trades_report/parse_grid_csv.py` | 277 | Grid CSV → enriched trades (BST→UTC, money clean, bar context) | **KEEP** |
+| 1 | `trades_report/parse_grid_csv.py` | 277 | Grid CSV → enriched trades (money clean, bar context; legacy -1h 'BST->UTC' shift **REJECTED** 2026-12-10 — already UTC) | **KEEP (reference only — superseded as parser by `csv_to_index_md`)** |
 | 2 | `trades_report/csv_to_index_md.py` | 935 | Grid CSV → Markdown (fingerprint merge, MAE/MFE) | **KEEP** |
 | 3 | `trades_report/migrate_index_md.py` | 445 | Markdown → perf.db (the governed import) | **KEEP** |
 | 4 | `trades_report/commit_trades.py` | 247 | reviewed JSON → perf.db | **KEEP** |
@@ -43,7 +43,7 @@ build_l1_1sec.py → bars_1sec → rollup_l1_mtf.py → bars_1min_raw
 → add_null_safe_views.py:119  ALTER TABLE bars_1min_raw RENAME TO bars_1min
 ```
 `bars_1min` today is a VIEW over `bars_1min_raw` (22,984 rows, max 2026-11-27 18:15). If a *report*
-ever needs rebuilding, that chain is where it lives — **in the report tooling, not the trading tools.**
+ever needs rebuilding, that chain is where it lives — **in the report scripts, not the trading tools.**
 
 **Consequence:** the count is **9 KEEP / 18 EXCLUDE** (unchanged). The v1 "genuine hole" claim is deleted;
 there was never a hole in the *trading* flow — only a mis-scoped question.
@@ -139,7 +139,7 @@ bars_1min ──build_obv_mfi──▶ obv_mfi tables ────────�
 perf.db schema: create_trades_schema     JSON path: commit_trades
 ```
 
-Every arrow the plan names (S2 day file, S3 evidence→DB, S4 fills census, S5 tooling) is served by
+Every arrow the plan names (S2 day file, S3 evidence→DB, S4 fills census, S5 scripts) is served by
 one of the 8. **No gap.**
 
 ---
@@ -168,5 +168,5 @@ one of the 8. **No gap.**
 
 ## Placement in the build order
 
-Fold into **S5-G0 (tooling extract)** as: *"Extract 8 tools (list above) + `config.py`; archive 19."*
-This is the corrected tooling census — the plan had 0 of 27; after this plan it has 8 named + 19 explicitly archived.
+Fold into **S5-G0 (scripts extract)** as: *"Extract 8 tools (list above) + `config.py`; archive 19."*
+This is the corrected scripts census — the plan had 0 of 27; after this plan it has 8 named + 19 explicitly archived.

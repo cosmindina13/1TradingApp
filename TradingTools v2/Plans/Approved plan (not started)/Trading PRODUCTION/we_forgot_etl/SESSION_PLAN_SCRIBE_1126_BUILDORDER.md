@@ -45,7 +45,7 @@ would just confuse the S2 `record_class` mapping.
 **Your instinct is correct.** There is already a mature script that does strictly more:
 
 `TradingTools/etl/trades_report/csv_to_index_md.py` (**935 lines**) already:
-- parses the NinjaTrader Grid CSV (with BST→UTC conversion, `clean_money` handling `($615.16)`)
+- parses the NinjaTrader Grid CSV (timestamps already UTC — **no conversion**; the legacy -1h 'BST->UTC' shift is rejected per erratum 2026-12-10; `clean_money` handling `($615.16)`)
 - computes ticks, P&L, duration, **MAE/MFE**, potential-2min, exit-timing-quality
 - dedupes by **fingerprint `(entry_time, entry_price, exit_price, direction)`** — better than
   `auto_grid()`'s entry-time key and equal to LIMITATIONS §2's "don't key on trade number"
@@ -108,7 +108,7 @@ Until then fragments accumulate as files; this is the intended, safer intermedia
 "Me save CSV → me run scripts → **main model gets the formatted trades**."
 This means: `auto_grid()` should emit the formatted Markdown `trade` fragment **itself in Python**,
 and Bonsai be invoked only for observation/prediction/lesson *prose*. Aligns with S5 D3 + S2
-("trades: script"). ~40 lines. **Sets the S5 tooling-extract boundary → do before S5.**
+("trades: script"). ~40 lines. **Sets the S5 scripts-extract boundary → do before S5.**
 
 ---
 
@@ -184,9 +184,9 @@ and it is now fixed.
 ### 3d. What must be addressed in production for scribe
 | # | Item | When |
 |---|---|---|
-| S1 | **Formatting split**: `auto_grid()` emits `trade` fragment in Python; Bonsai only writes prose (§1b) | **before S5** (sets tooling boundary) |
+| S1 | **Formatting split**: `auto_grid()` emits `trade` fragment in Python; Bonsai only writes prose (§1b) | **before S5** (sets scripts boundary) |
 | S2 | **Fragment renderer**: S2 N1/N12 build — merge `journal/<date>/*.md` → day file | S2 step 8 |
-| S3 | **Inventory scribe**: add `scribe_v1/` to S5 tooling census (797 lines; class = *live block producer*, not a template) | S5-G0 |
+| S3 | **Inventory scribe**: add `scribe_v1/` to S5 scripts census (797 lines; class = *live block producer*, not a template) | S5-G0 |
 | S4 | **HANDOFF split** (§2d-E) | S2 or archive time |
 | S5 | **`--index` naming**: do NOT add; map `--inbox`→`record_class=deduced`, `--raw`→`record_class=model-inferred` in S2 | S2 field dictionary |
 
@@ -211,7 +211,7 @@ and it is now fixed.
 ## 5. Build order — where this section slots
 
 The **canonical order is unchanged** (`MANIFEST.md` / `HANDOVER_PHASE6.md:72`):
-`S5 tooling-extract → S4 fills → S3 evidence → S1 tree → S2 report → S6 skills`.
+`S5 scripts-extract → S4 fills → S3 evidence → S1 tree → S2 report → S6 skills`.
 
 **Where the scribe/11-26 work lands in that order:**
 
@@ -221,10 +221,10 @@ STEP 0  (BEFORE production starts — now)
   └─ DO:   formatting split (§1b / §3d-S1) — sets S5 boundary
   └─ DECIDE: retire auto_grid(), one CSV parser (§0b) — sets S4 boundary
 
-S5-G0  tooling extract
-  └─ + add scribe_v1/ to tooling census (§3d-S3)
-  └─ + ADD 27 etl/ scripts to tooling census — 0% were named (docs/ETL_CENSUS_MISSING_FROM_PLAN.md)
-  └─ + FIX: extract tooling BEFORE the archive sweep removes the live scribe
+S5-G0  scripts extract
+  └─ + add scribe_v1/ to scripts census (§3d-S3)
+  └─ + ADD 27 etl/ scripts to scripts census — 0% were named (docs/ETL_CENSUS_MISSING_FROM_PLAN.md)
+  └─ + FIX: extract scripts BEFORE the archive sweep removes the live scribe
 
 S4     fills census
   └─ + add 11-26's 40 fills AFTER date-check (§2d-A) → census 504 → 544
@@ -246,7 +246,7 @@ S6     skills
 ```
 
 ### Recommendation on *when* to address this section
-- **Do Step 0 before production** (formatting split) — it defines the S5 tooling boundary, and
+- **Do Step 0 before production** (formatting split) — it defines the S5 scripts boundary, and
   doing it later forces a re-cut of S5's extract. This is the only true *pre*-requirement.
 - **Everything else is additive to the existing gates** — S5-G0, S4, S2 each absorb their item
   without reordering. **No gate order changes.** The `--index` question is a *naming* decision,

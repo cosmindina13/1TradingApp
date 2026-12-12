@@ -20,7 +20,7 @@ All six sections have a FINAL plan and each is internally sound. **Three cross-s
 | **S2** | `S2_CONSOLIDATED_v4_FINAL.md` (289 l) | The container: one instrument-day file, frozen 8-section skeleton, loss-first render order. | S1 (tree), S5 (field dict) |
 | **S3** | `S3_CONSOLIDATED_v4_FINAL.md` (266 l) | The rule namespace: 32 derived rules, generated index only, ID immutability + tombstones. | S2 (labels), S4 (evidence-before-archive) |
 | **S4** | `S4_CONSOLIDATED_v4_FINAL.md` (251 l) | The corpus: 20 files → 6 day containers, conflict resolution, idempotent migration. | S1/S2 (11-24 current report) |
-| **S5** | `S5_CONSOLIDATED_v3_FINAL.md` (278 l) | Running code: extract live tooling G0, carve out 389 fills, fix 2 live scripts, one template. | S4 (archive exclusion), S6 (pointer repair) |
+| **S5** | `S5_CONSOLIDATED_v3_FINAL.md` (278 l) | Running code: extract live scripts G0, carve out 389 fills, fix 2 live scripts, one template. | S4 (archive exclusion), S6 (pointer repair) |
 | **S6** | `S6_FINAL.md` (180 l) | Skills: measure procedure not total, fix reachability first, 7 constant columns, sell-gate fork recorded. | S1 (pointer audit before freeze) |
 
 Command: `find final_reports -type f -name '*FINAL*' -o -name 'S6_FINAL.md'` + `wc -l` each.
@@ -56,16 +56,16 @@ Command: `find final_reports -type f -name '*FINAL*' -o -name 'S6_FINAL.md'` + `
 - **S1 MF1** says the named 3 conflict with the inherited 5 and membership STAYS MEASURE-FIRST (`S1_CONSOLIDATED_v3_FINAL.md:16`).
 - The two statements are compatible only if S1's "5" refers to a different corpus than S3's 32-rule namespace. **Resolution:** name the set in the field: `retired_membership` = S3 namespace (2 tombstoned IDs), and S1's inherited "5 dead IDs / 14 citations" is a **citation-level count over reports**, explicitly a different set. Record both; do not merge them. Command that settles it: `grep -oE 'R-[A-Z]+-[0-9]+' <rulebook> <index> <refs> | sort | uniq -c`.
 
-### X5 — Live tooling destination is agreed; the *gate number* is not
+### X5 — Live scripts destination is agreed; the *gate number* is not
 
-- S1: `tooling/live/` extracted at **G1** (`S1:34,147`). S5: `tooling/live/query-ai/` at **G0** (`S5:26,120`). S4: archive at **G7**, evidence load at **G5** (`S4:28`).
+- S1: `scripts/live/` extracted at **G1** (`S1:34,147`). S5: `scripts/live/query-ai/` at **G0** (`S5:26,120`). S4: archive at **G7**, evidence load at **G5** (`S4:28`).
 - Order is consistent (extract → evidence → archive) but the numeric IDs collide across sections — S1 G1 and S5 G0 and S4 G5 are different gates with the same "G" namespace.
 - **Resolution:** production gate IDs must be namespaced `S<n>-G<n>` in the runner manifest. No plan rewrite needed; add it to the production README (§5).
 
 ### X6 — 07-27 has three counts; all three are correct under different sets
 
 - S1: **111 fills / $5,852.24** broker CSV; md claims 65 / $2,710.55, tables 48 (`S1:90,167,216`).
-- S4: **2 non-overlapping windows**, 13 trades +$1,728.51 and 35 trades +$21.75, 0 overlap (`S4:52`). 13+35 = 48 md rows.
+- S4: **2 non-overlapping sections**, 13 trades +$1,728.51 and 35 trades +$21.75, 0 overlap (`S4:52`). 13+35 = 48 md rows.
 - S5: 07-27 export deduped by price/time collapses 99 → 72, but unique key `(source_path, Trade number)` preserves distinct fills (`S5:11,234`).
 - **Resolution:** these are different layers (broker record / md table / naive-dedup artifact), not a conflict. Production must carry `record_class` and `source_layer` on every row or the three numbers will be "reconciled" into a wrong single truth. Already in S1 R1 and S5 N12 — point the runner at both.
 
@@ -75,11 +75,11 @@ Command: `find final_reports -type f -name '*FINAL*' -o -name 'S6_FINAL.md'` + `
 - `09-10am_open/tools/event_london_opening.py:95` → `SELL_BAR_VOL_RATIO_MIN=2.0`, window **08:45–09:15** (sell scan to 09:35), vs **trailing 10 bars** (`SELL_TRAIL_BARS=10` at `:87`; its comment says old 2×/2× suppressed detection, so range relaxed to 1.5 but volume kept at 2.0).
 - The 07-09 file's own comment (`:43-58`) says the dormant `THRESHOLDS["SELL_BAR_VOL_RATIO_MIN"]=2.0` was **deleted** because it was never read and "editing that key changed NOTHING while looking like it worked" — a v3 leftover, not a live competing value.
 - `daily-events/SKILL.md:124,139` teaches the **Pre-London** pattern only, so 1.5 is correct there.
-- **Resolution:** S6-D16 is CLOSED as "two owners, two windows, both correct". No user choice needed. G0e must record the pair with their baselines; never copy one value into the other window.
+- **Resolution:** S6-D16 is CLOSED as "two owners, two sections, both correct". No user choice needed. G0e must record the pair with their baselines; never copy one value into the other window.
 
 ### X9 — The manifest's gate order initially contradicted HANDOVER §3 (corrected)
 
-- `model_proposals/HANDOVER_PHASE6.md:72` is the canonical section order: `S5-tooling-extract → S4-fills → S3-evidence → S1-tree → S2-report → S6-skills`.
+- `model_proposals/HANDOVER_PHASE6.md:72` is the canonical section order: `S5-scripts-extract → S4-fills → S3-evidence → S1-tree → S2-report → S6-skills`.
 - The first MANIFEST draft put `S6-G0a` at step 1. **Wrong:** O5 only requires the pointer audit *before S1's path freeze*, not before anything else. Corrected: S6-G0a is step 5, immediately before S1-G1. The MANIFEST now cites HANDOVER as authority and the gate list is its expansion. `BUILD_OVERVIEW.html` updated to the same 9-step order.
 - This was found by the coordinator on a direct question about build order — **none of the three model reviews caught it**, because each was asked to compare the MANIFEST against the plans, not against HANDOVER.
 
@@ -99,9 +99,9 @@ Command: `find final_reports -type f -name '*FINAL*' -o -name 'S6_FINAL.md'` + `
 
 ## 3. Cross-section gate order — AUTHORITATIVE (see X9)
 
-Canonical section order: `model_proposals/HANDOVER_PHASE6.md:72` → S5 tooling → S4 fills → S3 evidence → S1 tree → S2 report → S6 skills. The `MANIFEST.md` gate list is its only executable expansion; this section mirrors it exactly.
+Canonical section order: `model_proposals/HANDOVER_PHASE6.md:72` → S5 scripts → S4 fills → S3 evidence → S1 tree → S2 report → S6 skills. The `MANIFEST.md` gate list is its only executable expansion; this section mirrors it exactly.
 
-1. **S5-G0** extract `query-ai-scripts/` + classifier to `tooling/live/query-ai/`; S4 archive excludes it (O3, X5)
+1. **S5-G0** extract `query-ai-scripts/` + classifier to `scripts/live/query-ai/`; S4 archive excludes it (O3, X5)
 2. **S4** fills census from 15 CSVs — 504 fills / $22,374.36 anchored before reports (O2)
 3. **S3-G9** evidence load to DB before archive (O1)
 4. **S1-G0** DB-root hard error (`FORBIDDEN_DB`) before any query (X7)

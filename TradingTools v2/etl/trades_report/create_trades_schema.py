@@ -10,10 +10,18 @@ import sqlite3
 import os
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # v2 root: _paths.py
+import _paths  # noqa: E402
 
-# DB path comes from miniend/_paths.py (canonical root, read in place) — 2 up.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from _paths import PERF_DB as _PERF_DB  # noqa: E402
+# P1.2: three dirname() hops from etl/trades_report landed on 'TradingTools v2'
+# and then appended 'data' -> a dead perf.db path. Derive from _paths.py instead.
+import sys as _sys
+import pathlib as _pl
+_V2_ROOT = _pl.Path(__file__).resolve().parents[2]
+if str(_V2_ROOT) not in _sys.path:
+    _sys.path.insert(0, str(_V2_ROOT))
+from _paths import PERF_DB as _PERF_DB      # noqa: E402
+PROJECT_DIR = str(_V2_ROOT)
 PERF_DB = str(_PERF_DB)
 
 
@@ -51,11 +59,11 @@ def create_schema(conn):
             ticks REAL,
             pnl_usd REAL,
             commission_usd REAL DEFAULT 5.16,
-            exit_type TEXT CHECK (exit_type IN ('Target1', 'Stop1', 'Close', 'Stop')),
+            exit_type TEXT CHECK (exit_type IN ('Target1', 'Stop1', 'Close', 'Stop', 'Entry')),
             duration_sec INTEGER,
             mae_usd REAL,
             mfe_usd REAL,
-            grade TEXT CHECK (grade IN ('A+', 'A', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F')),
+            grade TEXT CHECK (grade IN ('', 'A+', 'A', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F')),
             rules_followed TEXT,
             rules_violated TEXT,
             pattern_tags TEXT,
@@ -127,6 +135,8 @@ def create_schema(conn):
             'violation_summary': 'TEXT',
             'pattern_summary': 'TEXT',
             'phase_breakdown': 'TEXT',
+            'presession_text': 'TEXT',
+            'lessons_text': 'TEXT',
             'updated_at': 'TEXT',
         }
 
@@ -134,13 +144,18 @@ def create_schema(conn):
             if col_name not in columns:
                 cur.execute(f"ALTER TABLE sessions ADD COLUMN {col_name} {col_type}")
     else:
-        # Create fresh sessions table
+        # Create fresh sessions table — shape MUST match commit_trades writer
+        # (session_name UNIQUE + extended cols, as in live perf.db; BUILD_LOG 39
+        # fixed the old session_id-PK shape that commit could never insert into).
         cur.execute("""
             CREATE TABLE sessions (
-                session_id TEXT PRIMARY KEY,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_name TEXT UNIQUE,
                 session_date TEXT,
                 instrument TEXT,
                 total_trades INTEGER DEFAULT 0,
+                session_duration TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
                 wins INTEGER DEFAULT 0,
                 losses INTEGER DEFAULT 0,
                 win_rate REAL,
@@ -159,8 +174,9 @@ def create_schema(conn):
                 violation_summary TEXT,
                 pattern_summary TEXT,
                 phase_breakdown TEXT,
-                created_at TEXT DEFAULT (datetime('now')),
-                updated_at TEXT DEFAULT (datetime('now'))
+                presession_text TEXT,
+                lessons_text TEXT,
+                updated_at TEXT
             )
         """)
 
@@ -179,6 +195,13 @@ def create_schema(conn):
     cols = [row[1] for row in cur.fetchall()]
     if 'session_date' in cols:
         cur.execute("CREATE INDEX IF NOT EXISTS idx_sessions_date ON sessions(session_date)")
+
+    # Step 9 zones (session_blocks/lessons/unclassified_blocks) — DDL lives in leaf
+    _here = Path(__file__).resolve().parent
+    if str(_here) not in sys.path:
+        sys.path.insert(0, str(_here))
+    import commit_trades as _block_leaf  # noqa: E402
+    _block_leaf.create_block_schema(conn)
 
     conn.commit()
     print(f"✅ Schema created/updated in {PERF_DB}")

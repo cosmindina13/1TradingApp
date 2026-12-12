@@ -1,0 +1,66 @@
+{
+  "inputs": "E:\\1TradingApp\\TradingTools v2\\miniend\\raw\\incoming\\2026-11-26",
+  "per_file_counts": [
+    [
+      "NinjaTrader Grid 2026-12-07 08-16 PM.csv",
+      6
+    ],
+    [
+      "NinjaTrader Grid 2026-12-08 02-38 AM.csv",
+      20
+    ],
+    [
+      "NinjaTrader Grid 2026-12-08 03-47 AM.csv",
+      14
+    ]
+  ],
+  "raw_total": 40,
+  "dedupe_removed": 0,
+  "held": 0,
+  "normalized_count": 40,
+  "normalized_pnl": 3518.6,
+  "migrated_count": 40,
+  "migrated_pnl": 3518.6,
+  "census1": [
+    40,
+    3518.6
+  ],
+  "results": [
+    {
+      "check": "legacy_parse",
+      "ok": true,
+      "detail": "raw=40 dedupe=0 held=0 expected=40 normalized=40 fingerprints_unique=True sessions=['2026-11-26_NQ']"
+    },
+    {
+      "check": "legacy_write",
+      "ok": true,
+      "detail": "path=E:\\1TradingApp\\TradingTools v2\\miniend\\processed\\reconciliation\\legacy_index_test\\Trading_Index_test.md bytes=9503 sessions=['2026-11-26_NQ']"
+    },
+    {
+      "check": "roundtrip_csv_parser",
+      "ok": true,
+      "detail": "mode=parse_full_index_md count=40 pnl=+3518.60 readback_count=40 readback_pnl=+3518.60 delta_count=0 delta_pnl=+0.00 field_warns=0"
+    },
+    {
+      "check": "roundtrip_migrate_parser",
+      "ok": true,
+      "detail": "count=40 pnl=+3518.60 readback_count=40 readback_pnl=+3518.60 delta_count=0 delta_pnl=+0.00 field_warns=40"
+    },
+    {
+      "check": "db_commit",
+      "ok": true,
+      "detail": "committed=40 expected=40 purged_from_copy=40 sessions=['2026-11-26_NQ'] db=E:\\1TradingApp\\TradingTools v2\\miniend\\processed\\reconciliation\\legacy_index_test\\test_perf.db"
+    },
+    {
+      "check": "db_census",
+      "ok": true,
+      "detail": "count=40 pnl=+3518.60 expected_count=40 expected_pnl=+3518.60 sessions=['2026-11-26_NQ']"
+    },
+    {
+      "check": "db_recommit_idempotent",
+      "ok": true,
+      "detail": "recommit_returned=40 count=40 pnl=+3518.60 previous_count=40 previous_pnl=+3518.60 unchanged=True"
+    }
+  ],
+  "failures": []
+}

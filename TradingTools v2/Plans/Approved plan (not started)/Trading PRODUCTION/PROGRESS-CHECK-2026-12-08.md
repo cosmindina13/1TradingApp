@@ -11,7 +11,7 @@
 
 | # | Gate step | Status | Evidence |
 |---|---|---|---|
-| 1 | **S5-G0** tooling extract | ✅ **DONE** | `tooling/live/` — query-ai (3 files) + event-classifier (4 files), sha256 MATCH |
+| 1 | **S5-G0** scripts extract | ✅ **DONE** | `scripts/live/` — query-ai (3 files) + event-classifier (4 files), sha256 MATCH |
 | 2 | **S4** fills census | ✅ **DONE, anchor CHANGED** | 544 fills / $25,892.96 across 18 CSVs, 6 dates. Independently reproduced to the cent |
 | 3 | **S3-G9** evidence → DB | ⬜ not started | — |
 | 4 | **S1-G0** datasource pin | ✅ **DONE** | 18 tables verified live this turn; decoy raises |
@@ -31,7 +31,7 @@ number changed**, which is why step 6 is now blocked rather than merely unstarte
 ```
 role dirs:          44        (was reported 45, then 46; 44 is correct now —
                                two role dirs disappeared with the off-plan
-                               miniend/tooling removal)
+                               miniend/scripts removal)
 empty (only .role): 23
 populated:          21
 ```
@@ -40,7 +40,7 @@ populated:          21
 
 | node | files | note |
 |---|---:|---|
-| `tooling/` | **513** | 320 windows + 193 sibling packages (new this session) |
+| `scripts/` | **513** | 320 sections + 193 sibling packages (new this session) |
 | `miniend/` | 35 | `_paths.py`, etl, tests, `_foundation` |
 | `miniend/` | 8 | still no report product |
 | `miniend/evidence/` | 6 | |
@@ -51,7 +51,7 @@ populated:          21
 | `index/` | 1 | plan expects 2 |
 | `observations/` | 1 | |
 
-`tooling/` went 325 → **513 files** this session: the four sibling packages
+`scripts/` went 325 → **513 files** this session: the four sibling packages
 (`shared` 38, `shared_features` 21, `core` 5, `_shared` 2 .py plus docs/tests) were copied
 and the shim added. `charttools` (76 files) is still NOT copied.
 
@@ -65,9 +65,9 @@ and the shim added. `charttools` (76 files) is still NOT copied.
 |---|---|
 | Dead `CSV_DIR` in 4 ETL scripts | every `_paths` anchor resolves on disk |
 | Guard blind spot | 2 new tests; **negative control** — reinjecting the bug turns the suite red |
-| Off-plan `miniend/tooling/` tree | removed; files relocated to root `tooling/` per S1 §2 |
-| Import-root problem | `tooling/_bootstrap.py`; **8/8 real modules import**, incl. `core.tool_registry` which failed the probe |
-| Windows can be wired | verified: a file inside `windows/07-09am_open` imports `shared.population` via the shim |
+| Off-plan `miniend/scripts/` tree | removed; files relocated to root `scripts/` per S1 §2 |
+| Import-root problem | `scripts/_bootstrap.py`; **8/8 real modules import**, incl. `core.tool_registry` which failed the probe |
+| Windows can be wired | verified: a file inside `sections/07-09am_open` imports `shared.population` via the shim |
 | Fills duplicate scare | the 31 "duplicate" rows are real scaled entries — `sum(Profit) == CumNet[0]`, 18/18 |
 
 **Test suite: 9 passed, exit 0.**
@@ -79,7 +79,7 @@ and the shim added. `charttools` (76 files) is still NOT copied.
 | 320 window files copied, not wired | they import only with the shim on the path; nothing edits them yet |
 | `charttools` (76 files) not copied | declared in `SIBLING_PACKAGES`, absent on disk |
 | G4 "VERBATIM" gate now FALSE | must be re-scoped in writing before it runs |
-| `tooling/pipeline`, `tests`, `docs` | plan gives no source/count → build nodes, not copy (R2) |
+| `scripts/pipeline`, `tests`, `docs` | plan gives no source/count → build nodes, not copy (R2) |
 | `13_STRUCTURE_CONTRACT.md` ghost | S1-G10 says keep 13; file exists nowhere |
 | `run_daily.py` uninventoried | S5-G3 archiving 19 files would break it |
 | `bars_1min` rebuild owner | unassigned |

@@ -216,7 +216,7 @@ def test_no_local_dirname_derivation_of_source_tree() -> None:
 
 
 def test_tooling_sibling_packages_import() -> None:
-    """Every sibling package the corpus imports must actually LOAD from tooling/.
+    """Every sibling package the corpus imports must actually LOAD from scripts/.
 
     110 files import core/shared/shared_features/_shared by counting parents[] up to
     scripts/. Byte-identical copies of those files are dead on arrival because the
@@ -225,10 +225,10 @@ def test_tooling_sibling_packages_import() -> None:
     """
     tooling = Path(__file__).resolve().parents[1] / "tooling"
     if not tooling.is_dir():  # wip: tree not staged yet
-        pytest.skip("tooling/ not present")
+        pytest.skip("scripts/ not present")
     bootstrap = tooling / "_bootstrap.py"
     assert bootstrap.is_file(), (
-        "tooling/_bootstrap.py missing — the import root has no single owner; "
+        "scripts/_bootstrap.py missing — the import root has no single owner; "
         "scripts will count parents[] hops again"
     )
 
@@ -247,6 +247,6 @@ def test_tooling_sibling_packages_import() -> None:
         [sys.executable, "-c", probe], capture_output=True, text=True, cwd=str(tooling)
     )
     assert "IMPORT-OK" in proc.stdout, (
-        "sibling packages do not import from tooling/ — the v2 tree is copied but not "
+        "sibling packages do not import from scripts/ — the v2 tree is copied but not "
         f"wired.\nstdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
     )

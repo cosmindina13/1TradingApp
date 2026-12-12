@@ -72,7 +72,7 @@
 | `observations/` | R-MGMT-09 + future non-penalizable notes | annotation only, never pass/fail |
 | `rule_index` (generated) | derived from headings; no stored count, no appendix source | lookup / cross-ref / validation |
 | `miniend/evidence/` (DB-backed) | rule_id → session_date/trade_id/source_file/claim | audit / trust / archive survival |
-| `checks/` (typed predicate) | per-assertion predicate where testable; judgment otherwise | analysis tooling |
+| `checks/` (typed predicate) | per-assertion predicate where testable; judgment otherwise | analysis scripts |
 | **in-session card** (derived) | rule_id@lifecycle + trigger (≤80 c) + action (≤200 c); six-rule bundle ≤1,400 c | trader under time pressure |
 | **study surface** (derived) | full body incl. dated narratives + cost ranges | post-session study |
 

@@ -1,0 +1,52 @@
+{
+  "schema": "miniend.section_meta/1",
+  "section": "1-230pm_open",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "resolution": "1min",
+  "window_min": [
+    780,
+    870
+  ],
+  "bars_per_date": 90,
+  "chart": {
+    "status": "payload_emitter",
+    "source": "1-230pm_open/chart/build_1230_chart.py (208 lines), build_section_chart.py, render_report_html.py",
+    "note": "Emits the 10-key miniend.chart payload (25,084 B) AND still builds the legacy plotly page via build_section_chart.build()."
+  },
+  "stages": [
+    "build"
+  ],
+  "data_families": [],
+  "docs": {
+    "required": {
+      "section_index": "docs/INVENTORY.md",
+      "section_index_layout": "legacy",
+      "readme": "README.md"
+    },
+    "optional": {
+      "status": null,
+      "plan": null,
+      "known_issues": null,
+      "handoff": null,
+      "data_contract": null,
+      "list_of_tools": null
+    },
+    "missing": []
+  },
+  "census": {
+    "findings_files": 17,
+    "report_files": 4,
+    "pipeline_modules": 1,
+    "tool_modules": 0,
+    "renderer_modules": 1,
+    "test_files": 2,
+    "chart_dir": true,
+    "has_run_section": true
+  },
+  "clock_utc": "13:00-14:30",
+  "promotion": {
+    "promoted": true,
+    "blockers": []
+  }
+}

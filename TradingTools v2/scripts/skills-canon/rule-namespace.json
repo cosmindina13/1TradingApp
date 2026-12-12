@@ -1,0 +1,532 @@
+{
+  "artifact": "rule-namespace.json",
+  "gate": "P3.3 (S1-G6)",
+  "generated_utc": "2026-12-09T00:09:08Z",
+  "read_only": true,
+  "sources": [
+    "Plans/Approved plan (not started)/Trading PRODUCTION/S3_FINAL.md §2 §3a",
+    "Plans/Approved plan (not started)/Trading PRODUCTION/S2_FINAL.md §3 N9",
+    "Plans/Approved plan (not started)/Trading PRODUCTION/S4_FINAL.md F8",
+    "Plans/Approved plan (not started)/Trading PRODUCTION/S1_FINAL.md MF1/G6",
+    "Plans/Approved plan (not started)/Trading PRODUCTION/BUILD_STRATEGY.md P3.3 row"
+  ],
+  "command": "grep -ohE 'R-[A-Z]+-[0-9]+' <plan corpus> | sort | uniq -c",
+  "plan_corpus_files_scanned": [
+    "ANSWERS-Q1-Q2.md",
+    "ANSWERS-Q3.md",
+    "BUILD_OVERVIEW.html",
+    "BUILD_STRATEGY.md",
+    "CROSS_SECTION_SYNTHESIS.md",
+    "Imp DECISIONS-IMPORT-ROOT.md",
+    "MANIFEST.md",
+    "PLAN_RELATIONSHIP.md",
+    "PROGRESS-CHECK-2026-12-08.md",
+    "PROGRESS.md",
+    "RESTRUCTURE-PLAN-UPDATE.md",
+    "S1_FINAL.md",
+    "S2_FINAL.md",
+    "S3_FINAL.md",
+    "S4_FINAL.md",
+    "S5_FINAL.md",
+    "S6_FINAL.md"
+  ],
+  "summary": {
+    "plan_expects_32_rules": true,
+    "measured_header_rule_count": 32,
+    "count_matches_plan": true,
+    "defined_rows": 32,
+    "referenced_only_rows": 6,
+    "tombstoned_rows": 6,
+    "unresolved_rows": 0,
+    "unresolved_ids": [],
+    "total_accounted": 38,
+    "note": "S3 §3a grand total 41 = 31 normative (32 minus R-MGMT-09 moved to observations) + 1 OBS-MGMT + 7 OBV-MFI + 2 tombstones. Header set is 32 including R-MGMT-09; this census counts all 32 headings as DEFINED and marks R-MGMT-09 status=OBSERVATION."
+  },
+  "namespace_rollup": {
+    "LIQ": {
+      "locked_range_size": 7,
+      "defined_count": 7,
+      "referenced_only_count": 0
+    },
+    "ENTRY": {
+      "locked_range_size": 10,
+      "defined_count": 10,
+      "referenced_only_count": 0
+    },
+    "MGMT": {
+      "locked_range_size": 9,
+      "defined_count": 8,
+      "referenced_only_count": 1
+    },
+    "MISTAKE": {
+      "locked_range_size": 4,
+      "defined_count": 4,
+      "referenced_only_count": 0
+    },
+    "SESSION": {
+      "locked_range_size": 3,
+      "defined_count": 3,
+      "referenced_only_count": 0
+    }
+  },
+  "census": [
+    {
+      "rule_id": "R-DIR-01",
+      "namespace": "DIR",
+      "defined": false,
+      "status": "REFERENCED_ONLY",
+      "home": null,
+      "in_plans": true,
+      "plan_occurrences": 14,
+      "plan_files": [
+        "CROSS_SECTION_SYNTHESIS.md",
+        "S1_FINAL.md",
+        "S3_FINAL.md"
+      ],
+      "disposition": "NEVER-MINTED+tombstone",
+      "reason": "1 occurrence, RB:1080, quotation prose (S3 M2)"
+    },
+    {
+      "rule_id": "R-ENTRY-01",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 3,
+      "plan_files": [
+        "S2_FINAL.md",
+        "S3_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-ENTRY-02",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S3_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-ENTRY-03",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-ENTRY-04",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-ENTRY-05",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-ENTRY-06",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S3_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-ENTRY-07",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-ENTRY-08",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-ENTRY-09",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-ENTRY-10",
+      "namespace": "ENTRY",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-EXIT-01",
+      "namespace": "EXIT",
+      "defined": false,
+      "status": "REFERENCED_ONLY",
+      "home": null,
+      "in_plans": true,
+      "plan_occurrences": 18,
+      "plan_files": [
+        "MANIFEST.md",
+        "S1_FINAL.md",
+        "S2_FINAL.md",
+        "S3_FINAL.md",
+        "S4_FINAL.md"
+      ],
+      "disposition": "TOMBSTONED",
+      "reason": "cited in reports; no R-EXIT range exists in S3's locked ranges (S2 N9, S4 F8)"
+    },
+    {
+      "rule_id": "R-LIQ-01",
+      "namespace": "LIQ",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 2,
+      "plan_files": [
+        "S2_FINAL.md",
+        "S3_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-LIQ-02",
+      "namespace": "LIQ",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-LIQ-03",
+      "namespace": "LIQ",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-LIQ-04",
+      "namespace": "LIQ",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-LIQ-05",
+      "namespace": "LIQ",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-LIQ-06",
+      "namespace": "LIQ",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S3_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-LIQ-07",
+      "namespace": "LIQ",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-MGMT-01",
+      "namespace": "MGMT",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S2_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-MGMT-02",
+      "namespace": "MGMT",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S3_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-MGMT-03",
+      "namespace": "MGMT",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-MGMT-04",
+      "namespace": "MGMT",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S3_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-MGMT-05",
+      "namespace": "MGMT",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S3_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-MGMT-06",
+      "namespace": "MGMT",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-MGMT-07",
+      "namespace": "MGMT",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 20,
+      "plan_files": [
+        "CROSS_SECTION_SYNTHESIS.md",
+        "S1_FINAL.md",
+        "S2_FINAL.md",
+        "S3_FINAL.md",
+        "S4_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-MGMT-07",
+      "namespace": "MGMT",
+      "defined": false,
+      "status": "REFERENCED_ONLY",
+      "home": null,
+      "in_plans": true,
+      "plan_occurrences": 20,
+      "plan_files": [
+        "CROSS_SECTION_SYNTHESIS.md",
+        "S1_FINAL.md",
+        "S2_FINAL.md",
+        "S3_FINAL.md",
+        "S4_FINAL.md"
+      ],
+      "disposition": "RETIRED+tombstone",
+      "reason": "0 occurrences in rulebook (S3 M2); P2's 'in the appendix' is false"
+    },
+    {
+      "rule_id": "R-MGMT-08",
+      "namespace": "MGMT",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-MISTAKE-01",
+      "namespace": "MISTAKE",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S2_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-MISTAKE-02",
+      "namespace": "MISTAKE",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-MISTAKE-03",
+      "namespace": "MISTAKE",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-MISTAKE-04",
+      "namespace": "MISTAKE",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-SESSION-01",
+      "namespace": "SESSION",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S2_FINAL.md"
+      ]
+    },
+    {
+      "rule_id": "R-SESSION-02",
+      "namespace": "SESSION",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-SESSION-03",
+      "namespace": "SESSION",
+      "defined": true,
+      "status": "DEFINED",
+      "home": "miniend/rules/",
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": []
+    },
+    {
+      "rule_id": "R-TEMP-01",
+      "namespace": "TEMP",
+      "defined": false,
+      "status": "REFERENCED_ONLY",
+      "home": null,
+      "in_plans": true,
+      "plan_occurrences": 1,
+      "plan_files": [
+        "S4_FINAL.md"
+      ],
+      "disposition": "DEAD",
+      "reason": "corpus-cited, no rule body (S4 F8)"
+    },
+    {
+      "rule_id": "R-TEMP-02",
+      "namespace": "TEMP",
+      "defined": false,
+      "status": "REFERENCED_ONLY",
+      "home": null,
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": [],
+      "disposition": "DEAD",
+      "reason": "corpus-cited, no rule body (S4 F8)"
+    },
+    {
+      "rule_id": "R-TEMP-03",
+      "namespace": "TEMP",
+      "defined": false,
+      "status": "REFERENCED_ONLY",
+      "home": null,
+      "in_plans": false,
+      "plan_occurrences": 0,
+      "plan_files": [],
+      "disposition": "DEAD",
+      "reason": "corpus-cited, no rule body (S4 F8)"
+    }
+  ],
+  "distinct_r_ids_seen_in_plan_corpus": [
+    "R-DIR-01",
+    "R-ENTRY-01",
+    "R-ENTRY-02",
+    "R-ENTRY-06",
+    "R-EXIT-01",
+    "R-LIQ-01",
+    "R-LIQ-06",
+    "R-MGMT-01",
+    "R-MGMT-02",
+    "R-MGMT-04",
+    "R-MGMT-05",
+    "R-MGMT-07",
+    "R-MGMT-09",
+    "R-MISTAKE-01",
+    "R-SESSION-01",
+    "R-TEMP-01"
+  ]
+}

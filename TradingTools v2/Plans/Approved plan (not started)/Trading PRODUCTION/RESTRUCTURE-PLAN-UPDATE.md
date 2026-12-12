@@ -106,7 +106,7 @@ class of argument. But two measured facts should be on the record before I do it
    ("the scripts will be broken anyway because the DBs are on the other side") — so this is
    expected, not new, and it is fine as long as **no gate counts them as working.**
 2. **`charttools` has not been copied** (76 files). `shared` (62), `shared_features` (91),
-   `core` (11), `_shared` (4), and `windows/` (320) have.
+   `core` (11), `_shared` (4), and `sections/` (320) have.
 
 So the honest way to honour "copy, don't check" is: **copy, and mark the copied tree as
 `copied, not wired` in one manifest row.** Then no progress figure can quietly count 488
@@ -163,7 +163,7 @@ TradingTools v2/                          # ROOT
 ├── observations/
 ├── guidance/
 ├── reference/
-├── tooling/
+├── scripts/
 ├── index/
 └── _plan/
 ```

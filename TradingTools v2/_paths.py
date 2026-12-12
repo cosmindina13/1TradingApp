@@ -43,6 +43,9 @@ SRC_ROOT = APP_ROOT / "TradingTools" / "miniend"
 # The live trading corpus inside the v1 tree.
 TRADING_SESSIONS = SRC_ROOT / "TradingWorkflow" / "Trading sessons"
 
+# Back-compat alias: the trades_report ETL (copied from v1) imports TRADING_SESSONS.
+TRADING_SESSONS = TRADING_SESSIONS
+
 # ── Data pipeline (ALL INSIDE v2) ────────────────────────────────────────────
 # Owner ruling 2026-12-08: nothing lives outside v2. The whole pipeline sits in
 # three sibling folders under data/:
@@ -57,6 +60,24 @@ DATA_ROOT = REPO_ROOT / "data"
 RAW_ROOT = DATA_ROOT / "raw"
 PARQUET_ROOT = DATA_ROOT / "parquet"   # flat: parquet/replay/ + parquet/historical/
 DUCKDB_ROOT = DATA_ROOT / "duckdb"
+
+# v2 sample corpora (data/raw/) — the Grid CSV + Index copies this build reads.
+RAW_SESSIONS_11_26 = RAW_ROOT / "sessions-11_26"
+V2_TRADING_WORKFLOW_ROOT = RAW_ROOT / "TradingWorkflow"
+V2_TRADING_SESSONS = V2_TRADING_WORKFLOW_ROOT / "Trading sessons"
+V2_INDEX_MD = V2_TRADING_SESSONS / "Trading_Index.md"
+# Merge target: a COPY under _out/, never the read-only source sample.
+OUT_ROOT = RAW_ROOT / "_out"
+OUT_INDEX_MD = OUT_ROOT / "Trading_Index.md"
+
+# ── Grid CSV corpus ──────────────────────────────────────────────────────────
+# MEASURED 2026-12-08 (find, not assumed): V2_TRADING_SESSONS contains **0**
+# "NinjaTrader Grid *.csv" files. The 6 Grid CSVs actually in v2 all live one
+# level down, in data/raw/TradingWorkflow/Old TradingSessons/. Pointing a CSV
+# consumer at V2_TRADING_SESSONS yields an EMPTY GLOB AND NO ERROR — precisely
+# the P1.2 failure mode. So the corpus constant is the directory that really
+# holds them, and it is asserted non-empty by tests/test_paths_resolve.py.
+GRID_CSV_DIR = V2_TRADING_WORKFLOW_ROOT / "Old TradingSessons"
 
 # ── The two and only two absolute path literals ──────────────────────────────
 CANONICAL_DATA = DUCKDB_ROOT  # v2 owns the DBs: data/duckdb/. Copied + sha256-verified.
@@ -81,6 +102,25 @@ def assert_not_forbidden(p):
             f"refusing path under the forbidden decoy root {forbidden}: {resolved}"
         )
     return resolved
+
+
+def replay_query(sql, db_path=None, **kwargs):
+    """Run ``sql`` against a replay DB, RAISE if the DB resolves to the decoy root.
+
+    This is the P0.1 hard-error arm. The decoy ``E:/1TradingApp/data/replaydata.duckdb``
+    is a valid 12,288-byte duckdb file with **0 tables** — a query against it returns an
+    empty result set and exits 0, i.e. silently wrong. So the path is checked BEFORE duckdb
+    ever opens it, and a forbidden resolution raises RuntimeError rather than degrade.
+    """
+    db_path = REPLAY_DB if db_path is None else db_path
+    safe = assert_not_forbidden(db_path)
+    import duckdb  # local import: keeps _paths.py importable without duckdb
+
+    con = duckdb.connect(str(safe), read_only=True, **kwargs)
+    try:
+        return con.execute(sql).fetchall()
+    finally:
+        con.close()
 
 
 def verify_anchor():

@@ -1,0 +1,300 @@
+{
+  "schema": "miniend.event_data/1",
+  "result_type": "session_evidence",
+  "section": "1-230pm_open",
+  "session_date": "2026-09-15",
+  "instrument": "NQ",
+  "time_basis": "UTC",
+  "generated_at_utc": "2026-11-22T22:39:20Z",
+  "window": {
+    "minutes_of_day": [
+      780,
+      870
+    ],
+    "utc": [
+      "13:00",
+      "14:30"
+    ],
+    "half_open": true,
+    "expected_bars": 90,
+    "observed_bars": 90
+  },
+  "excluded_minutes": [
+    865,
+    869
+  ],
+  "excluded_note": "14:25-14:29 settlement ramp: 1.81x body volume, an artifact of the close. Bars are read as measurement endpoints (14:29 close) but never enter a rate denominator.",
+  "excluded_bars_measured": 5,
+  "baseline": {
+    "kind": "cross_day_hour_slot",
+    "leave_one_out": true,
+    "statistic": "median volume of the same clock minute on the other sessions",
+    "spike_ratio_threshold": 3.0,
+    "sessions_in_population": 17,
+    "population_note": "17 sessions with intraday data; 07-31 / 08-05 / 08-11 are rollover days with no session",
+    "population_provenance": {
+      "query": "SELECT DISTINCT CAST(bucket AS DATE) FROM bars_1min WHERE instrument = 'NQ'",
+      "table": "bars_1min",
+      "all_dates_in_table": 20,
+      "excluded_rollover": [
+        "2026-07-31",
+        "2026-08-05",
+        "2026-08-11"
+      ],
+      "n_sessions": 17,
+      "sessions": [
+        "2026-07-30",
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-06",
+        "2026-08-07",
+        "2026-08-10",
+        "2026-08-12",
+        "2026-08-13",
+        "2026-08-14",
+        "2026-08-17",
+        "2026-08-18",
+        "2026-08-19",
+        "2026-08-20",
+        "2026-08-21",
+        "2026-09-01",
+        "2026-09-02",
+        "2026-09-15"
+      ],
+      "first": "2026-07-30",
+      "last": "2026-09-15"
+    }
+  },
+  "modules": {
+    "1300_open": {
+      "window_utc": [
+        "13:00",
+        "13:30"
+      ],
+      "coverage": "COMPLETE",
+      "spike_count": 0,
+      "eligible_minutes": 30,
+      "range_pts": 44.0,
+      "net_pts": 7.25,
+      "excluded_from_rates": false
+    },
+    "1330_mid": {
+      "window_utc": [
+        "13:30",
+        "14:00"
+      ],
+      "coverage": "COMPLETE",
+      "spike_count": 4,
+      "eligible_minutes": 30,
+      "range_pts": 83.75,
+      "net_pts": 10.75,
+      "excluded_from_rates": false
+    },
+    "1400_hour": {
+      "window_utc": [
+        "14:00",
+        "14:25"
+      ],
+      "coverage": "COMPLETE",
+      "spike_count": 0,
+      "eligible_minutes": 25,
+      "range_pts": 38.0,
+      "net_pts": -17.0,
+      "excluded_from_rates": false
+    },
+    "1425_close": {
+      "window_utc": [
+        "14:25",
+        "14:30"
+      ],
+      "coverage": "COMPLETE",
+      "spike_count": 0,
+      "eligible_minutes": 0,
+      "range_pts": 24.75,
+      "net_pts": 2.5,
+      "excluded_from_rates": true
+    }
+  },
+  "rates": {
+    "volume_spike_cross_day": {
+      "count": 4,
+      "denominator": 85,
+      "threshold_ratio": 3.0,
+      "denominator_definition": "eligible 1-min slots in [13:00, 14:30) with the 14:25-14:29 ramp removed"
+    }
+  },
+  "phase": {
+    "sections": {
+      "flow": [
+        720,
+        780
+      ],
+      "event_minute": [
+        780,
+        781
+      ],
+      "post": [
+        781,
+        827
+      ],
+      "priming_lo": 775,
+      "utc": {
+        "flow": [
+          "12:00",
+          "13:00"
+        ],
+        "post": [
+          "13:01",
+          "13:47"
+        ],
+        "priming_lo": "12:55"
+      }
+    },
+    "result": {
+      "status": "OK",
+      "scalable": true,
+      "denominator": 60,
+      "normalizer": {
+        "name": "pre_13_00_range_pts",
+        "value": 39.5,
+        "rationale": "same unit on both sides; spans 17.8-57.5pt across sessions while net/range stays within -0.67..+0.86"
+      },
+      "flow": {
+        "window": "12:00-13:00",
+        "direction": "UP",
+        "pts": 34.5,
+        "frac": 0.873,
+        "extreme": 29427.5,
+        "net_pts": 24.0,
+        "net_frac": 0.608,
+        "range_pts": 39.5,
+        "open": 29393.0,
+        "close": 29417.0,
+        "high": 29427.5,
+        "low": 29388.0
+      },
+      "priming": {
+        "direction": "DOWN",
+        "opposes_flow": true,
+        "pts": -10.5,
+        "frac": -0.266,
+        "detected": true,
+        "last_bar_utc": "12:59"
+      },
+      "spike": {
+        "utc": "13:00",
+        "direction": "UP",
+        "body_pts": 8.5,
+        "range_pts": 14.75,
+        "range_frac": 0.373,
+        "is_real_spike": true,
+        "volume": 12811
+      },
+      "post": {
+        "window": "13:01-13:47",
+        "direction": "UP",
+        "pts": 16.5,
+        "frac": 0.418,
+        "is_real_reaction": true,
+        "adverse_utc": "13:18",
+        "recovery_attempts": 7,
+        "recovery_holds": 0
+      },
+      "residual": {
+        "window": "to 13:47",
+        "direction": "UP",
+        "net_pts": 19.5,
+        "frac": 0.494
+      },
+      "sequence": [
+        "UP",
+        "DOWN",
+        "UP",
+        "UP",
+        "UP"
+      ],
+      "cfg": {
+        "noise_frac": 0.15,
+        "priming_min_frac": 0.2,
+        "post_min_frac": 0.25,
+        "spike_min_frac": 0.1,
+        "status": "unvalidated"
+      }
+    },
+    "status": "OK"
+  },
+  "consumption": {
+    "status": "MEASURED",
+    "wide_event": {
+      "start_idx": 1,
+      "end_idx": 20,
+      "start_time": "2026-09-15T12:00:00Z",
+      "peak_time": "2026-09-15T12:19:00Z",
+      "direction": "UP",
+      "move_pts": 36.5,
+      "origin_price": 29391.0,
+      "peak_price": 29427.5,
+      "minutes": 20,
+      "lookback_bars": 19
+    },
+    "wipe": {
+      "wipe_pts": 29.75,
+      "wipe_pct": 81.5,
+      "wipe_idx": 85,
+      "wipe_time": "2026-09-15T13:24:00Z",
+      "consumed_at_time": null,
+      "consumed_in_frame": false,
+      "post_consumption_drift_pts": 0.0,
+      "post_consumption_drift_pct": 0.0,
+      "denominator_pts": 36.5,
+      "capped": false
+    },
+    "grade": {
+      "status": "PARTIAL",
+      "graded": true,
+      "pct": 81.5,
+      "notable": true,
+      "successful": false
+    },
+    "sections": {
+      "search": [
+        "12:00",
+        "13:00"
+      ],
+      "resolution": [
+        "13:00",
+        "14:25"
+      ],
+      "resolution_bars": 85
+    },
+    "source_tool": "shared/consumption.py"
+  },
+  "continuation_q1": {
+    "question": "Q1 \u2014 does the afternoon extend or retrace the 12:00 move?",
+    "anchors": {
+      "1200": "close of the 11:59 bar (minute 719)",
+      "1300": "close of the 12:59 bar (minute 779)",
+      "1429": "close of the 14:29 bar (minute 869) \u2014 measurement endpoint, never a rate input"
+    },
+    "p_1200": 29393.5,
+    "p_1300": 29417.0,
+    "p_1429": 29421.0,
+    "leg_1200_1300_pts": 23.5,
+    "leg_1200_1300_ticks": 94.0,
+    "leg_1200_1429_pts": 27.5,
+    "leg_1200_1429_ticks": 110.0,
+    "direction_1200_1300": "UP",
+    "direction_1200_1429": "UP",
+    "sign_agreement": true,
+    "verdict": "EXTENDS",
+    "flat_threshold_pts": 0.25,
+    "measured": true
+  },
+  "provenance": {
+    "source_tool": "1-230pm_open/pipelines/build_event_data.py",
+    "tool_version": "1-230pm-evidence/1",
+    "config_hash": "a612d10c1ed9cc07",
+    "derived_at_utc": "2026-11-22T22:39:20Z"
+  },
+  "warnings": []
+}

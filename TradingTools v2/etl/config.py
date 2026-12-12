@@ -3,54 +3,75 @@ Configuration for TradingTools ETL Pipeline
 ============================================
 Centralized paths, constants, and schema definitions.
 
-Final DBs: <TradingTools>/data/replaydata.duckdb
-           <TradingTools>/data/historicaldata.duckdb
-Raw data:   <1TradingApp>/data/raw/...
+P1.2: every path is now derived from ``_paths.py`` (the single reader for the
+v2 tree). No absolute literals live in this file — see ``_paths.py`` for the
+only two allowed of them.
 
-DB paths are NOT derived here — they come from _paths.py (canonical root, read
-in place). Exported names are unchanged so existing importers keep working.
+Final DBs:  <REPO_ROOT>/data/duckdb/replaydata.duckdb
+            <REPO_ROOT>/data/duckdb/historicaldata.duckdb
+Structure:  <REPO_ROOT>/data/parquet/{replay,historical}/...
+where REPO_ROOT = E:/1TradingApp/TradingTools v2.
 """
 
-import sys
 from pathlib import Path
 
-# _paths.py sits one level up (miniend/); bootstrap it from __file__ (no literal).
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import _paths  # noqa: E402
-from _paths import APP_ROOT, CANONICAL_DATA, HISTORICAL_DB, PERF_DB, REPLAY_DB  # noqa: E402
+# ── P1.2 path sweep ──────────────────────────────────────────────────────────
+# This module now derives every path from _paths.py, the single reader for the
+# v2 tree. The two absolute literals below are the ONLY ones allowed outside
+# _paths.py and they live inside _paths.py itself.
+#
+# WHY: this file used to do `Path(__file__).parent.parent.parent` and then
+# append "TradingTools" — counting hops from `TradingTools v2/etl/` lands on
+# `1TradingApp`, so TRADINGTOOLS_DATA silently resolved to the *v1* tree and
+# DATA_ROOT resolved to the 12,288-byte FORBIDDEN decoy (E:/1TradingApp/data).
+# Neither raised: a wrong path returns an empty glob / opens nothing.
+_HERE = Path(__file__).resolve()
+import sys as _sys                                    # noqa: E402
+_sys.path.insert(0, str(_HERE.parents[1]))            # v2 root -> import _paths
+try:
+    from _paths import REPO_ROOT, DATA_ROOT as V2_DATA_ROOT, DUCKDB_ROOT  # noqa: E402
+except ImportError:                                   # pragma: no cover
+    REPO_ROOT = _HERE.parents[1]
+    V2_DATA_ROOT = REPO_ROOT / "data"
+    DUCKDB_ROOT = V2_DATA_ROOT / "duckdb"
 
-# Project root — one hop up from etl/ is the v2 root (where _paths.py lives).
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-# RAW parquet root. v2 hosts no parquet; this is a READ-ONLY pointer at the
-# external source so the day a rebuild needs it there is one named home.
-# NOTE: this is NOT TradingTools/data (canonical DB root) and NOT the decoy.
-RAW_ROOT = _paths.RAW_ROOT if hasattr(_paths, "RAW_ROOT") else (APP_ROOT / "data" / "raw")
+# Project root = the v2 tree itself (NOT 1TradingApp).
+PROJECT_ROOT = REPO_ROOT
 
-# TradingTools data directory (final DBs live here) — canonical, via _paths.py
-TRADINGTOOLS_DATA = CANONICAL_DATA
+# All pipeline intermediates live INSIDE v2 (owner ruling 2026-12-08).
+DATA_ROOT = V2_DATA_ROOT                       # TradingTools v2/data
+RAW_ROOT = DATA_ROOT / "raw"
+PROCESSING_DIR = DATA_ROOT / "parquet" / "features"   # TradingTools v2/data/parquet/features
 
-# Processing paths (intermediate)
-PROCESSING_DIR = PROJECT_ROOT / "data" / "features"   # v2-local; structure only
-
-# Final DB paths (what consumer scripts use) — resolved by _paths.py
+# Final DBs: v2 owns the copies under data/duckdb/.
+TRADINGTOOLS_DATA = DUCKDB_ROOT
 FINAL_DATA_DIR = TRADINGTOOLS_DATA
+REPLAY_DB = FINAL_DATA_DIR / "replaydata.duckdb"
+HISTORICAL_DB = FINAL_DATA_DIR / "historicaldata.duckdb"
 
-# Raw data paths (processing intermediate)
-RAW_REPLAY_L1 = RAW_ROOT / "replay" / "l1"
-RAW_REPLAY_L2 = RAW_ROOT / "replay" / "l2"
-RAW_HISTORICAL_TICK_BID = RAW_ROOT / "historical" / "tick" / "bid"
-RAW_HISTORICAL_TICK_ASK = RAW_ROOT / "historical" / "tick" / "ask"
-RAW_HISTORICAL_TICK_LAST = RAW_ROOT / "historical" / "tick" / "last"
-RAW_HISTORICAL_BARS_1MIN = RAW_ROOT / "historical" / "bars" / "1min"
-RAW_HISTORICAL_BARS_15SEC = RAW_ROOT / "historical" / "bars" / "15sec"
-RAW_HISTORICAL_BARS_5SEC = RAW_ROOT / "historical" / "bars" / "5sec"
+# Raw parquet inputs, mirrored as structure inside v2 (parquet/replay, parquet/historical).
+PARQUET_ROOT = DATA_ROOT / "parquet"
+RAW_REPLAY_L1 = PARQUET_ROOT / "replay" / "l1"
+RAW_REPLAY_L2 = PARQUET_ROOT / "replay" / "l2"
+RAW_HISTORICAL_TICK_BID = PARQUET_ROOT / "historical" / "tick" / "bid"
+RAW_HISTORICAL_TICK_ASK = PARQUET_ROOT / "historical" / "tick" / "ask"
+RAW_HISTORICAL_TICK_LAST = PARQUET_ROOT / "historical" / "tick" / "last"
+RAW_HISTORICAL_BARS_1MIN = PARQUET_ROOT / "historical" / "bars" / "1min"
+RAW_HISTORICAL_BARS_15SEC = PARQUET_ROOT / "historical" / "bars" / "15sec"
+RAW_HISTORICAL_BARS_5SEC = PARQUET_ROOT / "historical" / "bars" / "5sec"
 
 # Legacy DB paths (for migration/reference)
-MARKET_DATA_DB = CANONICAL_DATA / "market_data.db"
+PERF_DB = TRADINGTOOLS_DATA / "perf.db"
+MARKET_DATA_DB = DUCKDB_ROOT / "market_data.db"
 
-# NinjaTrader data source (lives beside TradingTools/, not inside it)
-NINJA_REPLAY_DIR = APP_ROOT / "NinjaTrader Data" / "NQ Replay data"
-NINJA_HISTORICAL_DIR = APP_ROOT / "NinjaTrader Data" / "NQ 07-29"
+# NinjaTrader data source — outside the repo, so APP_ROOT is the only sane anchor.
+# Derived from _paths.APP_ROOT rather than spelled out again.
+try:
+    from _paths import APP_ROOT as _APP_ROOT          # noqa: E402
+except ImportError:                                   # pragma: no cover
+    _APP_ROOT = REPO_ROOT.parent
+NINJA_REPLAY_DIR = _APP_ROOT / "NinjaTrader Data" / "NQ Replay data"
+NINJA_HISTORICAL_DIR = _APP_ROOT / "NinjaTrader Data" / "NQ 07-29"
 
 # Processing constants
 DEFAULT_COMPRESSION = "ZSTD"

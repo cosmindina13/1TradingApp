@@ -35,6 +35,6 @@ scope (out). Counts remain **9 KEEP / 18 EXCLUDE**.
 ## Build-order placement
 All of this folds into the existing gate order — **no reordering**:
 - **Step 0** (pre-production): formatting split + auto_grid retirement decision.
-- **S5-G0**: add the 8 ETL tools to the tooling census; archive 19; apply the 8 adjustments.
+- **S5-G0**: add the 8 ETL tools to the scripts census; archive 19; apply the 8 adjustments.
 - **S4**: 11-26's +40 fills after date-check.
 - **S2**: fragment renderer; observation blocks; record_class mapping.

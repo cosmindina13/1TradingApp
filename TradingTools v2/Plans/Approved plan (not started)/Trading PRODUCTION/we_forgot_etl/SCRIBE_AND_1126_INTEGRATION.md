@@ -61,7 +61,7 @@ only.** One write per call; no DB, no delete, no commit.
 
 | Plan section | Relationship to scribe | Action |
 |---|---|---|
-| **S5** (tooling extract) | scribe is new live tooling the S5 census never saw | Add `scribe_v1/` to the S5 tooling inventory; it is **not** a session template and must **not** be copied into day containers |
+| **S5** (scripts extract) | scribe is new live scripts the S5 census never saw | Add `scribe_v1/` to the S5 scripts inventory; it is **not** a session template and must **not** be copied into day containers |
 | **S2** (day file + block fragments) | scribe writes blocks — the exact unit S2 already models | scribe becomes a **writer of `miniend/journal/<date>/<block_id>.md` fragments**, NOT the day file (S2 N1: live write is the fragment; day file is generated at block close) |
 | **S3** (evidence → DB before archive) | scribe's trade rows are the raw material for `trade`/`session_ledger` | Rows stay Markdown; the **governed import** (`migrate_index_md.py --commit`) remains the only DB path — scribe stays out of the trust tier (LIMITATIONS §4) |
 | **S6** (skills) | scribe's `[subjective-unproven]` and prompt constraints are model-level, not harness-enforced | No skill change; the verification ladder is the backstop |
@@ -189,15 +189,15 @@ Measured debris inside `testing_trading-11_26/`:
 | # | Gap | Measured fact | Add to |
 |---|---|---|---|
 | 1 | **11_26 rows absent from S4 census** | S5 counted 504 (11_24+11_25 only); 11_26 has 40 fills in the doc, 3 Grid CSVs on disk | S4 census: parse the 3 CSVs, confirm 2026-11-26 entries, extend census |
-| 2 | **scribe_v1 absent from S5 tooling inventory** | `scribe_v1/` (797 lines) is live tooling, not in the census | S5 tooling table: add scribe, class = *live block producer* |
+| 2 | **scribe_v1 absent from S5 scripts inventory** | `scribe_v1/` (797 lines) is live scripts, not in the census | S5 scripts table: add scribe, class = *live block producer* |
 | 3 | **scribe writes the day file, violating S2 N1** | `.bak-pre-0347` chain = repeated in-place rewrites of one `.md` | S2: retarget scribe to `miniend/journal/<date>/<block_id>.md` |
 | 4 | **11_26 observation corpus unowned** | ~14 observation blocks + MAE/MFE, ~283 lines of locked evidence | S2 block content: `prediction`/`review`/`signs_missed` |
 | 5 | **HANDOFF.md is an miniend/evidence/instruction binary** | Part 1 useful (module map, 78% turn savings), Part 2 state; rest stale directives | Split: OPERATING.md + day header; discard the rest |
 | 6 | **dotfile debris / stale module copies** | 5 `.bak-pre-*` (168 KB) + 3 dotfiles + 3 stale module copies | S2 container `miniend/.scribe/`; delete on archive |
 
-**Nothing above re-opens a frozen decision.** Items 1 & 2 are census/tooling additions; items 3 & 6
+**Nothing above re-opens a frozen decision.** Items 1 & 2 are census/scripts additions; items 3 & 6
 are "make scribe obey the container the plan already defines"; items 4 & 5 are import routing.
-The build order in `MANIFEST.md` stands. Suggested slot: items 1–2 fold into **S5-G0** (tooling extract)
+The build order in `MANIFEST.md` stands. Suggested slot: items 1–2 fold into **S5-G0** (scripts extract)
 and **S4** (fills census) before any day file is declared canonical; items 3–6 are **S2** container
 enforcement, so they land with the day-file prototype, not before.
 
@@ -208,6 +208,6 @@ enforcement, so they land with the day-file prototype, not before.
 **Yes — once items 1 & 2 are recorded in the census, nothing about scribe or 11_26 will change the
 build order.** The deviations were *content* deviations (extra fills, extra evidence, a rogue
 feedback file), not *structural* ones — the template is byte-identical, so the plan's day-file /
-fragment model absorbs them without a redesign. Build S5 tooling-extract → S4 fills (now +40) →
+fragment model absorbs them without a redesign. Build S5 scripts-extract → S4 fills (now +40) →
 S3 evidence → S1 tree → S2 report (scribe retargeted to fragments) → S6 skills, exactly as MANIFEST
 says. The `.bak` chain and HANDOFF confusion are cleanup, not architecture.

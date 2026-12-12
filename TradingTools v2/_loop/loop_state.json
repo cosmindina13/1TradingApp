@@ -1,0 +1,45 @@
+{
+  "done": {
+    "P0.1": {
+      "evidence": "sha256 093db911 verified, TSV 1 ACTIVE/1 FORBIDDEN, guard raises on decoy"
+    },
+    "P0.2": {
+      "evidence": "fingerprint session_id at both sites, CSV_DIR->v2 corpus, docs/p0_2.md written"
+    },
+    "P1.1": {
+      "evidence": "292 files copied 278 scripts, compileall exit 0 after fixing 2 pre-existing SyntaxErrors, P0.2 regression re-applied"
+    },
+    "P1.2": {
+      "evidence": "84 files swept, config.py decoy bug fixed, GRID_CSV_DIR added, test_paths_resolve 66/0 green, compileall 0"
+    },
+    "P0.3": {
+      "evidence": "A/B/D by coordinator; C S6 gate table G0a-G0h minted; E declared-duplicate ruling; F typo routing rule; MANIFEST 15/15 sha256 verified; docs/p0_3.md"
+    },
+    "P1.3": {
+      "evidence": "scan_07_09am regenerated in v2 from own DB, md5 e148e56b identical to v1 over 125328B/517 events; stale v1 snapshots retired; 92+3 import defects fixed"
+    },
+    "P2.1": {
+      "evidence": "47 nodes, 0 missing dirs, 0 missing .role, 0 TODO (33 filled from S1_FINAL \u00a72), data/ excluded, root_manifest.json count=47"
+    },
+    "P2.2": {
+      "evidence": "12 dead pointers (258 scanned/246 ok) in skill-pointer-map.json, 9/9 descriptions <=60 chars (measured 8 failing not 7), docs/p2_2.md written"
+    },
+    "P3.3": {
+      "evidence": "32 DEFINED + 6 REFERENCED_ONLY (plan said 5 dead, measured 6), 0 unresolved, 8-section template with 0 underscore-runs, arithmetic ROUND(sum-block - day,2)=0.00, docs/p3_3.md"
+    },
+    "P2.4": {
+      "evidence": "47 nodes 0 missing 0 TODO, 6 legacy tokens exempted with reasons, test_tree_frozen PASS, record_class+source_layer defined, sections-vs-pipeline AMBIGUOUS filed issue #12"
+    },
+    "P4.1": {
+      "evidence": "all 4 subtasks done: BUILDUP p4a, 26-col schema p4b, sell-gate two-owner p4c 1.5/2.0, 6 examples scoped out"
+    }
+  },
+  "current": null,
+  "blocked": {
+    "P2.3": "issue #13: needs user formal trade format",
+    "P3.1": "issue #13/#14: needs user formal trade format (count RESOLVED = 484)",
+    "P3.2": "issue #10: records upload ON HOLD by user",
+    "P3.4": "issue #13: needs P3.1 + real normalised fills",
+    "P4.2": "issue #15 + #16: rollback UNPROVEN; AND the plan corpus must NOT be deleted until the ~77 plan gates are audited against the 16 build gates (coverage audit owed) \u2014 deleting 24 docs before that destroys the record of what was owed"
+  }
+}

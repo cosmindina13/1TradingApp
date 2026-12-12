@@ -18,10 +18,10 @@
 | Candidate | What it would copy | Files | Verdict |
 |---|---|---:|---|
 | **(A) Build from scratch** | nothing | 0 | ❌ re-invents `scripts/` (263 `.py`, 2.5 MB) + `etl/` (27 `.py`, 6,572 lines) + `TradingWorkflow` corpora |
-| **(B) Copy `TradingWorkflow/`** | the old markdown corpus + 6 CSVs + 1 findings dir | 89 live files | ❌ **this is not the code at all** — it's `Feedback/` 11, `Old TradingSessons/` 6, `Trading sessons/` 72 (of which `findings/` is 54 JSON = the S1 "54 vs 45" item, `query-ai-scripts/` is the live 5-file tooling). It is exactly what S1/S4/S5 **archive, migrate, and extract** *from*. |
+| **(B) Copy `TradingWorkflow/`** | the old markdown corpus + 6 CSVs + 1 findings dir | 89 live files | ❌ **this is not the code at all** — it's `Feedback/` 11, `Old TradingSessons/` 6, `Trading sessons/` 72 (of which `findings/` is 54 JSON = the S1 "54 vs 45" item, `query-ai-scripts/` is the live 5-file scripts). It is exactly what S1/S4/S5 **archive, migrate, and extract** *from*. |
 | **(C) LAYERED COPY (recommended)** | byte-copy `scripts/` + `etl/`; build the frozen tree; migrate the corpus per section | 263 + 27 source files | ✅ only approach that matches the frozen plans |
 
-**The trap in (B):** copying `TradingWorkflow/` gives "same as the original" — *including* the 3-name md5 triple (`4a827785…` ×3), 07-27's two non-overlapping windows, the `_0815` log truncated at 35 of 52, `Trading sessons` (a name the validator will reject), 4 P&L sign styles, and the live 5-file tooling that S5 must extract **before** archive. Copying it is copying the debt, not the asset. The user's instinct ("there should be an order documented") is correct and the order exists — it just points at `scripts/`+`etl/` as the *material*, and at `TradingWorkflow/` as the *corpus to migrate*.
+**The trap in (B):** copying `TradingWorkflow/` gives "same as the original" — *including* the 3-name md5 triple (`4a827785…` ×3), 07-27's two non-overlapping sections, the `_0815` log truncated at 35 of 52, `Trading sessons` (a name the validator will reject), 4 P&L sign styles, and the live 5-file scripts that S5 must extract **before** archive. Copying it is copying the debt, not the asset. The user's instinct ("there should be an order documented") is correct and the order exists — it just points at `scripts/`+`etl/` as the *material*, and at `TradingWorkflow/` as the *corpus to migrate*.
 
 ---
 
@@ -32,7 +32,7 @@ The docs already say "copy, never move" (S1 §4). What they do NOT say, and this
 | Layer | Source | Verb | When | Gate |
 |---|---|---|---|---|
 | **L0 — Environment** | `.venv` (3.11.15, duckdb 1.5.5), canonical `TradingTools/data/` (pinned `ff377058…`, 410,529,792 B) | **REUSE** (no second venv, no DB copy) | G0 | `.role`/datasource pin |
-| **L1 — Code (live tooling)** | `scripts/` 263 py + `etl/` 27 py + `query-ai-scripts/` 5 | **COPY byte-for-byte**, then one mechanical sweep (`_paths.py` / `config.py` resolver) — *never* rewrite in a new style | S5-G0 | `compileall` 0 err; `--help` exit 0; `grep` old-literal = EMPTY |
+| **L1 — Code (live scripts)** | `scripts/` 263 py + `etl/` 27 py + `query-ai-scripts/` 5 | **COPY byte-for-byte**, then one mechanical sweep (`_paths.py` / `config.py` resolver) — *never* rewrite in a new style | S5-G0 | `compileall` 0 err; `--help` exit 0; `grep` old-literal = EMPTY |
 | **L2 — Structure (the tree)** | the frozen listing in `S1_FINAL.md` §2, 269 lines, **0 open nodes** | **BUILD SKY-FIRST** (make every directory + `.role` marker + `root_manifest.json` first, then prove each leaf is reachable) — do NOT copy the old directory shape, it is the shape with the wrong names | S1-G0 → S1-G1 | every path `.role`-marked; validator green |
 | **L3 — Corpus (old model)** | `TradingWorkflow/` (Feedback, Old TradingSessons, Trading sessons) + `testing_trading-11_24/25/26/` | **MIGRATE by rules** (collapse the triple, split 07-27, gate the truncated log, import evidence→DB **before** archive) — never a straight copy | S4 + S3-G9 | md5 survivor map; `evidence→DB` before archive; idempotent input_digest |
 | **L4 — Records (truth)** | 15 CSVs (504 fills/$22,374.36) + 11-26's 3 CSVs (40 fills, date-checked) | **CALL, don't hand-roll** — use the keeper parser `parse_grid_csv.py` / `csv_to_index_md.py`; never a 3rd ad-hoc `csv.DictReader` | S4 fills census | Σ per-date = 504/544; `count(distinct fill_id)`; date assert |
@@ -60,7 +60,7 @@ The docs already say "copy, never move" (S1 §4). What they do NOT say, and this
 
 | # | Gate | Work | Verifier |
 |---|---|---|---|
-| **P1.1** | **Code copy** (start of `S5-G0`) | `cp -r` `scripts/` → `v2/miniend/scripts`; `etl/` (KEEP 9 + `config.py`) → `v2/miniend/etl`; `query-ai-scripts/` (5 files) → `v2/miniend/tooling/live/query-ai`; `scribe_v1/` → tooling census; strip `__pycache__` | `find` counts equal source; `compileall` 0 errors |
+| **P1.1** | **Code copy** (start of `S5-G0`) | `cp -r` `scripts/` → `v2/miniend/scripts`; `etl/` (KEEP 9 + `config.py`) → `v2/miniend/etl`; `query-ai-scripts/` (5 files) → `v2/miniend/scripts/live/query-ai`; `scribe_v1/` → scripts census; strip `__pycache__` | `find` counts equal source; `compileall` 0 errors |
 | **P1.2** | **Path sweep** (`S5-G0`) | one `_paths.py` (reader) + `etl/config.py` (writer) derived from `REPO_ROOT`; sweep the 96 files carrying absolute `E:\1TradingApp\...` literals; delete the one hardcoded `sys.path.insert` in `scan_07_00am_opening.py:18`; **do NOT add `FORBIDDEN_DB` here** (that arm belongs to the tree, not the code — adding it now locks the legacy literals as canon) | MIGRATION_PLAN §1.4 trio: `grep "TradingTools[/\\]data"` = EMPTY, `run_section.py --check` exit 0, `orchestrator/run_all.py --dry-run` resolves |
 | **P1.3** | **Legacy-proof-of-equivalence** | 3 dates v1 vs v2 evidence JSON byte-diff (07-31/08-05/08-11 excluded — rollover, no session) | 0 diffs, named dates in the verify log |
 
@@ -72,7 +72,7 @@ The docs already say "copy, never move" (S1 §4). What they do NOT say, and this
 |---|---|---|---|
 | **P2.1** | **Sky build** (`S1-G0/G1`) | create every directory + `.role` marker + `root_manifest.json` from `S1_FINAL.md` §2 verbatim; **no node added, no node imagined** — terminal nodes are pinned by the three manifest TSVs | every path has `.role` or hard error; **0 nodes outside the frozen listing** |
 | **P2.2** | **Pointer audit BEFORE freeze** (`S6-G0a` — S6 owns, S1 consumes) | 12 dead pointer rename-intents recorded; **0 `Load X` → missing file**; **desc ≤60 chars across all 9 project-store skills** (7 fail today) | pointer map has 12 rows with intent; `awk` desc-length gate = 0 over cap; **renaming done BEFORE paths freeze** |
-| **P2.3** | **Corpus migration** (`S4-G7`) — only after `S3-G9` evidence→DB | 20-file corpus → 6 day containers; triple collapsed by md5 survivor; both 07-27 windows preserved; 11-24 migrated (never archived) as the current session | 6 day files; md5 survivor map; `grep -ri sessons` = 0 in new paths; 11-24 present in `miniend/reports/` |
+| **P2.3** | **Corpus migration** (`S4-G7`) — only after `S3-G9` evidence→DB | 20-file corpus → 6 day containers; triple collapsed by md5 survivor; both 07-27 sections preserved; 11-24 migrated (never archived) as the current session | 6 day files; md5 survivor map; `grep -ri sessons` = 0 in new paths; 11-24 present in `miniend/reports/` |
 | **P2.4** | **Tree freeze** (`S1-G1` consumes P2's proof) | freeze paths for real; `record_class` + `source_layer` on every row schema | `04_verbatim-packages.tsv` child-for-child = 493 non-pyc |
 
 **Exit P2:** the tree exists, its paths are frozen, and every dead pointer was fixed *against the new paths* rather than baked in. **This is the gate order's entire reason to exist** — every later section reads frozen paths.
@@ -92,7 +92,7 @@ The docs already say "copy, never move" (S1 §4). What they do NOT say, and this
 
 | # | Gate | Work | Verifier |
 |---|---|---|---|
-| **P4.1** | **Skills** (`S6` G0d/e/f/g/h) | 7 constant columns + `spread` flagged; sell-gate recorded as **two owners two windows** (1.5 pre-London vs 2.0 London Open, never copied across); `BUILDUP_MIN_TICKS` single-source or declared duplicate; run or scope the 6 examples | per-window recorded in G0e with baselines; skill desc gate green |
+| **P4.1** | **Skills** (`S6` G0d/e/f/g/h) | 7 constant columns + `spread` flagged; sell-gate recorded as **two owners two sections** (1.5 pre-London vs 2.0 London Open, never copied across); `BUILDUP_MIN_TICKS` single-source or declared duplicate; run or scope the 6 examples | per-window recorded in G0e with baselines; skill desc gate green |
 | **P4.2** | **Delete gate** (`S1-G10`) | delete old folders + 21 plan docs (keep `13_STRUCTURE_CONTRACT.md`); empty the `Trading sessons` name | rollback proven from the P0 snapshot; manifest sign-off |
 
 ---
@@ -144,7 +144,56 @@ These are measured contradictions *between the plan files and the live tree*, no
 | **E** | `BUILDUP_MIN_TICKS=40` at 3 sites | `common.py:43`, `event_french_market_v4.py:62`, `event_london_opening.py:90` | P4.1 records it as single-source or declared duplicate before any sell-gate rewrite |
 | **F** | The three `(all)…` corpus-dir drifts in the plan docs vs live names | `Trading sessons` (typo), `Old TradingSessons` (typo), `Feedback` | S4-G7 routes them by G2; **P2.3 verifies `grep -ri sessons` = 0 in NEW paths, not that the source is clean** |
 
-*(These are the six that block a gate. The plan's own note — `MANIFEST.md` line 5 — that "everything outside this folder is archived" means the `Archive/trading_structure_plans/pre_approved_plans/PRODUCTION/` copy is **not** the authority; only `Plans/Approved plan (not started)/Trading PRODUCTION/` is. Do not patch the archived copy.)*
+*(These are the six that block a gate.
+
+### Status of each drift at gate P0.3 (2026-12-08)
+
+| # | Drift | Applied where | Status |
+|---|---|---|---|
+| **A** | `run_daily.py` uninventoried | `S5_FINAL.md` → "Plan-drift corrections applied at gate P0.3" | **APPLIED (coordinator)** |
+| **B** | `bars_1min` DROP+RENAME, not INSERT | `S5_FINAL.md` → same section | **APPLIED (coordinator)** |
+| **C** | S6 gates G0b/G0c + gate table missing | **`S6_FINAL.md`** → new "Plan-drift corrections applied at gate P0.3" section carries the full `gate → artifact → owner` table | **APPLIED (P0.3 orca rail)** |
+| **D** | S2 step-8 acceptance is S2-coupled | `S5_FINAL.md` → same section | **APPLIED (coordinator)** |
+| **E** | `BUILDUP_MIN_TICKS=40` at 3 sites | **this §6, below** — declared **DECLARED DUPLICATE**, owner named | **APPLIED (P0.3 orca rail)** |
+| **F** | Three corpus-dir typo drifts | **`docs/p0_3.md`** → durable S4-G7/G2 routing rule + P2.3 verification command | **APPLIED (P0.3 orca rail)** |
+
+Full write-up of all six with the table above: `TradingTools v2/docs/p0_3.md`.
+
+### E — `BUILDUP_MIN_TICKS=40`: declared duplicate, owner named
+
+Measured against the live tree (`grep -rn BUILDUP_MIN_TICKS --include=*.py`, excluding
+`__pycache__`). All definitional sites carry the **same value (40)**, so this is not a value
+fork — it is a **triplication of one constant**:
+
+| Site | Line | Form | Live? |
+|---|---|---|---|
+| `scripts/pipeline/07-09am_open/tools/event_french_market_v4.py` | `62` | module-level `BUILDUP_MIN_TICKS = 40` | **live** |
+| `scripts/pipeline/07-09am_open/render_parts/report_parts/common.py` | `43` | module-level `BUILDUP_MIN_TICKS = 40`, self-documented *"mirrors event_french_market_v4.py"* | **live** |
+| `scripts/pipeline/09-10am_open/tools/event_london_opening.py` | `90` | dict key `"BUILDUP_MIN_TICKS": 40` inside a THRESHOLDS-style mapping | **live** |
+
+Plus 3 `.retired/` copies (`09-10am_open/.retired/…_event_london_opening.py:82`,
+`10-11am_open/.retired/…_event_london_open_v1.py:58` and `:76`) — all value 40, all retired.
+
+**Declaration (this is the P4.1 record):**
+
+- **Classification: `DECLARED DUPLICATE`, not single-source.** No import relationship exists
+  between the three sites — `common.py` does not import `event_french_market_v4`, and neither
+  imports the other; each re-declares the literal. Collapsing them into one import would be a
+  code change, which P4.1 is not authorized to make and which would break
+  `tests/test_event_french_market_v4.py:473` (`assert m.BUILDUP_MIN_TICKS == 40`) until the
+  import was threaded through every consumer. **Record the fork; do not silently merge it.**
+- **Which file OWNS the constant:** **`scripts/pipeline/07-09am_open/tools/event_french_market_v4.py:62`.
+  `common.py:43` names it as its own source (`#: mirrors event_french_market_v4.py`), and the
+  09-10am dict key is a per-window parameter bag that merely carries the same number.
+  Owner = the Pre-London detector (window 06:45–07:50, per D16).**
+- Change protocol: if `BUILDUP_MIN_TICKS` ever changes, the edit lands at
+  `event_french_market_v4.py:62` **first**, then propagates to `common.py:43` and to the
+  `event_london_opening.py:90` dict — and G0e's `constant_source_of_truth` field must be
+  re-stamped. Drift detector: `grep -rn "BUILDUP_MIN_TICKS" --include=*.py scripts/ | grep -v __pycache__ | grep -oP '(?<=BUILDUP_MIN_TICKS.{0,6})\d+' | sort -u` must return exactly one value.
+- Contrast with D16's `SELL_BAR_VOL_RATIO_MIN`, which IS a genuine two-value fork (1.5 vs 2.0,
+  two sections, never copied across). `BUILDUP_MIN_TICKS` is the same number three times.
+
+*(The plan's own note — `MANIFEST.md` line 5 — that "everything outside this folder is archived" means the `Archive/trading_structure_plans/pre_approved_plans/PRODUCTION/` copy is **not** the authority; only `Plans/Approved plan (not started)/Trading PRODUCTION/` is. Do not patch the archived copy.)*
 
 ---
 

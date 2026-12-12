@@ -1,0 +1,15 @@
+{
+  "schema": "miniend.09_10_context/1",
+  "prior_day_associations": [],
+  "association_table": [],
+  "association_spearman": {
+    "previous_vs_current": null,
+    "previous_up_vs_pattern_A": null
+  },
+  "limitations": [
+    "17 complete pattern sessions is a small descriptive sample.",
+    "Previous direction uses the immediately previous available replay session.",
+    "Association and correlation are not predictive probability.",
+    "1.3x is a visible candidate boundary for review, not a tuned filter."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "account_id": "dev_90d4de5e8f3bcb5d494cba23",
+  "api_key": "tr_live_GETXPkVsJJfUj1cbzqPMopFqrwSH0sfj",
+  "tier": "free",
+  "rpm_limit": 10,
+  "monthly_limit": 50,
+  "manage_url": "https://mcp.tipranks.com/dev/login",
+  "docs_url": "https://mcp.tipranks.com/",
+  "mcp_url": "https://mcp.tipranks.com/mcp/"
+}

@@ -37,7 +37,7 @@ from core import tool_registry                   # line 22
 ```
 
 From `scripts/charttools/` that climbs to `scripts/` — which holds `core/`.
-Copied to `tooling/charttools/` it climbs to `tooling/` — which does not.
+Copied to `scripts/charttools/` it climbs to `scripts/` — which does not.
 
 ### 1b. The blast radius (measured, not estimated)
 
@@ -54,21 +54,21 @@ Files containing a sibling import (`from core|shared|shared_features|charttools|
 **110 files total.** The `core/` package itself is 5 modules (`store.py`, `parity.py`,
 `flatten.py`, `tool_registry.py`, `__init__.py`) and is imported by 23 files.
 
-### 1c. The damaging part: the already-copied windows are broken
+### 1c. The damaging part: the already-copied sections are broken
 
 The 6 window packages were copied earlier and verified **320 files, all sha256 MATCH**.
 That verification was true and misleading. Running one:
 
 ```
-$ cd "TradingTools v2/tooling/windows/07-09am_open"
+$ cd "TradingTools v2/scripts/sections/07-09am_open"
 $ python -c "sys.path.insert(0, ...parents[2]); from shared import population"
-inserted root: E:\1TradingApp\TradingTools v2\tooling\windows
+inserted root: E:\1TradingApp\TradingTools v2\scripts\sections
 has shared/? False
 IMPORT FAILS: ModuleNotFoundError No module named 'shared'
 ```
 
 `build_0700_payload.py:36` does `sys.path.insert(0, parents[2])`, which lands on
-`tooling/windows/` in v2 and `scripts/` in v1. One line, same text, different tree.
+`scripts/sections/` in v2 and `scripts/` in v1. One line, same text, different tree.
 
 It also reaches for a package the plan does not mention:
 
@@ -76,7 +76,7 @@ It also reaches for a package the plan does not mention:
 from _shared.payload_core import DB, PAYLOAD_WARN_KB, ...   # line 44
 ```
 
-`scripts/_shared/` exists (`__init__.py`, `payload_core.py`). `tooling/_shared/` does not.
+`scripts/_shared/` exists (`__init__.py`, `payload_core.py`). `scripts/_shared/` does not.
 **The plan's tree has no `_shared/` node at all.**
 
 ### 1d. And the dead `CSV_DIR` was the same disease
@@ -112,9 +112,9 @@ from the new location, and repoint the `parents[]` climbs through `_paths.py`.
 
 **How it would work**
 
-1. `tooling/` gains the sibling packages the imports need: `shared/`, `shared_features/`,
-   `charttools/`, `core/`, `_shared/` — all direct children of `tooling/`.
-2. One bootstrap module, imported first by every entry point, inserts the `tooling/` root
+1. `scripts/` gains the sibling packages the imports need: `shared/`, `shared_features/`,
+   `charttools/`, `core/`, `_shared/` — all direct children of `scripts/`.
+2. One bootstrap module, imported first by every entry point, inserts the `scripts/` root
    onto `sys.path` **once** instead of each file counting its own hops.
 3. The 110 `parents[n]` lines are replaced by that bootstrap import, or by
    `from _paths import TOOLING_ROOT`.
@@ -122,7 +122,7 @@ from the new location, and repoint the `parents[]` climbs through `_paths.py`.
 **Why this is the safer option**
 
 - **It does not depend on a node the plan lacks.** Option B requires `core/` to exist under
-  `tooling/`; the plan does not list it. Option A adds what is *actually imported*, which
+  `scripts/`; the plan does not list it. Option A adds what is *actually imported*, which
   is knowable by measurement (`grep`), not by trusting the tree spec.
 - **It is discoverable and permanent.** After the shim, a future move changes one bootstrap
   line, not 110 files.
@@ -135,15 +135,15 @@ from the new location, and repoint the `parents[]` climbs through `_paths.py`.
 
 - It **edits vendored code** (the 110 `parents[]` lines). The plan's G4 gate checks
   "6 window packages child-for-child = `04_verbatim-packages.tsv`" — that gate must be
-  renegotiated to mean *content-preserved with import-root edits declared*, or the windows
+  renegotiated to mean *content-preserved with import-root edits declared*, or the sections
   must be excluded from it. **This is the real cost: a documented gate change.**
-- It contradicts the word "VERBATIM" used in S1 section 2 for `windows/`.
+- It contradicts the word "VERBATIM" used in S1 section 2 for `sections/`.
 
 ### Option B — PRESERVE THE `scripts/` SHAPE (rejected as primary)
 
 Place the copied packages so `parents[n]` still lands on a directory that holds `core/`,
 `shared/`, `shared_features/`, `charttools/`, `_shared/` as siblings — i.e. reproduce the
-`scripts/` container shape inside `tooling/`.
+`scripts/` container shape inside `scripts/`.
 
 **Why it is less safe**
 

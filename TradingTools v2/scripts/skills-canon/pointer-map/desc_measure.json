@@ -1,0 +1,74 @@
+[
+  {
+    "skill": "daily-events",
+    "exists": true,
+    "len": 54,
+    "style": "flow",
+    "over": false,
+    "desc": "Detect daily NQ events: resistance, buildup, sell-off."
+  },
+  {
+    "skill": "db-data-pipeline",
+    "exists": true,
+    "len": 56,
+    "style": "flow",
+    "over": false,
+    "desc": "Route NinjaTrader replay and historical ETL into DuckDB."
+  },
+  {
+    "skill": "free-worker-dispatch",
+    "exists": true,
+    "len": 52,
+    "style": "flow",
+    "over": false,
+    "desc": "Playbook for dispatching free-tier opencode workers."
+  },
+  {
+    "skill": "miniend",
+    "exists": true,
+    "len": 52,
+    "style": "flow",
+    "over": false,
+    "desc": "Raccoon command center for trading data and reports."
+  },
+  {
+    "skill": "modern-web-guidance",
+    "exists": true,
+    "len": 52,
+    "style": "block-scalar",
+    "over": false,
+    "desc": "Modern web dev best-practice search for HTML/CSS/JS."
+  },
+  {
+    "skill": "project-structure",
+    "exists": true,
+    "len": 51,
+    "style": "flow",
+    "over": false,
+    "desc": "Bootstrap for 1TradingApp paths and section routes."
+  },
+  {
+    "skill": "raccoon-coach",
+    "exists": true,
+    "len": 57,
+    "style": "flow",
+    "over": false,
+    "desc": "Live UTC-locked trading co-pilot with raccoon commentary."
+  },
+  {
+    "skill": "run-daily",
+    "exists": true,
+    "len": 50,
+    "style": "flow",
+    "over": false,
+    "desc": "TradingTools pipeline: ETL, import, report, spike."
+  },
+  {
+    "skill": "session-continuity",
+    "exists": true,
+    "len": 45,
+    "style": "flow",
+    "over": false,
+    "desc": "Resume multi-step work across session resets."
+  }
+]

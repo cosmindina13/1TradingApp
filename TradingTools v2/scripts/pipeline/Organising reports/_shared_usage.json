@@ -1,0 +1,722 @@
+{
+ "meta": {
+  "anchors": {
+   "loc": 174,
+   "defs": [
+    "class StartOfHourConfig:",
+    "_hm",
+    "anchor_for"
+   ],
+   "consts": [
+    "TOLERANCE_LADDER"
+   ],
+   "doc": "Per-section start-of-hour anchor declarations."
+  },
+  "consumption": {
+   "loc": 414,
+   "defs": [
+    "minute_of",
+    "window",
+    "_extreme",
+    "_origin_before",
+    "find_wide_event",
+    "measure_wipe",
+    "grade_wipe",
+    "section_wipe",
+    "count_secondary_attempts",
+    "measure_event_geometry",
+    "detect_event7"
+   ],
+   "consts": [
+    "NOT_FOUND",
+    "HELD",
+    "PARTIAL",
+    "FULL",
+    "GRADES",
+    "NOTABLE_PCT",
+    "FULL_PCT"
+   ],
+   "doc": "E7 consumption: was the 11-12 move taken back?"
+  },
+  "coverage": {
+   "loc": 23,
+   "defs": [
+    "expected_timestamps",
+    "coverage",
+    "coverage_from_counts"
+   ],
+   "consts": [],
+   "doc": "Shared half-open UTC coverage helpers."
+  },
+  "event_phase": {
+   "loc": 297,
+   "defs": [
+    "class PhaseWindows:",
+    "class PhaseConfig:",
+    "_m",
+    "_win",
+    "_dir",
+    "_hhmm",
+    "decompose",
+    "_count_recoveries"
+   ],
+   "consts": [
+    "TICK",
+    "DEFAULT_WINDOWS",
+    "FLOW_LO",
+    "FLOW_HI",
+    "EVENT_MIN",
+    "POST_LO",
+    "POST_HI",
+    "PRIMING_LO"
+   ],
+   "doc": "11:00 event phase decomposition \u2014 the four-phase reading, scale-free."
+  },
+  "measurements": {
+   "loc": 19,
+   "defs": [
+    "segment_metrics",
+    "ticks_to_points",
+    "points_to_ticks"
+   ],
+   "consts": [
+    "TICK"
+   ],
+   "doc": "Small shared measurement primitives; event thresholds remain caller-owned."
+  },
+  "population": {
+   "loc": 71,
+   "defs": [
+    "usable_sessions",
+    "stamp_population"
+   ],
+   "consts": [
+    "ROLLOVER_SESSIONS",
+    "INSTRUMENT"
+   ],
+   "doc": "Session population \u2014 ONE query, shared by every section tool."
+  },
+  "price_normalizer": {
+   "loc": 279,
+   "defs": [
+    "_hhmm",
+    "_clock",
+    "normalize_surge",
+    "normalize_sessions",
+    "available_days",
+    "summarize",
+    "_print_table",
+    "main"
+   ],
+   "consts": [
+    "DB_PATH",
+    "TICK"
+   ],
+   "doc": "Reusable normalized-surge methodology (baseline 0%, peak 100%)."
+  },
+  "query": {
+   "loc": 99,
+   "defs": [
+    "resolve_period",
+    "query_feature_rows",
+    "query_period_rows",
+    "query_prior_session_rows"
+   ],
+   "consts": [],
+   "doc": "Shared read helpers for derived miniend feature tables."
+  },
+  "returns": {
+   "loc": 247,
+   "defs": [
+    "return_to_origin",
+    "containment",
+    "minute_census"
+   ],
+   "consts": [
+    "RETURN_TOL_PTS",
+    "RETURN_TOL_LADDER"
+   ],
+   "doc": "Return-to-origin and range-containment primitives."
+  },
+  "smc_events": {
+   "loc": 378,
+   "defs": [
+    "_hm",
+    "_pivots",
+    "build_legs",
+    "_verdicts",
+    "retrace",
+    "classify",
+    "market_direction",
+    "ladder_count",
+    "analyse"
+   ],
+   "consts": [
+    "BOX_PCT_LADDER",
+    "MIN_LEG_BARS",
+    "LEG_RANGE_FRAC",
+    "COUNTER_LEG_FRAC",
+    "COUNTER_LEG_LADDER",
+    "BOX",
+    "LADDER_STEP"
+   ],
+   "doc": "SMC-defined structures: legs, boxes, ladders, direction."
+  },
+  "smc_structure": {
+   "loc": 110,
+   "defs": [
+    "_require",
+    "swings",
+    "structure_breaks",
+    "_as_dict"
+   ],
+   "consts": [],
+   "doc": "Thin boundary to pyvsmc for the miniend event sections."
+  },
+  "spike_builder": {
+   "loc": 418,
+   "defs": [
+    "_m",
+    "_hm",
+    "_leg_stats",
+    "_scan",
+    "_consumption_stats",
+    "cluster",
+    "build_spike_events"
+   ],
+   "consts": [
+    "FLOOR",
+    "SPIKE_X",
+    "NEAR",
+    "LEG_BARS",
+    "TOL",
+    "MIN_DAYS",
+    "KEYS"
+   ],
+   "doc": "ONE cross-day spike builder for every session window."
+  },
+  "spike_measurement": {
+   "loc": 223,
+   "defs": [
+    "minute_of",
+    "hhmm",
+    "window_minutes",
+    "in_window",
+    "spike_minutes_by_date",
+    "published_rate",
+    "recurrence_table",
+    "_selftest"
+   ],
+   "consts": [],
+   "doc": "Cross-section spike measurement helpers."
+  },
+  "spike_recurrence": {
+   "loc": 311,
+   "defs": [
+    "class SpikeConfig:",
+    "mark_spike_bars",
+    "_representative",
+    "session_spikes",
+    "episodes",
+    "_cluster_minutes",
+    "find_recurring_windows",
+    "_fmt",
+    "build"
+   ],
+   "consts": [],
+   "doc": "Cross-day volume-spike recurrence."
+  },
+  "start_of_hour": {
+   "loc": 368,
+   "defs": [
+    "_dir",
+    "_mean",
+    "_safe_median",
+    "_terciles",
+    "locate_event",
+    "measure_paddding",
+    "measure_aftermath",
+    "measure_coin_flip",
+    "measure",
+    "measure_ladder"
+   ],
+   "consts": [
+    "ST_COMPLETE",
+    "ST_NO_EVENT",
+    "ST_NO_BARS",
+    "ST_UNSCALABLE"
+   ],
+   "doc": "Start-of-hour measurement \u2014 ONE clock-free engine, every section."
+  },
+  "structure": {
+   "loc": 332,
+   "defs": [
+    "class LegConfig:",
+    "class RunConfig:",
+    "class BoxConfig:",
+    "bar_sign",
+    "_build_leg",
+    "detect_legs",
+    "bucket_by_start",
+    "filter_by_report_floor",
+    "detect_runs",
+    "detect_boxes"
+   ],
+   "consts": [
+    "TICK"
+   ],
+   "doc": "Window-agnostic structural detectors shared across market sections."
+  },
+  "trend": {
+   "loc": 157,
+   "defs": [
+    "class TrendConfig:",
+    "_minute",
+    "slice_hour",
+    "hour_move",
+    "classify_trend",
+    "measure_hours",
+    "persistence",
+    "rollup"
+   ],
+   "consts": [
+    "TICK"
+   ],
+   "doc": "Hourly market-trend measurement \u2014 clock-free and instrument-agnostic."
+  },
+  "volume": {
+   "loc": 160,
+   "defs": [
+    "_minutes",
+    "_in_window",
+    "_expected_minutes",
+    "session_regime_metrics",
+    "build_prior_session_baselines",
+    "score_session_against_prior_baseline"
+   ],
+   "consts": [],
+   "doc": "Regime-based volume measurements."
+  },
+  "window_registry": {
+   "loc": 190,
+   "defs": [
+    "class Window:",
+    "minutes",
+    "load",
+    "window_for",
+    "window_at",
+    "catalog_rows",
+    "view_sql",
+    "check",
+    "main"
+   ],
+   "consts": [
+    "HERE",
+    "SCRIPTS",
+    "REGISTRY",
+    "INSTRUMENT"
+   ],
+   "doc": "The one place a session window is defined."
+  },
+  "zigzag": {
+   "loc": 310,
+   "defs": [
+    "_minute_of_day",
+    "class ZigzagConfig:",
+    "_wick_ok",
+    "_confirmed_pivots",
+    "_zone_for",
+    "classify_legs",
+    "measure_retraces",
+    "detect_zigzag"
+   ],
+   "consts": [],
+   "doc": "Zigzag leg segmentation with wick suppression and shape classification."
+  },
+  "test_consumption": {
+   "loc": 449,
+   "defs": [
+    "mm",
+    "ramp",
+    "join",
+    "standard",
+    "test_event_is_found_wherever_it_starts",
+    "test_event_found_at_a_later_start_too",
+    "test_duration_filter_rejects_a_day_of_only_short_moves",
+    "test_a_flat_day_has_no_wide_event",
+    "test_a_20_minute_event_qualifies",
+    "test_down_events_are_found_too",
+    "test_the_largest_excursion_wins",
+    "test_wipe_is_capped_and_drift_is_still_recorded",
+    "test_cap_does_not_stop_measurement_before_100",
+    "test_consumption_time_is_recorded",
+    "test_partial_consumption_has_no_consumed_time",
+    "test_grade_thresholds",
+    "test_half_is_already_a_noticeable_drop",
+    "test_none_grade_is_not_found",
+    "test_section_wipe_reaches_the_pre_11_level",
+    "test_section_wipe_false_when_it_never_returns",
+    "test_full_session_up_event_fully_consumed",
+    "test_full_session_up_event_held",
+    "test_down_event_is_fully_consumed",
+    "test_no_wide_event_day_is_a_result_not_a_crash",
+    "test_no_data",
+    "test_every_result_publishes_its_denominator",
+    "test_origin_is_the_local_extreme_not_the_first_bar",
+    "test_a_short_move_after_a_long_quiet_stretch_is_not_inflated",
+    "test_lookback_bounds_how_far_back_the_origin_may_sit",
+    "test_a_single_consumption_has_no_secondary_attempt",
+    "test_a_retry_in_the_same_direction_is_counted",
+    "test_an_opposite_move_is_not_a_retry",
+    "test_attempt_count_publishes_its_thresholds_and_room_left",
+    "test_detect_event7_exposes_the_secondary_field",
+    "_geom_fixture",
+    "test_geometry_splits_initial_leg_from_what_follows",
+    "test_geometry_reports_extremes_for_the_leg_and_the_whole_window",
+    "test_geometry_expresses_post_move_as_a_share_of_the_initial_leg",
+    "test_a_fully_consumed_event_ends_near_its_origin",
+    "test_secondary_total_is_published_against_the_initial_leg",
+    "test_geometry_survives_a_missing_resolution_window"
+   ],
+   "consts": [
+    "SESSION_DATE",
+    "SCAN_LO",
+    "SEARCH",
+    "PRE",
+    "RES"
+   ],
+   "doc": "Tests for E7 consumption, against the LOCKED 2026-09-28 spec."
+  },
+  "test_event_phase": {
+   "loc": 118,
+   "defs": [
+    "_price_at",
+    "_synth_bars",
+    "test_default_windows_match_the_11_00_constants",
+    "test_decompose_requires_explicit_windows",
+    "test_explicitly_passing_default_windows_is_identical",
+    "test_default_labels_are_the_published_strings"
+   ],
+   "consts": [
+    "SCRIPTS",
+    "START_MIN",
+    "END_MIN"
+   ],
+   "doc": "Regression tests for the phase-window refactor of event_phase.py."
+  },
+  "test_population": {
+   "loc": 121,
+   "defs": [
+    "conn",
+    "test_population_is_seventeen",
+    "test_september_sessions_are_included",
+    "test_rollover_sessions_are_excluded",
+    "test_consumer_has_no_hardcoded_date_range",
+    "test_no_live_tool_inlines_a_date_range"
+   ],
+   "consts": [
+    "SCRIPTS",
+    "SEPTEMBER",
+    "CONSUMERS"
+   ],
+   "doc": "Population is shared and cannot drift back to a hardcoded date range."
+  },
+  "test_returns": {
+   "loc": 288,
+   "defs": [
+    "_bars",
+    "test_a_clean_return_is_found_and_timed",
+    "test_a_move_that_never_returns_reads_not_reached",
+    "test_the_peak_bar_itself_can_never_be_the_return",
+    "test_hold_minutes_is_structurally_zero_without_an_arrival",
+    "test_the_hold_ends_at_the_first_bar_that_leaves_the_band",
+    "test_an_open_hold_at_the_window_edge_is_flagged_not_dropped",
+    "test_the_side_hold_counts_the_reversal_holding_not_the_price_parking",
+    "test_the_side_hold_is_zero_without_a_return",
+    "test_the_side_hold_stops_the_moment_price_crosses_back",
+    "test_the_recovery_side_comes_from_the_leg_not_from_the_touch_bar",
+    "test_tolerance_is_a_real_ladder_of_real_values",
+    "test_a_flat_window_never_reports_a_reach_it_did_not_have",
+    "test_containment_returns_a_fraction_and_never_a_bare_boolean",
+    "test_containment_reports_the_first_escape_and_its_time",
+    "test_a_contained_window_never_reports_an_escape",
+    "test_containment_below_two_bars_is_a_coverage_failure_not_a_zero",
+    "test_band_width_is_expressed_against_the_windows_own_range",
+    "test_census_emits_one_row_per_bar_and_does_not_discard",
+    "test_census_reports_a_day_median_ratio_not_an_absolute_range",
+    "test_census_is_direction_free",
+    "test_census_never_labels_a_bar_as_a_spike",
+    "test_a_negative_or_zero_window_is_a_coverage_failure"
+   ],
+   "consts": [],
+   "doc": "Tests for `shared/returns.py`."
+  },
+  "test_smc_events": {
+   "loc": 289,
+   "defs": [
+    "bar",
+    "flat",
+    "ramp",
+    "test_legs_alternate_by_construction",
+    "test_leg_size_is_extreme_to_extreme_not_close_to_close",
+    "test_no_legs_on_a_dead_flat_window",
+    "test_retrace_up_leg_measures_adverse_excursion",
+    "test_retrace_ignores_the_leg_end_bar_itself",
+    "test_retrace_is_direction_symmetric",
+    "test_retrace_never_exceeds_100pct_of_its_own_leg",
+    "test_classify_box_uses_magnitude_only_for_box_vs_v",
+    "test_box_threshold_ladder_is_monotonic",
+    "_named",
+    "test_ladder_detector_rejects_a_naive_consecutive_run",
+    "test_ladder_counts_a_real_staircase",
+    "test_ladder_counter_frac_ladder_is_monotonic",
+    "test_a_big_counter_leg_is_a_real_turn_not_a_step",
+    "test_market_direction_uses_points_not_leg_count",
+    "test_market_direction_flat_on_exact_offset",
+    "test_analyse_on_empty_is_a_result_not_a_crash",
+    "test_analyse_never_deletes_a_leg",
+    "test_every_named_structure_reports_length_and_value_lost",
+    "test_box_percentage_ladder_is_monotonic_end_to_end"
+   ],
+   "consts": [],
+   "doc": "Tests for the SMC-defined structure engine."
+  },
+  "test_smc_structure": {
+   "loc": 103,
+   "defs": [
+    "bar",
+    "ramp",
+    "test_swings_returns_plain_lists_not_numpy",
+    "test_structure_breaks_returns_event_index_lists",
+    "test_event_indices_are_within_the_bar_range",
+    "test_a_clean_staircase_produces_no_bearish_breaks",
+    "test_a_flat_series_produces_no_breaks",
+    "test_empty_and_single_bar_inputs_do_not_crash",
+    "test_wider_window_never_increases_the_event_count",
+    "test_every_window_size_survives"
+   ],
+   "consts": [
+    "SCRIPTS"
+   ],
+   "doc": "Tests for the pyvsmc boundary wrapper."
+  },
+  "test_spike_builder_parity": {
+   "loc": 130,
+   "defs": [
+    "_rows",
+    "load_0910",
+    "load_0709",
+    "test_0910am_parity",
+    "test_0709am_parity",
+    "test_window_args_are_required"
+   ],
+   "consts": [
+    "SCRIPTS"
+   ],
+   "doc": "PARITY: one shared builder must reproduce BOTH sections' published numbers."
+  },
+  "test_start_of_hour": {
+   "loc": 131,
+   "defs": [
+    "_fetch",
+    "up_event",
+    "down_event",
+    "test_up_peak_parity_is_exact",
+    "test_down_event_uses_a_low_not_a_high",
+    "test_no_clock_literal_in_the_core",
+    "test_ladder_rungs_are_distinct",
+    "test_anchor_lookup_raises_on_unknown",
+    "test_anchor_windows_are_half_open_and_ordered"
+   ],
+   "consts": [
+    "SCRIPTS",
+    "UP_DATE",
+    "DOWN_DATE"
+   ],
+   "doc": "Regression tests for the start-of-hour core."
+  }
+ },
+ "usage": {
+  "anchors": {
+   "07-09am_open": [
+    "07-09am_open/pipelines/scan_start_of_hour.py",
+    "07-09am_open/tests/live_check_start_of_hour.py"
+   ],
+   "10-11am_open": [
+    "10-11am_open/tools/start_of_hour_cli.py"
+   ]
+  },
+  "consumption": {
+   "09-10am_open": [
+    "09-10am_open/pipelines/outcomes.py",
+    "09-10am_open/tests/test_outcomes.py",
+    "09-10am_open/tools/consumption_0910.py"
+   ],
+   "1-230pm_open": [
+    "1-230pm_open/pipelines/build_event_data.py"
+   ],
+   "11-12am_open": [
+    "11-12am_open/pipelines/run_consumption.py"
+   ]
+  },
+  "coverage": {
+   "09-10am_open": [
+    "09-10am_open/pipelines/build_context_buffer.py",
+    "09-10am_open/pipelines/build_event_data.py"
+   ],
+   "1-230pm_open": [
+    "1-230pm_open/pipelines/build_event_data.py"
+   ]
+  },
+  "event_phase": {
+   "09-10am_open": [
+    "09-10am_open/tools/phase_decompose.py"
+   ],
+   "1-230pm_open": [
+    "1-230pm_open/pipelines/build_event_data.py"
+   ]
+  },
+  "measurements": {
+   "09-10am_open": [
+    "09-10am_open/pipelines/build_context_buffer.py",
+    "09-10am_open/tools/event_0919_drop_scanner.py",
+    "09-10am_open/tools/legs.py"
+   ],
+   "1-230pm_open": [
+    "1-230pm_open/pipelines/build_event_data.py"
+   ],
+   "10-11am_open": [
+    "10-11am_open/tools/shape_0950_1020.py"
+   ]
+  },
+  "population": {
+   "09-10am_open": [
+    "09-10am_open/pipelines/outcomes.py",
+    "09-10am_open/pipelines/spike_measurements.py",
+    "09-10am_open/tools/consumption_0910.py",
+    "09-10am_open/tools/event_0900_0910_patterns.py",
+    "09-10am_open/tools/event_0915_1000_patterns.py",
+    "09-10am_open/tools/event_0919_drop_scanner.py",
+    "09-10am_open/tools/event_box_pattern_scanner.py",
+    "09-10am_open/tools/event_london_opening.py",
+    "09-10am_open/tools/legs.py",
+    "09-10am_open/tools/phase_decompose.py"
+   ],
+   "1-230pm_open": [
+    "1-230pm_open/pipelines/build_event_data.py"
+   ],
+   "10-11am_open": [
+    "10-11am_open/pipelines/late_hour_cli.py",
+    "10-11am_open/pipelines/spike_measurements.py",
+    "10-11am_open/tools/event_length_measurer.py",
+    "10-11am_open/tools/event_phase_classifier.py",
+    "10-11am_open/tools/shape_0950_1020.py",
+    "10-11am_open/tools/start_of_hour_cli.py"
+   ],
+   "11-12am_open": [
+    "11-12am_open/pipelines/measure_four_directions.py",
+    "11-12am_open/pipelines/run_ab.py",
+    "11-12am_open/pipelines/run_consumption.py",
+    "11-12am_open/pipelines/run_pilot.py",
+    "11-12am_open/pipelines/run_smc.py",
+    "11-12am_open/pipelines/run_structures.py"
+   ],
+   "12-1pm_open": [
+    "12-1pm_open/pipelines/run_events.py",
+    "12-1pm_open/pipelines/run_major_moves.py"
+   ]
+  },
+  "price_normalizer": {
+   "09-10am_open": [
+    "09-10am_open/pipelines/build_event_data.py",
+    "09-10am_open/tools/event_london_opening.py"
+   ],
+   "1-230pm_open": [
+    "1-230pm_open/pipelines/build_event_data.py"
+   ]
+  },
+  "query": {},
+  "returns": {
+   "12-1pm_open": [
+    "12-1pm_open/pipelines/run_events.py",
+    "12-1pm_open/renderers/render_events.py",
+    "12-1pm_open/tests/test_events.py"
+   ]
+  },
+  "smc_events": {
+   "07-09am_open": [
+    "07-09am_open/pipelines/scan_07_09am.py"
+   ],
+   "09-10am_open": [
+    "09-10am_open/pipelines/spike_measurements.py"
+   ],
+   "10-11am_open": [
+    "10-11am_open/pipelines/spike_measurements.py"
+   ],
+   "11-12am_open": [
+    "11-12am_open/pipelines/run_structures.py"
+   ],
+   "12-1pm_open": [
+    "12-1pm_open/pipelines/run_events.py",
+    "12-1pm_open/pipelines/run_major_moves.py"
+   ]
+  },
+  "smc_structure": {
+   "11-12am_open": [
+    "11-12am_open/pipelines/run_smc.py"
+   ]
+  },
+  "spike_builder": {
+   "07-09am_open": [
+    "07-09am_open/pipelines/scan_07_09am.py"
+   ],
+   "09-10am_open": [
+    "09-10am_open/pipelines/spike_measurements.py"
+   ],
+   "10-11am_open": [
+    "10-11am_open/chart/build_1010_payload.py",
+    "10-11am_open/pipelines/spike_measurements.py"
+   ],
+   "11-12am_open": [
+    "11-12am_open/chart/build_1110_payload.py"
+   ],
+   "12-1pm_open": [
+    "12-1pm_open/chart/build_1200_payload.py"
+   ]
+  },
+  "spike_measurement": {},
+  "spike_recurrence": {
+   "07-09am_open": [
+    "07-09am_open/pipelines/scan_07_09am.py"
+   ],
+   "09-10am_open": [
+    "09-10am_open/pipelines/spike_measurements.py"
+   ],
+   "10-11am_open": [
+    "10-11am_open/pipelines/spike_measurements.py"
+   ]
+  },
+  "start_of_hour": {
+   "10-11am_open": [
+    "10-11am_open/tools/start_of_hour_cli.py"
+   ]
+  },
+  "structure": {
+   "09-10am_open": [
+    "09-10am_open/tools/event_box_pattern_scanner.py",
+    "09-10am_open/tools/legs.py"
+   ],
+   "10-11am_open": [
+    "10-11am_open/tools/event_phase_classifier.py"
+   ]
+  },
+  "trend": {},
+  "volume": {},
+  "window_registry": {},
+  "zigzag": {
+   "07-09am_open": [
+    "07-09am_open/pipelines/scan_start_of_hour.py"
+   ]
+  }
+ }
+}
