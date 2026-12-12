@@ -111,3 +111,15 @@ note = "ADOPTED (ladder family, 17 files); 5 sibling shapes uncovered"
 schema_id = "miniend.ladder_1100/1"  # these files carry no schema key of their own
 
 [sections."11-12am".ids]
+
+# --- v2 (realized 2026-12-12) ------------------------------------------------
+# v2 evidence does not live in JSON artifacts: trades/blocks/metrics are in DuckDB
+# (perf.db) and session docs are rendered Markdown. Deliberately UNADOPTED here;
+# registered so the hub map is complete and `--section v2-miniend` exits 2 cleanly.
+# Adopt a family here only when a v2 section starts emitting evidence JSON.
+[sections."v2-miniend"]
+evidence_dir = ""
+glob = "*.json"
+note = "UNADOPTED (v2 realized 2026-12-12) - evidence in DuckDB perf.db + rendered MD, no JSON artifacts; map: Trading PRODUCTION S1_FINAL, docs: TradingTools v2/miniend/docs/INDEX.md"
+
+[sections."v2-miniend".ids]

@@ -36,7 +36,7 @@ governs v1 areas only, until a v2 section emits evidence artifacts needing schem
 | Market-data stores | `TradingTools/data/*.duckdb` | `data/warehouse/` behind a path resolver | Canonical queryable replay and historical bars |
 | Trade performance | `TradingTools/etl/trades_report/`, `TradingTools/data/perf.db` | `src/tradingtools/performance/` | Import, review, normalized trades, sessions, metrics, rule violations |
 | Analysis and queries | `TradingTools/miniend/`, `TradingTools/src/` | `src/tradingtools/analysis/` plus service repositories | Reusable analysis, query contracts, versioned results |
-| Research | event scripts and findings under `miniend/` | `src/tradingtools/research/events/` | Event detection, phase classification, durable findings |
+| Research | event scripts and findings under `TradingTools/miniend/` | `src/tradingtools/research/events/` | Event detection, phase classification, durable findings |
 | Trading workflow | `TradingTools/miniend/TradingWorkflow/` | `src/tradingtools/workflow/` plus canonical docs/data | Session preparation, playbooks, coaching workflow, session records |
 | Application orchestration | `TradingTools/miniend/` | `src/miniend/` | Thin command and agent-facing orchestration over domain services |
 | Agent tooling | `TradingTools/miniend/.../query-ai-scripts/` | `architecture/tools/` or `miniend/agent/` | Reusable agent commands, tool limits, operational helpers |
