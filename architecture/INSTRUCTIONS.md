@@ -1,7 +1,7 @@
 # 🗺️ 1TradingApp — Instruction & Doc Map
 
 > **Master index** of every file in this app that carries instructions, rules, schemas, or playbooks.
-> Last audited: **2026-11-16 UTC**. When you add/remove an instruction-bearing file, update this list.
+> Last audited: **2026-12-12 UTC**. When you add/remove an instruction-bearing file, update this list.
 > Purpose: the agent should NEVER have to re-explore the app to find where instructions live.
 >
 > **Root architecture:** `architecture/ARCHITECTURE.md` is the stable component map and agent-navigation contract.
@@ -41,6 +41,10 @@ contracts, but the owning skill is the canonical architecture authority.
 | File | Agent Use |
 |---|---|
 | `architecture/ARCHITECTURE.md` | ✅ **CANONICAL COMPONENT MAP** — stable boundaries, data flow, authority, and navigation |
+| `TradingTools v2/Plans/Approved plan (not started)/Trading PRODUCTION/S1_FINAL.md` | ✅ **v2 CANONICAL MAP** — frozen tree/ownership spec (pointer, never copy); enforcement is `.role` markers + `test_tree_frozen` |
+| `TradingTools v2/miniend/docs/INDEX.md` | ✅ v2 documentation map (operations/rules/areas) |
+| `TradingTools v2/docs/preserved/` | Foundational plan history archived at the 2026-12-12 S7 split (final BUILD_LOG home) |
+| `architecture/config/contracts.toml` (`v2-miniend`) | v2 deliberately UNADOPTED — evidence lives in DuckDB/rendered MD, no JSON artifacts; `--section v2-miniend` exits 2 cleanly |
 | `architecture/contracts/AI_NAVIGATION.md` | ✅ Three-step AI routing and automation boundary |
 | `architecture/contracts/PATH_RESOLVER.md` | ✅ Canonical section-scoped path/data resolver, cache rules, CLI, and Python usage |
 | `architecture/contracts/SEED_PROTOCOL.md` | ✅ Shared seed/focus-map contract and command surface |

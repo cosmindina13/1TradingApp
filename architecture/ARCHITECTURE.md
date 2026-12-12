@@ -14,8 +14,8 @@ This document describes the stable component boundaries and data flow of
 should change only when a component's responsibility, ownership, or data flow
 changes.
 
-The current repository contains a v1 implementation and a planned v2
-sectional migration. Legacy files remain available until parity and rollback
+The current repository contains a v1 implementation alongside the realized v2
+sectional migration (`TradingTools v2/`, see pointer below). Legacy files remain available until parity and rollback
 are proven. This document distinguishes current ownership from target
 ownership without treating every existing file as active.
 
