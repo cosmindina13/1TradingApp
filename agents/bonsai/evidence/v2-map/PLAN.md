@@ -21,7 +21,7 @@ architecture hub pointers. Benchmark basis: BONSAI_OPERATIONS.md 2026-12-12 (47 
 - [x] S07 `TradingTools v2/scripts/sections/10-11am_open/` — VERIFIED 2026-12-12
 - [x] S08 `TradingTools v2/scripts/sections/11-12am_open/` — VERIFIED 2026-12-12
 - [x] S09 `TradingTools v2/scripts/sections/12-1pm_open/` + `1-230pm_open/` — VERIFIED 2026-12-12
-- [ ] S10 `TradingTools v2/scripts/pipeline/` (incl. shared_features/news_sentiment)
+- [x] S10 `TradingTools v2/scripts/pipeline/` (incl. shared_features/news_sentiment) — VERIFIED 2026-12-12
 - [ ] S11 `TradingTools v2/scripts/core/` + `scripts/shared/`
 - [ ] S12 `TradingTools v2/tests/` + v2 root files + `data/` directory purposes (.role only, never DB contents) + `docs/` gate docs
 
