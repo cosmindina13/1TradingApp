@@ -41,6 +41,9 @@ governs v1 areas only, until a v2 section emits evidence artifacts needing schem
 | Application orchestration | `TradingTools/miniend/` | `src/miniend/` | Thin command and agent-facing orchestration over domain services |
 | Agent tooling | `TradingTools/miniend/.../query-ai-scripts/` | `architecture/tools/` or `miniend/agent/` | Reusable agent commands, tool limits, operational helpers |
 | Legacy/archive | current v1 trees and excluded UI/vision code | `legacy/` or `data/archive/` | Compatibility and rollback only; never imported by v2 |
+| Trading sessions pipeline (v2) | `TradingTools v2/etl/trades_report/`, `TradingTools v2/miniend/trading_sessions/` | realized in v2 (see pointer above) | Grid CSV + scribe fragments → 12-stage tracer → DB zones + flattened archive docs; stamp-gated live promotion |
+| v2 tree enforcement | `TradingTools v2/root_manifest.json`, `.role` markers, `TradingTools v2/tests/test_tree_frozen.py` | realized in v2 | Frozen-tree spec proof (P2.4 gate); S1_FINAL is the spec, the test is the proof |
+| v2 documentation | `TradingTools v2/miniend/docs/` (INDEX map); `TradingTools v2/docs/preserved/` (history) | realized in v2 | Operations/rules/areas docs; foundational plan history archive |
 
 ## Stable Data Flow
 
