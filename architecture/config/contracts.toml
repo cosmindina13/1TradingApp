@@ -123,3 +123,14 @@ glob = "*.json"
 note = "UNADOPTED (v2 realized 2026-12-12) - evidence in DuckDB perf.db + rendered MD, no JSON artifacts; map: Trading PRODUCTION S1_FINAL, docs: TradingTools v2/miniend/docs/INDEX.md"
 
 [sections."v2-miniend".ids]
+
+# --- shared_features (registered 2026-12-12) ---------------------------------
+# run_section.py exists on disk (feature product runner) but no JSON evidence
+# family has been adopted; evidence lives in DuckDB feature tables. Declared
+# unadopted so the coverage gate sees it instead of silently skipping it.
+[sections."shared_features"]
+evidence_dir = ""
+glob = "*.json"
+note = "UNADOPTED 2026-12-12 - shared feature product; evidence in DuckDB feature tables, no JSON artifacts registered"
+
+[sections."shared_features".ids]

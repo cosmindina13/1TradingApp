@@ -1,20 +1,24 @@
 # PLAN — artifact contract layer (what is left)
 
-**Status 2026-11-16:** tool layer **complete**. Registry, validator, writer, version reader, generated
-docs, health check, and the `contracts.toml` section map all exist and are tested. Adoption is **2 of 6**
-sections. Nothing here needs a new tool — only per-section work.
+**Status 2026-12-12:** tool layer **complete**. Adoption: **5 of 6 v1 sections** (07-09am adopted
+2026-11-18; 09-10am retired to DuckDB `section_findings` 2026-11-27, deliberately unadopted) +
+`v2-miniend` registered unadopted 2026-12-12 (v2 evidence is DuckDB rows + rendered MD, no JSON
+artifacts). Gate state measured 2026-12-12: `contract_status.py` **exit 1** — 183 files, 162 valid,
+21 invalid (see STATUS.md). Nothing here needs a new tool — only per-section work.
 
-## Next session — ONE item left, agreed 2026-11-16
+## Next session — remaining per-section work (2026-12-12)
 
-**`07-09am` adoption.** Phases A and B are **done** (349/349 valid, 86 % of all artifacts). The only
-unadopted section is `07-09am`: 11 JSON artifacts across roughly 5 shapes, in the largest code base
-(42 py / 9,023 lines).
+1. **10-11am phase schema drift:** 17 `*_phase.json` invalid — producer emits
+   `detected[].end_hm/end_idx/end_price/extra/start_hm/start_idx/start_price` fields the
+   `phase_1011` schema forbids. Reconcile producer vs schema, one shape at a time.
+2. **07-09am 4 invalid:** `07-09am_scan.json` additional property `spike_vs_section_mean`;
+   register schemas for `opening_shape_all.json`, `range_episodes.json`, `volume_episodes.json`.
+3. **09-10am re-adoption (only if consuming again):** draft schemas for the 4 `findings/`
+   aggregates; evidence authority is DuckDB `section_findings` (673 rows; row_hash gap known).
+4. **v2 adoption:** only when a v2 section starts emitting evidence JSON — register its
+   family in `contracts.toml` then (see the `v2-miniend` note there).
 
-**Read `07-09am_open/INVENTORY.md` and `FEATURE_MATRIX.md` BEFORE dispatching.** That section is genuinely
-quiet — only 07:02-07:05 at 13/17 survives scrutiny — so it may have fewer real shapes than its files
-suggest. Adopt one shape at a time; do not sweep.
-
-Then Phase D (~35 singletons) stays **skipped by design** unless something starts consuming one.
+Phase D (~35 singletons) stays **skipped by design** unless something starts consuming one.
 
 ## Remaining work
 

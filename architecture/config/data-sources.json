@@ -1,199 +1,233 @@
 {
-  "schema_version": 1,
-  "project": {
-    "root": "."
+ "schema_version": 1,
+ "project": {
+  "root": "."
+ },
+ "sections": {
+  "miniend": {
+   "resources": [
+    "query_entrypoint",
+    "replay_database",
+    "historical_database",
+    "performance_database",
+    "shared_features_tool",
+    "shared_features_report",
+    "shared_measurements",
+    "shared_window_registry",
+    "tools_section_meta",
+    "core_store",
+    "charttools_registry",
+    "scripts_orchestrator",
+    "scripts_docs",
+    "scripts_tests",
+    "scripts_findings",
+    "news_sentiment_tool",
+    "news_sentiment_store"
+   ]
   },
-  "sections": {
-    "miniend": {
-      "resources": [
-        "query_entrypoint",
-        "replay_database",
-        "historical_database",
-        "performance_database",
-        "shared_features_tool",
-        "shared_features_report",
-        "shared_measurements",
-        "shared_window_registry",
-        "tools_section_meta",
-        "core_store",
-        "charttools_registry",
-        "scripts_orchestrator",
-        "scripts_docs",
-        "scripts_tests",
-        "scripts_findings",
-        "news_sentiment_tool",
-        "news_sentiment_store"
-      ]
-    },
-    "db-data-pipeline": {
-      "resources": [
-        "replay_pipeline",
-        "replay_database",
-        "historical_database",
-        "replay_source_root"
-      ]
-    },
-    "daily-events": {
-      "resources": [
-        "london_open_0900",
-        "replay_database",
-        "historical_database"
-      ]
-    },
-    "raccoon-coach": {
-      "resources": [
-        "locked_query_entrypoint",
-        "session_startup",
-        "performance_database",
-        "replay_database"
-      ]
-    }
+  "db-data-pipeline": {
+   "resources": [
+    "replay_pipeline",
+    "replay_database",
+    "historical_database",
+    "replay_source_root"
+   ]
   },
-  "resources": {
-    "query_entrypoint": {
-      "path": "TradingTools/miniend/_run_query.py",
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true
-    },
-    "replay_pipeline": {
-      "path": "TradingTools/etl/run_replay_pipeline.py",
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true
-    },
-    "london_open_0900": {
-      "path": "TradingTools/miniend/scripts/09-10am_open/tools/event_london_opening.py",
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true
-    },
-    "locked_query_entrypoint": {
-      "path": "TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/_raccoon_query.py",
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true
-    },
-    "session_startup": {
-      "path": "TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py",
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true
-    },
-    "replay_database": {
-      "path": "TradingTools/data/replaydata.duckdb",
-      "kind": "file",
-      "fingerprint": "metadata",
-      "required": true
-    },
-    "historical_database": {
-      "path": "TradingTools/data/historicaldata.duckdb",
-      "kind": "file",
-      "fingerprint": "metadata",
-      "required": true
-    },
-    "performance_database": {
-      "path": "TradingTools/data/perf.db",
-      "kind": "file",
-      "fingerprint": "metadata",
-      "required": true
-    },
-    "replay_source_root": {
-      "path": "NinjaTrader Data/NQ Replay data",
-      "kind": "directory",
-      "fingerprint": "directory",
-      "required": true
-    },
-    "shared_features_tool": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/shared_features/features.py",
-      "description": "the ONE 30m measurer: 15 windows 07:00-14:30 -> market_features/2"
-    },
-    "shared_features_report": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/shared_features/reports/market_view.md",
-      "description": "canonical 30m view: grades, ruler, transitions, all-sections table"
-    },
-    "shared_measurements": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/shared/measurements.py",
-      "description": "THE measurement atom: segment_metrics/summary_stats every number descends from"
-    },
-    "shared_window_registry": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/shared/window_registry.py",
-      "description": "reads charttools registry.json; --check proves 6 windows contiguous 07:00-14:30"
-    },
-    "tools_section_meta": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/tools/section_meta.py",
-      "description": "measures section metadata -> section.meta.json; defines \"promoted\""
-    },
-    "core_store": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/core/store.py",
-      "description": "DuckDB writer + TABLES schema; write_row raises on unknown columns"
-    },
-    "charttools_registry": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/charttools/sections/registry.json",
-      "description": "the window registry both section_meta and window_registry read"
-    },
-    "scripts_orchestrator": {
-      "path": "TradingTools/miniend/scripts/orchestrator/run_all.py",
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": true,
-      "description": "the ONLY root entrypoint: full rebuild / --check across all 7 sections"
-    },
-    "scripts_docs": {
-      "kind": "directory",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/docs",
-      "description": "canonical map of scripts/: SECTION_FILE_STRUCTURE, BLUEPRINT, INVENTORY, MANIFEST"
-    },
-    "scripts_tests": {
-      "kind": "directory",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/tests",
-      "description": "root-level pytest suite: contract validator, manifest, shared primitives"
-    },
-    "scripts_findings": {
-      "kind": "directory",
-      "fingerprint": "sha256",
-      "required": true,
-      "path": "TradingTools/miniend/scripts/findings",
-      "description": "research evidence output (volume_regime, orchestrator runs + manifest)"
-    },
-    "news_sentiment_tool": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": false,
-      "path": "TradingTools/miniend/scripts/shared_features/news_sentiment/run_daily.py",
-      "description": "news/sentiment app entrypoint: 6 platforms -> REPORT.md + news_sentiment.duckdb (run: python run_daily.py [--date YYYY-MM-DD])"
-    },
-    "news_sentiment_store": {
-      "kind": "file",
-      "fingerprint": "sha256",
-      "required": false,
-      "path": "TradingTools/miniend/scripts/shared_features/news_sentiment/store.py",
-      "description": "news_sentiment.duckdb reader/writer (table sentiment_daily); store.py --dump for summary + all rows"
-    }
+  "daily-events": {
+   "resources": [
+    "london_open_0900",
+    "replay_database",
+    "historical_database"
+   ]
+  },
+  "raccoon-coach": {
+   "resources": [
+    "locked_query_entrypoint",
+    "session_startup",
+    "performance_database",
+    "replay_database"
+   ]
+  },
+  "v2-miniend": {
+   "resources": [
+    "performance_database_v2",
+    "replay_database",
+    "historical_database",
+    "v2_scribe_entrypoint",
+    "v2_upload_session",
+    "v2_miniend_docs"
+   ]
   }
+ },
+ "resources": {
+  "query_entrypoint": {
+   "path": "TradingTools/miniend/_run_query.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "replay_pipeline": {
+   "path": "TradingTools/etl/run_replay_pipeline.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "london_open_0900": {
+   "path": "TradingTools/miniend/scripts/09-10am_open/tools/event_london_opening.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "locked_query_entrypoint": {
+   "path": "TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/_raccoon_query.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "session_startup": {
+   "path": "TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "replay_database": {
+   "path": "TradingTools/data/replaydata.duckdb",
+   "kind": "file",
+   "fingerprint": "metadata",
+   "required": true
+  },
+  "historical_database": {
+   "path": "TradingTools/data/historicaldata.duckdb",
+   "kind": "file",
+   "fingerprint": "metadata",
+   "required": true
+  },
+  "performance_database": {
+   "path": "TradingTools/data/perf.db",
+   "kind": "file",
+   "fingerprint": "metadata",
+   "required": true
+  },
+  "replay_source_root": {
+   "path": "NinjaTrader Data/NQ Replay data",
+   "kind": "directory",
+   "fingerprint": "directory",
+   "required": true
+  },
+  "shared_features_tool": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/shared_features/features.py",
+   "description": "the ONE 30m measurer: 15 windows 07:00-14:30 -> market_features/2"
+  },
+  "shared_features_report": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/shared_features/reports/market_view.md",
+   "description": "canonical 30m view: grades, ruler, transitions, all-sections table"
+  },
+  "shared_measurements": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/shared/measurements.py",
+   "description": "THE measurement atom: segment_metrics/summary_stats every number descends from"
+  },
+  "shared_window_registry": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/shared/window_registry.py",
+   "description": "reads charttools registry.json; --check proves 6 windows contiguous 07:00-14:30"
+  },
+  "tools_section_meta": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/tools/section_meta.py",
+   "description": "measures section metadata -> section.meta.json; defines \"promoted\""
+  },
+  "core_store": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/core/store.py",
+   "description": "DuckDB writer + TABLES schema; write_row raises on unknown columns"
+  },
+  "charttools_registry": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/charttools/sections/registry.json",
+   "description": "the window registry both section_meta and window_registry read"
+  },
+  "scripts_orchestrator": {
+   "path": "TradingTools/miniend/scripts/orchestrator/run_all.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true,
+   "description": "the ONLY root entrypoint: full rebuild / --check across all 7 sections"
+  },
+  "scripts_docs": {
+   "kind": "directory",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/docs",
+   "description": "canonical map of scripts/: SECTION_FILE_STRUCTURE, BLUEPRINT, INVENTORY, MANIFEST"
+  },
+  "scripts_tests": {
+   "kind": "directory",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/tests",
+   "description": "root-level pytest suite: contract validator, manifest, shared primitives"
+  },
+  "scripts_findings": {
+   "kind": "directory",
+   "fingerprint": "sha256",
+   "required": true,
+   "path": "TradingTools/miniend/scripts/findings",
+   "description": "research evidence output (volume_regime, orchestrator runs + manifest)"
+  },
+  "news_sentiment_tool": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": false,
+   "path": "TradingTools/miniend/scripts/shared_features/news_sentiment/run_daily.py",
+   "description": "news/sentiment app entrypoint: 6 platforms -> REPORT.md + news_sentiment.duckdb (run: python run_daily.py [--date YYYY-MM-DD])"
+  },
+  "news_sentiment_store": {
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": false,
+   "path": "TradingTools/miniend/scripts/shared_features/news_sentiment/store.py",
+   "description": "news_sentiment.duckdb reader/writer (table sentiment_daily); store.py --dump for summary + all rows"
+  },
+  "performance_database_v2": {
+   "path": "TradingTools v2/data/duckdb/perf.db",
+   "kind": "file",
+   "fingerprint": "metadata",
+   "required": true
+  },
+  "v2_scribe_entrypoint": {
+   "path": "TradingTools v2/scripts/live/scribe/scribe_pro.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "v2_upload_session": {
+   "path": "TradingTools v2/etl/trades_report/upload_session.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "v2_miniend_docs": {
+   "path": "TradingTools v2/miniend/docs/INDEX.md",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  }
+ }
 }
