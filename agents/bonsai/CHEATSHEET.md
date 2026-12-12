@@ -8,6 +8,7 @@ cd /e/models/Bonsai-demo && ./bin/cuda/llama-server.exe \
   -m models/bonsai25-gguf/27B/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf \
   -ngl 99 -c 90112 -fa on --jinja -np 1 \
   --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0.1 \
+  --reasoning off --no-reasoning-preserve --reasoning-budget 0 --reasoning-format none \
   --cache-type-k q4_0 --cache-type-v q4_0 --host 127.0.0.1 --port 8080
 ```
 Verify: `/slots` → 200 **and** one real completion. Kill the process to stop; no state.
@@ -40,6 +41,10 @@ task, and expect 10–15 min for real work (`-np 1`, one slot).
 ## Limits (these are the constraint, not context)
 `13` tool calls · `300 s` · `1` concurrent · 90,112 ctx (avg use ~15 K)
 GPU budget: stay under **9,800 / 10,240 MiB**.
+Speed is context-dependent: **150 tok/s** short → **105** @40 K → **67** @77 K. A `~30 tok/s`
+reading means you benchmarked with `max_tokens < 200` — that is an artifact, not a fault.
+Never let it count rows (252-row CSV → "180"). Never use `response_format: json_object` (HTTP 400).
+Full evidence: `reference/BONSAI_LIMITS-2026-12-04.md`.
 
 ## Dispatch in one line
 ```

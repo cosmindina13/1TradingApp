@@ -204,11 +204,13 @@ project root — opencode reads them from there and `instructions[]` uses root-r
 (`opencode.json` can *technically* relocate via the `OPENCODE_CONFIG` env var; do not — the
 env var must then be set on every invocation or the agent definitions silently vanish.)
 
-> ⚠️ **CORRECTION 2026-10-24 — section G is stale on this point.** Section G lists
-> `.agents/skills/*` as "STALE copies". **Measured: all 7 mirrors in `.agents/skills/` are
-> byte-identical (md5) to `.hermes/skills/`** — it is a *maintained mirror*, not old copies.
-> `.clinerules/.agents/skills/` is a third identical copy. Treat `.hermes/skills/` as the
-> source of truth and re-mirror after editing a skill; diff before trusting a copy.
+> ✅ **SUPERSEDED 2026-12-04 — there is now ONE skill tree.** The mirrors were not identical:
+> `.agents/skills/` held 11 dirs (7 of them *newer* than `.hermes/`) and `.clinerules/.agents/`
+> held a third set. All copies were consolidated into `.hermes/skills/` (which Hermes loads as
+> `skills.external_dirs`), taking the newest version of each skill. `.agents/skills/` is now a
+> Windows **junction** → `.hermes/skills/`, so opencode's `.agents/skills/<name>/SKILL.md` paths
+> still resolve with zero duplication. **Never re-mirror: edit `.hermes/skills/` and the junction
+> serves both readers.** Losing forks are archived in `.hermes/_archive/skills-consolidation-2026-12-04/`.
 
 ## 📄 Frontmatter Convention (docs >20K / >200 lines)
 

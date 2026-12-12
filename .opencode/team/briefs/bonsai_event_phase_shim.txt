@@ -1,0 +1,58 @@
+CONTRACT (mandatory):
+1. SCOPE: repo root is E:/1TradingApp. Work ONLY under E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/. If something is not found there, say "not found under <path>" — NEVER "does not exist".
+2. BUDGET: 13 steps total. Plan in <=3 lines, then execute. At most 2 commands per identifier; if not found in 2, record "not found" and move on.
+3. WRITE SCOPE: you may create EXACTLY ONE new file, the one named below. You may not modify, move or delete ANY existing file. Do not run git. Do not run `rm`.
+4. READ BEFORE WRITE: read the reference file named below in full first (it is 53 lines), then write the new file.
+5. ACCEPTANCE: run the exact commands below and paste their raw output. If they fail, fix and re-run at most 2 times, then report.
+6. OUTPUT: <=300 words. No file dumps beyond the code you wrote. Numbers only from command output — never estimate.
+7. ENVIRONMENT: the interpreter is E:/1TradingApp/.venv/Scripts/python.exe. `python3` is a broken WindowsApps stub; `python` mangles /c/... paths. Use NATIVE Windows paths with forward slashes.
+8. WINDOW-DEPENDENT CONSTANTS: every number below is DERIVED, not copied. The reference anchors on the 09:00 event; this section anchors on the 10:00 event, which is exactly 60 minutes later. So every clock constant = the reference value + 60, and every "hh:mm" string = the reference string + 1 hour. Use the values listed in the table; do not invent or "improve" any of them.
+9. A GREEN GATE IS NOT EVIDENCE: never make the acceptance pass by hardcoding a printed number.
+10. If blocked or two readings are possible: end with `BLOCKED: <question>` in <=60 words. Do not guess and do not broaden the search.
+11. Do NOT start, stop or restart any server. Do NOT touch any other section's directory.
+
+TASK — create one new file:
+  E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/renderers/render_shared_event_phase.py
+
+Read this reference in full first:
+  E:/1TradingApp/TradingTools/miniend/scripts/09-10am_open/renderers/render_shared_event_phase.py
+
+Copy its structure exactly (docstring, imports, sys.path insert, PhaseWindows/PhaseReportCfg construction, main(), `if __name__ == "__main__":`). Keep `sys.path.insert(0, str(HERE.parent.parent))` — the new file sits at the same depth (10-11am_open/renderers/), so the same relative path reaches `scripts/`.
+
+Change ONLY these values, all derived as rule 8 says:
+
+  docstring line "09-10am event-phase report"        -> "10-11am event-phase report"
+  docstring "Run: python 09-10am_open/renderers/..."  -> "Run: python 10-11am_open/renderers/render_shared_event_phase.py"
+  section_label="09-10am"      -> section_label="10-11am"
+  event_hhmm="09:00"           -> event_hhmm="10:00"
+  flow_range="08:45-09:00"     -> flow_range="09:45-10:00"
+  flow_bars=15                 -> flow_bars=15          (unchanged)
+  post_range="09:01-09:27"     -> post_range="10:01-10:27"
+  post_bars=26                 -> post_bars=26          (unchanged)
+  flow_lo=525                  -> flow_lo=585     # 09:45
+  flow_hi=540                  -> flow_hi=600     # 10:00  <- the event bar
+  event_min=540                -> event_min=600   # 10:00
+  post_lo=541                  -> post_lo=601    # 10:01
+  post_hi=567                  -> post_hi=627    # 10:27
+  priming_lo=525               -> priming_lo=585 # 09:45
+  BAR_LO = "08:45:00"          -> BAR_LO = "09:45:00"
+  BAR_HI = "10:15:00"          -> BAR_HI = "11:15:00"
+
+The comment on line 31 ("The 11:00 phase offsets re-anchored onto the 09:00 event.") becomes
+"The 11:00 phase offsets re-anchored onto the 10:00 event."
+`OUT` already reads `HERE.parent / "reports" / "shared_event_phase.md"` — keep it byte-identical.
+
+ACCEPTANCE — run from E:/1TradingApp/TradingTools/miniend/scripts/ and paste raw output:
+
+  E:/1TradingApp/.venv/Scripts/python.exe 10-11am_open/renderers/render_shared_event_phase.py ; echo EXIT=$?
+  ls -l 10-11am_open/reports/shared_event_phase.md
+  E:/1TradingApp/.venv/Scripts/python.exe 10-11am_open/renderers/render_shared_event_phase.py >/dev/null 2>&1
+  E:/1TradingApp/.venv/Scripts/python.exe -c "import hashlib,pathlib;p=pathlib.Path('10-11am_open/reports/shared_event_phase.md');print('bytes',p.stat().st_size,'sha',hashlib.sha256(p.read_bytes()).hexdigest()[:16])"
+  head -12 10-11am_open/reports/shared_event_phase.md
+
+Expected: EXIT=0, the report exists and is non-empty, and the second run reproduces the same
+sha256 (the report must be deterministic — no timestamp, no "now" anywhere).
+
+If the report comes out EMPTY or the run raises, stop and report the raw error as
+`BLOCKED: <one question>` — do not add fallbacks, do not synthesise data, do not edit
+the reference or the shared module. Do not do anything else.

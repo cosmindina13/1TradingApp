@@ -1,212 +1,251 @@
-Some information is just mentioned in an informative way, it does not mean it needs ajusted or more feedback. 
 
 
-## 2. 09:00 Opening
+Some motivational speech
 
-### 2a. 09:00–09:10 shape
+i dont know, but these affect the last scripts in our larger restructure . what i want is to get all the data, scrips and structures from the old version in one place ( actually the rules will be the last but that is like 4 files max) . once we know we got all the report variations , all the data analised from them and all the still relevant areas gathered in one place and we have full pipeline from csv all the way to the db in one format that should cover all the formats and with the scrips that are involved ; we have nothing about how to get all that data into the dv, but i imagine it wont be quite  that hard.  once all of that is done. i just ask you to make a plan since you can organise all that data and come up with a plan about how to organised and build everything since i have no idea with what to start or in which order to do it  
 
-- i dont know if we have this in the shared tools but i'm almost sure we have it in the 7-9am section, is it identical?
+-----------------
 
-### 2c. 15-second normalized surge (08:58–09:15 UTC)
- what does it means by COMPLETE in 2c. ?
- Part of opening event 
+## Update 4 (we did 1-3  yesterday )
 
- 
-### 2d. London-open engine (08:45–09:15 UTC)
- - when the buy/ sell peak ?
+E:\1TradingApp\TradingTools\miniend\scripts\scribe_v1\Plans to expand. we are starting to build but there is still some outside our scope that we need to adress. goal is to still finish E:\1TradingApp\TradingTools v2\Plans\Approved plan (not started)\Trading PRODUCTION, most of it is done, we still need to focuse on the shape of the trading report and how to manage them. E:\1TradingApp\TradingTools\miniend\scripts\Notes.md this is kinda as far as we got. before we start building scripts for our trading sessions, i want to make sure i got the the pipe line done   ( except the final shape of the tables inside the db, since we ca'nt know that right now and it will be dependent on the scripts we make). but we have a lot of structured report 11-26 to get a prototype.  What i want as the first production plan  is to answer: 
+  1. Our most common interactions during a trading session would be the 2 templates
+       - ### 🕕 N/A UTC — Observation logged (NO prediction committed) 
+       - ### Prediction #2 — 06:55 UTC (Pre-London)
+  2. how weill we manage undocumented feedback that do not follow our common templates. do we jsut make a undocumented table in the db adn chuck all of it in there?
+  3. is all the data in the 11-26 mostly organised enough to fit a table format that can accomodated to be to be saved in the db ?
+  4. the  order in which we execute the pipeline. Most session work like this, i type my prediction or provider an  .csv file with the trades and express how the trades went. what is the recommanded next step ?
+    - pass the --raw data to the sub-agent and it will decide which scripts to run and after that update the template with the information i provided?
+    - or main models calls the scripts before passes the data to the sub-agent?
+    - or both have access to all the relevant scripts and run them in whichever order the like ? 
+    - i want to be cost efficient for the main model since the sub-agent can take its time in the background as we are doing the next trading speculation
+  5. We need a mechanisam to transfer the reports  from the doc format into the db at the end 
+  6. We use 1-2 files in 11-26 but  \2026-11-26_NQ_EU.md has like 3 formats inside, the prediction / observation part, the ## 📊 Trades tables and the ## 📦 Lessons — 2026-11-26. should we devide them into 3 files so its easier to upload them into the db, each having their own template? 
+------------
 
+## Update 5 Start designing the format of each of our reports Observation/ Prediction  and 📊 Trades tables and the ## 📦 Lessons
 
-## 3. Legs & Phase
 
-### 3a. 09:15–10:00 structure (5-minute clock windows)
-   - Large event
-   - Direction
-   - when it resets
-### 3c. Phase classifier — 20-tick set (08:45–10:00 UTC)  
-    - Does it happen early/ late
-### 3d. Sustained legs — 15-tick set (baseline-relative, 09:00–10:00 UTC)
-   - up down
+If Update 4 is complete.
 
-## 4. 09:19 Drop
-   - Local event 
 
+BIg change 
 
-## 6. Cross-event Combination
- - Check  if trend continues after opening event
 
+first we will have to  break scribe into peacess since it will grow  and i'm not sure by how much.
 
-## 7. Parked / Low-confidence
-  - should be on demand tool, not the most useful 
+right now i use scribe to pass data from hermes to sub-agent model, usualy bonsai so that bonsai can do all the boring parts like documenting.
 
+We need to expand its capabilities to start managing scripts and i chosed this one because some of the changes have to happen before bonsai gets to touch the files (but its very possible it will delegate it).
 
-## 8. Consumption — did the wide move get given back?
- - has everything got consumed or not? 
+'Finally some quality:' are like 4-5 scripts, all small and all a little outdated. but they are the foundation of having scripts organise, interpret the data and building templates for bonsai to add info into. 11-26  was manualy build and although consistent in format, it was a waste of AI power, probably a lake ran out of water with how much power was used to just get the tables to remain ordered. 
 
- ## 9. Post-window resolution past 09:35
-  - not sure, how first half ended RESOLVED_DOWN/ up
+So first, we nned planing.
 
+First is this a good idea?
+should we restructure scribe?
+should i add a bunch of scripts that will edit the data  as much of possible and let bonsai just check and do the creative parts like description/ prediction/ verdict etc. 
 
-## 10. Per-session roster
- - The important table but its per session insted of average 
+is the transfer to json before db still necessary? or is it archaic  and we re remove it from the chain? 
 
+should we break scribe first or should i introduce you the new scripts before?
 
-Should be checked
----------------------------------
- does \shared_smc_events.md needs to be extended to cover all the section from 7am - 2:30pm? or have the results been truncated only to cover this section
+how should we manage delegation? main model sends --raw bonsai picks it back analyse it, runs scripts, as many as it thinks necessary. or main model activates the scripts when it sends raw and bonsai only updated the data in the generated templates?
 
-E:\1TradingApp\TradingTools\miniend\scripts\09-10am_open\reports\shared_event_phase.md us ## B · Phase outcome the same measurment as ### 2a. 09:00–09:10 shape and ### 2b. Resistance and flow timing
 
+remember that our original data looks like this E:\1TradingApp\TradingTools\miniend\scripts\testing_trading-11_26\NinjaTrader Grid 2026-12-08 03-47 AM.csv
 
+Finally some quality: ( they will need to be updated but i need more definitive relationship between these scripts, the one we have not build yet, and how  scribe_v1 can manage and distribute data )
 
-Events ments for graph
---------------------------
-big events in  09-10am_open\reports\shared_spike_recurrence.md
+E:/1TradingApp/TradingTools/etl/trades_report/csv_to_index_md.py, should  extract the formatting functions and if we dont have anythinf better, will be the prototype to create a uniformed trading format for our trading sessions 
 
 
-time to check which one is more reliable 
-spike measurment vs  \shared_smc_events.md vs \shared_legs.md
+Grid CSV │ ▼ csv_to_index_md.py → Trading_Index.md (markdown index, merges CSVs, preserves manual grades/notes)
 
-Some ideal version of what  report_start_of_hour should contain
------------------------------------------------
+etl/trades_report/parse_grid_csv.py - adds the -> | potential_ticks_2min | potential_pnl_2min | max_adverse_2min |
 
+migrate_index_md.py -> changes .md into JSON  so it fits the db format 
 
-09-10am_open
+commit_trades.py -> Writes trades to perf.db
 
-1. shape : CONTINUATION, V_SHAPE stc
-2. First-half direction UP/ DOWN
-3. Resistance and flow timing
 
 
-\report_start_of_hour.md
 
-4.  # 1. Coverage first bar UP
-5.  ## 4. What happens after the event
 
-6.  ### 7a · Magnitude ### A · Magnitude sounds great on the Chart, but a bit dense in a table, will keep but a bit lower in the report until i'm ready to add it to the chart  
 
 
 
 
-Tools that do have some value but thay have not been tested in trading session to determin their value 
 
-## 6. The pre-anchor padding (:45 → :00)
 
 
-### 2b. Resistance and flow timing and ### 2d. London-open engine (08:45–09:15 UTC) and ### 7c · Start-time distribution ( from \report_start_of_hour.md ) have similar scope
+## Update 5.5 COnverting as much as possible into script patterns so we dont ahve to do it manualy. 
 
-Resistance, Flow - Peak minute , simmilar to Start-time
+Notes.md in ## Update 5.5 has  ## Proposals. here are the 1 and 2. can you build them? and if you haven't pick a csv to test in on, can you  pick one to test it on (prob 11-26 would be a good candidate  since we already  have the reports build and  we can compare the 2 formats with eachother. are the proposals clear? does it should like a good idea? can you build it ? first 'new' ajustment since 11-26 
 
-Plans
---------------------------------
 
-Make the most complete opening tools, its been devided for too long and in too many placeses (also known as adding the useful stuff related to the opening from 9-10am into report_start_of_hour)
-- I want for it to cover +15min on every session 
+## Proposals.
 
-- from the same table ## 1. Coverage, consider adding the  | HELD | PARTIAL | FULL | measurments. possibly is the same as  (## 4. What happens after the event)
+1. Keep  Trading_Index and 2026-11-26_NQ_EU report format separate. 
+2. Make a scripts to integtrate Trading_Index's trades one by one into 2026-11-26_NQ_EU to follow the 2026-11-26_NQ_EU format and in a reduced form, only basic metrics should be transfered with referance to what Id or time stamp they have in the main Trading_Index for that session. 
+  - metrics like `session_id` `trade_num` `entry_time` `exit_time` `direction` `ticks` `pnl_usd` `potential_pnl_2min` `potential_pnl_2min` `max_adverse_2min` `exit_timing_quality`, should be  enough in yyyy-mm-dd_EU to  get a decent picture how it went. 
+  - Some predictions are responsable for multiple trades so one prediction  can have multiple trades attacked to it like exp: i see a V patterns i will open short first half, then open long second half.
 
-- ### 7b · Direction ### B · Direction is this just a condense table of the information has already been presented in the previous sections of this report?
 
+2.5 for the next example, can you use E:\1TradingApp\TradingTools\miniend\scripts\testing_trading-11_26\NinjaTrader Grid 2026-12-07 08-16 PM.csv, we only need a small sample .  now can you 
 
+3. We need a formating wraper. E:\1TradingApp\TradingTools\miniend\scripts\testing_trading-11_26\2026-11-26_NQ_EU.md
 
-Need some extra Context
----------------------------------------
-From file \07-09am_open\reports\report_start_of_hour.md
+we have  the trades but some trades have multiple predictions like 
 
-- I need explication about what this is measuring
-   - ## 2. The anchor-tolerance ladder — the load-bearing result
-   - ## 5. Per-anchor detail
-- 
+### Prediction #1 — 06:55 UTC (Pre-London)
+### Prediction #2 — 06:55 UTC (Pre-London)
 
+## 📊 Trades
+CONFIRMED — short exit 06:59:38 @ 26,209.25, long exit 07:03:38 @ 26,229.25; V materialized. 2 trades 
 
----------------------------------------
-From file \09-10am_open\reports\09-10am.md
+ how can we make a script that knows it has 2 trades that are linked to one event and it also has 2 predictions, or predication + result of it . can we do it by script ?  or is it to difficult  to associate the time stamp between them, especialy since it will  have to be done it multiple phases like:
+06:55  A - prediction (start time stamp)
+07:06  B -  prediction confirmation (start time stamp, possible end time stamp) 
+06:57:18- 07:03:38   C - finally order confirmation can be 1-5 trade
+ (when? and who decided when) D - wrap the trades around the prediction 
 
-- 2c. 15-second normalized surge (08:58–09:15 UTC) , we can keep it in the local report , not sure if we can promote it to a shared measurment tool yet, seems like general measurments but i'm unsure how it will translate into other sections. 
-- not sure what  ### 2c. 15-second normalized surge (08:58–09:15 UTC) does, will need more explication 
-- same for ### 2d. London-open engine (08:45–09:15 UTC)
 
-- still gathering information i want to integrate all the information that can fit in that window 
 
+### Prediction Template Update 
 
+### Prediction #1 — 07:22 UTC
+**Time:** 07:22 UTC | **Window:** Pre-London / 8-9am
+**Status:** ⏸️ OBSERVING → ⏳ PENDING outcome (no trade committed)
+**Prediction** (≤15 words): "V formation: long the drop, recover all lost value"
+**Entry rationale:**: User waited to 07:59, reading the drop.....
+**Key levels:**
+**Scenario analysis:**
 
-First revision?
-------------------------------------
+**Risk plan:**
+**Rules checked:**
 
-### 2c. 15-second normalized surge (08:58–09:15 UTC)
-if it means "we had all the 15-second bars", not "the pattern completed" . why  is it in the report in the same place, we dont care or if it has any relevance for the report, place it at the bottom of the report, nobody will read it.
+**Outcome (auto-score as tape develops):** observation or prediction, what does that data show it happened regarless of a trade was made or not over that time frame. 
 
 
+--------- End Prediction Template Update 
 
-PLan for integrating the leg movment into the spike chart
----------------------------------
+## Small generic changes
 
-but we can convert all of them into the same color and keep the name tag distinght so we differenciate between them . we can remove the dotted lines that represent the end since the end is estimative anyway. and add all the relevant data onto the dover box untill we decide on a color scheme for them. we can have them all be orage lines to begin with, no dotted lines for now, might add them back into the future depending how cheotic the grapth becomes.
- - i guess color scheme can have a basic structure like blue for opening events, green for known events (although those might  have to be maped before we decide what is a specific event compared to common market spike)
- - Do we have control over the thicknes on the vertical lines? we can use thicknes of the line to determin if its a short/medium/long event insted of using a dotted line to mark its lenght. 
- - we can let the label do the first identification for them; like opening, event, large movment, etc. 
- - then most information be displayed on hovering like
-   - Likely shapes and show % or whatever measurment we use for liklyhood to happen
-   - estimated/ median price size expected to happen
-   - estimated lenght 
-   - estimated Up/DOWN probability
+# 2026-11-26 NQ — EU Session (07:00–11:30 UTC)
 
-- Then we can consider more advanced features like using a colored box (like the once used for band in Ratio chart) to coer the estimated lenght of the event, but to show only on hover so it does not cover the main chart all the time.  
-- or add more novel metrics like H/P/F and other event specific metrics. 
 
+Trading Session:
 
+## 🦝 Pre-Session
+Can Keep
+- **Overnight range:** 
+- **Price at startup:**
+- **VWAP at open:**
+- **Key levels:**
+- **Sentiment (stored, news_sentiment.duckdb):**
 
+Dont Keep
 
+- **Regime:**
+- **Round numbers:**
+- **Bars verified:**
 
 
-Revision 1
------------------------------
 
-we are not removing the dots, we are removing the lines. and its nor even removing them  since most of them are represented in the let format as well so we mostly change the color and add more information in the hover box.
+---------------------
 
-Thickness as a data channel, that why we use lable as short/ med / long , i dont want more then 3 clasifications.
 
-we can keep the dotted line for clearly defined events. but on legs, showing the estimated lenght of a leg movment should be enough only when hover over it. 
 
-should we make a copy of the tool first to make sure we have a backup or is it safe to start building? 
+## 🎯 Predictions
 
-if Coloured box on hover only is viable, can we create it as showing the estimate lenght + the potencial close to maximum lenght in a dotted line box. that way we have the certanty of the average lenght of a movment, but also the close to maximum lenght possibility 
+Status: ⏸️ OBSERVING/ ✅ CONFIRMED, ❌ WRONG  etc. nice icon + word,
+Prediction (≤15 words): ... upgrade to  (≤15 words) from (≤10 words)
+Entry rationale:
+support 26,300/26,200; - should be removed as a templated data form, adds nothing and its innacurate.
+Scenario: A, B etc:
+MFI and OBV should be added at 15s measurment  ( shoud make a script to measure the average over 1-2min)
 
+### 🕕 06:48 UTC — Observation logged (NO prediction committed)
 
+**Source:** - source can go, we ahve the source in the scripts it does not nned to be in the report
+**Lock:** - it should be reaplced by **Time:** + **Window:**
 
-Revision 2
-----------------------------------------
 
- thats not quite what we agreed on 
+,**Lock:**, **Window:**, **User's read:**, **Locked read:**, **Interpretation:**  all good
+**Window:** should fall back to the main sections if nothing is certain (7-9am, 9-10am, etc)
 
- There should be vertical lines of 3 colors (to begin with)
-there should be distinght let events  marked as to stand out from the organge dots (now only green/red)
- there should be present only the most likely leg events to happen not all of them marked at a 1min increment
 
-there is no 'Coloured box on hover ' visible 
+### 🕕 N/A UTC — Observation logged (NO prediction committed)
+ should have a more defined template for multi trade feedback
+  like  **Source:** is good but **Lock:** should have ex: 07:07-07:13 (6 trades) and all the other details done in **Locked read:** 
 
-Have we not determined what consists a high chanse to happen and the average time interval where is likely to happen so we can  mark its location with a vertical line and let the  Coloured box on hover to determen the average lenght of that event? 
 
-What i ment for 'Coloured box on hover'
-------------------------------
 
-the trigger should indeed be when you hover   over the vertical line.
-the event should be a filled box displayed on the chart itself, not on the hover box.  (like the once used for band in Ratio chart).
-boarder of the same color as the line and fill with a slighty darker varient of the same color, opacity about 50% (might change after). and visible only while the coursor hover the vertical line so the chart does not get overcrowded with multiple filled areas of different color.  
+Need ideas about how to make sure 
+**Window:** , **Lock:** , **Source:** are not left empty. 
 
+from E:\1TradingApp\TradingTools\miniend\TradingWorkflow\Feedback\2026-08-07_NQ_Session1.md
 
-Revision 3
---------------------------------
 
-- all days have the same lines in the same place, of the same color and the same box animation
-- the box animation breaks in  multiple ways, it keeps its position if new charts are been added and displayes even if there is no line present
-- the box animation  breaks and does not display anymore after the 5th chart 
-- the Avg chart does not have any lines and i cannot determin if the box animations are been generated with the chart of if they are leftover from the previous charts as it is pushing it down when avg is been generated.
--
+## Update 6 — Ideas nice to have in the future. 
 
 
+## 📦 Session Summary (Updated)
 
-Revision 3.5
---------------------------------
+| Metric | Value |
+|---|---|
+| **Trades committed** | 3 |
+| **P&L** | **+$56.96** |
+| **Win rate** | 67% (2/3) |
+| **Predictions recorded** | 2 |
+| **Predictions scored** | 1 (Partial) |
+| **Avg capture rate** | 48% (MFE captured / MFE available) |
 
-- What if we add Avg as default atthe begining insted of having to be ticked into place and set it fixed in  the place, if we do that we dont have to worry about the box animation moving or changind position
-- focuse all th  leg lines onto the Avg,  if they have not been design to accomodate the shape of each day, then dont include them. keep all the legs day visible only on the Avg chart  
+
+### 🦝 Raccoon Feedback — Full Session Review
+
+**ROAST:**
+### Lessons Learned
+### Lessons Improved on  - we should add a section for rules that i keep breaking. but rules are under revision so dont improve on it just yet. the issue is that the same rules will me mentioned all the time, so they  need to be more targetted for that region. 
+
+
+### 🔍 Analysis
+
+**07:24 bar pushed to 27792 (resistance) but Delta = -1016**, that implies something has calculated those measurments, we should add them as well. can we do it with a script ? and how we would do it write report and run the numbers with a script at the end or can we do it on a trigger like the way E:\1TradingApp\TradingTools\miniend\scripts\scribe_v1 imports data, make some of that data trigger the scripts for our calculations? 
+
+**What Actually Happened**
+- Entered near session low (27764) on pullback
+- Quick 15-tick pop to 27780
+- Stop1 hit at target — clean scalp
+- MAE minimal (only 0.75 ticks against)
+- Price went to 27805 (MFE +15 ticks) but pulled back
+The **What Actually Happened** shounds intresting but again, if we can do it with a script insted of manualy
+E:\1TradingApp\TradingTools\miniend\scripts\testing_trading-11_26\WHAT_ACTUALLY_HAPPENED_measurements.md should have most of the possibilies, excluding the violations, how many can be placed in a scipt that does that automatically? and with what difficulty? 
+
+
+--- Also good, but i dont know how to define them ... yet:
+**What You Did Right:**
+✅ Trade 1: Bought pullback, quick scalp, honored stop
+✅ Trade 5: Trend follow pullback, clean
+✅ Trade 12: **Bought London open low (27901), held to 27926** — best trade
+✅ Recognized range-bound context initially
+
+**What to Improve:**
+⚠️ Trades 2-4: Pre-London breakout chases at resistance (R-ENTRY-07, R-ENTRY-01, R-MISTAKE-02)
+⚠️ Trades 6-7: Micro scalps with MAE > MFE (fighting tape)
+⚠️ Trade 8: Held chop 4+ min — time stop violation
+⚠️ Trade 9: Bought Pre-London high (5 min to London)
+⚠️ Trade 10: Bought London open high (27929) — chased
+⚠️ **Pattern:** Buying highs in ranging markets (Pre-London & London open)
+
+
+## 📅 Session Phase Schedule (UTC)
+
+Is using dated info. should use the events in the scripts/sections, only major and events customed build should be mentioned . should contain events only up to 2:30 (when USA opens)
+
+## 📜 Carried-forward rules (from 11-25 — DOCTRINES ONLY)
+
+should be documented and saved in the db but not passed around from day to day. but it should be part of ### Lessons Learned
+
+

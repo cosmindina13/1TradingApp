@@ -143,6 +143,8 @@ Also check: price vs VWAP (above = bullish bias, below = bearish), and overnight
 - **VWAP:** Volume-weighted average price — acts as a magnet throughout the day.
 - **Round numbers:** 29000, 29100, 29200 — psychological levels where orders cluster.
 
+**Round numbers — on-demand only (decision 2026-12-10):** A round-number grid (nearest 100s around a reference price, ±100/±200) is **not opening/pre-session information** and must not be carried through a report as standing key levels. It is derived at the moment of a decision, from the *current* price, and considered only then. Expiry — whichever comes first: (1) price travels through the level by a significant margin (market routinely goes well past these numbers), or (2) max ~2h from when the grid was computed. After expiry the grid is irrelevant: discard it, and re-derive from current price only if a decision at that moment needs it. Round numbers alone are a psychological/order-cluster hypothesis, not tested support/resistance — the rejection/bounce confirmation requirement above still applies.
+
 **Visual (Heatmap/DOM):** Key levels appear as areas of concentrated liquidity on the heatmap. Round numbers often show thicker walls than non-round levels. VWAP shows as a dynamic level that shifts throughout the day.
 
 **Data Parameters:**

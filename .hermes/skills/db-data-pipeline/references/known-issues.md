@@ -142,3 +142,29 @@ cd E:/1TradingApp
 - `READY_WITH_WARNING`: usable price data, but gaps, unusual coverage, or source-decimation warning.
 - `L1_ONLY`: valid L1 with no L2; usable for bars, not book microstructure.
 - `QUARANTINE`: no L1, malformed rows, unknown record types, or unexplained severe corruption.
+
+---
+
+## KI-12 · L1 side codes 2/5 are NOT corruption (measured 2026-11-30)
+
+`audit_ninjatrader_replay.py` used to report these as `malformed_rows`, which forced
+`STATUS=QUARANTINE` on every modern pack. Measured across four packs (20261124, 20261125,
+20261126, 20261127 — 0.88 GB to 4.66 GB): the L1 stream carries **four** side codes, and the
+extra two are structural, not damage.
+
+| side | rows (20261126) | price | size | meaning |
+|---|---|---|---|---|
+| 0 / 1 | 590,278 / 2M lines | real | 1–25 | quote sides (what the L1 parquet keeps) |
+| **2** | 8,716 / 2M | real | 1–14 | **trade print** — time & sales |
+| **5** | 8,716 / 2M | **0** | +1 per row | **sequence index**, one per print, NOT volume |
+| 3 / 4 / 8 | 2,509 / 107 / 2 (whole pack) | — | — | rare, ignore |
+
+Proof it is not volume: `sum(bars_1min.volume)` = 7,582,529 vs side-5 span = 124,936 (~60× off),
+and the delta histogram is `+1` for 92 % of rows.
+
+**Do not reject a pack for `QUARANTINE`.** The audit now counts these as `l1_other` (a separate
+field, not `malformed`), so a clean pack reads `READY`. If `unknown_rows > 0` or `malformed_rows`
+> 0 on a *known* type, that is a real defect — those still block.
+
+Baseline for comparison (bad-row rate): 20260916 = 2.82 %, 20261124 = 1.69 % — the newer pack is
+*cleaner*. QUARANTINE was the normal state of this source all along.

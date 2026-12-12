@@ -77,16 +77,20 @@ def both_happen(L, x):
     rr3 = _chron(x.s["clusters"]["BOTH"])
     if rr3:
         data = [[f"{r['start']}–{r['end']}", f"{r['n_days']}/{N}",
+                 (f"{r['spike_vs_section_mean']:.2f}\u00d7"
+                  if isinstance(r.get("spike_vs_section_mean"), (int, float))
+                  else "-"),
                  f"{r['n_events_per_day']}",
                  r["up_first"]]
                 + cons_cells(r)
                 + [r["mean_move_pts"], r["max_move_pts"]]
                 for r in rr3]
-        L.append(tbl(["UTC range", "**n/days**", "events/day", "up-first",
+        L.append(tbl(["UTC range", "**n/days**", "**spike vol**",
+                      "events/day", "up-first",
                       "**consumed**", "H/P/F", "**give-back starts**",
                       "mean pts", "max pts"],
                      data,
-                     ["---", ":---:", "---:", "---:", "---:",
+                     ["---", ":---:", ":---:", "---:", "---:", "---:",
                       "---:", "---:", "---:", "---:"]))
         L.append("")
         lg = x.s["length"]

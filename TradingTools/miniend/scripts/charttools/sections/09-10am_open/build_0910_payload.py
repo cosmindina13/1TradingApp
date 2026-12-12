@@ -89,6 +89,11 @@ SECTION_ID = "09-10am_open"
 PHASE_ANCHOR = "09:00"
 BUFFER_MIN = 15
 
+#: Long-band threshold for the chart's 3-class thickness channel (short / medium /
+#: long). `kind == "tool"` windows are window DEFINITIONS, not events, so they stay
+#: thin -- same rule as the 07-09am emitter (BAND_LONG_MIN = 15).
+BAND_LONG_MIN = 15
+
 PAYLOAD_SCHEMA = "miniend.chart_payload/1"
 PAYLOAD_WARN_KB = 250.0        # target
 PAYLOAD_FAIL_KB = 400.0        # hard fail
@@ -226,7 +231,7 @@ def read_db_evidence() -> tuple[dict[str, dict], list[str]]:
     return by_tool, warns
 
 
-def read_bands(by_tool: dict[str, dict]) -> tuple[list[dict], list[str]]:
+def read_bands(by_tool: dict[str, dict], of: int = 0) -> tuple[list[dict], list[str]]:
     """Collect band dicts from the DB evidence; ZERO IS A RESULT.
 
     Two sources, both at runtime and both optional:
@@ -237,16 +242,30 @@ def read_bands(by_tool: dict[str, dict]) -> tuple[list[dict], list[str]]:
         take the first usable 'HH:MM-HH:MM' span found there.
 
     No window is invented to fill a gap.
+
+    `of` is the number of usable sessions (the population) each band's `days`
+    is counted against. The DB evidence carries no per-band day count, so the
+    window is a definition, not an event: `days` is set to `of` (the window
+    is present on every usable session by definition) and never reduced.
     """
     bands: list[dict] = []
     warns: list[str] = []
 
     def add(start: str, end: str, kind: str, label: str, origin: str) -> None:
+        start_min = _hm_to_min(start)
+        end_min = _hm_to_min(end)
+        # width: 1 = tool (exact window), 3 = long (> BAND_LONG_MIN), 2 = short/medium
+        width = 1 if kind == "tool" else (3 if (end_min - start_min) > BAND_LONG_MIN else 2)
         bands.append({
             "start": start,
             "end": end,
             "label": label,
             "kind": kind,
+            "width": width,
+            # The DB evidence does not carry a per-band day count; the window
+            # is a definition, not an event, so days == of (never reduced).
+            "days": of,
+            "of": of,
             "note": origin,
         })
 
@@ -328,6 +347,82 @@ def spike_minutes_by_date(built) -> dict[str, list[int]]:
     return {d: sorted(set(v)) for d, v in out.items()}
 
 
+#: the AVG pseudo-day: per clock-minute mean across every real session (nulls skipped).
+#: close is rounded to the 0.25 tick grid because the payload contract requires every
+#: drawn close to sit on it; volume is rounded to a whole contract.
+AVG_DATE = "AVG"
+
+
+def average_series(series_rows, minutes):
+    closes, vols = [], []
+    for i in range(len(minutes)):
+        cs = [r["close"][i] for r in series_rows if r["close"][i] is not None]
+        vs = [r["volume"][i] for r in series_rows if r["volume"][i] is not None]
+        closes.append(round((sum(cs) / len(cs)) * 4) / 4 if cs else None)
+        vols.append(int(round(sum(vs) / len(vs))) if vs else None)
+    # R5: the AVG pane carries the cross-day RECURRENCE dots -- minutes where
+    # >= 2 real sessions spiked -- so the average shows the same dot field the
+    # old avgvol report drew. A mean of days fires no spike of its own; this is
+    # the cross-day memory layer, not a per-day claim.
+    counts = {}
+    for r in series_rows:
+        for m in r["spike_minutes"]:
+            counts[m] = counts.get(m, 0) + 1
+    recurrence = sorted(m for m, n in counts.items() if n >= 2)
+    return {
+        "date": AVG_DATE,
+        "bars": sum(1 for c in closes if c is not None),
+        "close": closes, "volume": vols,
+        "spike_minutes": recurrence,
+    }
+
+
+def cross_day_ratio_block(all_bars) -> dict:
+    """Cross-day hour-slot spike RATIO block (copied from the 07-09am emitter,
+    with this section's window).
+
+    The same leave-one-out rule as the spike mask: for each clock minute, the
+    volume divided by the mean volume of the SAME minute on the OTHER days
+    (leave-one-out, so a day never measures itself). `all_bars` is the full
+    session bar frame loaded by `emit`; the completeness filter (>= min_bars
+    bars in [X0_MIN, X1_MIN)) matches the population rule. min_bars is derived
+    from THIS section's window (90 bars), not copied from the 07-09am emitter
+    (whose 150-bar window used 115). Minutes with no other-day volume default
+    to the neutral 1.0.
+    """
+    import pandas as pd  # noqa: E402
+    conn = duckdb.connect(DB, read_only=True)
+    try:
+        df = conn.execute(
+            "SELECT strftime(bucket, '%Y-%m-%d') AS date, bucket, "
+            "CAST(hour(bucket) * 60 + minute(bucket) AS INTEGER) AS tod, "
+            "open, high, low, close, volume FROM bars "
+            "WHERE instrument = 'NQ' ORDER BY bucket").df()
+    finally:
+        conn.close()
+    df = df[df["volume"].notna() & df["close"].notna()]
+    complete = df[(df["tod"] >= X0_MIN) & (df["tod"] < X1_MIN)].groupby("date").size()
+    # Completeness: this section's window is 90 bars (X1_MIN-X0_MIN), so the
+    # 07-09am constant of 115 would drop EVERY date. Derive it from the window.
+    min_bars = (X1_MIN - X0_MIN) - 5          # 90 -> 85, allows a short session
+    df = df[df["date"].isin(complete[complete >= min_bars].index)]
+    w = df[df["tod"] >= X0_MIN].copy()
+    w = w[w["tod"] < X1_MIN]
+    grp = w.groupby("tod")["volume"]
+    tot, cnt = grp.transform("sum"), grp.transform("count")
+    w["ratio"] = w["volume"] / ((tot - w["volume"]) / (cnt - 1).clip(lower=1)).replace(0, pd.NA)
+    g = w.groupby("tod")["ratio"]
+    minutes = list(range(X0_MIN, X1_MIN + 1))
+    return {
+        "spike_x": 2.0,
+        "baseline": "cross-day hour-slot, leave-one-out (same rule as spike_minutes)",
+        "minutes": minutes,
+        "max": [round(float(g.max().get(m, 1.0)), 3) for m in minutes],
+        "median": [round(float(g.median().get(m, 1.0)), 3) for m in minutes],
+        "min": [round(float(g.min().get(m, 1.0)), 3) for m in minutes],
+    }
+
+
 def build_payload(all_bars, focus: str, built, bands: list[dict],
                   events: list[dict]) -> dict:
     """Compact, size-gated representation of what the panels draw."""
@@ -350,6 +445,13 @@ def build_payload(all_bars, focus: str, built, bands: list[dict],
             "spike_minutes": spikes_by_date.get(date, []),
         })
 
+    # Step 5 (D4): ONE synthetic pseudo-day, the cross-session mean, appended AFTER
+    # the real days so `sessions == len(series)` stays contract-true and the page can
+    # tell the pseudo-day apart by its date alone. It carries no spikes: a mean of
+    # days is not a day that fired, so spike_minutes is empty by construction.
+    real_n = len(series)
+    series.append(average_series(series, minutes))
+
     out = {
         "schema": PAYLOAD_SCHEMA,
         "section": SECTION_ID,
@@ -371,6 +473,7 @@ def build_payload(all_bars, focus: str, built, bands: list[dict],
         "minutes": minutes,
         "dropped": DROPPED,
         "series": series,
+        "ratio": cross_day_ratio_block(all_bars),
         "bands": bands,
         "band_grid": band_grid(),
         "band_lookup": band_lookup(),
@@ -380,7 +483,7 @@ def build_payload(all_bars, focus: str, built, bands: list[dict],
     return out
 
 
-BAND_LOOKUP = (HERE.parent.parent.parent / "charttools-prototype" / "state" / "band_lookup_0910.json")
+BAND_LOOKUP = (HERE.parents[2] / "charttools" / "state" / "band_lookup_0910.json")
 
 
 def _hm_to_min(key: str) -> int:
@@ -433,6 +536,18 @@ EVENT_SPECS = (
 )
 
 
+def size_bucket(mean_move: float, max_move: float) -> str:
+    """Dot colour class: unique >= 75 pt max, large >= 40 pt mean, else average.
+
+    Copied verbatim from the 07-09am emitter (build_0700_payload.py).
+    """
+    if max_move >= 75.0:
+        return "unique"
+    if mean_move >= 40.0:
+        return "large"
+    return "average"
+
+
 def measured_events(by_tool: dict[str, dict]) -> list[dict]:
     """Markers from DuckDB rows, one per (date, minute, family).
 
@@ -446,15 +561,46 @@ def measured_events(by_tool: dict[str, dict]) -> list[dict]:
             minute = _hm(_dig(docs[date], dotted))
             if minute is None or not (X0_MIN <= minute <= X1_MIN):
                 continue
+            # Size class from the same thresholds as the 07-09am emitter. The
+            # DB carries a single measured move (outcomes: consumption.move_pts);
+            # no mean/max pair exists, so the single value is used for both.
+            # When no move field is present, kind = 'average' with a note.
+            move = _dig(docs[date], "consumption.move_pts")
+            if isinstance(move, (int, float)) and not isinstance(move, bool):
+                size = size_bucket(float(move), float(move))
+                note = None
+            else:
+                size = "average"
+                note = "no_move_measured"
             out.append({
                 "date": date,
                 "minute": minute,
                 "family": family,
-                "kind": kind,
+                # `kind` is the SIZE CLASS the page colours by (KIND_COLOR:
+                # average=green, large=orange, unique=red) and skips 'large'
+                # markers on. The event's label (PHASE_LEG, ...) moves to
+                # `label` so the page's size logic works unchanged.
+                "kind": size,
+                "label": kind,
                 "in_frame": True,
+                **({"size_source": "no_move_measured"} if note else {}),
             })
     dedup = {(e["date"], e["minute"], e["kind"]) for e in out}
     out = [e for e in out if (e["date"], e["minute"], e["kind"]) in dedup]
+    # ONE DOT PER MINUTE. The 07-09am events come from scan clusters, which are
+    # one-per-minute by construction; this section's come from six independent DB
+    # families (phase/leg/peak/surge/level/resolution) that can fire on the same
+    # minute, and the page draws one marker per event -- so 21 of 118 visible
+    # slots stacked 2-3 dots (measured 2026-11-28). Collapse to the most
+    # severe kind present: unique > large > average.
+    _SEV = {"unique": 0, "large": 1, "average": 2}
+    _best: dict[tuple[str, int], dict] = {}
+    for e in out:
+        key = (e["date"], e["minute"])
+        cur = _best.get(key)
+        if cur is None or _SEV.get(e["kind"], 9) < _SEV.get(cur["kind"], 9):
+            _best[key] = e
+    out = list(_best.values())
     # Sort by EVERY field: `out` came out of a set, whose iteration order varies
     # per process (string hash randomisation), and (date, minute, family) can tie
     # when two kinds share a minute. Without `kind` in the key those ties were
@@ -509,17 +655,18 @@ def emit(cfg=None) -> dict:
         focus = cfg.get("date") or cfg.get("focus")
 
     by_tool, warns = read_db_evidence()
-    bands, band_warns = read_bands(by_tool)
-    for w in warns + band_warns:
-        print(f"WARN: {w}", file=sys.stderr)
-
     conn = duckdb.connect(DB, read_only=True)
     try:
         dates, _provenance = population.usable_sessions(conn, table="bars")
         dates = sorted(str(d) for d in dates)
+        n_sessions = len(dates)
         all_bars = load_bars(conn, dates)
     finally:
         conn.close()
+
+    bands, band_warns = read_bands(by_tool, of=n_sessions)
+    for w in warns + band_warns:
+        print(f"WARN: {w}", file=sys.stderr)
 
     if all_bars.empty:
         raise RuntimeError("no bars for the usable population")

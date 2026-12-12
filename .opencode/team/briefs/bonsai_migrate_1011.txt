@@ -1,0 +1,44 @@
+CONTRACT (mandatory):
+1. SCOPE: repo root is E:/1TradingApp. Work ONLY under E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/. If something is not found there, say "not found under <path>" — NEVER "does not exist".
+2. BUDGET: 13 steps total. Plan in <=3 lines, then execute. At most 2 commands per identifier; if not found in 2, record "not found" and move on.
+3. WRITE SCOPE: you may create EXACTLY ONE new file, the one named below. You may not modify, move or delete ANY existing file. Do not run git. Do not run `rm`.
+4. READ BEFORE WRITE: read the template file named below in full first (it is 182 lines), then write the new file.
+5. ACCEPTANCE: run the exact command below and paste its raw output. If it fails, fix and re-run at most 2 times, then report.
+6. OUTPUT: <=300 words. No file dumps beyond the code you wrote. Numbers only from command output — never estimate.
+7. ENVIRONMENT: the interpreter is E:/1TradingApp/.venv/Scripts/python.exe. `python3` is a broken WindowsApps stub; `python` mangles /c/... paths. Use NATIVE Windows paths with forward slashes.
+8. NEVER NULL A REAL VALUE and never invent a number. Every constant you write must be copied from the template or from the values listed below.
+9. A GREEN GATE IS NOT EVIDENCE: never make the acceptance pass by hardcoding a printed count. The counts must come from actually globbing the directory.
+10. If blocked or two readings are possible: end with `BLOCKED: <question>` in <=60 words. Do not guess and do not broaden the search.
+11. Do NOT start, stop or restart any server. Do NOT run the script without `--dry-run`.
+
+TASK — create one new file:
+  E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/pipelines/migrate_1011_findings.py
+
+It is a copy of the 09-10am migration, adapted to this section. Read this template in full first:
+  E:/1TradingApp/TradingTools/miniend/scripts/09-10am_open/pipelines/migrate_0910_findings.py
+
+Keep the template's structure, docstring style, argparse (--dry-run), sys.path inserts, `from core import store`, `_load`, `_config_hash`, `build()`, `main()` and its exit codes. Change ONLY the following:
+
+1. SECTION_ID = "10-11am_open"
+2. SOURCE_TOOL = "pipelines/migrate_1011_findings.py"
+3. TOOL_VERSION = "1011/1"
+4. FINDINGS = HERE.parent / "findings"     (this section's per-date evidence tree)
+5. FAMILIES — exactly three, each with a glob pattern and a date rule:
+     "event_data"     glob "2026-*_event_data.json"     date = stem minus the suffix "_event_data"
+     "phase"          glob "2026-*_phase.json"          date = stem minus the suffix "_phase"
+     "start_of_hour"  glob "start_of_hour_2026-*.json"  date = stem minus the PREFIX "start_of_hour_"
+   Implement the date rule with an explicit per-family map of (suffix_or_prefix), not with a regex.
+   Each file's parsed JSON object is the row payload, nested IN FULL (no flattening) — same as the template.
+   The three families are the ONLY families; do NOT add "aggregate_*", "spike_measurements_*" or "shape_*" files
+   (they are not per-session, and the globs above already exclude them).
+6. PROTECTED SECTIONS — the template protects one section with a hardcoded expected count. Instead:
+     PROTECTED_SECTIONS = ("07-09am", "09-10am_open")
+   record `store.read_rows("section_findings", section_id=s)` length for each BEFORE and AFTER the writes,
+   print them, and return 2 if any count changed. Do NOT hardcode an expected number for them.
+7. The printed summary lines keep the template's shape, with the "[0910]" prefix changed to "[1011]".
+
+ACCEPTANCE — run this from E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/ and paste the raw output:
+
+  E:/1TradingApp/.venv/Scripts/python.exe pipelines/migrate_1011_findings.py --dry-run ; echo EXIT=$?
+
+Expected, and it must be produced by globbing the real directory (17 dated event_data files, 17 dated phase files, 17 start_of_hour files): three family lines each with source=17 and would-write=17, a total of 51 row(s), and EXIT=0. Run ONLY --dry-run. Do not do anything else.

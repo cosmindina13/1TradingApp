@@ -1,6 +1,7 @@
 ---
 name: run-daily
-description: "Full-pipeline orchestrator for TradingTools: ETL → import performance → generate report → spike analysis. Includes optional flags to skip steps."
+description: "TradingTools pipeline: ETL, import, report, spike."
+whenToUse: Load when the user asks to run the full TradingTools pipeline or any subset of its ETL/import/report/spike steps.
 trigger_keywords:
   - "run daily"
   - "pipeline"
@@ -18,6 +19,9 @@ trigger_keywords:
   - "process new session"
   - "refresh data"
   - "refresh pipeline"
+provenance_source: "project-store: E:/1TradingApp/.hermes/skills"
+provenance_version: "2.0"
+provenance_verified_utc: "2026-12-09"
 ---
 
 # run-daily

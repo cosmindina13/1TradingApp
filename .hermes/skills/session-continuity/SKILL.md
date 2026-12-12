@@ -1,6 +1,6 @@
 ---
 name: session-continuity
-description: Use when starting a coding or complex multi-step task that may span session resets. Maintains a three-file system (PLAN.md, STATUS.md) so work survives context loss without re-discovery.
+description: "Resume multi-step work across session resets."
 version: 1.0.0
 author: cosmin
 license: MIT
@@ -8,6 +8,9 @@ metadata:
   hermes:
     tags: [session, continuity, plan, reset, coding, workflow]
     related_skills: [plan, hermes-agent-skill-authoring]
+provenance_source: "agents/bonsai/~/.hermes/skills"
+provenance_version: "2.0"
+provenance_verified_utc: "2026-12-09"
 ---
 
 # Session Continuity — Plan-Before-Reset Workflow

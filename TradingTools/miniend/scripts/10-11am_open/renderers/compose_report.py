@@ -335,7 +335,6 @@ def compose() -> str:
     lines: list[str] = [
         "# 10-11am Open — section report",
         "",
-        f"**Generated:** {utc_now()}",
         "**Time basis:** UTC, taken literally. **Instrument:** NQ, 1-minute bars.",
         population_line,
         "",

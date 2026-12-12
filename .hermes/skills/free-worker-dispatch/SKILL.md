@@ -1,10 +1,16 @@
 ---
 name: free-worker-dispatch
-description: Coordinator dispatch playbook for the free-tier opencode worker team. Covers dispatching an opencode worker via opencode run --agent, self-contained briefs, verification ladder, destructive-overwrite safety, and worker-facing guardrails.
+description: "Playbook for dispatching free-tier opencode workers."
 whenToUse: Load when the human coordinator is about to dispatch an opencode free worker (opencode run --agent) or needs to brief one.
+provenance_source: "agents/bonsai/~/.hermes/skills"
+provenance_version: "2.0"
+provenance_verified_utc: "2026-12-09"
 ---
 
 # Free Worker Dispatch — Coordinator Playbook
+
+**Scope:** this skill owns the *brief and run loop* for rail B only. Rail selection (opencode vs
+local Bonsai vs cloud) is owned by skill `worker-route` — load it first if the rail is in doubt.
 
 Operational playbook for dispatching the **opencode free worker team** (`traderwork` / `dex` / `glm`) via the opencode CLI.
 
@@ -70,7 +76,7 @@ Two moves, in this order:
 
 1. **Check the work before re-dispatching.** `git status` + run the acceptance command. A cut
    run often leaves a usable partial (measured: 2 of 5 truncations were salvageable).
-2. **Hand the remainder to the local model** — it has no daily quota:
+2. **Hand the remainder to the local model** (rail A, selected by `worker-route`) — it has no daily quota:
    ```bash
    hermes -z "<task + acceptance command>" --provider bonsai -m bonsai-2.5-27b -t file,terminal --yolo
    ```

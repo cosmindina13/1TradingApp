@@ -37,3 +37,17 @@ declaring it in `layers[]` here, not writing a plotly call in this folder.
 ⚠️ Hover coverage for **09:10–10:15 (66 of 90 bars)** needs charttools step **B1**
 (`band_grid` in the payload). Until B1 lands the hover box is empty in that span — that
 is a chart-side gap, not a reason to rebuild a local page.
+
+## Layers (2026-11-28 update)
+
+- **AVG**: cross-session mean pseudo-day row, appended last in the payload. It carries the
+  recurrence dots where >=2 sessions spiked.
+- **ratio block**: cross-day leave-one-out hour-slot spike ratio. `max`/`median`/`min` per
+  minute, rendered in its own RATIO pane.
+- **leg_events_0910.json**: population leg lines. 9 bins, each covering >=75% of the 17
+  sessions. Drawn on AVG only.
+- **Band width**: 1/2/3 thickness — tool=1, >15 min=3, else 2. `days/of` = 17 real sessions.
+- **band_lookup**: 15 bins, 08:45..10:09, for hover.
+- **Regenerate**:
+  - `python build_0910_payload.py`
+  - `python build_leg_events.py --lo 525 --hi 615 --out state/leg_events_0910.json`

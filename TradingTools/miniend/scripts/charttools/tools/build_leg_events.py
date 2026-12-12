@@ -16,6 +16,7 @@ Output: charttools/state/leg_events.json
 """
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 import sys
@@ -68,7 +69,60 @@ def hm(m: int) -> str:
     return f"{m // 60:02d}:{m % 60:02d}"
 
 
-def main() -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build the leg-event layer for the spike chart.")
+    parser.add_argument("--lo", type=int, default=6 * 60 + 45,
+                        help="minute-of-day start of the window (default: 525 = 06:45)")
+    parser.add_argument("--hi", type=int, default=9 * 60 + 15,
+                        help="minute-of-day end of the window (default: 555 = 09:15)")
+    parser.add_argument("--out", type=Path, default=HERE.parent / "state" / "leg_events.json",
+                        help="output JSON path (default: state/leg_events.json)")
+    parser.add_argument("--check", action="store_true",
+                        help="print effective lo/hi/out and event count; write nothing")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    LO, HI, OUT = args.lo, args.hi, args.out
+
+    if args.check:
+        con = duckdb.connect(DB, read_only=True)
+        try:
+            days, prov = population.usable_sessions(con, table="bars_1min")
+            bins: dict[int, dict] = defaultdict(lambda: {
+                "days": set(), "dur": [], "BOX": 0, "V": 0, "LADDER": 0,
+                "dBOX": set(), "dV": set(), "dLAD": set(), "moves": [], "durs_all": []})
+            for d in days:
+                rows = con.execute(
+                    SQL, [d, f"{hm(LO)}:00", f"{hm(HI)}:00"]).fetchall()
+                for s in smc.analyse(rows, window=2).get("structures", []):
+                    leg = s.get("leg") or {}
+                    if not leg.get("named"):
+                        continue
+                    t = leg["start_time"]
+                    m = t.hour * 60 + t.minute
+                    if not (LO <= m < HI):
+                        continue
+                    b = LO + ((m - LO) // BIN) * BIN
+                    e = bins[b]
+                    e["days"].add(d)
+        finally:
+            con.close()
+
+        events = []
+        n = len(days)
+        for b in sorted(bins):
+            e = bins[b]
+            rate = len(e["days"]) / n
+            if rate < THRESHOLD:
+                continue
+            events.append({"minute": b})
+
+        print(f"lo={LO} hi={HI} out={OUT}")
+        print(f"window: {hm(LO)}-{hm(HI)} UTC  ({len(events)} events)")
+        return 0
+
     con = duckdb.connect(DB, read_only=True)
     try:
         days, prov = population.usable_sessions(con, table="bars_1min")
@@ -77,7 +131,7 @@ def main() -> int:
                                                      "dBOX": set(), "dV": set(), "dLAD": set(),
                                                      "moves": [], "durs_all": []})
         for d in days:
-            rows = con.execute(SQL, [d, "06:45:00", "09:15:00"]).fetchall()
+            rows = con.execute(SQL, [d, f"{hm(LO)}:00", f"{hm(HI)}:00"]).fetchall()
             for s in smc.analyse(rows, window=2).get("structures", []):
                 leg = s.get("leg") or {}
                 if not leg.get("named"):
@@ -142,7 +196,7 @@ def main() -> int:
 
     doc = {"threshold": THRESHOLD, "bin_minutes": BIN,
            "population": {"n_sessions": n, "source": prov.get("source", "shared.population")},
-           "window": "06:45-09:15 UTC", "events": events}
+           "window": f"{hm(LO)}-{hm(HI)} UTC", "events": events}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, indent=1), encoding="utf-8")
     print(f"leg_events -> {OUT}  ({len(events)} events at >= {THRESHOLD:.0%})")

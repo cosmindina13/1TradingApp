@@ -2,7 +2,7 @@
 
 This is the canonical compact index for the ETL scripts under `E:/1TradingApp/TradingTools/etl/`.
 
-- **In scope:** 17 Python scripts.
+- **In scope:** 18 Python scripts.
 - **Excluded by request:** the entire `trades_report/` subsystem (10 scripts).
 - **Detailed reviews:** `E:/1TradingApp/TradingTools/etl/references/etl-script-reviews.md`.
 - **Architecture/schema reference:** `E:/1TradingApp/architecture/ARCHITECTURE.md` and the embedded `## Contract` in `.hermes/skills/db-data-pipeline/SKILL.md`.
@@ -16,6 +16,7 @@ Replay CSV
   -> csv_to_parquet.py
   -> build_l1_1sec.py  -> rollup_l1_mtf.py
   -> build_l2_1sec.py  -> add_null_safe_views.py
+  -> build_trades.py   (side 2/5 Parquet -> trades_raw, cumvol_raw)
   -> create_trade_view.py (optional trade integration)
 
 Historical tick TXT

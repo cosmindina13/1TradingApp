@@ -1,7 +1,7 @@
 # RUNBOOK — Ternary Bonsai 2.5 27B (local worker, RTX 3080 10 GB, Windows)
 **Status:** adopted 2026-11-28 · Cross-project by design (model + GPU facts, not project facts).
 **Project-side playbook (how to delegate against a plan):** `E:/1TradingApp/TradingTools/miniend/scripts/charttools/dev/BONSAI_DELEGATION.md`
-Measurement log: `BONSAI_NOTES-2026-11-27.md` ·
+Measurement log: `BONSAI_NOTES-2026-11-27.md` · **Limits/behaviour 2026-12-04: `BONSAI_LIMITS-2026-12-04.md`** ·
 Skill: `model-selection` → `references/bonsai-2.5-27b-runbook.md`
 
 ---
@@ -13,6 +13,7 @@ cd /e/models/Bonsai-demo && ./bin/cuda/llama-server.exe \
   -m "E:/models/Bonsai-demo/models/bonsai25-gguf/27B/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf" \
   -ngl 99 -c 90112 -fa on --jinja -np 1 \
   --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0.1 \
+  --reasoning off --no-reasoning-preserve \
   --reasoning-budget 0 --reasoning-format none \
   --cache-type-k q4_0 --cache-type-v q4_0 \
   --host 127.0.0.1 --port 8080
@@ -57,6 +58,10 @@ Stop it: `powershell -Command "Get-Process llama-server | Stop-Process -Force"` 
 | **>100K context** | impossible here. 153K needs 3.4 GiB KV at q4; the card has ~2.5 GiB. |
 | **Windows silently pages** | if VRAM stops rising ~linearly with ctx, WDDM is paging to system RAM: no error, decode halves (measured 143 → 76.5 at 9,947 MiB). Keep ≥400 MiB free. |
 | **Quality** | junior-dev. Produced syntactically valid but semantically wrong SQL in one probe. **Review gate mandatory.** |
+| **Speed is context-dependent** | 150 tok/s at short ctx → 105 at 40 K → 67 at 77 K. A `~30 tok/s` reading is a **measurement artifact** of `max_tokens < 200` (4-token completion reported 39.5 tok/s). Never benchmark short. |
+| **Counting / aggregation** | unreliable. 252-row CSV → answered "180 rows"; with thinking on it returns an **empty answer** at `finish_reason: length`. Emit SQL/pandas and run it. |
+| **`response_format: json_object`** | **HTTP 400** — the JSON grammar cannot accept the template's `<think` token. Use prompt-instructed JSON + client-side stripping. |
+| **Thinking** | supported, OFF in the daily config. `medium` has no template branch (more tokens than `xhigh`); `low` also exceeds `xhigh`. Effort is **launch-flag only** — request-level `reasoning_effort` is ignored. Guard `content != ""`. |
 | **Empty think block** | content starts with an empty `` even with reasoning off. Strip client-side. |
 | **No fork, no run** | needs the PrismML llama.cpp build; stock llama.cpp reads only the `Q2_0` band, not `PTQ1_0`/`PQ2_0`. |
 | **One model at a time** | 8.5–9.6 GiB resident; nothing else fits on a 10 GB card. |
@@ -104,6 +109,12 @@ _(appended as tests complete — the only section that should ever be edited wit
 - 2026-11-28 — Hermes subagent on Bonsai: child completed (`deleg_5fae350d`, model `bonsai-2.5-27b`, 14.5 s,
   2 calls); server log task 1 = 11,485 prompt tokens @ 924 tok/s, 30 gen @ 108.9 tok/s; task 19 = 63 prompt
   (cache hit) @ 227 tok/s, 53 gen @ 120.8 tok/s. Tools + `skills_list` present.
+- **2026-12-04 — behaviour A/B (detail: `reference/BONSAI_LIMITS-2026-12-04.md`).** Speed ladder
+  150/105/81/67 tok/s at 25 / 40 K / 62 K / 77 K ctx; prefill 947→523 tok/s. Thinking measured:
+  471 reasoning tokens and 9.3 s vs 2.5–3.0 s with budget 0, **same accuracy**. Effort matrix:
+  `xhigh` 618 reasoning tok < `low` 902 < … `medium` 1,003 (medium has no template instruction).
+  All three effort levels returned an **empty answer** on a 252-row CSV at `max_tokens 6000`.
+  `response_format: json_object` → HTTP 400. `tool_calls` + prompt-JSON verified working.
 
 ---
 
@@ -146,3 +157,47 @@ each result cross-checked against my own commands.
 - **Always give an acceptance command.** T1 was the best performer precisely because its brief defined
   what "correct" looks like.
 - **Never accept a verdict — accept the numbers.** Both failures were in the verdict line, not the measurement.
+
+---
+
+## 2026-12-04 — context reduced to 76,800 + context checkpoints + shared preamble
+
+**Why the change:** at `-c 90112` the prompt-cache pool was fighting for room. The log showed
+**26 `making room for prompt cache entry, removing oldest entry` events**, the largest evicting
+**5,679 MiB** — because every `--task-file` brief began with different bytes, so llama.cpp could not
+reuse a prefix and allocated a **new ~11 KB cache entry per run**.
+
+**Measured evidence for the trade** (289 prompts on this server):
+- Peak prompt ever processed: **50,768 tokens = 56.3% of 90,112**. Zero prompts over 60K.
+- Histogram: 267 prompts were 0–10K; only 12 exceeded 30K; none exceeded 51K.
+- So 75K keeps **~25K of headroom** above the worst observed case.
+- Freed: `90,112 − 73,728 ≈ 16,384` tokens × ~112 KiB/token (q4_0 K+V, derived from the 5,679 MiB
+  eviction over 50,705 tokens) ≈ **1.75 GB returned to the cache pool**. Relaunch itself freed
+  319 MiB (9,702 → 9,383 MiB VRAM).
+
+**New launch flags (replacing `-c 90112`):**
+```
+-c 76800 -ctxcp 4 -cms 4096
+```
+- `-c 76800` — 75K window, still far above the 50,768 observed peak.
+- `-ctxcp 4` — keep 4 context checkpoints per slot. When a new brief diverges mid-prompt (every brief
+  does), the server restores the **nearest checkpoint** instead of replaying from token 0. This
+  targets the 120–190 s prefill outliers directly and costs **no context**.
+- `-cms 4096` — checkpoint spacing 4K tokens.
+
+**Verified after relaunch:** `n_ctx: 76,800`, `system_fingerprint b12178-03ec60072`, VRAM 9,383 MiB,
+warm decode **123.0 tok/s** on 900 tokens (equal to or better than the 90K build).
+
+**Shared preamble (option A) — implemented in `dispatch_bonsai.py`:**
+`agents/bonsai/dispatch_bonsai.py` now prepends the byte-identical file
+`TradingTools v2/_plan/briefs/_PREAMBLE.md` to every `--task-file` brief. The preamble carries the
+project purpose, the labelling rules, and these server facts, so it is both a cache prefix **and**
+the context Bonsai needs. Guarded by `SHARED_PREAMBLE_MARK` so a brief that already contains it is
+not double-prepended.
+
+**Rule:** never reorder or reword anything in `_PREAMBLE.md` above `--- END SHARED PREAMBLE ---`.
+Changing those bytes invalidates the cache prefix for every future run — which is the exact problem
+this fixed.
+
+**Rollback:** `-c 90112` (drop `-ctxcp`/`-cms`) restores the old behaviour. Do that only if a real
+prompt needs more than ~75K.

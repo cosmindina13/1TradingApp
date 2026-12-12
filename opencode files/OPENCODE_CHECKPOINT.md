@@ -168,20 +168,20 @@ task map) and `.opencode/team/contract.md` (agent discipline) — the lean point
 Skill **bodies** are not in `instructions[]`: do **not** list all 10 skills there, that would
 inject the whole skill library into **every** prompt.
 
-**Mirror duplication (measured 2026-10-29 — the mirrors have DRIFTED, they are not identical):**
+**Skill layout (2026-12-04 — DE-DUPLICATED, one real tree):**
 ```
-.agents/skills/                10 dirs   ← what opencode reads
-.clinerules/.agents/skills/    copies without the `whenToUse:` line
-.hermes/skills/                8 dirs    ← Hermes source of truth
+.hermes/skills/    9 real dirs   ← the ONLY copy; this is Hermes skills.external_dirs
+.agents/skills/    junction ---> .hermes/skills   (opencode reads THIS path)
 ```
 ```
-$ diff -r .agents/skills .clinerules/.agents/skills
-# -> every shared SKILL.md differs; the ONLY difference is the missing `whenToUse:` line
-$ diff -rq .agents/skills .hermes/skills
-# -> 7 files differ, plus 2 dirs that exist only in .agents/skills
+$ cmd /c mklink /J .agents\skills .hermes\skills    # created 2026-12-04
+$ ls .agents/skills/miniend/SKILL.md               # resolves, 13012 B
 ```
-**Rule: `.hermes/skills/` is the source. Re-mirror to `.agents/` (and `.clinerules/.agents/`)
-after editing a skill, and run `diff -r` before trusting a copy — never assume parity.**
+**Rule: edit `.hermes/skills/` only.** `.agents/skills/` is a junction, not a mirror — do NOT
+copy into it and do NOT `rm -rf`/`shutil.rmtree` it (a recursive delete can follow the reparse
+point and destroy the real store). To unlink: `cmd /c rmdir .agents\skills`.
+The old drift (missing `whenToUse:` lines, 2 dirs only in `.agents`) is gone: there is one file set.
+Retired forks are archived in `.hermes/_archive/skills-consolidation-2026-12-04/`.
 
 **Connecting opencode to Hermes skills — three options:**
 

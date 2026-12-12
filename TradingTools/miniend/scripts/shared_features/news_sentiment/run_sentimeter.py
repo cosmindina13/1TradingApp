@@ -2,10 +2,11 @@
 
     python run_sentimeter.py                    # today (UTC)
     python run_sentimeter.py --date 2026-09-15  # explicit day
-    python run_sentimeter.py --check            # is Playwriter/Chrome reachable?
+    python run_sentimeter.py --check            # is the direct API reachable?
 
-Requires Chrome open with the Playwriter extension connected. Everything else
-(session create/reuse, navigation, scrape, store) is automatic.
+Primary path needs NO Chrome/Playwriter: prototype.sentimeter() calls the
+direct API (https://sent-i-meter.com/api/sentiment/asset/QQQ) first; the
+Playwriter scrape is fallback only (needs Chrome open with the extension).
 """
 from __future__ import annotations
 
@@ -22,16 +23,18 @@ import store                   # noqa: E402
 
 
 def check() -> int:
+    r = P.sentimeter(datetime.now(timezone.utc).strftime("%Y-%m-%d"))[0]
+    if r.get("source") == "api_direct" and r.get("composite") is not None:
+        print(f"API:        OK ({r['composite']} {r['label']})")
+        return 0
+    print(f"API:        FAIL - {r.get('error', 'no composite')}")
     try:
         sid = P.pw_session()
     except Exception as e:
-        print(f"PLAYWRIGHT: FAIL - {e}")
+        print(f"PLAYWRITER: FAIL - {e}")
         print("Fix: open Chrome, then:  npx playwriter session new")
         return 2
-    print(f"PLAYWRIGHT: OK (session {sid})")
-    # Probe with the SAME call the real scrape uses -- a bare expression prints
-    # nothing in this sandbox, which is what made the first check lie.
-    r = P.sentimeter(datetime.now(timezone.utc).strftime("%Y-%m-%d"))[0]
+    print(f"PLAYWRITER: OK (session {sid})")
     if r.get("composite") is None:
         print(f"CHROME:   FAIL - {r.get('error', 'no composite')}")
         return 2

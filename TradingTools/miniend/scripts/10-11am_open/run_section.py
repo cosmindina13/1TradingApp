@@ -179,15 +179,26 @@ def check_consistency() -> list[str]:
                 problems.append(f"{key}: {rel} cannot state which sessions "
                                 f"it measured")
 
-    # The length measurer's per-session files prove the sweep ran; a missing
-    # one shrinks the denominator silently otherwise.
-    per = sorted(FINDINGS.glob("[0-9]*_event_data.json"))
-    if not per:
-        problems.append("no per-session event_data files; the sweep did not run")
-    elif len(per) != 17:
-        problems.append(
-            f"{len(per)} per-session event_data files, expected 17 -- the "
-            f"population is wrong, not just incomplete")
+    # The length measurer's per-session rows prove the sweep ran; a missing
+    # one shrinks the denominator silently otherwise. The DB is the authority,
+    # not the filesystem: stale per-session files left on disk keep a census
+    # passing long after the sweep stopped writing, and prove nothing.
+    try:
+        from core import store
+        rows = store.read_rows("section_findings",
+                               section_id="10-11am_open")
+        n = len({row["session_date"] for row in rows})
+        if not n:
+            problems.append("section_findings has no 10-11am_open rows; "
+                            "the migration did not run")
+        elif n != 17:
+            problems.append(
+                f"{n} distinct session_date in section_findings for "
+                f"10-11am_open, expected 17 -- the population is wrong, not "
+                f"just incomplete")
+    except Exception as exc:
+        problems.append(f"section_findings unreadable: "
+                        f"{type(exc).__name__}: {exc}")
 
     for report, ev in REPORT_SOURCES.items():
         rp, ep = HERE / report, HERE / ev

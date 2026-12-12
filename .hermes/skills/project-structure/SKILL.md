@@ -1,6 +1,7 @@
 ---
 name: project-structure
-description: Use when a 1TradingApp task needs a path, data source, or section route. Single navigation bootstrap — one command, then escalate only if it misses.
+description: "Bootstrap for 1TradingApp paths and section routes."
+whenToUse: Load before any filesystem navigation when a 1TradingApp task needs a canonical path, data source, or section route.
 trigger_keywords:
   - architecture
   - project structure
@@ -12,6 +13,9 @@ trigger_keywords:
   - nav
   - which file
   - data source
+provenance_source: "project-store: E:/1TradingApp/.hermes/skills"
+provenance_version: "2.0"
+provenance_verified_utc: "2026-12-09"
 ---
 
 # Project Architecture Router (Navigation Bootstrap)

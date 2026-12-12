@@ -108,6 +108,11 @@ OPTIONAL_STAGES: dict[str, tuple[str, str, list[str]]] = {
 RENDERERS: dict[str, tuple[str, list[str]]] = {
     "report": ("renderers/compose_report.py",
                ["section_findings", "findings/context_diagnostics.json"]),
+#: The start-of-hour report. Its evidence is the ONE shared snapshot (all eight
+#: anchors), written by 07-09am_open's scan stage — this section does not rescan.
+#: The renderer filters to this section's own anchors (ANCHORS = ["09:00"]).
+"render_soh": ("renderers/render_start_of_hour_report.py",
+               ["../findings/start_of_hour_all.json"]),
 }
 
 #: Per-session renderers are NOT part of the chain: they need a date argument.

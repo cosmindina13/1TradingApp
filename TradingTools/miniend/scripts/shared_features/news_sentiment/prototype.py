@@ -194,6 +194,27 @@ def pw_session():
 
 
 def sentimeter(date):
+    # Direct API first (found 2026-12-10 by inspecting the site's JS bundle
+    # main.*.js: Co.get("/sentiment/asset/"+symbol) on base
+    # https://sent-i-meter.com/api). Proven live:
+    # GET /api/sentiment/asset/QQQ -> 200 {composite,label,components,quote,headlines}
+    # The page's 180D trend is client-side localStorage history (gmsm_trend_v1),
+    # not server data; our DuckDB daily log is the trend source. The Playwriter
+    # scrape below remains as fallback only.
+    try:
+        r = requests.get("https://sent-i-meter.com/api/sentiment/asset/QQQ",
+                         headers={"User-Agent": "sentiment-daily/1.0",
+                                  "Accept": "application/json"}, timeout=30)
+        if r.status_code == 200:
+            d = r.json()
+            if d.get("composite") is not None:
+                comps = {k: v.get("score") for k, v in (d.get("components") or {}).items()
+                         if isinstance(v, dict)}
+                return [{"platform": "sentimeter", "symbol": "QQQ", "date": date,
+                         "composite": d.get("composite"), "label": d.get("label"),
+                         "trend": None, "components": comps, "source": "api_direct"}]
+    except Exception:
+        pass
     import subprocess
     js = ("const p=state.page;"
           f"await p.goto({json.dumps(SENTIMETER_URL)},{{waitUntil:'domcontentloaded',timeout:45000}});"

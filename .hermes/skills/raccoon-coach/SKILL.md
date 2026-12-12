@@ -1,6 +1,6 @@
 ---
 name: raccoon-coach
-description: "Live trading co-pilot. Activates when user mentions an open trade, a timestamp, starting a session, or asks for live coaching. Locks to UTC, prevents future-data contamination, and coaches with raccoon feral commentary."
+description: "Live UTC-locked trading co-pilot with raccoon commentary."
 trigger_keywords:
   - "trade open"
   - "open trade"
@@ -30,6 +30,9 @@ seed_hints:
   - TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/_raccoon_query.py
   - TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py
 seed_protocol: architecture/contracts/SEED_PROTOCOL.md
+provenance_source: "project-store: E:/1TradingApp/.hermes/skills"
+provenance_version: "2.0"
+provenance_verified_utc: "2026-12-09"
 ---
 
 # raccoon-coach
@@ -89,6 +92,8 @@ future or execute trades.
 - `miniend` provides command and query orchestration.
 - `db-data-pipeline` supplies canonical market-data stores.
 - `daily-events` can provide verified event context, not a coaching decision.
+- `trading-session-prep` owns the pre-session setup runbook (server, day-check,
+  screenshot, sentiment); load it before this skill's live lock.
 - `project-structure` routes architecture questions here.
 
 ### Verification
@@ -134,6 +139,11 @@ Each time jump is treated as a fresh lock — no memory of future outcomes from 
 
 When user indicates a new trading session:
 
+0. **Prep first — load `trading-session-prep`.** It owns the pre-session runbook
+   (chart server up → day-exists in replaydata → session_startup → screenshot →
+   sentiment on request) and the trading-session file structure. Run it before the
+   steps below; this skill owns the live coaching that follows the prep.
+
 1. **Run session startup** (if script exists):
    ```bash
    cd "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts"
@@ -142,19 +152,20 @@ When user indicates a new trading session:
    ```
 
 2. **Read playbooks** from `E:\1TradingApp\TradingTools\miniend\TradingWorkflow\`:
-   - `market-feedback.md` — daily check template, regime detection, volume analysis, exit signals
+   - `trade-analysis.md` — exit decision matrix, stop management, pre-trade checklist, volume-divergence/exhaustion rules (this is the volume-analysis authority; `market-feedback.md` was retired)
    - `trading-reference.md` — hard rules, entry timing, session phases, coaching philosophy
    - `trade-analysis.md` — exit decision matrix, stop management, pre-trade checklist, coaching rules
    - `TradingRuleBook.md` — full rule book (28 rules across 5 sections)
    - `TradingRuleBook-index.md` — one-page quick reference, scenario cheat sheets
-   - `TradingRuleBook-checklist.md` — pre-trade checklist with checkboxes
+   - (`TradingRuleBook-checklist.md` is referenced in older notes but is NOT present — use `TradingRuleBook-index.md`)
 
-3. **Vision read (if chart is up):** capture the NinjaTrader chart + Qwen read. See `E:\1TradingApp\TradingTools\vision\README.md` for full usage.
+3. **Vision read (if chart is up / user says "check my charts"):** capture the NinjaTrader window + Hermes read. See the `nt-chart-reading` skill.
    ```bash
-   # From TradingTools/
-   /e/1TradingApp/.venv/Scripts/python.exe vision/chart_reader.py --tf 1min --instrument NQ
+   cd "E:/1TradingApp/TradingTools"
+   /e/1TradingApp/.venv/Scripts/python.exe vision/capture_nt.py --out "<scratch>"
+   # then pass the PNG to vision_analyze (chart window only — never full desktop)
    ```
-   Grounds against `replaydata.duckdb` (the only truth source) — returns a JSON read (trend, vwap_pos, structure_1min, choppiness_15sec, stretch_state, key_levels, confidence). **All timestamps UTC.** If llama-server 18080 isn't running, start it first (see README Quick Start).
+   The read is **Hermes `vision_analyze`** (no local model, no llama-server). Ground price/time claims against `replaydata.duckdb` (the only truth source). **All timestamps UTC.**
 
 3b. **Check session context**: latest `.md` in `Trading sessons/`, latest `.csv` (NinjaTrader Grid export)
 
@@ -225,7 +236,7 @@ Reference relevant playbook sections — don't just give an opinion, ground it i
 ```
 📘 PERIPHERAL
 ────────────────────────
-- market-feedback.md says: "If volume dries up while in a trade, tighten stop or exit"
+- trade-analysis.md says: "Volume spikes AGAINST you (vol > 2x avg) = new participants opposite → exit immediately"; "price new extreme but delta doesn't = exhaustion → exit on next bar close"
 - trading-reference.md rule: "One bar of patience per losing trade = difference between red and green"
 - trade-analysis.md exit matrix: "Volume dries up + price stalls = no follow-through, exit on next bar break against you"
 - TradingRuleBook: R-MGMT-02 — "Never widen a stop. Only tighten or trail."
@@ -323,10 +334,10 @@ When user says "upload the trades" or "commit trades":
 
 | Situation | Reference |
 |-----------|-----------|
-| Volume dying in trade | `market-feedback.md` → "Volume dries up" exit signal |
+| Volume dying in trade | `trade-analysis.md` → exit matrix (vol fading + price stalls = no follow-through) |
 | Entry timing question | `trading-reference.md` → "One bar rule", "Bar close confirmation" |
 | Stop placement | `trade-analysis.md` → Stop Management Protocol |
-| Regime question | `market-feedback.md` → Market Regime (ADX) |
+| Regime question | `trade-analysis.md` → trend/regime read + `trading-reference.md` session phases |
 | Revenge trading pattern | `trade-analysis.md` → Common Mistake Patterns |
 | Manual close urge | `trading-reference.md` → "Stop manually closing losers" |
 | End-of-session decision | `trading-reference.md` → End-of-session rule |
@@ -337,7 +348,7 @@ When user says "upload the trades" or "commit trades":
 
 | File | What It Covers |
 |------|---------------|
-| `market-feedback.md` | Daily check template, regime detection, volume analysis, exit signals |
+| `trade-analysis.md` | Exit decision matrix, stop management, pre-trade checklist, volume-divergence/exhaustion |
 | `trade-analysis.md` | Exit decision matrix, stop management, pre-trade checklist, coaching rules |
 | `trading-reference.md` | Hard rules, entry timing, session phases, coaching philosophy |
 | `TradingRuleBook.md` | Full rule book (28 rules across 5 sections: Liquidity, Entry, Management, Mistakes, Session) |

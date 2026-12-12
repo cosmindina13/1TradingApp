@@ -186,6 +186,13 @@ def _scan(sessions, *, lo, hi, pre_roll, section_range):
         for b in bars:
             slot[(b[0].hour, b[0].minute)].append(b[5])
 
+    # Section's OWN average volume (the "rest of that section" baseline the
+    # spike column is measured against). One mean per section, so a section
+    # that defines "average" differently stays self-consistent.
+    sec_vols = [b[5] for bars in sessions.values() for b in bars
+                if lo <= b[0].time() < hi]
+    section_mean = (sum(sec_vols) / len(sec_vols)) if sec_vols else 0.0
+
     events = []
     for d, bars in sorted(sessions.items()):
         # pre-roll context before the window: structure_breaks needs lookback
@@ -221,6 +228,7 @@ def _scan(sessions, *, lo, hi, pre_roll, section_range):
 
         bmins = sorted(breaks)
         for m in sorted(spikes):
+            v = next((b[5] for b in bars if _m(b[0]) == m), 0)
             near = [x for x in bmins if abs(x - m) <= NEAR]
             kind = sorted({k for x in near for k in breaks[x]})
             # Size the move with SMC's OWN calibrated instruments rather than
@@ -233,6 +241,7 @@ def _scan(sessions, *, lo, hi, pre_roll, section_range):
                 sel, mi, section_range=section_range)
             events.append({
                 "date": d, "minute": m, "spike": True, "kinds": kind,
+                "spike_volume": v, "section_mean_volume": round(section_mean, 1),
                 "has_break": bool(near),
                 "lag": (min(near, key=lambda x: abs(x - m)) - m) if near else None,
                 "move_pts": round(mv, 2), "net_pts": round(fwd, 2),
@@ -251,6 +260,7 @@ def _scan(sessions, *, lo, hi, pre_roll, section_range):
                 sel, bi, section_range=section_range)
             events.append({
                 "date": d, "minute": m, "spike": False,
+                "spike_volume": None, "section_mean_volume": round(section_mean, 1),
                 "kinds": breaks[m], "has_break": True, "lag": None,
                 "move_pts": round(mv, 2), "net_pts": round(fwd, 2),
                 "up_first": (fwd > 0) if sig else None,
@@ -358,6 +368,9 @@ def cluster(events, cls, minutes_of):
         by_day = defaultdict(int)
         for e in ev:
             by_day[e["date"]] += 1
+        ratios = [e["spike_volume"] / e["section_mean_volume"]
+                  for e in ev
+                  if e.get("spike_volume") and e.get("section_mean_volume")]
         out.append({
             "start": _hm(g[0]), "end": _hm(g[-1] + 1),
             "width_min": g[-1] - g[0] + 1,
@@ -366,6 +379,8 @@ def cluster(events, cls, minutes_of):
             "mean_move_pts": round(sum(e["move_pts"] for e in ev) / len(ev), 1),
             "max_move_pts": round(max(e["move_pts"] for e in ev), 1),
             "n_events_per_day": round(len(ev) / len(dates), 1),
+            "spike_vs_section_mean": (round(sum(ratios) / len(ratios), 2)
+                                      if ratios else None),
             "busiest_day": max(by_day.values()),
             "up_first": f"{len(ups)}/{len(ev)}" if ev else None,
             "n_significant": len(sig),

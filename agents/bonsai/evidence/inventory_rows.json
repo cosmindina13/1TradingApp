@@ -1,0 +1,38 @@
+[
+ {
+  "path": "TradingTools/miniend/TradingWorkflow",
+  "files": 94,
+  "mb": 2,
+  "class": "SCRIPT"
+ },
+ {
+  "path": "TradingTools/miniend/scripts/testing_trading-11_25",
+  "files": 12,
+  "mb": 1,
+  "class": "SCRIPT"
+ },
+ {
+  "path": "TradingTools/miniend/scripts/testing_trading-11_24",
+  "files": 14,
+  "mb": 1,
+  "class": "SCRIPT"
+ },
+ {
+  "path": "TradingTools/docs",
+  "files": 6,
+  "mb": 1,
+  "class": "DOCUMENTATION"
+ },
+ {
+  "path": "TradingTools/data",
+  "files": 6,
+  "mb": 424,
+  "class": "DATA"
+ },
+ {
+  "path": "E:/1TradingApp/.hermes/skills",
+  "files": 228,
+  "mb": 3,
+  "class": "UNKNOWN"
+ }
+]

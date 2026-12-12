@@ -36,8 +36,31 @@ def test_sentimeter_url_is_the_asset_page():
     assert P.SENTIMETER_URL.endswith("/asset/QQQ")
 
 
+def test_api_first_success(monkeypatch):
+    """Direct API path: composite from JSON, Playwriter must not be touched."""
+    class _Resp:
+        status_code = 200
+
+        def json(self):
+            return {"composite": 50.1, "label": "Neutral",
+                    "components": {"technical": {"score": 46.2}}}
+
+    monkeypatch.setattr(P.requests, "get", lambda *a, **k: _Resp())
+    monkeypatch.setattr(P, "pw_session",
+                        lambda: (_ for _ in ()).throw(RuntimeError("must not be called")))
+    rows = P.sentimeter("2026-12-10")
+    assert rows[0]["source"] == "api_direct"
+    assert rows[0]["composite"] == 50.1 and rows[0]["label"] == "Neutral"
+    assert rows[0]["components"] == {"technical": 46.2}
+    assert rows[0]["trend"] is None  # trend is browser-local history, not API data
+
+
 def test_failure_is_loud(monkeypatch):
-    """A dead browser must return an error key, never a silent None."""
+    """API down AND browser dead -> error key, never a silent None."""
+    def _boom(*a, **k):
+        raise ConnectionError("api down")
+
+    monkeypatch.setattr(P.requests, "get", _boom)
     monkeypatch.setattr(P, "pw_session", lambda: (_ for _ in ()).throw(RuntimeError("no session")))
     rows = P.sentimeter("2026-11-25")
     assert rows[0]["platform"] == "sentimeter"

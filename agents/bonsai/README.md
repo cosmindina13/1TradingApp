@@ -13,6 +13,7 @@ dispatching; open `BONSAI_OPERATIONS.md` when something goes wrong.
 | debug a bad result | `BONSAI_OPERATIONS.md` **§8 failure modes** + **§15 environment traps** |
 | do a risky refactor | **§7.4 mutation gate** + **§7.5 review cadence** + **§17 not for** |
 | start the server / check VRAM | `reference/BONSAI_RUNBOOK.md` |
+| know what it CAN'T do / measured limits | `reference/BONSAI_LIMITS-2026-12-04.md` |
 | see what it actually did last time | `evidence/` |
 
 ## Two modes

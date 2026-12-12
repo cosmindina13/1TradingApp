@@ -32,6 +32,7 @@ cd /e/models/Bonsai-demo && ./bin/cuda/llama-server.exe \
   -m "E:/models/Bonsai-demo/models/bonsai25-gguf/27B/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf" \
   -ngl 99 -c 90112 -fa on --jinja -np 1 \
   --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0.1 \
+  --reasoning off --no-reasoning-preserve \
   --reasoning-budget 0 --reasoning-format none \
   --cache-type-k q4_0 --cache-type-v q4_0 \
   --host 127.0.0.1 --port 8080
@@ -44,8 +45,13 @@ Flag notes worth keeping:
 - `-c 90112` — total context. `.hermes.md` gates on 64K minimum; this clears it with slack.
 - `-np 1` — **one** KV slot. Concurrency is not possible without changing this.
 - `--cache-type-k/v q4_0` — quantized KV cache. This is what keeps VRAM at ~9.8 GB.
-- `--reasoning-budget 0 --reasoning-format none` — no chain-of-thought preamble. Bonsai will
-  still occasionally emit `<think></think>`; harmless, just noise in the output.
+- `--reasoning-budget 0` — thinking OFF: no reasoning tokens are generated. Measured: thinking on
+  costs ~471 reasoning tokens and 3–4x wall time with **no accuracy gain** on arithmetic.
+- `--reasoning off --no-reasoning-preserve` — stops the template carrying a reasoning trace in
+  history. **Note: `<think></think>` still appears in `content` — it is a template prefix, not
+  generated output** (a reply reports `completion_tokens: 2` with the tags present). Strip it
+  client-side; it is also what makes `response_format: json_object` return **HTTP 400**.
+  Evidence: `reference/BONSAI_LIMITS-2026-12-04.md`.
 - `--spec-type draft-mtp` — MTP draft head; roughly doubles decode throughput on this model.
 
 ### Verify before trusting it (3 checks, ~5 s)
@@ -101,8 +107,29 @@ Only worth it for genuinely independent work (e.g. one read-only audit beside on
 **Context is never the constraint.** Do not shrink a brief to save context — you will
 under-specify it and that is what actually breaks the run.
 
-**Speed:** ~143 tok/s decode, 297–669 tok/s prefill. A small slice brief runs 25–60 s;
-a large multi-edit slice 100–130 s.
+**Speed** — it depends on context length, so never quote a single number
+(detail: `reference/BONSAI_LIMITS-2026-12-04.md`):
+
+| prompt tokens | prefill tok/s | decode tok/s |
+|---|---:|---:|
+| ~25 | — | 150–154 |
+| 40 K | 786–807 | 105–110 |
+| 62 K | 606 | 81 |
+| 77 K | 523 | 67 |
+
+A small slice brief runs 25–60 s; a large multi-edit slice 100–130 s.
+**`~30 tok/s` is a measurement artifact**: a 4-token completion reports 39.5 tok/s because fixed
+per-call overhead dominates. Benchmark with `max_tokens >= 200` or the number is meaningless.
+Prefill also lies when the prompt is cached (a repeat 40 K prompt reported 29–83 tok/s).
+
+**Thinking** is supported and OFF in the daily launch (`--reasoning-budget 0`). ⚠️ **SUPERSEDED
+2026-12-05 — see `reference/BONSAI_THINKING-2026-12-05.md`.** Three corrections: (1) per-request
+`reasoning_effort` is **NOT** ignored (`--reasoning-format none` merely hides the trace; the
+2026-12-04 tests measured suppressed output). (2) `medium` is fine; `minimal` and `high` return
+**HTTP 500**. (3) The empty answer is a **budget race, not rambling** — reasoning length is
+deterministic per prompt and does not grow with `max_tokens`; a bigger budget is safe.
+Effort via `chat_template_kwargs.enable_thinking`, or globally `config.yaml` `agent.reasoning_effort`
+(none/low/medium/xhigh only). Details: `reference/BONSAI_THINKING-2026-12-05.md`.
 
 **Hard caps** (`AppData/Local/hermes/config.yaml`):
 
@@ -260,6 +287,11 @@ whole review cycle.
 | `BLOCKED` + counts | Almost always **your** expectation was wrong. Read the counts before re-dispatching. |
 | `{}` (empty JSON) | You passed `output_schema={}`. **Omit `output_schema` entirely** and add "never return an empty response". |
 | `TRUNCATED: hit max_iterations` | Brief too big or too many edits. Split it. |
+| **One turn generates 10,283 tokens, nothing on disk** | Thinking on mechanical work. Restart with `--reasoning-budget 0`; thinking has no measured accuracy gain for scans/counts. |
+| **Artifact created with header, 0 rows appended** | Multi-step brief in one agent loop. 3/3 failures 2026-12-04. **One dispatch = one command + one append.** |
+| **GPU pegged at ~94% after the worker was killed** | The server finishes abandoned requests. `Stop-Process -Name llama-server` is the only real stop. **Root cause 2026-12-05:** `--n-predict` is IGNORED on `/v1/chat/completions` and Hermes deliberately sends no `max_tokens`, so generation is unbounded. Fix client-side — see `reference/BONSAI_THINKING-2026-12-05.md` §4–5. |
+| **Server never started, old log still in place** | An `&&` chain aborted on a non-zero PowerShell exit. Join kill+launch with `;` and verify `/health` after. |
+| **Right model not loaded / OOM from a small file** | A `*.gguf` glob grabbed `mmproj-Q8_0.gguf`. Use the literal `...-PTQ1_0-mtp.gguf`. |
 | `ReferenceError: X is not defined` | A name in the CTX object is not a page binding (often a *local* that looks top-level). |
 | `SyntaxError: Unexpected token '.'` | A shorthand property got a dotted value — see §9. |
 | Scratch-file write refusal | It tried to write a result file. Irrelevant; the work is unaffected. |
@@ -499,3 +531,47 @@ writes, and is not trusted for deletion or in-place edits of live code. A Hermes
 has `rm`, `patch` and `git`, so it is strictly more capable and no more reliable. Consequences:
 pin `-t file,terminal`; keep the "never `rm`" clause; budget 10–15 minutes for real work; and never
 give it a brief that relies on judgement it has repeatedly failed (see §17).
+
+---
+
+## 2026-12-04 — context reduced to 76,800 + context checkpoints + shared preamble
+
+**Why the change:** at `-c 90112` the prompt-cache pool was fighting for room. The log showed
+**26 `making room for prompt cache entry, removing oldest entry` events**, the largest evicting
+**5,679 MiB** — because every `--task-file` brief began with different bytes, so llama.cpp could not
+reuse a prefix and allocated a **new ~11 KB cache entry per run**.
+
+**Measured evidence for the trade** (289 prompts on this server):
+- Peak prompt ever processed: **50,768 tokens = 56.3% of 90,112**. Zero prompts over 60K.
+- Histogram: 267 prompts were 0–10K; only 12 exceeded 30K; none exceeded 51K.
+- So 75K keeps **~25K of headroom** above the worst observed case.
+- Freed: `90,112 − 73,728 ≈ 16,384` tokens × ~112 KiB/token (q4_0 K+V, derived from the 5,679 MiB
+  eviction over 50,705 tokens) ≈ **1.75 GB returned to the cache pool**. Relaunch itself freed
+  319 MiB (9,702 → 9,383 MiB VRAM).
+
+**New launch flags (replacing `-c 90112`):**
+```
+-c 76800 -ctxcp 4 -cms 4096
+```
+- `-c 76800` — 75K window, still far above the 50,768 observed peak.
+- `-ctxcp 4` — keep 4 context checkpoints per slot. When a new brief diverges mid-prompt (every brief
+  does), the server restores the **nearest checkpoint** instead of replaying from token 0. This
+  targets the 120–190 s prefill outliers directly and costs **no context**.
+- `-cms 4096` — checkpoint spacing 4K tokens.
+
+**Verified after relaunch:** `n_ctx: 76,800`, `system_fingerprint b12178-03ec60072`, VRAM 9,383 MiB,
+warm decode **123.0 tok/s** on 900 tokens (equal to or better than the 90K build).
+
+**Shared preamble (option A) — implemented in `dispatch_bonsai.py`:**
+`agents/bonsai/dispatch_bonsai.py` now prepends the byte-identical file
+`TradingTools v2/_plan/briefs/_PREAMBLE.md` to every `--task-file` brief. The preamble carries the
+project purpose, the labelling rules, and these server facts, so it is both a cache prefix **and**
+the context Bonsai needs. Guarded by `SHARED_PREAMBLE_MARK` so a brief that already contains it is
+not double-prepended.
+
+**Rule:** never reorder or reword anything in `_PREAMBLE.md` above `--- END SHARED PREAMBLE ---`.
+Changing those bytes invalidates the cache prefix for every future run — which is the exact problem
+this fixed.
+
+**Rollback:** `-c 90112` (drop `-ctxcp`/`-cms`) restores the old behaviour. Do that only if a real
+prompt needs more than ~75K.

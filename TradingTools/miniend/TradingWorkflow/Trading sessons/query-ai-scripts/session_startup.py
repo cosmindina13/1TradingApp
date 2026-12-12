@@ -195,7 +195,6 @@ def write_daily_checks_markdown(data: dict, session_date: str, instrument: str, 
 - Overnight Midpoint: {fmt(data.get('overnight_midpoint'))}
 - Yesterday's High: {fmt(data.get('prev_session_high'))}
 - Yesterday's Low: {fmt(data.get('prev_session_low'))}
-- Round numbers: {fmt(data.get('support_2'))}, {fmt(data.get('support_1'))}, {fmt(data.get('resistance_1'))}, {fmt(data.get('resistance_2'))}
 
 ## Session Phase Schedule (UTC)
 - **Pre-London (07:00-08:00):** Range-fade only, tight stops (5-8 ticks)

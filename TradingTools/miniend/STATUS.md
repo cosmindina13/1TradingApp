@@ -1,60 +1,52 @@
-# STATUS — miniend Section Migration
 
-**Last updated:** 2026-09-18 (UTC)  
-**Section:** `E:/1TradingApp/TradingTools/miniend/`  
-**Parent:** `E:/1TradingApp/architecture/PLAN.md`  
-**Current mode:** planning and documentation only; no miniend code or data moved
 
-## Current Step
+BIg change 
 
-The section contract, reusable section-plan template, and miniend migration plan are being established. The next execution step is a bounded baseline of current commands, inputs, outputs, and ownership before any file movement.
 
-## Verified State
+first we will have to  break scribe into peacess since it will grow  and i'm not sure by how much.
 
-- Parent architecture plan exists at `E:/1TradingApp/PLAN.md`.
-- `miniend` is designated as the future main application but is scheduled for reorganization after upstream data, performance, and analysis boundaries exist.
-- The canonical data boundary is `E:/1TradingApp/TradingTools/data/`.
-- Streamlit, HTML reporting, and vision are excluded from v2.
-- The reusable template is `E:/1TradingApp/TradingTools/docs/templates/section-plan-template.md`.
-- No miniend source, database, cache, journal, or playbook was modified in this planning pass.
+right now i use scribe to pass data from hermes to sub-agent model, usualy bonsai so that bonsai can do all the boring parts like documenting.
 
-## Known Issues
+We need to expand its capabilities to start managing scripts and i chosed this one because some of the changes have to happen before bonsai gets to touch the files (but its very possible it will delegate it).
 
-| Issue | Impact | Next Action |
-|---|---|---|
-| `_run_query.py` mixes command routing, cache writes, and direct database access | Hard to test and easy to tangle | Define a command/result contract first |
-| Query results and pending signals are written inside the miniend code tree | Generated data is mixed with source | Move outputs to canonical data/cache paths |
-| `TradingWorkflow` contains playbooks, records, findings, and executable helpers | Agents cannot tell code from reference data | Separate workflow, research, agent, and records boundaries |
-| Several event variants and hardcoded date ranges exist | Duplicate behavior and stale outputs | Select one canonical detector per event and externalize configuration |
-| Current instructions contain stale paths and duplicated references | Agents may follow contradictory rules | Update the section README, plan, status, and master index together |
-| Existing miniend skill is in a read-only external skill directory | It cannot be the writable section source of truth | Keep the regular section docs canonical and update the master index |
+'Finally some quality:' are like 4-5 scripts, all small and all a little outdated. but they are the foundation of having scripts organise, interpret the data and building templates for bonsai to add info into. 11-26  was manualy build and although consistent in format, it was a waste of AI power, probably a lake ran out of water with how much power was used to just get the tables to remain ordered. 
 
-## Context Protocol
+So first, we nned planing.
 
-For each task:
+First is this a good idea?
+should we restructure scribe?
+should i add a bunch of scripts that will edit the data  as much of possible and let bonsai just check and do the creative parts like description/ prediction/ verdict etc. 
 
-1. Read only `README.md`, the relevant part of `PLAN.md`, and the current `STATUS.md`.
-2. Read one schema or playbook only if the task needs it.
-3. Use bounded file searches and targeted reads; do not inventory the entire repository again.
-4. Record the exact command, input, output, and result in this file.
-5. Stop on a failing acceptance test; do not continue into the next task.
+is the transfer to json before db still necessary? or is it archaic  and we re remove it from the chain? 
 
-## Next Tasks
+should we break scribe first or should i introduce you the new scripts before?
 
-1. Freeze a miniend baseline: commands, files, data sources, outputs, and representative results.
-2. Define the command registry and versioned result schemas.
-3. Establish the path/data resolver and cache contract.
-4. Separate agent tools, workflow helpers, research detectors, and generated records.
-5. Integrate with v2 services and run section tests.
+how should we manage delegation? main model sends --raw bonsai picks it back analyse it, runs scripts, as many as it thinks necessary. or main model activates the scripts when it sends raw and bonsai only updated the data in the generated templates?
 
-## Completion Gate
 
-The section is not complete until:
+remember that our original data looks like this E:\1TradingApp\TradingTools\miniend\scripts\testing_trading-11_26\NinjaTrader Grid 2026-12-08 03-47 AM.csv
 
-- [ ] every active command has one owner and one result contract;
-- [ ] no command depends on the caller's working directory;
-- [ ] generated files live only under `E:/1TradingApp/TradingTools/data/`;
-- [ ] `miniend` calls services rather than scattered scripts;
-- [ ] unit, integration, migration, and operational tests pass;
-- [ ] `INSTRUCTIONS.md` points to the current section documents;
-- [ ] legacy compatibility and rollback are documented.
+Finally some quality: ( they will need to be updated but i need more definitive relationship between these scripts, the one we have not build yet, and how  scribe_v1 can manage and distribute data )
+
+E:/1TradingApp/TradingTools/etl/trades_report/csv_to_index_md.py, should  extract the formatting functions and if we dont have anythinf better, will be the prototype to create a uniformed trading format for our trading sessions 
+
+
+Grid CSV │ ▼ csv_to_index_md.py → Trading_Index.md (markdown index, merges CSVs, preserves manual grades/notes)
+
+etl/trades_report/parse_grid_csv.py - adds the -> | potential_ticks_2min | potential_pnl_2min | max_adverse_2min |
+
+migrate_index_md.py -> changes .md into JSON  so it fits the db format 
+
+commit_trades.py -> Writes trades to perf.db
+
+
+
+
+
+
+
+
+
+
+
+

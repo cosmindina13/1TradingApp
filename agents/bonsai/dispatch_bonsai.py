@@ -60,11 +60,12 @@ def server_cmd(port: int, profile: str = "thinking") -> list[str]:
         return override.split()
     # Context is env-tunable: BONSAI_CTX wins when set (the shell launcher already
     # honours it; this Python path hardcoded 76800 and silently ignored it).
-    ctx = os.environ.get("BONSAI_CTX") or "76800"
+    ctx = os.environ.get("BONSAI_CTX") or "68000"  # A/B measured 2026-12-11: 68k == 76.8k speed, less VRAM/RAM
     base = [
         str(SERVER_EXE), "-m", str(GGUF),
         "-ngl", "99", "-c", str(ctx), "-fa", "on", "--jinja", "-np", "1",
         "-ctxcp", "4", "-cms", "4096",
+        "-b", "512", "-ub", "256",  # canonical peripheral settings (A/B measured 2026-12-11)
         "--spec-type", "draft-mtp", "--spec-draft-n-max", "3", "--spec-draft-p-min", "0.1",
     ]
     if profile == "bulk":
@@ -148,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--wait", type=int, default=240, help="seconds to wait for startup")
-    ap.add_argument("--timeout", type=int, default=450, help="seconds for the agent run (hard ceiling: a 13-file pass must fit)")
+    ap.add_argument("--timeout", type=int, default=600, help="seconds for the agent run (default 600: hard ceiling per user instruction; tasks beyond Bonsai's reach go to hy4 or the coordinator)")
     ap.add_argument("--tools", default="file,terminal", help="pin the toolset (default file,terminal)")
     ap.add_argument("--skills", default="", help="comma-separated skills to inject")
     ap.add_argument("--model", default=MODEL)

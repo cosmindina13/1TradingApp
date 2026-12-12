@@ -31,6 +31,9 @@ seed_hints:
   - TradingTools/etl/run_replay_pipeline.py
   - TradingTools/etl/support_tools/audit_ninjatrader_replay.py
 seed_protocol: architecture/contracts/SEED_PROTOCOL.md
+provenance_source: "project-store: E:/1TradingApp/.hermes/skills"
+provenance_version: "2.0"
+provenance_verified_utc: "2026-12-09"
 ---
 
 # db-data-pipeline
@@ -108,6 +111,10 @@ Do not use this skill for raw-file quality decisions alone. Load `data-quality-g
 - ETL code: `E:/1TradingApp/TradingTools/etl/`
 - ETL task state: `E:/1TradingApp/TradingTools/etl/PLAN.md` and `E:/1TradingApp/TradingTools/etl/STATUS.md` only when those task files exist
 - Replay audit support tool: `E:/1TradingApp/TradingTools/etl/support_tools/audit_ninjatrader_replay.py`
+- Trade-tape tables (added 2026-11-30): `replaydata.duckdb` → `trades_raw` (side 2 = real
+  prints) and `cumvol_raw` (side 5 = **sequence index, NOT volume** — historical name, never
+  sum it). Parquet: `data/raw/replay/l1_trades/`, `data/raw/replay/l1_cumvol/`. Built by
+  `TradingTools/etl/build_trades.py` (idempotent — deletes the date before inserting).
 - Issue catalog: `E:/1TradingApp/.hermes/skills/db-data-pipeline/references/known-issues.md`
 - Source-folder pointer: `E:/1TradingApp/NinjaTrader Data/NQ Replay data/KNOWN_ISSUES.md`
 - Detailed script reviews: `E:/1TradingApp/.hermes/skills/db-data-pipeline/references/etl-script-reviews.md`
@@ -120,7 +127,7 @@ Do not use this skill for raw-file quality decisions alone. Load `data-quality-g
 2. **Gate the raw file.** For replay CSVs, run `E:/1TradingApp/TradingTools/etl/support_tools/audit_ninjatrader_replay.py` before the first DB write when source quality or timestamp integrity is in question. Use `data-quality-gate` for the general completeness, gaps, decimation, and corruption rules. A successful pipeline exit is not a completeness check.
 3. **Establish source truth.** Compare the raw CSV with its Parquet outputs using integer timestamps and independent L1/L2 counts. Do not assume a DB timestamp shift proves the CSV changed.
 4. **Choose the pipeline.**
-   - Replay: `csv_to_parquet.py` → `build_l1_1sec.py` → `build_l2_1sec.py` → `rollup_l1_mtf.py` → `add_null_safe_views.py` → optional `create_trade_view.py`.
+   - Replay: `csv_to_parquet.py` → `build_l1_1sec.py` → `build_l2_1sec.py` → `build_trades.py` → `rollup_l1_mtf.py` → `add_null_safe_views.py` → optional `create_trade_view.py`.
    - Historical: `historical_txt_to_parquet.py` → `build_historical_1sec.py` → `rollup_l1_mtf.py`.
    - Use `--skip-csv` or `--skip-txt` only when the corresponding Parquet already exists.
 5. **Write one DB at a time.** Run one date/writer sequentially. Do not run concurrent writers against the same DuckDB.
@@ -139,5 +146,18 @@ Do not use this skill for raw-file quality decisions alone. Load `data-quality-g
 
 ## Active Caveats
 
+- **v2 population (sample-first).** Never bulk-copy `TradingTools/` into `TradingTools v2/`.
+  Copy one small real slice per group into `TradingTools v2/data/raw/` (e.g. `TradingWorkflow/`
+  95 files, `sessions-11_26/` 23 files) and prove each script group against it. Bulk import only
+  after the whole pipeline passes. Always `cp -a` — never `mv`, never `rm`; verify the source file
+  count is unchanged after every run (a cut looks identical to a copy until it isn't).
+- **Use `py`, not `python`.** Bare `python` in this shell has no `duckdb`; `parse_grid_csv` silently
+  degrades ("Bar data enrichment skipped") while still exiting 0. `py` (C:\Python314) has duckdb.
+  0-exit + skipped enrichment looks like success and is not.
+- **Pass ABSOLUTE paths for CSV inputs.** `csv_to_index_md.py` joins a relative `csv_file` onto
+  `CSV_DIR` (the v1 corpus), so a v2-relative sample path produces a dead concatenated path.
+  `--index <abs>` overrides the merge target; both flags now exist in the argparse block.
+- `TRADING_SESSIONS` in `_paths.py` deliberately points at the v1 tree read-only until the corpus is
+  migrated — a v2 path appearing in output is not automatically a bug.
 - The current rollup uses a calendar-day filter and excludes the overnight UTC tail from `bars_5sec_raw`, `bars_15sec_raw`, and `bars_1min_raw`. See the canonical issue reference before changing it.
 - `config.py` still contains legacy `SESSION_TZ = "America/New_York"`; verify whether any active path consumes it before changing it.

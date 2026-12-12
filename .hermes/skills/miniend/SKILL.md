@@ -1,6 +1,6 @@
 ---
 name: miniend
-description: "The raccoon's command center. Activated when the user asks for data analysis, query execution, session processing, or performance reporting."
+description: "Raccoon command center for trading data and reports."
 trigger_keywords:
   - "miniend"
   - "command center"
@@ -37,6 +37,9 @@ seed_hints:
   - TradingTools/miniend/_run_query.py
   - TradingTools/miniend/query-catalog.md
 seed_protocol: architecture/contracts/SEED_PROTOCOL.md
+provenance_source: "project-store: E:/1TradingApp/.hermes/skills"
+provenance_version: "2.0"
+provenance_verified_utc: "2026-12-09"
 ---
 
 # miniend
@@ -109,8 +112,6 @@ on demand rather than paying for it on every `miniend` trigger.
 | **event_measurer.py** | **Resolution-agnostic event measurement** — any event spec, `--bars 1min/15sec/5sec/hybrid`. See `event-pattern-detection` skill. | event_name, --date, --bars |
 | **event_london_open_v1.py** | **Multi-resolution 09:00 event engine** — 5/15/1-min bars, `--bars`, `--aggregate`, `--normalized` (clean 0%=baseline timeline), `--min-range N`. `--normalized` caps drop% at ±200% for <50-tick events and floors peak at 40 ticks for <40-tick events. | --date, --bars, --aggregate, --normalized, --min-range |
 | **event_london_open_normalized.py** | **Normalized 09:00 timeline** — 0% baseline (08:58), peak=100%, drop%/recovery %. ≥14 tick noise floor, index-based baseline. Capping for <40-tick events (floor peak at 40), ±200% cap for 40-50 tick range. See `event-pattern-detection` pitfall #15. | --all-dates |
-| **measure_event_bars.py** | Average buildup/sell durations across resolutions | — |
-| **measure_0900_event.py** | Per-day direction, surge, timing for 09:00 UTC event | — |
 | **available_instruments** | List instruments in both DuckDB databases | (none) |
 
 ## 🗄️ Database Schema Reference

@@ -9,6 +9,14 @@ shared tools.
 **Owner skill:** `section-retirement` (+ `references/section-restructuring.md`) holds the
 mechanical relocation rules. This file holds the **repeatable sequence and the policies**.
 
+**End-to-end umbrella:** `docs/SECTION_PIPELINE.md` — the whole window→detector→DB→chart→
+report→restructure chain with the registration points and the current per-section gap audit.
+Read it first; **this file is its §6** (evaluation → restructure).
+
+**Open decisions (do not implement until decided):** `docs/START_OF_HOUR_REPORT_OPTIONS.md` —
+one shared start-of-hour renderer vs one cross-section report; deferred until the 10-11am
+section has been watched through a live session.
+
 All times UTC. Half-open windows. Prices in points.
 
 ---

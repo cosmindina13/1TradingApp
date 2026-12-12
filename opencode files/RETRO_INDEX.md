@@ -71,3 +71,6 @@ A failed retro step warns and skips the row; it never alters a dispatch's exit c
 2026-11-26 | Band lookup and AVG pane band label/width | supervisor | 104 | 5 | 2 | 2 | .opencode/team/runs/20261126-2003-band-lookup/retro.md
 2026-11-26 | Spike-chart band integration steps 5-8 | supervisor | 98 | 4 | 0 | 1 | .opencode/team/runs/20261126-2054-band-integration/retro.md
 2026-11-26 | Spike chart dots and hover volume updates | supervisor | 4 | 0 | 0 | 1 | .opencode/team/runs/retro-20261126-212736/retro.md
+2026-11-27 | Flatten 09-10am_open section restructure | supervisor | 204 | 8 | 0 | 4 | .opencode/team/runs/20261127-0900-flatten-0910am/retro.md
+2026-11-27 | Resuming 09-10am_open flatten | supervisor | 30 | 1 | 0 | 1 | .opencode/team/runs/retro-20261127-031254/retro.md
+2026-11-29 | Section 10-11am_open flat-shape gaps G1-G8 via Bonsai | supervisor | 82 | 3 | 0 | 2 | .opencode/team/runs/20261129-0538-1011-flat/retro.md

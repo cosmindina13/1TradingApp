@@ -1,6 +1,6 @@
 ---
 name: daily-events
-description: "Detect daily NQ event patterns using hybrid bar resolution. Three components: resistance signal at peak, buildup length, and sell-off. Covers Pre-London (06:45-07:50 UTC) and extends to other session events as they are added."
+description: "Detect daily NQ events: resistance, buildup, sell-off."
 trigger_keywords:
   - "pre-london"
   - "pre-london scanner"
@@ -35,6 +35,9 @@ seed_hints:
   - TradingTools/miniend/scripts/10-11am_open/tools/event_length_measurer.py
   - TradingTools/miniend/scripts/09-10am_open/tools/event_london_opening.py
 seed_protocol: architecture/contracts/SEED_PROTOCOL.md
+provenance_source: "project-store: E:/1TradingApp/.hermes/skills"
+provenance_version: "2.0"
+provenance_verified_utc: "2026-12-09"
 ---
 
 # daily-events
@@ -81,7 +84,6 @@ not make live trading decisions.
 - Measurement engine: `TradingTools/miniend/scripts/event_measurer.py`
 - 09:00 engine: `TradingTools/miniend/scripts/09-10am_open/event_london_open_v1.py`
 - Event schedule: `TradingTools/miniend/TradingWorkflow/Daily_Events_UTC.md`
-- Event checklist: `TradingTools/miniend/TradingWorkflow/Trading sessons/event-list.md`
 
 ### Relationships
 
@@ -132,12 +134,10 @@ The embedded `## Contract` below defines ownership, data authority, section rela
 **Standalone scripts (measurement engine):**
 - `E:/1TradingApp/TradingTools/miniend/scripts/event_london_open_v1.py` — **Primary**. Runs the 09:00 event across 5-sec, 15-sec, and 1-min bars. Usage: `python event_london_open_v1.py --date 2026-08-12` or `--all-dates --bars 5sec,15sec,1min --aggregate`. Skips missing days, handles errors per-resolution. **Multi-resolution engine** — does NOT produce normalized output (use `event_london_open_normalized.py` for that).
 - `E:/1TradingApp/TradingTools/miniend/scripts/event_london_open_normalized.py` — Normalized timeline: 0% = 08:58 baseline, peak=100%, then drop/recovery %. Usage: `python event_london_open_normalized.py`. **Hard rules:** ≥14 tick noise floor (skips noise events), index-based baseline filtering (`bars[idx_0858:]` — find idx by checking `b[0].hour == 8 and b[0].minute >= 58` or `b[0].hour >= 9`, NOT datetime string comparison). See `event-pattern-detection` pitfall #15.
-- `E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/2026-08-10_NQ_EU_patterns.md` — Event log + full pattern profile including normalized per-day data table.
 
 The 3-component structure (resistance signal → buildup length → sell-off) is the template — each new event gets its own spec in `EVENT_SPECS` within `event_measurer.py`.
 
 **Script:** `E:/1TradingApp/TradingTools/miniend/scripts/pre_london_scanner_v4.py`
-**Quick checklist:** `E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/event-list.md`
 **Event log:** `E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/<date>_NQ_EU_pre-london_patterns.md`
 
 ## Three Components (checked in order)
@@ -225,7 +225,6 @@ sell_pct = (peak_high - sell_low) / denom * 100
 
 ## Event Infrastructure
 
-- **Quick checklist** (`event-list.md`): 3-component at-a-glance status. Read this when something feels off — 30 seconds, 3 checks.
 - **Detailed event log** (`<date>_NQ_EU_pre-london_patterns.md`): Full field schema with all phases (A/B/C/D), per-session values, and multi-day aggregates. Read this only when the event is close or you need precision.
 
 ## Related Skills

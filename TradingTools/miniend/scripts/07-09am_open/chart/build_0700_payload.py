@@ -44,7 +44,7 @@ from shared.spike_builder import SPIKE_X, build_spike_events  # noqa: E402
 from _shared.payload_core import DB, PAYLOAD_WARN_KB, PAYLOAD_FAIL_KB, dumps_payload  # noqa: E402
 PAYLOAD = HERE / "0700_chart_payload.json"
 SCAN = SECTION / "findings" / "07-09am_scan.json"
-BAND_LOOKUP = (SECTION.parent / "charttools-prototype" / "state" / "band_lookup.json")
+BAND_LOOKUP = (HERE.parents[1] / "charttools" / "state" / "band_lookup.json")
 
 #: THE window, one pair for this file: [06:45, 09:15) UTC, minutes of day.
 #: 2026-11-25: widened +15 min each side (was 07:00-09:00) so the buffer shows

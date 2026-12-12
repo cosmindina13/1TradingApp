@@ -1,8 +1,10 @@
-"""Writer for the 10-11am section chart payload. Part of the `chart/` layer.
+"""Writer for the 10-11am section chart payload. Part of the `charttools/` layer.
 
 Owns ONE artifact:
 
-    chart/1010_chart_payload.json   compact data payload (size-gated, see below)
+    1010_chart_payload.json   compact data payload (size-gated, see below),
+                              written BESIDE this emitter in
+                              `charttools/sections/10-11am_open/`
 
 This is a copy of `12-1pm_open/chart/build_1200_payload.py` with ONLY the
 window changed: [10:00, 11:00) UTC instead of [12:00, 13:00), 60 expected bars
@@ -59,11 +61,15 @@ import sys
 from datetime import time
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent                 # .../10-11am_open/chart
-SECTION = HERE.parent                                  # .../10-11am_open
-# scripts/shared lives two levels up from chart/: .../scripts/shared
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+HERE = Path(__file__).resolve().parent     # .../charttools/sections/10-11am_open
+# scripts/ lives three levels up: charttools/sections/10-11am_open -> scripts
+SCRIPTS = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(HERE))
+# The SECTION directory (findings/, context/) is a SIBLING of charttools/, not
+# HERE.parent -- HERE.parent is charttools/sections and would silently look for
+# findings/ in the wrong place.
+SECTION = SCRIPTS / "10-11am_open"
 
 import duckdb  # noqa: E402
 
@@ -305,12 +311,18 @@ def build_payload(all_bars, focus: str, built, bands: list[dict]) -> dict:
 
 
 # ---------------------------------------------------------------- measured events
-# This section's own evidence, under findings/: `<date>_event_data.json` carries the
-# surge (`event1`/`event2`: start_time + direction + length_minutes) and
-# `abs_peak_time` with `volume_ratio_peak_to_avg`. TRAP: `phase` in that file is a
-# STATUS STRING ("BUILDING"), not a detector block — reading it as a dict raises
-# AttributeError (unlike 1-230pm, where `phase` IS a nested result).
-FINDINGS = SECTION / "findings"
+# The authority for these markers is the DB, not the old per-date files: the
+# `length` rows of `section_findings` (written by
+# `10-11am_open/pipelines/migrate_1011_findings.py` from
+# `tools/event_length_measurer.py`) carry the surge (`event1`/`event2`:
+# start_time + direction + length_minutes) and `abs_peak_time` with
+# `volume_ratio_peak_to_avg`. The date is the ROW's `session_date` -- the
+# migration keyed it off the file name, never off a payload that could lie.
+# TRAP: `phase` in that payload is a STATUS STRING ("BUILDING"), not a detector
+# block — reading it as a dict raises AttributeError (unlike 1-230pm, where
+# `phase` IS a nested result).
+SECTION_ID = "10-11am_open"
+LENGTH_TOOL = "length"
 
 
 def _hm(value):
@@ -328,20 +340,44 @@ def _hm(value):
         return None
 
 
+def _length_docs() -> list[tuple[str, dict]]:
+    """[(session_date, payload)] for the `length` rows; WARN + [] if unreadable.
+
+    One DB read, no glob: a missing table or an absent DB is a reported
+    condition (stderr), never a traceback and never a fabricated row.
+    """
+    try:
+        from core import store
+        rows = store.read_rows("section_findings", section_id=SECTION_ID,
+                               tool=LENGTH_TOOL)
+    except Exception as exc:                      # absent DB / missing table
+        print(f"WARN: section_findings read (section_id={SECTION_ID}, "
+              f"tool={LENGTH_TOOL}): {type(exc).__name__}: {exc}", file=sys.stderr)
+        return []
+    out: list[tuple[str, dict]] = []
+    for row in rows:
+        raw = row.get("payload")
+        try:
+            doc = json.loads(raw) if isinstance(raw, str) else raw
+        except Exception as exc:
+            print(f"WARN: {row.get('session_date')}: payload is not JSON: {exc}",
+                  file=sys.stderr)
+            continue
+        if isinstance(doc, dict):
+            out.append((str(row.get("session_date") or "?"), doc))
+    return out
+
+
 def measured_events() -> list[dict]:
-    """Surge + peak markers from this section's findings/ files.
+    """Surge + peak markers from the `length` rows in `section_findings`.
 
     No evidence -> no events: the caller omits the key entirely so the figure prints
     MISSING instead of a fabricated 0.
     """
-    if not FINDINGS.is_dir():
-        return []
     out: list[dict] = []
-    for path in sorted(FINDINGS.glob("*_event_data.json")):
-        rec = _load_json(path)
-        if not isinstance(rec, dict) or rec.get("status") != "OK":
+    for date, rec in _length_docs():
+        if rec.get("status") != "OK":
             continue
-        date = str(rec.get("date") or path.name[:10])
         for slot in ("event1", "event2"):
             ev = rec.get(slot)
             if not isinstance(ev, dict):

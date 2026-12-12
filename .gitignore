@@ -112,3 +112,6 @@ opencode.json.bak-*
 .runtime_tmp/
 .tmp_w7/
 .tmp_probe.py
+
+# .agents/skills is a machine-local junction -> .hermes/skills (canonical, tracked there)
+.agents/skills

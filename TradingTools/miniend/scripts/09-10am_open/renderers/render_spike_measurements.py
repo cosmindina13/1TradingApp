@@ -24,6 +24,13 @@ HEADER = ["UTC range", "**n/days**", "events/day", "up-first",
           "mean pts", "max pts"]
 ALIGN = ["---", ":---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"]
 
+# Table 1 only: same columns plus "spike vol / section avg" right after n/days.
+HEADER_T1 = ["UTC range", "**n/days**", "**spike vol**",
+             "events/day", "up-first",
+             "**consumed**", "H/P/F", "**give-back starts**",
+             "mean pts", "max pts"]
+ALIGN_T1 = ["---", ":---:", ":---:", "---:", "---:", "---:", "---:", "---:", "---:", "---:"]
+
 
 def tbl(headers, rows, aligns=None):
     al = aligns or ["---"] * len(headers)
@@ -116,6 +123,22 @@ def _cluster_rows(clusters, N):
             for r in rr]
 
 
+def _cluster_rows_t1(clusters, N):
+    """Table 1 rows: insert 'spike vol / section avg' right after n/days."""
+    rr = _chron(clusters or [])
+    if not rr:
+        return None
+    out = []
+    for r in rr:
+        sv = r.get("spike_vs_section_mean")
+        sv_cell = f"{sv:.2f}\u00d7" if isinstance(sv, (int, float)) else "-"
+        out.append([f"{r['start']}\u2013{r['end']}", f"{r['n_days']}/{N}",
+                    sv_cell, f"{r['n_events_per_day']}", r["up_first"]]
+                   + cons_cells(r)
+                   + [_pts(r["mean_move_pts"]), _pts(r["max_move_pts"])])
+    return out
+
+
 def build(s):
     p = s["population"]
     c = s["config"]
@@ -133,9 +156,9 @@ def build(s):
     # ---- 1. Where both happen ----------------------------------------
     L.append("## 1. Where both happen \u2014 spike **and** structure break together")
     L.append("")
-    rows = _cluster_rows(s["clusters"]["BOTH"], N)
+    rows = _cluster_rows_t1(s["clusters"]["BOTH"], N)
     if rows:
-        L.append(tbl(HEADER, rows, ALIGN))
+        L.append(tbl(HEADER_T1, rows, ALIGN_T1))
         L.append("")
         lg = s.get("length") or {}
         if lg.get("n"):
@@ -357,6 +380,12 @@ def build(s):
     L.append(f"- **`n/days`** \u2014 on how many of the {N} scanned sessions did "
              f"anything happen in this range. **This is recurrence and it "
              f"is the number to trust.**")
+    L.append("- **`spike vol`** (table 1 only) \u2014 mean of "
+             "each spike's volume divided by the section's own average "
+             "1-minute volume. `2.50\u00d7` = the average spike in this range "
+             "ran 2.5\u00d7 the section's normal volume. Section-owned "
+             "baseline, so each section keeps its own definition of "
+             "\"average\".")
     L.append("- **`events/day`** \u2014 separate spike/break occasions per "
              "active day. A mean, so it is not a cap: a row can exceed it.")
     L.append("- **`consumed`** \u2014 median % of the leg's own range given "

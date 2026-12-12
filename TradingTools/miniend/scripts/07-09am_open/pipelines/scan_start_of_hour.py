@@ -255,7 +255,18 @@ def main() -> int:
 
     out = Path(a.output)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(snap, indent=2, default=str), encoding="utf-8")
+    text = json.dumps(snap, indent=2, default=str)
+    out.write_text(text, encoding="utf-8")
+
+    # ONE scan, every section: keep the shared copy in sync so all section
+    # renderers read the same evidence. Multi-anchor runs only -- a single
+    # anchor must never overwrite the wide snapshot with a narrow one.
+    if len(snap.get("summary", {})) > 1:
+        shared = HERE.parent.parent / "findings" / "start_of_hour_all.json"
+        if shared.resolve() != out.resolve():
+            shared.parent.mkdir(parents=True, exist_ok=True)
+            shared.write_text(text, encoding="utf-8")
+            print(f"synced shared -> {shared}")
     size_mb = out.stat().st_size / 1e6
 
     for an, s in snap["summary"].items():

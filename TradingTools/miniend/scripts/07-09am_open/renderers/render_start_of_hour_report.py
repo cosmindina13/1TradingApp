@@ -53,7 +53,8 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 
 from shared.measurements import summary_stats  # noqa: E402
 
-SNAP = (HERE.parent / "findings") / "start_of_hour_all.json"
+_SNAP_SHARED = HERE.parent.parent / "findings" / "start_of_hour_all.json"  # one wide scan, all 8 anchors
+SNAP = _SNAP_SHARED if _SNAP_SHARED.exists() else (HERE.parent / "findings") / "start_of_hour_all.json"
 SHAPE_SNAP = (HERE.parent / "findings") / "opening_shape_all.json"
 OUT = HERE.parent / "reports" / "report_start_of_hour.md"
 
