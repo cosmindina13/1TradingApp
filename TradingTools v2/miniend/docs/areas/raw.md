@@ -8,6 +8,7 @@ Untouched evidence entering the app: Grid CSV exports and session notes, exactly
 | Path | What it holds |
 |---|---|
 | `incoming/<date>/` | per-date drop zone: `*.csv` Grid exports (tracer globs these) + `*.note.md` decision logs (not yet loaded by the tracer) |
+| `<YYYYMMDD>.csv` | **NinjaTrader replay export (L1/L2 mixed, semicolon) — the market-data drop zone.** Read ONLY by `etl/run_replay_pipeline.py` (CSV → parquet → replaydata.duckdb). Drop the day's file here, then run the one command. See `docs/replay-data-pipeline.md`. |
 | `fills/raw/` | raw fill files (currently empty) |
 | `backlog/MANIFEST.tsv` | backlog manifest (what still waits to be processed) |
 | `archive/old-model/` | superseded raw material from the old model — ARCHIVED, nothing current |

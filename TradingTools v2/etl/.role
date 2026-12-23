@@ -1,1 +1,2 @@
 C4: ETL code at ROOT (was miniend/etl/)
+Replay data pipeline (2026-12-23): run_replay_pipeline.py is the ONE command; csv_to_parquet.py, build_l1_1sec.py, build_l2_1sec.py, build_trades.py, rollup_l1_mtf.py, add_null_safe_views.py, build_obv_mfi.py. Docs: docs/replay-data-pipeline.md

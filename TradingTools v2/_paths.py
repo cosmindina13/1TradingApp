@@ -40,7 +40,8 @@ SESSION_CONTAINERS = REPO_ROOT / "miniend" / "trading_sessions"
 # Owner ruling 2026-12-08: nothing lives outside v2. The whole pipeline sits in
 # three sibling folders under data/:
 #
-#     data/raw/      raw NinjaTrader exports        (STRUCTURE ONLY — no data)
+#     data/raw/      NinjaTrader replay CSV drop zone (<YYYYMMDD>.csv) + session corpus
+#                    (the replay pipeline reads <YYYYMMDD>.csv; see docs/replay-data-pipeline.md)
 #     data/parquet/  replay/ + historical/          (STRUCTURE ONLY — no data)
 #     data/duckdb/   the 5 duckdb/sqlite files      (COPIED IN FULL)
 #

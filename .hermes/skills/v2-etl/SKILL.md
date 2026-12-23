@@ -5,6 +5,12 @@ whenToUse: Load when a task touches NinjaTrader CSV/txt ingestion, replaydata/hi
 trigger_keywords:
   - "etl"
   - "replay pipeline"
+  - "replay stock"
+  - "market data pipeline"
+  - "csv to parquet"
+  - "l1 l2 parquet"
+  - "build_l1_1sec"
+  - "rollup_l1_mtf"
   - "historical pipeline"
   - "ninjatrader"
   - "bars_1min"
@@ -45,8 +51,29 @@ tree — treat as history).
 
 | Half | v2 home | Entry |
 |---|---|---|
-| Market-data ETL (NinjaTrader replay CSV / historical txt → DuckDB) | `TradingTools v2/etl/` | `build_obv_mfi.py` (OBV/MFI); other pipelines live under `etl/` |
+| **Market-data ETL** (NinjaTrader replay CSV → parquet → `replaydata.duckdb`) | `TradingTools v2/etl/` (now holds the ported builders) | **`run_replay_pipeline.py`** — THE one command |
 | Trades report pipeline (Grid CSV / Trading_Index.md → `perf.db`) | `TradingTools v2/etl/trades_report/` | `upload_reports.py` (orchestrator), `upload_session.py` |
+
+### The replay data pipeline (ported 2026-12-23, v1-free)
+
+Drop the day's NinjaTrader export at **`data/raw/<YYYYMMDD>.csv`** (semicolon
+`L1;`/`L2;` mixed) then:
+
+```bash
+.venv/Scripts/python.exe "TradingTools v2/etl/run_replay_pipeline.py" --date 20261130
+.venv/Scripts/python.exe "TradingTools v2/etl/run_replay_pipeline.py" --all
+```
+
+One command runs 7 steps: `csv_to_parquet.py` → `build_l1_1sec.py` →
+`build_l2_1sec.py` → `build_trades.py` → `rollup_l1_mtf.py` (5s/15s/1min) →
+`build_obv_mfi.py` → `add_null_safe_views.py`. Full how-to + verify query:
+`TradingTools v2/docs/replay-data-pipeline.md` (proven on 2026-11-30…12-04).
+
+Reference: `references/replay-pipeline.md` (same how-to, offline copy).
+
+No v1 dependency: all paths resolve through `_paths.py` / `etl/config.py`
+(`RAW_ROOT = data/raw`, `PARQUET_ROOT = data/parquet`, `REPLAY_DB = data/duckdb/replaydata.duckdb`).
+`--skip-csv` (parquet exists) and `--skip-views` are the only knobs.
 
 ## The canonical DB rule (same as v2-miniend)
 

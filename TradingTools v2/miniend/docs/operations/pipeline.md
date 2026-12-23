@@ -1,4 +1,11 @@
 # Pipeline — run stages one by one
+
+> **Two pipelines exist — don't mix them up.**
+> - **Market data (bars/L2/trades):** drop `data/raw/<YYYYMMDD>.csv` then
+>   `.venv/Scripts/python.exe "TradingTools v2/etl/run_replay_pipeline.py" --date <YYYYMMDD>`
+>   → `replaydata.duckdb`. Full how-to: [../../docs/replay-data-pipeline.md](../../docs/replay-data-pipeline.md).
+> - **Session record (trades/lessons):** the upload_session stages below → `perf.db`.
+
 Status: CURRENT (2026-12-12, BUILD_LOG 44). Rules per stage: [../rules/editing/INDEX.md](../rules/editing/INDEX.md)
 
 ## The one-command path (normal use)

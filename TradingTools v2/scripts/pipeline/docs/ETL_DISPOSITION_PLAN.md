@@ -28,6 +28,14 @@ Everything that builds a tick-store (Parquet/L1/L2), renders Streamlit, or audit
 
 ---
 
+> **SUPERSEDED 2026-12-23.** The 8 "OUT — tick-store" scripts (`csv_to_parquet.py`,
+> `build_l1_1sec.py`, `build_l2_1sec.py`, `build_trades.py`, `rollup_l1_mtf.py`,
+> `add_null_safe_views.py`, `run_replay_pipeline.py`, `run_historical_pipeline.py`) were
+> **ported into `TradingTools v2/etl/`** and now feed `replaydata.duckdb` from
+> `data/raw/<YYYYMMDD>.csv` via `etl/run_replay_pipeline.py` (proven 2026-12-23 on 11-30…12-04).
+> The "our plan never reads Parquet" reasoning below no longer holds — the bar tables are
+> built by this chain. Kept for history only; see `docs/replay-data-pipeline.md`.
+
 ## EXCLUDED — 19 scripts, with the reason (so nothing is "lost" by accident)
 
 ### A. NinjaTrader data-pack / tick-store ingestion — 8 files, ~1,431 lines — **OUT (not our flow)**

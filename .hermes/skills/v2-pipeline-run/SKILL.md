@@ -41,6 +41,14 @@ is **section-oriented**: six window packages plus the orchestrator.
 
 v1 original preserved at `.hermes/skills/_v1-reference/run-daily/SKILL.md`.
 
+## Before sections: is the day in the DB?
+
+The section chains read `replaydata.duckdb`. If the day's bars are not in the
+DB yet, load them first (one command, market-data pipeline):
+`.venv/Scripts/python.exe "TradingTools v2/etl/run_replay_pipeline.py" --date <YYYYMMDD>`
+(drop the CSV at `data/raw/<YYYYMMDD>.csv`; see `v2-etl` and
+`docs/replay-data-pipeline.md`). That is data→DB, not a section run.
+
 ## The escalation ladder (stop at first rung that answers)
 
 1. **One section** → `TradingTools v2/scripts/sections/<window>/run_section.py`
