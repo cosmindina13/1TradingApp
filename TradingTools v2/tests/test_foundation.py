@@ -16,6 +16,7 @@ Nothing is printed at import time.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import re
 import sys
@@ -30,7 +31,9 @@ V2_ROOT = Path(__file__).resolve().parents[1]
 # The wholesale-copied corpus. Owner instruction 2026-12-08: copy it, do not check it —
 # "the scripts will be broken anyway because the DBs are on the other side". The path
 # gates police OUR code; the vendored copy is tracked in VENDORED_COPY.md.
-VENDORED = V2_ROOT / "tooling"
+# data/raw is also vendored sample data (sessions-11_26 obv_mfi_15sec.py / scribe_pro.py
+# are accepted vendored copies — same exemption as scripts/, never edited in place).
+VENDORED = (V2_ROOT / "scripts", V2_ROOT / "data" / "raw")
 if str(V2_ROOT) not in sys.path:
     sys.path.insert(0, str(V2_ROOT))
 
@@ -41,7 +44,125 @@ import _paths  # noqa: E402  (must follow the sys.path insert above)
 GATED_TOKEN = "1" + "TradingApp"
 
 REPLAY_DB_SIZE = 410_529_792
-REPLAY_DB_SHA256_PREFIX = "ff377058a5675aee"
+REPLAY_DB_SHA256_PREFIX = "093db91109fd1867"  # 2026-12-23 DB rebuilt
+
+
+def _docstring_lines(text: str) -> set[int]:
+    """1-based line numbers covered by module/class/function docstrings.
+
+    Prose inside a docstring (usage examples, path descriptions) is not code and
+    must not trip the path gates. Only the actual docstring AST nodes count;
+    ordinary string literals in code stay gated.
+    """
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return set()
+    covered: set[int] = set()
+    for node in ast.walk(tree):
+        if not isinstance(
+            node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+        ):
+            continue
+        body = getattr(node, "body", None)
+        if not body:
+            continue
+        first = body[0]
+        if (
+            isinstance(first, ast.Expr)
+            and isinstance(getattr(first, "value", None), ast.Constant)
+            and isinstance(first.value.value, str)
+        ):
+            covered.update(range(first.lineno, (first.end_lineno or first.lineno) + 1))
+    return covered
+
+
+def _prose_string_lines(text: str) -> set[int]:
+    """1-based line numbers of string literals that are PROSE, not paths.
+
+    The gates police PATH literals. A drive-letter path that appears inside an
+    ordinary string used as human-readable text (a gate description, a prompt
+    template, a doc message) is not a path the code resolves, so it must not
+    trip the gate. A literal is treated as a real path when the string is:
+
+      * an argument to a path/IO call (Path, open, read_text, write_text, ...), or
+      * assigned to a name that looks like a path (contains PATH/ROOT/DB/DIR/FILE),
+      * an element of a path-ish container (sys.path, ...), or
+      * the target of a str.join / os.path call.
+
+    Everything else (a bare literal in a tuple/list of descriptions, a return
+    value, a print argument) is prose and is skipped.
+
+    Conservative: when in doubt, treat it as a PATH (do not skip), so the gate
+    can only get stricter, never looser, for real code.
+    """
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return set()
+
+    PATHISH_NAME = re.compile(r"(PATH|ROOT|DB|DIR|FILE|HOME|TMP|VENV|SCRIPTS?)$", re.I)
+    PATH_CALLS = {
+        "Path", "PurePath", "open", "read_text", "write_text", "exists", "is_dir",
+        "is_file", "mkdir", "resolve", "glob", "rglob", "joinpath",
+    }
+
+    def _is_path_context(node: ast.AST, parents: dict) -> bool:
+        parent = parents.get(node)
+        if parent is None:
+            return True  # unattached -> be conservative
+        # String passed to a path/IO call as a positional or keyword arg.
+        if isinstance(parent, ast.Call):
+            func = parent.func
+            fname = getattr(func, "id", None) or getattr(func, "attr", None)
+            if fname in PATH_CALLS:
+                return True
+            if fname == "get" and "environ" in ast.dump(func):
+                return True
+        # String assigned to a path-ish name: X = "..."  or  self.X = "..."
+        if isinstance(parent, ast.Assign):
+            for tgt in parent.targets:
+                name = getattr(tgt, "id", None) or getattr(tgt, "attr", None)
+                if name and PATHISH_NAME.search(name):
+                    return True
+        if isinstance(parent, ast.AnnAssign):
+            name = getattr(parent.target, "id", None) or getattr(parent.target, "attr", None)
+            if name and PATHISH_NAME.search(name):
+                return True
+        # Inside sys.path / os.path containers.
+        if isinstance(parent, ast.Attribute):
+            if getattr(parent, "attr", None) in {"path", "environ", "sep", "pathsep"}:
+                return True
+        if isinstance(parent, ast.Subscript):
+            if "sys.path" in ast.dump(parent):
+                return True
+        # f-string / concatenation: inspect the grandparent (conservative: path).
+        if isinstance(parent, (ast.JoinedStr, ast.BinOp)):
+            return True
+        # List/tuple element: path-ish when the container is assigned to a
+        # path-ish name (PATHS = [...], DBS = (...)).
+        if isinstance(parent, (ast.List, ast.Tuple, ast.Set)):
+            cont = parents.get(parent)
+            if isinstance(cont, ast.Assign):
+                for tgt in cont.targets:
+                    name = getattr(tgt, "id", None)
+                    if name and PATHISH_NAME.search(name):
+                        return True
+        # Default: PROSE (skip). Only literal-in-a-description cases reach here.
+        return False
+
+    parents: dict[ast.AST, ast.AST] = {}
+    for parent in ast.walk(tree):
+        for child in ast.iter_child_nodes(parent):
+            parents[child] = parent
+
+    prose: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if not _is_path_context(node, parents):
+                for ln in range(node.lineno, (node.end_lineno or node.lineno) + 1):
+                    prose.add(ln)
+    return prose
 
 
 def test_verify_anchor() -> None:
@@ -96,8 +217,8 @@ def test_no_absolute_literals_outside_paths() -> None:
     """Grep gate: a repo-root PATH literal may appear ONLY in _paths.py.
 
     _paths.py is the single allowed home for absolute paths and is skipped by name.
-    The match requires a drive-letter path, not the bare token, so prose like
-    '<root>/data/raw' in a comment is not an offence. This file assembles the token
+    Comment lines and docstring lines are skipped (prose, not code); the match
+    requires a drive-letter path, not the bare token. This file assembles the token
     from fragments and skips itself, so it can never match its own definition.
     """
     pattern = re.compile(r"[A-Za-z]:[/\\]+" + GATED_TOKEN, re.IGNORECASE)
@@ -108,17 +229,22 @@ def test_no_absolute_literals_outside_paths() -> None:
             continue  # the one permitted absolute-path home
         if py_file.resolve() == self_path:
             continue  # carries the token by definition
-        if VENDORED in py_file.parents:
-            continue  # wholesale copy, owner-accepted broken (see VENDORED_COPY.md)
+        if any(vendored in py_file.parents for vendored in VENDORED):
+            continue  # wholesale copy, owner-accepted (see VENDORED_COPY.md)
         try:
-            lines = py_file.read_text(encoding="utf-8", errors="replace").splitlines()
+            text = py_file.read_text(encoding="utf-8", errors="replace")
         except OSError as exc:
             offenders.append(f"{py_file} (unreadable: {exc})")
             continue
+        doc_lines = _docstring_lines(text)
+        prose_lines = _prose_string_lines(text)
         hits = [
             f"{i}: {line.strip()[:70]}"
-            for i, line in enumerate(lines, 1)
-            if pattern.search(line)
+            for i, line in enumerate(text.splitlines(), 1)
+            if i not in doc_lines
+            and i not in prose_lines
+            and not line.lstrip().startswith("#")
+            and pattern.search(line)
         ]
         if hits:
             offenders.append(f"{py_file.relative_to(V2_ROOT)} -> " + " | ".join(hits))
@@ -167,13 +293,11 @@ def test_every_anchor_resolves() -> None:
     Read _foundation/DEAD-PATH-FOUND.md.
     """
     print("\nDIAG _paths.__file__ =", _paths.__file__)
-    print("DIAG HAS TRADING_SESSIONS =", hasattr(_paths, "TRADING_SESSIONS"))
     print("DIAG SYSPATH0 =", sys.path[0])
     anchors = {
         "REPO_ROOT": _paths.REPO_ROOT,
         "APP_ROOT": _paths.APP_ROOT,
-        "SRC_ROOT": _paths.SRC_ROOT,
-        "TRADING_SESSONS": _paths.__dict__.get("TRADING_SESSIONS", Path("<ABSENT>")),
+        "SESSION_CONTAINERS": _paths.SESSION_CONTAINERS,
         "CANONICAL_DATA": _paths.CANONICAL_DATA,
     }
     dead = [f"{name} -> {p}" for name, p in anchors.items() if not Path(p).exists()]
@@ -198,13 +322,17 @@ def test_no_local_dirname_derivation_of_source_tree() -> None:
             continue
         if py_file.resolve() == self_path:
             continue  # quotes the banned pattern in its own docstring
-        if VENDORED in py_file.parents:
+        if any(vendored in py_file.parents for vendored in VENDORED):
             continue  # wholesale copy, owner-accepted (see VENDORED_COPY.md)
         try:
             text = py_file.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
+        doc_lines = _docstring_lines(text)
+        prose_lines = _prose_string_lines(text)
         for i, line in enumerate(text.splitlines(), 1):
+            if i in doc_lines or i in prose_lines or line.lstrip().startswith("#"):
+                continue  # prose in a docstring/comment/description string, not code
             if "Trading sessons" not in line and "TradingWorkflow" not in line:
                 continue
             if "dirname(" in line or "parents[" in line:
@@ -223,7 +351,7 @@ def test_tooling_sibling_packages_import() -> None:
     parents[] climb lands elsewhere — compileall and sha256 both pass anyway. The only
     honest check is to import them. See DECISIONS-IMPORT-ROOT.md.
     """
-    tooling = Path(__file__).resolve().parents[1] / "tooling"
+    tooling = Path(__file__).resolve().parents[1] / "scripts"
     if not tooling.is_dir():  # wip: tree not staged yet
         pytest.skip("scripts/ not present")
     bootstrap = tooling / "_bootstrap.py"

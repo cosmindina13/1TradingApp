@@ -30,14 +30,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 from core import store  # noqa: E402
 
 SCAN = HERE.parent / "findings" / "07-09am_scan.json"
 OUT = HERE.parent / "findings" / "volume_episodes.json"
 
-SECTION_ID = "07-09am"
+SECTION_ID = "07-09am_open"
 TOOL = "volume_episodes"
 SOURCE_TOOL = "pipelines/scan_volume_episodes.py"
 TOOL_VERSION = "volume_episodes/1"

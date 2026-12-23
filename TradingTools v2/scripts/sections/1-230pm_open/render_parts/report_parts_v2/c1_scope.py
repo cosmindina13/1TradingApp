@@ -36,7 +36,7 @@ def render(ctx) -> list[str]:
             EXCLUDED_UTC, "865–869"),
         "- Baseline: `{}`, leave-one-out, statistic = {}".format(
             dash_text(baseline.get("kind")), dash_text(baseline.get("statistic"))),
-        "- Source of bars: `TradingTools/data/replaydata.duckdb` (`{}`, `NQ`), read-only".format(
+        "- Source of bars: `TradingTools v2/data/duckdb/replaydata.duckdb` (`{}`, `NQ`), read-only".format(
             dash_text(provenance.get("table"))),
         "- Evidence: `findings/*_event_data.json` ({} files), `event_data/normalized/`, "
             "`event_data/manifest.json` (schema `{}`)".format(

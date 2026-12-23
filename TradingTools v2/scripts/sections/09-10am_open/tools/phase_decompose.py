@@ -43,7 +43,7 @@ import duckdb
 
 from shared.event_phase import PhaseWindows, decompose  # noqa: E402
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 #: The 11:00 clock shifted onto 09:00. Same offsets, different anchor.
 NINE_AM_WINDOWS = PhaseWindows(

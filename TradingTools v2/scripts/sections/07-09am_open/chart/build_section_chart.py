@@ -46,13 +46,13 @@ from plotly.subplots import make_subplots
 from report_parser import parse_section1
 
 # rollover population comes from the shared owner, never restated here
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from shared.population import ROLLOVER_SESSIONS
 
 # NOTE: this module no longer writes anything. It is imported by
 # build_section1_marks.py, which owns the output path and the only write.
 # the chart is a REPORT artifact
-DB = Path(r"E:\1TradingApp\TradingTools\data\replaydata.duckdb")
+DB = Path(r"E:\1TradingApp\TradingTools v2\data\duckdb\replaydata.duckdb")
 INSTRUMENT = "NQ"
 WIN_START = 6 * 60 + 45  # 06:45 -- start early enough to show the buildup
 WIN_END = 9 * 60  # 09:00

@@ -811,10 +811,10 @@ $ "$P" run_section.py --check
 [check] OK at 2026-11-09T14:37:44.934845+00:00
 exit=0                                             # expect exit=0            PASS
 
-$ git status --porcelain -- "TradingTools/miniend/scripts/10-11am_open/*.py" | wc -l
+$ git status --porcelain -- "TradingTools v2/scripts/10-11am_open/*.py" | wc -l
 0                                                  # expect 0                 PASS
 
-$ git status --porcelain -- "TradingTools/miniend/scripts/shared/*.py" | wc -l
+$ git status --porcelain -- "TradingTools v2/scripts/shared/*.py" | wc -l
 0                                                  # shared/ untouched        PASS
 
 $ ls .opencode/team/runs/20261109-1416-phase1-verdicts/

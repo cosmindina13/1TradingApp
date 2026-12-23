@@ -51,8 +51,8 @@ from shared.measurements import segment_metrics  # noqa: E402
 from shared.structure import LegConfig, detect_legs as _detect_legs  # noqa: E402
 import duckdb
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-OUTPUT_DIR = "E:/1TradingApp/TradingTools/miniend/scripts/09-10am_open/findings"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
+OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")  # v2
 TICK = 0.25                 # NQ tick size -> 4 ticks per point
 
 # ---------------------------------------------------------------------------

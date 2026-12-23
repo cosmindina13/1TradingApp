@@ -21,7 +21,7 @@ The payload is reduced BY DESIGN, never truncated:
 What is kept: per session `close`, `volume`, and the spike minutes the
 trailing-30 tie-in flags -- exactly what the figure draws.
 
-Bars come from `TradingTools/data/replaydata.duckdb`, opened READ-ONLY.
+Bars come from `TradingTools v2/data/duckdb/replaydata.duckdb`, opened READ-ONLY.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent                 # .../1-230pm_open/chart
 SECTION = HERE.parent                                  # .../1-230pm_open
 # scripts/shared lives two levels up from chart/: .../scripts/shared
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(HERE))
 
 import duckdb  # noqa: E402
@@ -42,7 +42,7 @@ import duckdb  # noqa: E402
 import build_section_chart  # noqa: E402
 from shared import population  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 OUT = SECTION / "reports" / "1-230pm_chart.html"
 PREV = HERE / "_prev" / "1-230pm_chart.html"
 PAYLOAD = HERE / "1230_chart_payload.json"

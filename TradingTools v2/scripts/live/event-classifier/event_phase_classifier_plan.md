@@ -6,7 +6,7 @@ Classify NQ EU sessions by event structure — is the 09:00 event a clean single
 ## Status
 
 ### Completed
-- **`event_phase_classifier.py`** — working script at `E:/1TradingApp/TradingTools/miniend/scripts/event_phase_classifier.py`
+- **`event_phase_classifier.py`** — working script at `E:/1TradingApp/TradingTools v2/scripts/event_phase_classifier.py`
   - Uses 1-min bars over 08:45-10:00 UTC window
   - Classifies into: `CLEAR_0900`, `BUILDING`, `PRE_EVENT`, `LATE_BUILD`, `MIXED`
   - Supports `--date`, `--all-dates`, `--aggregate` flags
@@ -34,7 +34,7 @@ Key finding: Only 2/12 sessions have the classic textbook 09:00 surge. 50% BUILD
 4. **Correlate with price action**: Does BUILD class = larger overall range? Does PRE_EVENT = reversal day?
 
 ## Files
-- `E:/1TradingApp/TradingTools/miniend/scripts/event_phase_classifier.py` — main classifier
-- `E:/1TradingApp/TradingTools/miniend/scripts/event_london_open_v1.py` — normalized event measurement
-- `E:/1TradingApp/TradingTools/miniend/scripts/event_london_open_normalized.py` — general-purpose normalized analyzer
-- `E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/2026-08-10_NQ_EU_patterns.md` — patterns file
+- `E:/1TradingApp/TradingTools v2/scripts/event_phase_classifier.py` — main classifier
+- `E:/1TradingApp/TradingTools v2/scripts/event_london_open_v1.py` — normalized event measurement
+- `E:/1TradingApp/TradingTools v2/scripts/event_london_open_normalized.py` — general-purpose normalized analyzer
+- `E:/1TradingApp/TradingTools v2/TradingWorkflow/Trading sessons/2026-08-10_NQ_EU_patterns.md` — patterns file

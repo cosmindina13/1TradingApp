@@ -27,7 +27,7 @@ from typing import Any
 import duckdb
 
 SCHEMA_VERSION = 1
-DEFAULT_DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DEFAULT_DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 
 def parse_time(value: str) -> time:

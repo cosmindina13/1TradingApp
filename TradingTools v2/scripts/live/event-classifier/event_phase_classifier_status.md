@@ -5,7 +5,7 @@
 ## What's Done
 
 ### 1. event_phase_classifier.py (DONE, WORKING)
-- **Path**: `E:/1TradingApp/TradingTools/miniend/scripts/event_phase_classifier.py`
+- **Path**: `E:/1TradingApp/TradingTools v2/scripts/event_phase_classifier.py`
 - **Method**: 1-min bars, 08:45-10:00 UTC window, 3-phase comparison
 - **Logic**: Find absolute high → check which phase (08:45-09:00 / 09:00-09:15 / 09:15-10:00) it falls in → classify
 - **Patterns**: CLEAR_0900, BUILDING, PRE_EVENT, LATE_BUILD, MIXED

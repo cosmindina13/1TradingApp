@@ -30,7 +30,7 @@ import os
 import re
 from datetime import datetime, timezone, timedelta
 
-DB = r"E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = r"E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 
 def load_bars(date_str: str):

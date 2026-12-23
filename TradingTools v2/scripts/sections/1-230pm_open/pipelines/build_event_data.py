@@ -49,7 +49,7 @@ from typing import Any, Iterable, Sequence
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                              # the section root
-sys.path.insert(0, str(ROOT.parent))            # scripts/ — shared/ lives there
+sys.path.insert(0, str(ROOT.parent.parent))     # scripts/ — v2: sections/ adds a level
 
 from shared.consumption import (                # noqa: E402
     NOT_FOUND as NO_WIDE_EVENT,
@@ -64,7 +64,7 @@ from shared.measurements import points_to_ticks  # noqa: E402
 from shared.population import ROLLOVER_SESSIONS, usable_sessions  # noqa: E402
 from shared.measurements import normalize_surge  # noqa: E402
 
-DEFAULT_DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DEFAULT_DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 CONTRACT = "miniend.result/1.0"
 SCHEMA = "miniend.event_data/1"
 

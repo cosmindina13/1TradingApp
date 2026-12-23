@@ -26,7 +26,7 @@ _V2_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))  # 'TradingTools v2'
 if _V2_ROOT not in sys.path:
     sys.path.insert(0, _V2_ROOT)
 import _paths  # noqa: E402
-INDEX_MD = str(_paths.V2_INDEX_MD)
+INDEX_MD = str(_paths.OUT_ROOT / "Trading_Index.md")
 
 # ── Valid grades ─────────────────────────────────────────────────────────────
 VALID_GRADES = ['A+', 'A', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F']

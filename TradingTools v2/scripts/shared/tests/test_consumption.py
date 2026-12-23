@@ -10,7 +10,7 @@ before the resolution window began - failures that all looked like detector
 bugs. Clock-based construction makes that class of error impossible.
 
 Run: "E:/1TradingApp/.venv/Scripts/python.exe" -m pytest
-     E:/1TradingApp/TradingTools/miniend/scripts/shared/tests -q
+     E:/1TradingApp/TradingTools v2/scripts/shared/tests -q
 """
 
 from __future__ import annotations

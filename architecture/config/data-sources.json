@@ -55,7 +55,13 @@
     "historical_database",
     "v2_scribe_entrypoint",
     "v2_upload_session",
-    "v2_miniend_docs"
+    "v2_miniend_docs",
+    "v2_07-09am_open_run_section",
+    "v2_09-10am_open_run_section",
+    "v2_10-11am_open_run_section",
+    "v2_11-12am_open_run_section",
+    "v2_12-1pm_open_run_section",
+    "v2_1-230pm_open_run_section"
    ]
   }
  },
@@ -225,6 +231,42 @@
   },
   "v2_miniend_docs": {
    "path": "TradingTools v2/miniend/docs/INDEX.md",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "v2_07-09am_open_run_section": {
+   "path": "TradingTools v2/scripts/sections/07-09am_open/run_section.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "v2_09-10am_open_run_section": {
+   "path": "TradingTools v2/scripts/sections/09-10am_open/run_section.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "v2_10-11am_open_run_section": {
+   "path": "TradingTools v2/scripts/sections/10-11am_open/run_section.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "v2_11-12am_open_run_section": {
+   "path": "TradingTools v2/scripts/sections/11-12am_open/run_section.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "v2_12-1pm_open_run_section": {
+   "path": "TradingTools v2/scripts/sections/12-1pm_open/run_section.py",
+   "kind": "file",
+   "fingerprint": "sha256",
+   "required": true
+  },
+  "v2_1-230pm_open_run_section": {
+   "path": "TradingTools v2/scripts/sections/1-230pm_open/run_section.py",
    "kind": "file",
    "fingerprint": "sha256",
    "required": true

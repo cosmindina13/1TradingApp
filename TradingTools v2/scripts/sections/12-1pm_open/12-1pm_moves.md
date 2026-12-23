@@ -6,12 +6,12 @@
 |---|---|
 | Engine | `shared/smc_events.py` (same legs as 11–12am tool 5) |
 | Data | `replaydata.duckdb`, `bars_1min`, NQ |
-| Population | **17/20** (3 rollover days excluded) |
+| Population | **21/24** (3 rollover days excluded) |
 | Scan | 11:40–13:00 · section **12:00–13:00** |
 | Windows | 11:40–12:00 is lead-in context, kept but not measured |
 | Size gate | share of the session's own 12–1pm range (ladder) |
 | Length gate | minutes (ladder) |
-| Coverage | **17/17** sessions with a complete 12:00–13:00 hour |
+| Coverage | **21/21** sessions with a complete 12:00–13:00 hour |
 
 > **PROVISIONAL.** Every day below is a *named* day — falsification
 > only, never calibration. **No cross-session claim is made yet**; the
@@ -21,10 +21,10 @@
 
 | read this | value |
 |---|---|
-| legs clearing both gates | **66/184** legs |
-| sessions with ≥1 major move | **17/17** sessions |
-| concluded at the working default 60% | **50/66** major moves |
-| concluded at 40% (user's original) | **59/66** major moves |
+| legs clearing both gates | **84/231** legs |
+| sessions with ≥1 major move | **21/21** sessions |
+| concluded at the working default 60% | **66/84** major moves |
+| concluded at 40% (user's original) | **77/84** major moves |
 
 **Read first:** the ladder — a conclusion at 40% is a pause, at 60%+ it is a turn.
 
@@ -50,10 +50,10 @@ at the same time, so there is nothing to validate — the ruling from
 
 | | |
 |---|---|
-| sessions measured | **17/17** |
-| legs found in 12–1pm | **184** |
-| **legs clearing BOTH gates** | **66/184** |
-| sessions with ≥1 major move | **17/17** |
+| sessions measured | **21/21** |
+| legs found in 12–1pm | **231** |
+| **legs clearing BOTH gates** | **84/231** |
+| sessions with ≥1 major move | **21/21** |
 
 ## 2. Market direction per session
 
@@ -79,6 +79,10 @@ finish lower. Neither alone is the answer.
 | 2026-09-01 | **UP** | 4 | 4 | 168.75 | 156.75 | 12.0 | 92.5 | -34.25 |
 | 2026-09-02 | **UP** | 5 | 5 | 329.25 | 143.75 | 185.5 | 254.75 | 94.25 |
 | 2026-09-15 | **DOWN** | 7 | 7 | 158.25 | 158.75 | -0.5 | 39.5 | 24.0 |
+| 2026-11-24 | **UP** | 6 | 6 | 382.5 | 379.5 | 3.0 | 191.25 | -80.5 |
+| 2026-11-25 | **UP** | 5 | 5 | 253.25 | 223.25 | 30.0 | 97.0 | 5.0 |
+| 2026-11-26 | **DOWN** | 7 | 7 | 204.25 | 211.5 | -7.25 | 103.0 | 48.0 |
+| 2026-11-27 | **UP** | 6 | 5 | 246.0 | 168.75 | 77.25 | 137.25 | 88.0 |
 
 ## 3. Size ladder — how many legs clear the gate
 
@@ -87,10 +91,10 @@ at one setting is a threshold artefact.
 
 | size ≥ | major legs | of all legs | sessions with ≥1 |
 |---:|---:|---:|---:|
-| 20% | 81/184 | 44% | 17/17 |
-| 30% | 66/184 | 36% | 17/17 |
-| 40% | 42/184 | 23% | 16/17 |
-| 50% | 26/184 | 14% | 14/17 |
+| 20% | 102/231 | 44% | 21/21 |
+| 30% | 84/231 | 36% | 21/21 |
+| 40% | 54/231 | 23% | 20/21 |
+| 50% | 36/231 | 16% | 18/21 |
 
 ## 4. Length ladder — how many legs clear the gate
 
@@ -98,18 +102,18 @@ Size fixed at 30%.
 
 | ≥ min | major legs | of all legs | sessions with ≥1 |
 |---:|---:|---:|---:|
-| 3 min | 96/184 | 52% | 17/17 |
-| 5 min | 66/184 | 36% | 17/17 |
-| 10 min | 17/184 | 9% | 12/17 |
-| 15 min | 3/184 | 2% | 3/17 |
+| 3 min | 117/231 | 51% | 21/21 |
+| 5 min | 84/231 | 36% | 21/21 |
+| 10 min | 18/231 | 8% | 13/21 |
+| 15 min | 4/231 | 2% | 4/21 |
 
 ## 5. Fractal window ladder
 
 | window | legs | major legs | sessions with ≥1 |
 |---:|---:|---:|---:|
-| 2 | 184 | 66/184 | 17/17 |
-| 3 | 130 | 62/130 | 17/17 |
-| 5 | 81 | 50/81 | 16/17 |
+| 2 | 231 | 84/231 | 21/21 |
+| 3 | 163 | 81/163 | 21/21 |
+| 5 | 105 | 67/105 | 20/21 |
 
 ## 6. Per-session detail — the major moves only
 
@@ -264,6 +268,44 @@ Size fixed at 30%.
 | 5 | 12:35–12:40 | DOWN | 6 | 22.25 | 56.3 |
 | 6 | 12:40–12:47 | UP | 8 | 29.0 | 73.4 |
 
+### 2026-11-24 — **UP**, 191.25 pt range, -80.5 pt net
+
+| # | leg | dir | min | pts | size % of section |
+|---:|---|---|---:|---:|---:|
+| 1 | 12:03–12:07 | UP | 5 | 66.0 | 34.5 |
+| 2 | 12:07–12:21 | DOWN | 15 | 130.75 | 68.4 |
+| 3 | 12:39–12:45 | UP | 7 | 105.0 | 54.9 |
+| 4 | 12:47–12:54 | UP | 8 | 58.5 | 30.6 |
+
+### 2026-11-25 — **UP**, 97.0 pt range, 5.0 pt net
+
+| # | leg | dir | min | pts | size % of section |
+|---:|---|---|---:|---:|---:|
+| 1 | 12:08–12:16 | UP | 9 | 49.0 | 50.5 |
+| 2 | 12:16–12:21 | DOWN | 6 | 49.0 | 50.5 |
+| 3 | 12:21–12:27 | UP | 7 | 71.0 | 73.2 |
+| 4 | 12:27–12:32 | DOWN | 6 | 39.25 | 40.5 |
+| 5 | 12:32–12:37 | UP | 6 | 65.25 | 67.3 |
+| 6 | 12:37–12:42 | DOWN | 6 | 59.75 | 61.6 |
+
+### 2026-11-26 — **DOWN**, 103.0 pt range, 48.0 pt net
+
+| # | leg | dir | min | pts | size % of section |
+|---:|---|---|---:|---:|---:|
+| 1 | 12:08–12:12 | DOWN | 5 | 53.5 | 51.9 |
+| 2 | 12:12–12:19 | UP | 8 | 50.25 | 48.8 |
+| 3 | 12:19–12:25 | DOWN | 7 | 32.0 | 31.1 |
+| 4 | 12:29–12:35 | DOWN | 7 | 37.5 | 36.4 |
+| 5 | 12:35–12:41 | UP | 7 | 52.0 | 50.5 |
+
+### 2026-11-27 — **UP**, 137.25 pt range, 88.0 pt net
+
+| # | leg | dir | min | pts | size % of section |
+|---:|---|---|---:|---:|---:|
+| 1 | 12:10–12:18 | UP | 9 | 97.75 | 71.2 |
+| 2 | 12:26–12:30 | DOWN | 5 | 43.25 | 31.5 |
+| 3 | 12:30–12:36 | UP | 7 | 45.5 | 33.2 |
+
 
 ## 7. The conclusion rule — when is a major move over?
 
@@ -296,17 +338,17 @@ reported; neither is the answer alone.
 
 ### The ladder
 
-At window=2, size ≥30%, ≥5 min. **17** sessions.
+At window=2, size ≥30%, ≥5 min. **21** sessions.
 
 | consumed ≥ | concluded (adverse) | concluded (by a major move) | still being given back at 13:00 |
 |---:|---:|---:|---:|
-| 40%  ← user's original 40% | 59/66 | 8/66 | 7/66 |
-| 50% | 54/66 | 8/66 | 12/66 |
-| 60%  ← **working default** | 50/66 | 8/66 | 16/66 |
-| 67% | 44/66 | 5/66 | 22/66 |
-| 80% | 40/66 | 4/66 | 26/66 |
+| 40%  ← user's original 40% | 77/84 | 9/84 | 7/84 |
+| 50% | 72/84 | 9/84 | 12/84 |
+| 60%  ← **working default** | 66/84 | 9/84 | 18/84 |
+| 67% | 59/84 | 6/84 | 25/84 |
+| 80% | 54/84 | 5/84 | 30/84 |
 
-`66` is every major move across all measured sessions — the
+`84` is every major move across all measured sessions — the
 denominator, stated once and used throughout.
 
 ### Per-session: how many major moves, and how many concluded
@@ -330,6 +372,10 @@ denominator, stated once and used throughout.
 | 2026-09-01 | 5 | 4 | 0 | 1 |
 | 2026-09-02 | 1 | 0 | 0 | 1 |
 | 2026-09-15 | 6 | 6 | 2 | 0 |
+| 2026-11-24 | 4 | 3 | 0 | 1 |
+| 2026-11-25 | 6 | 6 | 1 | 0 |
+| 2026-11-26 | 5 | 5 | 0 | 0 |
+| 2026-11-27 | 3 | 2 | 0 | 1 |
 
 **Moves per session:** median **4**, range **1–6**.
 
@@ -405,6 +451,24 @@ denominator, stated once and used throughout.
 | 2026-09-15 | 12:28–12:32 | DOWN | 5 | 25.5 | 34.5 | 135.3 | **YES** | no |
 | 2026-09-15 | 12:35–12:40 | DOWN | 6 | 22.25 | 31.75 | 142.7 | **YES** | no |
 | 2026-09-15 | 12:40–12:47 | UP | 8 | 29.0 | 18.0 | 62.1 | **YES** | no |
+| 2026-11-24 | 12:03–12:07 | UP | 5 | 66.0 | 130.75 | 198.1 | **YES** | no |
+| 2026-11-24 | 12:07–12:21 | DOWN | 15 | 130.75 | 117.75 | 90.1 | **YES** | no |
+| 2026-11-24 | 12:39–12:45 | UP | 7 | 105.0 | 53.5 | 51.0 | no | no |
+| 2026-11-24 | 12:47–12:54 | UP | 8 | 58.5 | 50.0 | 85.5 | **YES** | no |
+| 2026-11-25 | 12:08–12:16 | UP | 9 | 49.0 | 49.0 | 100.0 | **YES** | YES |
+| 2026-11-25 | 12:16–12:21 | DOWN | 6 | 49.0 | 97.0 | 198.0 | **YES** | no |
+| 2026-11-25 | 12:21–12:27 | UP | 7 | 71.0 | 45.5 | 64.1 | **YES** | no |
+| 2026-11-25 | 12:27–12:32 | DOWN | 6 | 39.25 | 65.25 | 166.2 | **YES** | no |
+| 2026-11-25 | 12:32–12:37 | UP | 6 | 65.25 | 71.5 | 109.6 | **YES** | no |
+| 2026-11-25 | 12:37–12:42 | DOWN | 6 | 59.75 | 41.5 | 69.5 | **YES** | no |
+| 2026-11-26 | 12:08–12:12 | DOWN | 5 | 53.5 | 67.75 | 126.6 | **YES** | no |
+| 2026-11-26 | 12:12–12:19 | UP | 8 | 50.25 | 41.0 | 81.6 | **YES** | no |
+| 2026-11-26 | 12:19–12:25 | DOWN | 7 | 32.0 | 49.5 | 154.7 | **YES** | no |
+| 2026-11-26 | 12:29–12:35 | DOWN | 7 | 37.5 | 58.5 | 156.0 | **YES** | no |
+| 2026-11-26 | 12:35–12:41 | UP | 7 | 52.0 | 43.5 | 83.7 | **YES** | no |
+| 2026-11-27 | 12:10–12:18 | UP | 9 | 97.75 | 54.25 | 55.5 | no | no |
+| 2026-11-27 | 12:26–12:30 | DOWN | 5 | 43.25 | 93.75 | 216.8 | **YES** | no |
+| 2026-11-27 | 12:30–12:36 | UP | 7 | 45.5 | 38.75 | 85.2 | **YES** | no |
 
 ## What to verify against the chart
 

@@ -49,8 +49,8 @@ from shared.population import usable_sessions  # noqa: E402
 from shared.measurements import segment_metrics  # noqa: E402
 import duckdb
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-OUTPUT_DIR = "E:/1TradingApp/TradingTools/miniend/scripts/09-10am_open/findings"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
+OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")  # v2
 
 # Thresholds (ticks, direction-blind — only magnitude matters)
 BIG_DROP_TICKS = 20     # net < -20t = big

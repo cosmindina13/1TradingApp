@@ -46,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 SNAP = (HERE.parent / "findings") / "07-09am_tools_study.json"
 OUT = (HERE.parent / "findings") / "0716_spike_event.json"
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 #: mirrors event_french_market_v4.py. Kept here so the two cannot drift.
 WIN_START = "07:16:00"

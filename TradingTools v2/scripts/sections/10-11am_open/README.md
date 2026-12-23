@@ -17,7 +17,7 @@ generated projection — never hand-edited.
 `run_section.py` is the **only** entrypoint. There is no second runner.
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open
+cd E:/1TradingApp/TradingTools v2/scripts/10-11am_open
 P="E:/1TradingApp/.venv/Scripts/python.exe"
 
 "$P" run_section.py                        # full chain: build + render + check
@@ -124,3 +124,7 @@ Five tools in `tools/` and three in `pipelines/`, each with why it is NOT in `sh
   NOT superseded by `shared/start_of_hour.py` — that docstring claim is wrong.
 - **Every rate carries numerator AND denominator.** A zero is a result.
 - **No retired file is deleted.** `.retired/` only.
+
+## migrate stage
+
+The `migrate` stage runs `<section>/pipelines/migrate_*_findings.py` (`10-11am_open/pipelines/migrate_1011_findings.py`) and writes `section_findings` rows (`event_data,phase,start_of_hour`) for 21 dates. `--check` asserts 21 distinct `session_date`.

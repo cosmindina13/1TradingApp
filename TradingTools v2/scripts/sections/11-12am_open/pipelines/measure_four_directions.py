@@ -62,12 +62,12 @@ from typing import Any, Sequence
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 import duckdb  # noqa: E402
 from shared.population import usable_sessions, stamp_population  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 EVENT_LO, EVENT_HI = 640, 687      # 10:40 - 11:27, the whole event
 FLOW_LO, FLOW_HI = 640, 660        # 10:40 - 11:00

@@ -33,7 +33,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent                 # .../07-09am_open/chart
 SECTION = HERE.parent                                  # .../07-09am_open
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(HERE))
 
 import duckdb  # noqa: E402

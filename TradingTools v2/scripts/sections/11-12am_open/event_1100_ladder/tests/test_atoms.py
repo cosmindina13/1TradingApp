@@ -3,7 +3,7 @@ only when a regression test covers it - and a test that only pins a value we
 invented is not a test (issue 10).
 
 Run: "E:/1TradingApp/.venv/Scripts/python.exe" -m pytest
-     E:/1TradingApp/TradingTools/miniend/scripts/11-12am_open/event_1100_ladder/tests -q
+     E:/1TradingApp/TradingTools v2/scripts/sections/11-12am_open/event_1100_ladder/tests -q
 """
 
 from __future__ import annotations

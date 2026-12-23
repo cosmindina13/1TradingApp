@@ -23,7 +23,7 @@
 ### pytest (as specified in the task)
 
 ```
-cd E:/1TradingApp/TradingTools/miniend/scripts && E:/1TradingApp/.venv/Scripts/python.exe -m pytest shared_features/ -q
+cd E:/1TradingApp/TradingTools v2/scripts && E:/1TradingApp/.venv/Scripts/python.exe -m pytest shared_features/ -q
 ```
 
 Real output:

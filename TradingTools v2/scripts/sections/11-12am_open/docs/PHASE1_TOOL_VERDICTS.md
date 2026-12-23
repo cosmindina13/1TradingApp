@@ -740,7 +740,7 @@ See the run directory (`review.md`) for the acceptance transcript. Summary:
 
 ### 9.1 Acceptance transcript
 
-Run 2026-11-09T19:54Z, from `TradingTools/miniend/scripts/11-12am_open/`:
+Run 2026-11-09T19:54Z, from `TradingTools v2/scripts/11-12am_open/`:
 
 ```text
 $ wc -l docs/PHASE1_TOOL_VERDICTS.md

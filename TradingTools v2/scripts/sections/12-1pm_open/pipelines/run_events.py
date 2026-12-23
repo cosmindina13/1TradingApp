@@ -41,7 +41,9 @@ import sys
 from pathlib import Path
 
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+# scripts/ is 3 levels up from pipelines/<file>.py in the v2 layout
+# (scripts/sections/<section>/pipelines/x.py) — the old tree had only 2.
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.population import stamp_population, usable_sessions  # noqa: E402
 
 import duckdb
@@ -62,7 +64,7 @@ try:  # loaded by run_section.py: the section dir is on sys.path
 except ImportError:  # run directly: `python pipelines/run_events.py`
     import store_adapter  # noqa: E402,F401
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 REPORTS = SECTION / "reports"
 OUT = SECTION / "12-1pm_events.md"
 

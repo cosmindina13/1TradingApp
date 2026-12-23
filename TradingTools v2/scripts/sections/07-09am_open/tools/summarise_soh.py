@@ -55,12 +55,12 @@ from typing import Any, Sequence
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 from core import store  # noqa: E402
 from shared.measurements import summary_stats  # noqa: E402
 
-SECTION_ID = "07-09am"
+SECTION_ID = "07-09am_open"
 TOOL = "start_of_hour"
 
 #: (key, label, unit) for the magnitude table.
@@ -327,7 +327,7 @@ SELECT session_date,
        json_extract_string(payload, '$.readings."08:00".measurement.event.direction')      AS dir_0800,
        derived_at_utc
 FROM section_findings
-WHERE section_id = '07-09am' AND tool = 'start_of_hour'
+WHERE section_id = '07-09am_open' AND tool = 'start_of_hour'
 ORDER BY session_date;
 
 -- Long format (one row per session-anchor) needs a json_each unpivot:
@@ -335,7 +335,7 @@ ORDER BY session_date;
 --        json_extract_string(value, '$.measurement.event.direction') AS dir,
 --        json_extract(value, '$.measurement.event.move_pts')::DOUBLE AS move_pts
 -- FROM section_findings, json_each(payload -> 'readings')
--- WHERE section_id = '07-09am' AND tool = 'start_of_hour'
+-- WHERE section_id = '07-09am_open' AND tool = 'start_of_hour'
 -- ORDER BY session_date, anchor;"""
 
 

@@ -43,7 +43,7 @@ After any doc or stage change, run **both** gates — they check different thing
 and either one alone will miss a regression:
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts
+cd E:/1TradingApp/TradingTools v2/scripts
 P="E:/1TradingApp/.venv/Scripts/python.exe"
 "$P" 07-09am_open/run_section.py --check   # report freshness (exits 2 on drift)
 "$P" tools/section_meta.py --check         # doc + stage metadata (exits 1)
@@ -65,7 +65,7 @@ Cross-section authority lives one level up:
 ## The one command
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open
+cd E:/1TradingApp/TradingTools v2/scripts/07-09am_open
 "E:/1TradingApp/.venv/Scripts/python.exe" run_section.py
 ```
 
@@ -87,7 +87,7 @@ evidence.
 ### Flags on the section's own command
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open
+cd E:/1TradingApp/TradingTools v2/scripts/07-09am_open
 P="E:/1TradingApp/.venv/Scripts/python.exe"
 
 "$P" run_section.py                 # full rebuild + reports + check
@@ -153,7 +153,7 @@ them back into one file is the exact edit that deleted 570 lines twice.
 `scan` → `report` → `changes`, because each reads the previous one's output.
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open
+cd E:/1TradingApp/TradingTools v2/scripts/07-09am_open
 P="E:/1TradingApp/.venv/Scripts/python.exe"
 
 "$P" pipelines/scan_07_09am.py        # -> findings/07-09am_scan.json

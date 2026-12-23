@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT.parent))          # scripts/ — shared/ lives there
 from core import store  # noqa: E402
 from shared.coverage import coverage_from_counts  # noqa: E402
 from shared.measurements import normalize_surge  # noqa: E402
-DEFAULT_DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DEFAULT_DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 CONTRACT = "miniend.result/1.0"
 
 #: Evidence now lives in `section_findings`, one row per (tool, session_date).

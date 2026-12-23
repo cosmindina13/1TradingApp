@@ -52,7 +52,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))  # scripts/ -> core.store
+sys.path.insert(0, str(HERE.parent.parent))  # scripts/ (v2: sections/ adds a level)  # scripts/ -> core.store
 REPORTS = HERE / "reports"
 SECTION_ID = "09-10am_open"
 

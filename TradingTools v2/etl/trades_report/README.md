@@ -164,7 +164,7 @@ streamlit run src/pages/2_Performance_Report.py
 
 ## Database Schema (perf.db)
 
-> Column-level truth for ALL tables (including `daily_sessions`, not covered here): **`TradingTools/data/perf.db.schema.md`** (canonical, live-verified).
+> Column-level truth for ALL tables (including `daily_sessions`, not covered here): **`TradingTools v2/data/duckdb/perf.db.schema.md`** (canonical, live-verified).
 
 ### `trades` (main table)
 | Column | Type | Description |

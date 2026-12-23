@@ -37,11 +37,11 @@ from datetime import datetime, date
 # (it swapped the three September sessions for three rollover days with
 # zero bars). One query, one population, every section.
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.population import usable_sessions  # noqa: E402
 import duckdb
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")
 
 # The clock is a PARAMETER (Phase 2B-1, V2 verdict R2). These three are only

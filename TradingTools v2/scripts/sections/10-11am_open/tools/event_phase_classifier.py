@@ -49,7 +49,7 @@ from collections import Counter
 # (it swapped the three September sessions for three rollover days with
 # zero bars). One query, one population, every section.
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.population import usable_sessions  # noqa: E402
 # V3 REPLACE: the leg segmentation and the bucket rule are shared algorithms
 # (shared/structure.py), not section code. The section keeps only its window
@@ -61,7 +61,7 @@ from shared.structure import (  # noqa: E402
 )
 import duckdb
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")
 
 TICK = 0.25                 # NQ tick size -> 4 ticks per point

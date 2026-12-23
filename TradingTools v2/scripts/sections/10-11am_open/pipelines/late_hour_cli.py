@@ -13,7 +13,7 @@ from typing import Any
 
 import duckdb
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from shared.population import usable_sessions
 
 
@@ -25,7 +25,7 @@ core = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = core
 SPEC.loader.exec_module(core)
 
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 OUTPUT_DIR = HERE.parent / "context" / "findings"
 
 

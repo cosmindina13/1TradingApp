@@ -28,7 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent                  # .../1-230pm_open/chart
 SECTION = HERE.parent                                   # .../1-230pm_open
 # scripts/shared lives two levels up from chart/: .../scripts/shared
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(HERE))
 
 import duckdb  # noqa: E402
@@ -37,7 +37,7 @@ import build_1230_chart  # noqa: E402
 import build_section_chart  # noqa: E402
 from shared import population  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 MAIN_MD = SECTION / "reports" / "1-230pm.md"
 OUT_HTML_NAME = "1-230pm.html"
 OUT_HTML = SECTION / "reports" / OUT_HTML_NAME

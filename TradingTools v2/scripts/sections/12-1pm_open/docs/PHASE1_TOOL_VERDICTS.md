@@ -636,7 +636,7 @@ is mandatory and 8.3 must be decided by the human, not by the implementer.
 
 ## Verification
 
-Acceptance run 2026-11-10, from `TradingTools/miniend/scripts/12-1pm_open/` unless noted.
+Acceptance run 2026-11-10, from `TradingTools v2/scripts/12-1pm_open/` unless noted.
 
 ```text
 $ wc -l docs/PHASE1_TOOL_VERDICTS.md
@@ -652,10 +652,10 @@ $ "E:/1TradingApp/.venv/Scripts/python.exe" run_section.py --check
 [check] OK at 2026-11-10T17:05:14.724410+00:00
 exit=0                                                                     PASS  (expect exit=0)
 
-$ git status --porcelain -- 'TradingTools/miniend/scripts/12-1pm_open/*.py' | wc -l
+$ git status --porcelain -- 'TradingTools v2/scripts/12-1pm_open/*.py' | wc -l
 0                                                                          PASS  (expect 0)
 
-$ git status --porcelain -- TradingTools/miniend/scripts/12-1pm_open/
+$ git status --porcelain -- TradingTools v2/scripts/12-1pm_open/
  M  KNOWN_ISSUES.md            (pointer repairs only)
  M  README.md                  (pointer repairs only)
  M  docs/EVENT_INVENTORY.md    (pointer repairs only)

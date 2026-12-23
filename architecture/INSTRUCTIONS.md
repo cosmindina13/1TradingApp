@@ -1,7 +1,7 @@
 # 🗺️ 1TradingApp — Instruction & Doc Map
 
 > **Master index** of every file in this app that carries instructions, rules, schemas, or playbooks.
-> Last audited: **2026-12-12 UTC**. When you add/remove an instruction-bearing file, update this list.
+> Last audited: **2026-12-20 UTC**. When you add/remove an instruction-bearing file, update this list.
 > Purpose: the agent should NEVER have to re-explore the app to find where instructions live.
 >
 > **Root architecture:** `architecture/ARCHITECTURE.md` is the stable component map and agent-navigation contract.
@@ -43,6 +43,9 @@ contracts, but the owning skill is the canonical architecture authority.
 | `architecture/ARCHITECTURE.md` | ✅ **CANONICAL COMPONENT MAP** — stable boundaries, data flow, authority, and navigation |
 | `TradingTools v2/Plans/Approved plan (not started)/Trading PRODUCTION/S1_FINAL.md` | ✅ **v2 CANONICAL MAP** — frozen tree/ownership spec (pointer, never copy); enforcement is `.role` markers + `test_tree_frozen` |
 | `TradingTools v2/miniend/docs/INDEX.md` | ✅ v2 documentation map (operations/rules/areas) |
+| `architecture/docs/v2-navigation.md` | ✅ **v2 START-HERE** — decision tree for any `TradingTools v2/` task (run a section / find a report / what is frozen / what is not built) |
+| `architecture/docs/v2-map.md` | ✅ v2 whole-area map — top-level areas, `scripts/` line map, data flow, evidence location (points at S1_FINAL, never copies it) |
+| `architecture/docs/v2-sections.md` | ✅ v2 per-section decision aid — 6 time-window sections: UTC window, stages, census, chart, promotion; D1-D9 README-vs-measured disagreements |
 | `TradingTools v2/docs/preserved/` | Foundational plan history archived at the 2026-12-12 S7 split (final BUILD_LOG home) |
 | `architecture/config/contracts.toml` (`v2-miniend`) | v2 deliberately UNADOPTED — evidence lives in DuckDB/rendered MD, no JSON artifacts; `--section v2-miniend` exits 2 cleanly |
 | `architecture/contracts/AI_NAVIGATION.md` | ✅ Three-step AI routing and automation boundary |
@@ -114,6 +117,9 @@ active room labels and data maps. Shared protocols live under
 | `pyproject.toml` | ✅ **CANONICAL PYTHON MANIFEST** | Python runtime, dependencies, pytest, Ruff, package and lint configuration |
 
 ## C2. miniend time-window sections (uniform template)
+
+> v1 only (`TradingTools/miniend/scripts/`). For the v2 time-window sections
+> (`TradingTools v2/scripts/sections/`) start at `architecture/docs/v2-navigation.md`.
 
 Each `TradingTools/miniend/scripts/<window>_open/` section follows the 07-09am
 AS-BUILT template: one orchestrator = build -> render -> check; `findings/` =

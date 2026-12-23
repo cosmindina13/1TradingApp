@@ -1,0 +1,110 @@
+{
+  "depths": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10
+  ],
+  "status": "provisional",
+  "window": {
+    "scan_min_of_day": [
+      640,
+      750
+    ],
+    "measured_min_of_day": [
+      660,
+      720
+    ]
+  },
+  "population": {
+    "query": "SELECT DISTINCT CAST(bucket AS DATE) FROM bars_1min WHERE instrument = 'NQ'",
+    "table": "bars_1min",
+    "all_dates_in_table": 24,
+    "excluded_rollover": [
+      "2026-07-31",
+      "2026-08-05",
+      "2026-08-11"
+    ],
+    "n_sessions": 21,
+    "sessions": [
+      "2026-07-30",
+      "2026-08-03",
+      "2026-08-04",
+      "2026-08-06",
+      "2026-08-07",
+      "2026-08-10",
+      "2026-08-12",
+      "2026-08-13",
+      "2026-08-14",
+      "2026-08-17",
+      "2026-08-18",
+      "2026-08-19",
+      "2026-08-20",
+      "2026-08-21",
+      "2026-09-01",
+      "2026-09-02",
+      "2026-09-15",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "first": "2026-07-30",
+    "last": "2026-11-27"
+  },
+  "sessions_n": 21,
+  "ladder": {
+    "1": {
+      "legs_n": 773,
+      "sessions_n": 21,
+      "median_leg_bars": 3,
+      "agree_with_census_n": 0
+    },
+    "2": {
+      "legs_n": 457,
+      "sessions_n": 21,
+      "median_leg_bars": 5,
+      "agree_with_census_n": 0
+    },
+    "3": {
+      "legs_n": 325,
+      "sessions_n": 21,
+      "median_leg_bars": 6,
+      "agree_with_census_n": 0
+    },
+    "4": {
+      "legs_n": 252,
+      "sessions_n": 21,
+      "median_leg_bars": 7.0,
+      "agree_with_census_n": 0
+    },
+    "5": {
+      "legs_n": 191,
+      "sessions_n": 21,
+      "median_leg_bars": 9,
+      "agree_with_census_n": 0
+    },
+    "6": {
+      "legs_n": 152,
+      "sessions_n": 21,
+      "median_leg_bars": 10.0,
+      "agree_with_census_n": 0
+    },
+    "8": {
+      "legs_n": 109,
+      "sessions_n": 21,
+      "median_leg_bars": 13,
+      "agree_with_census_n": 0
+    },
+    "10": {
+      "legs_n": 84,
+      "sessions_n": 21,
+      "median_leg_bars": 13.5,
+      "agree_with_census_n": 0
+    }
+  }
+}

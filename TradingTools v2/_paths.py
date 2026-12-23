@@ -4,8 +4,8 @@ Canonical path resolver for the TradingTools v2 tree.
 
 Anchors
 -------
-* ``REPO_ROOT``      -> ``.../TradingTools v2``   (the parent of this ``miniend`` dir)
-* ``CANONICAL_DATA`` -> ``.../TradingTools/data`` (the ONLY allowed data literal)
+* ``REPO_ROOT``      -> ``.../TradingTools v2``   (this file sits at the v2 root)
+* ``CANONICAL_DATA`` -> ``.../TradingTools v2/data/duckdb`` (the ONLY allowed DB root)
 * ``FORBIDDEN_DATA`` -> ``.../1TradingApp/data``  (12,288-byte decoy DB root)
 
 v2 reads the canonical DBs **in place** — it does not copy them, and it never
@@ -28,23 +28,13 @@ REPO_ROOT = Path(__file__).resolve().parents[0]
 # non-DB inputs such as the NinjaTrader export folders.
 APP_ROOT = REPO_ROOT.parent
 
-# ── The v1 SOURCE tree (read-only) ───────────────────────────────────────────
-# S1_FINAL section 2 pins SRC = TradingTools/miniend. The v2 tree is a NEW build and
-# deliberately has no miniend/TradingWorkflow node, so any script that needs the live
-# corpus (Grid CSVs, Trading_Index.md, intel notes) must read it from HERE until
-# S1-G7 migrates the corpus into the v2 session containers.
-#
-# Do NOT re-derive this with dirname() hops from a script: counting parents from
-# miniend/etl/trades_report/ lands on 'TradingTools v2', not 'TradingTools', which
-# silently produces a dead path (glob returns empty, nothing raises). That defect
-# shipped once already — see _foundation/DEAD-PATH-FOUND.md.
-SRC_ROOT = APP_ROOT / "TradingTools" / "miniend"
-
-# The live trading corpus inside the v1 tree.
-TRADING_SESSIONS = SRC_ROOT / "TradingWorkflow" / "Trading sessons"
-
-# Back-compat alias: the trades_report ETL (copied from v1) imports TRADING_SESSONS.
-TRADING_SESSONS = TRADING_SESSIONS
+# ── v2 session corpus (the ONLY corpus) ──────────────────────────────────────
+# Owner ruling 2026-12-20: the v1 tree is retired; v2 owns its structure. The
+# old v1 TradingWorkflow/Trading sessons corpus was ABSORBED into v2's session
+# containers (miniend/trading_sessions/<YYYY-MM-DD>/), so no v1 path constant
+# exists here any more. SRC_ROOT / TRADING_SESSIONS / TRADING_SESSONS /
+# V2_TRADING_SESSONS / V2_INDEX_MD / GRID_CSV_DIR were RETIRED 2026-12-21.
+SESSION_CONTAINERS = REPO_ROOT / "miniend" / "trading_sessions"
 
 # ── Data pipeline (ALL INSIDE v2) ────────────────────────────────────────────
 # Owner ruling 2026-12-08: nothing lives outside v2. The whole pipeline sits in
@@ -63,21 +53,9 @@ DUCKDB_ROOT = DATA_ROOT / "duckdb"
 
 # v2 sample corpora (data/raw/) — the Grid CSV + Index copies this build reads.
 RAW_SESSIONS_11_26 = RAW_ROOT / "sessions-11_26"
-V2_TRADING_WORKFLOW_ROOT = RAW_ROOT / "TradingWorkflow"
-V2_TRADING_SESSONS = V2_TRADING_WORKFLOW_ROOT / "Trading sessons"
-V2_INDEX_MD = V2_TRADING_SESSONS / "Trading_Index.md"
 # Merge target: a COPY under _out/, never the read-only source sample.
 OUT_ROOT = RAW_ROOT / "_out"
 OUT_INDEX_MD = OUT_ROOT / "Trading_Index.md"
-
-# ── Grid CSV corpus ──────────────────────────────────────────────────────────
-# MEASURED 2026-12-08 (find, not assumed): V2_TRADING_SESSONS contains **0**
-# "NinjaTrader Grid *.csv" files. The 6 Grid CSVs actually in v2 all live one
-# level down, in data/raw/TradingWorkflow/Old TradingSessons/. Pointing a CSV
-# consumer at V2_TRADING_SESSONS yields an EMPTY GLOB AND NO ERROR — precisely
-# the P1.2 failure mode. So the corpus constant is the directory that really
-# holds them, and it is asserted non-empty by tests/test_paths_resolve.py.
-GRID_CSV_DIR = V2_TRADING_WORKFLOW_ROOT / "Old TradingSessons"
 
 # ── The two and only two absolute path literals ──────────────────────────────
 CANONICAL_DATA = DUCKDB_ROOT  # v2 owns the DBs: data/duckdb/. Copied + sha256-verified.

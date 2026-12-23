@@ -1,0 +1,4179 @@
+{
+  "population": {
+    "sessions": 21,
+    "dates": [
+      "2026-07-30",
+      "2026-08-03",
+      "2026-08-04",
+      "2026-08-06",
+      "2026-08-07",
+      "2026-08-10",
+      "2026-08-12",
+      "2026-08-13",
+      "2026-08-14",
+      "2026-08-17",
+      "2026-08-18",
+      "2026-08-19",
+      "2026-08-20",
+      "2026-08-21",
+      "2026-09-01",
+      "2026-09-02",
+      "2026-09-15",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "first": "2026-07-30",
+    "last": "2026-11-27",
+    "bars_1min": 22084
+  },
+  "config": {
+    "window": "07:00-09:00",
+    "floor": 0.2,
+    "spike_x": 2.0,
+    "near_min": 5,
+    "leg_bars": 10,
+    "tolerance": 5,
+    "min_days": 2,
+    "linkage": "complete",
+    "significance": "SMC-calibrated: leg >= 2 bars AND >= 10% of the section's own range"
+  },
+  "totals": {
+    "events": 517,
+    "spikes": 332,
+    "breaks": 434,
+    "BOTH": 424,
+    "VOL_ONLY": 87,
+    "PRICE_ONLY": 6
+  },
+  "consumption": {
+    "n_consumed_measured": 476,
+    "consumed_mean_pct": 81.3,
+    "consumed_median_pct": 100.0,
+    "grades": {
+      "FULL": "260/476",
+      "HELD": "89/476",
+      "PARTIAL": "127/476"
+    },
+    "by_direction": {
+      "UP": {
+        "n": 244,
+        "consumed_mean_pct": 78.2,
+        "consumed_median_pct": 98.7,
+        "grades": {
+          "FULL": "121/244",
+          "HELD": "60/244",
+          "PARTIAL": "63/244"
+        }
+      },
+      "DOWN": {
+        "n": 232,
+        "consumed_mean_pct": 84.6,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "139/232",
+          "HELD": "29/232",
+          "PARTIAL": "64/232"
+        }
+      }
+    },
+    "timing": {
+      "n_timed": 260,
+      "cons_start_median_hm": "08:10",
+      "cons_start_mean_min": 492,
+      "cons_start_median_min": 490,
+      "lag_median_min": 12,
+      "lag_mean_min": 17.7
+    }
+  },
+  "length": {
+    "n": 424,
+    "median_move_pts": 50.8,
+    "mean_move_pts": 58.89,
+    "max_move_pts": 163.25
+  },
+  "clusters": {
+    "BOTH": [
+      {
+        "start": "07:24",
+        "end": "07:30",
+        "width_min": 6,
+        "n_days": 16,
+        "dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-01",
+          "2026-09-02",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 24,
+        "mean_move_pts": 49.5,
+        "max_move_pts": 122.5,
+        "n_events_per_day": 1.5,
+        "spike_vs_section_mean": 2.91,
+        "busiest_day": 6,
+        "up_first": "11/24",
+        "n_significant": 24,
+        "n_consumed_measured": 24,
+        "consumed_mean_pct": 98.7,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "22/24",
+          "PARTIAL": "2/24"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 11,
+            "consumed_mean_pct": 97.2,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "10/11",
+              "PARTIAL": "1/11"
+            }
+          },
+          "DOWN": {
+            "n": 13,
+            "consumed_mean_pct": 99.9,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "12/13",
+              "PARTIAL": "1/13"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 22,
+          "cons_start_median_hm": "07:53",
+          "cons_start_mean_min": 476,
+          "cons_start_median_min": 473,
+          "lag_median_min": 19,
+          "lag_mean_min": 20.9
+        }
+      },
+      {
+        "start": "07:12",
+        "end": "07:18",
+        "width_min": 6,
+        "n_days": 15,
+        "dates": [
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-17",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-09-01",
+          "2026-09-02",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 25,
+        "mean_move_pts": 65.0,
+        "max_move_pts": 129.2,
+        "n_events_per_day": 1.7,
+        "spike_vs_section_mean": 2.93,
+        "busiest_day": 6,
+        "up_first": "8/25",
+        "n_significant": 25,
+        "n_consumed_measured": 25,
+        "consumed_mean_pct": 95.4,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "18/25",
+          "PARTIAL": "7/25"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 8,
+            "consumed_mean_pct": 95.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "6/8",
+              "PARTIAL": "2/8"
+            }
+          },
+          "DOWN": {
+            "n": 17,
+            "consumed_mean_pct": 95.6,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "12/17",
+              "PARTIAL": "5/17"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 18,
+          "cons_start_median_hm": "07:53",
+          "cons_start_mean_min": 476,
+          "cons_start_median_min": 473,
+          "lag_median_min": 30,
+          "lag_mean_min": 34.2
+        }
+      },
+      {
+        "start": "08:18",
+        "end": "08:24",
+        "width_min": 6,
+        "n_days": 15,
+        "dates": [
+          "2026-08-03",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 21,
+        "mean_move_pts": 62.5,
+        "max_move_pts": 150.0,
+        "n_events_per_day": 1.4,
+        "spike_vs_section_mean": 2.45,
+        "busiest_day": 4,
+        "up_first": "14/21",
+        "n_significant": 21,
+        "n_consumed_measured": 21,
+        "consumed_mean_pct": 85.0,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "12/21",
+          "HELD": "1/21",
+          "PARTIAL": "8/21"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 14,
+            "consumed_mean_pct": 88.9,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "10/14",
+              "HELD": "1/14",
+              "PARTIAL": "3/14"
+            }
+          },
+          "DOWN": {
+            "n": 7,
+            "consumed_mean_pct": 77.2,
+            "consumed_median_pct": 66.0,
+            "grades": {
+              "FULL": "2/7",
+              "PARTIAL": "5/7"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 12,
+          "cons_start_median_hm": "08:30",
+          "cons_start_mean_min": 511,
+          "cons_start_median_min": 510,
+          "lag_median_min": 4,
+          "lag_mean_min": 5.5
+        }
+      },
+      {
+        "start": "07:54",
+        "end": "08:00",
+        "width_min": 6,
+        "n_days": 14,
+        "dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-09-01",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 26,
+        "mean_move_pts": 57.0,
+        "max_move_pts": 108.0,
+        "n_events_per_day": 1.9,
+        "spike_vs_section_mean": 2.71,
+        "busiest_day": 6,
+        "up_first": "12/26",
+        "n_significant": 26,
+        "n_consumed_measured": 26,
+        "consumed_mean_pct": 87.9,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "14/26",
+          "HELD": "2/26",
+          "PARTIAL": "10/26"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 12,
+            "consumed_mean_pct": 89.9,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "9/12",
+              "HELD": "2/12",
+              "PARTIAL": "1/12"
+            }
+          },
+          "DOWN": {
+            "n": 14,
+            "consumed_mean_pct": 86.1,
+            "consumed_median_pct": 79.4,
+            "grades": {
+              "FULL": "5/14",
+              "PARTIAL": "9/14"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 14,
+          "cons_start_median_hm": "08:24",
+          "cons_start_mean_min": 501,
+          "cons_start_median_min": 504,
+          "lag_median_min": 18,
+          "lag_mean_min": 18.0
+        }
+      },
+      {
+        "start": "08:30",
+        "end": "08:36",
+        "width_min": 6,
+        "n_days": 14,
+        "dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-20",
+          "2026-09-01",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 20,
+        "mean_move_pts": 60.1,
+        "max_move_pts": 103.0,
+        "n_events_per_day": 1.4,
+        "spike_vs_section_mean": 2.58,
+        "busiest_day": 4,
+        "up_first": "15/20",
+        "n_significant": 20,
+        "n_consumed_measured": 20,
+        "consumed_mean_pct": 78.7,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "12/20",
+          "HELD": "4/20",
+          "PARTIAL": "4/20"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 15,
+            "consumed_mean_pct": 82.3,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "10/15",
+              "HELD": "3/15",
+              "PARTIAL": "2/15"
+            }
+          },
+          "DOWN": {
+            "n": 5,
+            "consumed_mean_pct": 67.9,
+            "consumed_median_pct": 61.1,
+            "grades": {
+              "FULL": "2/5",
+              "HELD": "1/5",
+              "PARTIAL": "2/5"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 12,
+          "cons_start_median_hm": "08:49",
+          "cons_start_mean_min": 527,
+          "cons_start_median_min": 529,
+          "lag_median_min": 8,
+          "lag_mean_min": 8.6
+        }
+      },
+      {
+        "start": "08:00",
+        "end": "08:06",
+        "width_min": 6,
+        "n_days": 13,
+        "dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-17",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-01",
+          "2026-09-02",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 20,
+        "mean_move_pts": 57.2,
+        "max_move_pts": 84.2,
+        "n_events_per_day": 1.5,
+        "spike_vs_section_mean": 4.34,
+        "busiest_day": 4,
+        "up_first": "6/20",
+        "n_significant": 20,
+        "n_consumed_measured": 20,
+        "consumed_mean_pct": 86.0,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "11/20",
+          "HELD": "2/20",
+          "PARTIAL": "7/20"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 6,
+            "consumed_mean_pct": 77.0,
+            "consumed_median_pct": 99.5,
+            "grades": {
+              "FULL": "3/6",
+              "HELD": "2/6",
+              "PARTIAL": "1/6"
+            }
+          },
+          "DOWN": {
+            "n": 14,
+            "consumed_mean_pct": 89.8,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "8/14",
+              "PARTIAL": "6/14"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 11,
+          "cons_start_median_hm": "08:23",
+          "cons_start_mean_min": 500,
+          "cons_start_median_min": 503,
+          "lag_median_min": 11,
+          "lag_mean_min": 10.8
+        }
+      },
+      {
+        "start": "08:12",
+        "end": "08:18",
+        "width_min": 6,
+        "n_days": 13,
+        "dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-06",
+          "2026-08-10",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26"
+        ],
+        "n_events": 20,
+        "mean_move_pts": 52.0,
+        "max_move_pts": 117.5,
+        "n_events_per_day": 1.5,
+        "spike_vs_section_mean": 2.42,
+        "busiest_day": 3,
+        "up_first": "10/20",
+        "n_significant": 20,
+        "n_consumed_measured": 20,
+        "consumed_mean_pct": 77.3,
+        "consumed_median_pct": 81.0,
+        "grades": {
+          "FULL": "8/20",
+          "HELD": "2/20",
+          "PARTIAL": "10/20"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 10,
+            "consumed_mean_pct": 81.6,
+            "consumed_median_pct": 87.6,
+            "grades": {
+              "FULL": "4/10",
+              "PARTIAL": "6/10"
+            }
+          },
+          "DOWN": {
+            "n": 10,
+            "consumed_mean_pct": 73.1,
+            "consumed_median_pct": 70.4,
+            "grades": {
+              "FULL": "4/10",
+              "HELD": "2/10",
+              "PARTIAL": "4/10"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 8,
+          "cons_start_median_hm": "08:28",
+          "cons_start_mean_min": 506,
+          "cons_start_median_min": 508,
+          "lag_median_min": 8,
+          "lag_mean_min": 8.6
+        }
+      },
+      {
+        "start": "08:24",
+        "end": "08:30",
+        "width_min": 6,
+        "n_days": 13,
+        "dates": [
+          "2026-07-30",
+          "2026-08-04",
+          "2026-08-12",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-02",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26"
+        ],
+        "n_events": 26,
+        "mean_move_pts": 80.0,
+        "max_move_pts": 163.2,
+        "n_events_per_day": 2.0,
+        "spike_vs_section_mean": 2.36,
+        "busiest_day": 6,
+        "up_first": "15/26",
+        "n_significant": 26,
+        "n_consumed_measured": 26,
+        "consumed_mean_pct": 81.4,
+        "consumed_median_pct": 90.3,
+        "grades": {
+          "FULL": "11/26",
+          "HELD": "4/26",
+          "PARTIAL": "11/26"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 15,
+            "consumed_mean_pct": 77.7,
+            "consumed_median_pct": 82.3,
+            "grades": {
+              "FULL": "4/15",
+              "HELD": "3/15",
+              "PARTIAL": "8/15"
+            }
+          },
+          "DOWN": {
+            "n": 11,
+            "consumed_mean_pct": 86.4,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "7/11",
+              "HELD": "1/11",
+              "PARTIAL": "3/11"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 11,
+          "cons_start_median_hm": "08:43",
+          "cons_start_mean_min": 525,
+          "cons_start_median_min": 523,
+          "lag_median_min": 9,
+          "lag_mean_min": 9.8
+        }
+      },
+      {
+        "start": "08:48",
+        "end": "08:54",
+        "width_min": 6,
+        "n_days": 13,
+        "dates": [
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-20",
+          "2026-09-02",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 25,
+        "mean_move_pts": 50.1,
+        "max_move_pts": 125.2,
+        "n_events_per_day": 1.9,
+        "spike_vs_section_mean": 2.23,
+        "busiest_day": 6,
+        "up_first": "9/25",
+        "n_significant": 25,
+        "n_consumed_measured": 15,
+        "consumed_mean_pct": 70.3,
+        "consumed_median_pct": 71.7,
+        "grades": {
+          "FULL": "2/15",
+          "HELD": "3/15",
+          "PARTIAL": "10/15"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 6,
+            "consumed_mean_pct": 74.8,
+            "consumed_median_pct": 78.2,
+            "grades": {
+              "FULL": "1/6",
+              "HELD": "1/6",
+              "PARTIAL": "4/6"
+            }
+          },
+          "DOWN": {
+            "n": 9,
+            "consumed_mean_pct": 67.4,
+            "consumed_median_pct": 66.4,
+            "grades": {
+              "FULL": "1/9",
+              "HELD": "2/9",
+              "PARTIAL": "6/9"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 2,
+          "cons_start_median_hm": "08:51",
+          "cons_start_mean_min": 531,
+          "cons_start_median_min": 531,
+          "lag_median_min": 0,
+          "lag_mean_min": 0.0
+        }
+      },
+      {
+        "start": "07:06",
+        "end": "07:12",
+        "width_min": 6,
+        "n_days": 12,
+        "dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-10",
+          "2026-08-13",
+          "2026-08-19",
+          "2026-08-21",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26"
+        ],
+        "n_events": 20,
+        "mean_move_pts": 60.5,
+        "max_move_pts": 126.8,
+        "n_events_per_day": 1.7,
+        "spike_vs_section_mean": 2.79,
+        "busiest_day": 5,
+        "up_first": "7/20",
+        "n_significant": 20,
+        "n_consumed_measured": 20,
+        "consumed_mean_pct": 76.9,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "11/20",
+          "HELD": "5/20",
+          "PARTIAL": "4/20"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 7,
+            "consumed_mean_pct": 80.1,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "4/7",
+              "HELD": "2/7",
+              "PARTIAL": "1/7"
+            }
+          },
+          "DOWN": {
+            "n": 13,
+            "consumed_mean_pct": 75.1,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "7/13",
+              "HELD": "3/13",
+              "PARTIAL": "3/13"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 11,
+          "cons_start_median_hm": "07:37",
+          "cons_start_mean_min": 474,
+          "cons_start_median_min": 457,
+          "lag_median_min": 18,
+          "lag_mean_min": 36.5
+        }
+      },
+      {
+        "start": "07:18",
+        "end": "07:24",
+        "width_min": 6,
+        "n_days": 12,
+        "dates": [
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-12",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-18",
+          "2026-08-20",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 21,
+        "mean_move_pts": 50.3,
+        "max_move_pts": 103.8,
+        "n_events_per_day": 1.8,
+        "spike_vs_section_mean": 2.95,
+        "busiest_day": 6,
+        "up_first": "8/21",
+        "n_significant": 21,
+        "n_consumed_measured": 21,
+        "consumed_mean_pct": 96.8,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "18/21",
+          "HELD": "1/21",
+          "PARTIAL": "2/21"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 8,
+            "consumed_mean_pct": 91.6,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "6/8",
+              "HELD": "1/8",
+              "PARTIAL": "1/8"
+            }
+          },
+          "DOWN": {
+            "n": 13,
+            "consumed_mean_pct": 99.9,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "12/13",
+              "PARTIAL": "1/13"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 18,
+          "cons_start_median_hm": "07:57",
+          "cons_start_mean_min": 474,
+          "cons_start_median_min": 477,
+          "lag_median_min": 28,
+          "lag_mean_min": 27.3
+        }
+      },
+      {
+        "start": "07:30",
+        "end": "07:36",
+        "width_min": 6,
+        "n_days": 12,
+        "dates": [
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-13",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 23,
+        "mean_move_pts": 61.7,
+        "max_move_pts": 102.5,
+        "n_events_per_day": 1.9,
+        "spike_vs_section_mean": 2.8,
+        "busiest_day": 6,
+        "up_first": "7/23",
+        "n_significant": 23,
+        "n_consumed_measured": 23,
+        "consumed_mean_pct": 98.6,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "21/23",
+          "PARTIAL": "2/23"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 7,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "7/7"
+            }
+          },
+          "DOWN": {
+            "n": 16,
+            "consumed_mean_pct": 97.9,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "14/16",
+              "PARTIAL": "2/16"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 21,
+          "cons_start_median_hm": "08:03",
+          "cons_start_mean_min": 479,
+          "cons_start_median_min": 483,
+          "lag_median_min": 20,
+          "lag_mean_min": 20.2
+        }
+      },
+      {
+        "start": "08:06",
+        "end": "08:12",
+        "width_min": 6,
+        "n_days": 12,
+        "dates": [
+          "2026-07-30",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-17",
+          "2026-08-18",
+          "2026-08-19",
+          "2026-09-02",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 23,
+        "mean_move_pts": 61.4,
+        "max_move_pts": 102.2,
+        "n_events_per_day": 1.9,
+        "spike_vs_section_mean": 3.98,
+        "busiest_day": 6,
+        "up_first": "15/23",
+        "n_significant": 23,
+        "n_consumed_measured": 23,
+        "consumed_mean_pct": 77.5,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "12/23",
+          "HELD": "6/23",
+          "PARTIAL": "5/23"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 15,
+            "consumed_mean_pct": 71.6,
+            "consumed_median_pct": 71.6,
+            "grades": {
+              "FULL": "7/15",
+              "HELD": "5/15",
+              "PARTIAL": "3/15"
+            }
+          },
+          "DOWN": {
+            "n": 8,
+            "consumed_mean_pct": 88.6,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "5/8",
+              "HELD": "1/8",
+              "PARTIAL": "2/8"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 12,
+          "cons_start_median_hm": "08:26",
+          "cons_start_mean_min": 505,
+          "cons_start_median_min": 506,
+          "lag_median_min": 9,
+          "lag_mean_min": 11.2
+        }
+      },
+      {
+        "start": "08:36",
+        "end": "08:42",
+        "width_min": 6,
+        "n_days": 11,
+        "dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-06",
+          "2026-08-10",
+          "2026-08-13",
+          "2026-08-14",
+          "2026-08-19",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 23,
+        "mean_move_pts": 71.0,
+        "max_move_pts": 114.5,
+        "n_events_per_day": 2.1,
+        "spike_vs_section_mean": 2.2,
+        "busiest_day": 6,
+        "up_first": "17/23",
+        "n_significant": 23,
+        "n_consumed_measured": 23,
+        "consumed_mean_pct": 60.2,
+        "consumed_median_pct": 53.9,
+        "grades": {
+          "FULL": "6/23",
+          "HELD": "11/23",
+          "PARTIAL": "6/23"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 17,
+            "consumed_mean_pct": 59.9,
+            "consumed_median_pct": 48.1,
+            "grades": {
+              "FULL": "5/17",
+              "HELD": "9/17",
+              "PARTIAL": "3/17"
+            }
+          },
+          "DOWN": {
+            "n": 6,
+            "consumed_mean_pct": 61.1,
+            "consumed_median_pct": 61.4,
+            "grades": {
+              "FULL": "1/6",
+              "HELD": "2/6",
+              "PARTIAL": "3/6"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 6,
+          "cons_start_median_hm": "08:52",
+          "cons_start_mean_min": 529,
+          "cons_start_median_min": 532,
+          "lag_median_min": 6,
+          "lag_mean_min": 5.0
+        }
+      },
+      {
+        "start": "08:42",
+        "end": "08:48",
+        "width_min": 6,
+        "n_days": 11,
+        "dates": [
+          "2026-07-30",
+          "2026-08-04",
+          "2026-08-10",
+          "2026-08-13",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 21,
+        "mean_move_pts": 66.5,
+        "max_move_pts": 156.5,
+        "n_events_per_day": 1.9,
+        "spike_vs_section_mean": 2.2,
+        "busiest_day": 5,
+        "up_first": "12/21",
+        "n_significant": 21,
+        "n_consumed_measured": 21,
+        "consumed_mean_pct": 58.7,
+        "consumed_median_pct": 56.2,
+        "grades": {
+          "FULL": "2/21",
+          "HELD": "10/21",
+          "PARTIAL": "9/21"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 12,
+            "consumed_mean_pct": 70.2,
+            "consumed_median_pct": 71.4,
+            "grades": {
+              "FULL": "2/12",
+              "HELD": "3/12",
+              "PARTIAL": "7/12"
+            }
+          },
+          "DOWN": {
+            "n": 9,
+            "consumed_mean_pct": 43.2,
+            "consumed_median_pct": 44.4,
+            "grades": {
+              "HELD": "7/9",
+              "PARTIAL": "2/9"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 2,
+          "cons_start_median_hm": "08:56",
+          "cons_start_mean_min": 536,
+          "cons_start_median_min": 536,
+          "lag_median_min": 6,
+          "lag_mean_min": 6.5
+        }
+      },
+      {
+        "start": "08:54",
+        "end": "08:59",
+        "width_min": 5,
+        "n_days": 11,
+        "dates": [
+          "2026-07-30",
+          "2026-08-13",
+          "2026-08-18",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-02",
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 15,
+        "mean_move_pts": 38.0,
+        "max_move_pts": 105.8,
+        "n_events_per_day": 1.4,
+        "spike_vs_section_mean": 2.43,
+        "busiest_day": 4,
+        "up_first": "5/15",
+        "n_significant": 15,
+        "n_consumed_measured": 5,
+        "consumed_mean_pct": 93.8,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "3/5",
+          "PARTIAL": "2/5"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 3,
+            "consumed_mean_pct": 89.7,
+            "consumed_median_pct": 84.6,
+            "grades": {
+              "FULL": "1/3",
+              "PARTIAL": "2/3"
+            }
+          },
+          "DOWN": {
+            "n": 2,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "2/2"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 3,
+          "cons_start_median_hm": "08:57",
+          "cons_start_mean_min": 537,
+          "cons_start_median_min": 537,
+          "lag_median_min": 0,
+          "lag_mean_min": 0.7
+        }
+      },
+      {
+        "start": "07:00",
+        "end": "07:05",
+        "width_min": 5,
+        "n_days": 10,
+        "dates": [
+          "2026-08-03",
+          "2026-08-06",
+          "2026-08-07",
+          "2026-08-10",
+          "2026-08-12",
+          "2026-08-17",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-09-02",
+          "2026-11-27"
+        ],
+        "n_events": 12,
+        "mean_move_pts": 34.7,
+        "max_move_pts": 58.2,
+        "n_events_per_day": 1.2,
+        "spike_vs_section_mean": null,
+        "busiest_day": 2,
+        "up_first": "5/12",
+        "n_significant": 12,
+        "n_consumed_measured": 12,
+        "consumed_mean_pct": 95.4,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "10/12",
+          "PARTIAL": "2/12"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 5,
+            "consumed_mean_pct": 95.9,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "4/5",
+              "PARTIAL": "1/5"
+            }
+          },
+          "DOWN": {
+            "n": 7,
+            "consumed_mean_pct": 95.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "6/7",
+              "PARTIAL": "1/7"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 10,
+          "cons_start_median_hm": "07:30",
+          "cons_start_mean_min": 458,
+          "cons_start_median_min": 450,
+          "lag_median_min": 18,
+          "lag_mean_min": 29.6
+        }
+      },
+      {
+        "start": "07:42",
+        "end": "07:48",
+        "width_min": 6,
+        "n_days": 10,
+        "dates": [
+          "2026-07-30",
+          "2026-08-07",
+          "2026-08-14",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-09-01",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 14,
+        "mean_move_pts": 55.4,
+        "max_move_pts": 114.2,
+        "n_events_per_day": 1.4,
+        "spike_vs_section_mean": 2.56,
+        "busiest_day": 4,
+        "up_first": "10/14",
+        "n_significant": 14,
+        "n_consumed_measured": 14,
+        "consumed_mean_pct": 63.4,
+        "consumed_median_pct": 57.9,
+        "grades": {
+          "FULL": "4/14",
+          "HELD": "7/14",
+          "PARTIAL": "3/14"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 10,
+            "consumed_mean_pct": 53.9,
+            "consumed_median_pct": 39.8,
+            "grades": {
+              "FULL": "2/10",
+              "HELD": "7/10",
+              "PARTIAL": "1/10"
+            }
+          },
+          "DOWN": {
+            "n": 4,
+            "consumed_mean_pct": 87.0,
+            "consumed_median_pct": 91.0,
+            "grades": {
+              "FULL": "2/4",
+              "PARTIAL": "2/4"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 4,
+          "cons_start_median_hm": "08:01",
+          "cons_start_mean_min": 478,
+          "cons_start_median_min": 481,
+          "lag_median_min": 9,
+          "lag_mean_min": 9.8
+        }
+      },
+      {
+        "start": "07:36",
+        "end": "07:42",
+        "width_min": 6,
+        "n_days": 9,
+        "dates": [
+          "2026-07-30",
+          "2026-08-04",
+          "2026-08-06",
+          "2026-08-12",
+          "2026-08-14",
+          "2026-09-02",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 24,
+        "mean_move_pts": 59.5,
+        "max_move_pts": 95.2,
+        "n_events_per_day": 2.7,
+        "spike_vs_section_mean": 2.58,
+        "busiest_day": 6,
+        "up_first": "17/24",
+        "n_significant": 24,
+        "n_consumed_measured": 24,
+        "consumed_mean_pct": 85.8,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "18/24",
+          "HELD": "6/24"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 17,
+            "consumed_mean_pct": 79.9,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "11/17",
+              "HELD": "6/17"
+            }
+          },
+          "DOWN": {
+            "n": 7,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "7/7"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 18,
+          "cons_start_median_hm": "07:57",
+          "cons_start_mean_min": 477,
+          "cons_start_median_min": 477,
+          "lag_median_min": 14,
+          "lag_mean_min": 13.5
+        }
+      },
+      {
+        "start": "07:48",
+        "end": "07:54",
+        "width_min": 6,
+        "n_days": 9,
+        "dates": [
+          "2026-08-03",
+          "2026-08-06",
+          "2026-08-10",
+          "2026-08-13",
+          "2026-08-19",
+          "2026-09-02",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 21,
+        "mean_move_pts": 63.2,
+        "max_move_pts": 119.5,
+        "n_events_per_day": 2.3,
+        "spike_vs_section_mean": 2.97,
+        "busiest_day": 6,
+        "up_first": "16/21",
+        "n_significant": 21,
+        "n_consumed_measured": 21,
+        "consumed_mean_pct": 76.5,
+        "consumed_median_pct": 72.8,
+        "grades": {
+          "FULL": "6/21",
+          "HELD": "3/21",
+          "PARTIAL": "12/21"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 16,
+            "consumed_mean_pct": 72.3,
+            "consumed_median_pct": 66.8,
+            "grades": {
+              "FULL": "4/16",
+              "HELD": "3/16",
+              "PARTIAL": "9/16"
+            }
+          },
+          "DOWN": {
+            "n": 5,
+            "consumed_mean_pct": 89.8,
+            "consumed_median_pct": 98.2,
+            "grades": {
+              "FULL": "2/5",
+              "PARTIAL": "3/5"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 6,
+          "cons_start_median_hm": "08:12",
+          "cons_start_mean_min": 502,
+          "cons_start_median_min": 492,
+          "lag_median_min": 14,
+          "lag_mean_min": 23.2
+        }
+      }
+    ],
+    "VOL_ONLY": [
+      {
+        "start": "07:40",
+        "end": "07:46",
+        "width_min": 6,
+        "n_days": 5,
+        "dates": [
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 7,
+        "mean_move_pts": 56.5,
+        "max_move_pts": 101.2,
+        "n_events_per_day": 1.4,
+        "spike_vs_section_mean": 2.47,
+        "busiest_day": 2,
+        "up_first": "4/7",
+        "n_significant": 6,
+        "n_consumed_measured": 6,
+        "consumed_mean_pct": 62.1,
+        "consumed_median_pct": 45.0,
+        "grades": {
+          "FULL": "2/6",
+          "HELD": "4/6"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 4,
+            "consumed_mean_pct": 43.1,
+            "consumed_median_pct": 43.5,
+            "grades": {
+              "HELD": "4/4"
+            }
+          },
+          "DOWN": {
+            "n": 2,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "2/2"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 2,
+          "cons_start_median_hm": "07:53",
+          "cons_start_mean_min": 473,
+          "cons_start_median_min": 473,
+          "lag_median_min": 10,
+          "lag_mean_min": 9.5
+        }
+      },
+      {
+        "start": "08:34",
+        "end": "08:40",
+        "width_min": 6,
+        "n_days": 4,
+        "dates": [
+          "2026-07-30",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 8,
+        "mean_move_pts": 72.2,
+        "max_move_pts": 103.0,
+        "n_events_per_day": 2.0,
+        "spike_vs_section_mean": 2.14,
+        "busiest_day": 5,
+        "up_first": "3/8",
+        "n_significant": 8,
+        "n_consumed_measured": 8,
+        "consumed_mean_pct": 73.5,
+        "consumed_median_pct": 79.2,
+        "grades": {
+          "FULL": "3/8",
+          "HELD": "2/8",
+          "PARTIAL": "3/8"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 3,
+            "consumed_mean_pct": 66.3,
+            "consumed_median_pct": 61.0,
+            "grades": {
+              "FULL": "1/3",
+              "HELD": "1/3",
+              "PARTIAL": "1/3"
+            }
+          },
+          "DOWN": {
+            "n": 5,
+            "consumed_mean_pct": 77.8,
+            "consumed_median_pct": 79.2,
+            "grades": {
+              "FULL": "2/5",
+              "HELD": "1/5",
+              "PARTIAL": "2/5"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 3,
+          "cons_start_median_hm": "08:39",
+          "cons_start_mean_min": 524,
+          "cons_start_median_min": 519,
+          "lag_median_min": 1,
+          "lag_mean_min": 3.7
+        }
+      },
+      {
+        "start": "08:58",
+        "end": "09:00",
+        "width_min": 2,
+        "n_days": 4,
+        "dates": [
+          "2026-09-15",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 6,
+        "mean_move_pts": 13.9,
+        "max_move_pts": 26.0,
+        "n_events_per_day": 1.5,
+        "spike_vs_section_mean": 1.81,
+        "busiest_day": 2,
+        "up_first": "3/6",
+        "n_significant": 2,
+        "n_consumed_measured": 0,
+        "consumed_mean_pct": null,
+        "consumed_median_pct": null,
+        "grades": {}
+      },
+      {
+        "start": "07:00",
+        "end": "07:06",
+        "width_min": 6,
+        "n_days": 3,
+        "dates": [
+          "2026-08-18",
+          "2026-11-24",
+          "2026-11-25"
+        ],
+        "n_events": 12,
+        "mean_move_pts": 60.5,
+        "max_move_pts": 74.2,
+        "n_events_per_day": 4.0,
+        "spike_vs_section_mean": 3.4,
+        "busiest_day": 6,
+        "up_first": "5/12",
+        "n_significant": 12,
+        "n_consumed_measured": 12,
+        "consumed_mean_pct": 72.4,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "7/12",
+          "HELD": "5/12"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 5,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "5/5"
+            }
+          },
+          "DOWN": {
+            "n": 7,
+            "consumed_mean_pct": 52.7,
+            "consumed_median_pct": 35.7,
+            "grades": {
+              "FULL": "2/7",
+              "HELD": "5/7"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 7,
+          "cons_start_median_hm": "07:16",
+          "cons_start_mean_min": 443,
+          "cons_start_median_min": 436,
+          "lag_median_min": 9,
+          "lag_mean_min": 16.0
+        }
+      },
+      {
+        "start": "08:22",
+        "end": "08:28",
+        "width_min": 6,
+        "n_days": 3,
+        "dates": [
+          "2026-07-30",
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 6,
+        "mean_move_pts": 74.3,
+        "max_move_pts": 143.2,
+        "n_events_per_day": 2.0,
+        "spike_vs_section_mean": 2.32,
+        "busiest_day": 3,
+        "up_first": "1/6",
+        "n_significant": 6,
+        "n_consumed_measured": 6,
+        "consumed_mean_pct": 94.5,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "5/6",
+          "PARTIAL": "1/6"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 1,
+            "consumed_mean_pct": 67.2,
+            "consumed_median_pct": 67.2,
+            "grades": {
+              "PARTIAL": "1/1"
+            }
+          },
+          "DOWN": {
+            "n": 5,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "5/5"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 5,
+          "cons_start_median_hm": "08:42",
+          "cons_start_mean_min": 522,
+          "cons_start_median_min": 522,
+          "lag_median_min": 8,
+          "lag_mean_min": 8.6
+        }
+      },
+      {
+        "start": "08:52",
+        "end": "08:58",
+        "width_min": 6,
+        "n_days": 3,
+        "dates": [
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27"
+        ],
+        "n_events": 7,
+        "mean_move_pts": 33.2,
+        "max_move_pts": 40.2,
+        "n_events_per_day": 2.3,
+        "spike_vs_section_mean": 2.09,
+        "busiest_day": 3,
+        "up_first": "3/7",
+        "n_significant": 6,
+        "n_consumed_measured": 2,
+        "consumed_mean_pct": 100.0,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "2/2"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 0
+          },
+          "DOWN": {
+            "n": 2,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "2/2"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 2,
+          "cons_start_median_hm": "08:53",
+          "cons_start_mean_min": 533,
+          "cons_start_median_min": 533,
+          "lag_median_min": 0,
+          "lag_mean_min": 0.0
+        }
+      },
+      {
+        "start": "07:18",
+        "end": "07:24",
+        "width_min": 6,
+        "n_days": 2,
+        "dates": [
+          "2026-11-24",
+          "2026-11-27"
+        ],
+        "n_events": 2,
+        "mean_move_pts": 49.4,
+        "max_move_pts": 55.5,
+        "n_events_per_day": 1.0,
+        "spike_vs_section_mean": 2.13,
+        "busiest_day": 1,
+        "up_first": "0/2",
+        "n_significant": 2,
+        "n_consumed_measured": 2,
+        "consumed_mean_pct": 100.0,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "2/2"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 0
+          },
+          "DOWN": {
+            "n": 2,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "2/2"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 2,
+          "cons_start_median_hm": "07:57",
+          "cons_start_mean_min": 477,
+          "cons_start_median_min": 477,
+          "lag_median_min": 27,
+          "lag_mean_min": 27.0
+        }
+      },
+      {
+        "start": "07:46",
+        "end": "07:52",
+        "width_min": 6,
+        "n_days": 2,
+        "dates": [
+          "2026-11-24",
+          "2026-11-27"
+        ],
+        "n_events": 5,
+        "mean_move_pts": 41.0,
+        "max_move_pts": 57.2,
+        "n_events_per_day": 2.5,
+        "spike_vs_section_mean": 2.37,
+        "busiest_day": 4,
+        "up_first": "2/5",
+        "n_significant": 3,
+        "n_consumed_measured": 3,
+        "consumed_mean_pct": 81.6,
+        "consumed_median_pct": 98.2,
+        "grades": {
+          "FULL": "1/3",
+          "HELD": "1/3",
+          "PARTIAL": "1/3"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 2,
+            "consumed_mean_pct": 73.3,
+            "consumed_median_pct": 73.3,
+            "grades": {
+              "FULL": "1/2",
+              "HELD": "1/2"
+            }
+          },
+          "DOWN": {
+            "n": 1,
+            "consumed_mean_pct": 98.2,
+            "consumed_median_pct": 98.2,
+            "grades": {
+              "PARTIAL": "1/1"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 1,
+          "cons_start_median_hm": "07:57",
+          "cons_start_mean_min": 477,
+          "cons_start_median_min": 477,
+          "lag_median_min": 3,
+          "lag_mean_min": 3.0
+        }
+      },
+      {
+        "start": "07:58",
+        "end": "08:02",
+        "width_min": 4,
+        "n_days": 2,
+        "dates": [
+          "2026-11-25",
+          "2026-11-27"
+        ],
+        "n_events": 4,
+        "mean_move_pts": 80.5,
+        "max_move_pts": 87.0,
+        "n_events_per_day": 2.0,
+        "spike_vs_section_mean": 4.78,
+        "busiest_day": 3,
+        "up_first": "2/4",
+        "n_significant": 4,
+        "n_consumed_measured": 4,
+        "consumed_mean_pct": 83.2,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "3/4",
+          "HELD": "1/4"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 2,
+            "consumed_mean_pct": 66.4,
+            "consumed_median_pct": 66.4,
+            "grades": {
+              "FULL": "1/2",
+              "HELD": "1/2"
+            }
+          },
+          "DOWN": {
+            "n": 2,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "2/2"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 3,
+          "cons_start_median_hm": "08:29",
+          "cons_start_mean_min": 502,
+          "cons_start_median_min": 509,
+          "lag_median_min": 22,
+          "lag_mean_min": 16.7
+        }
+      },
+      {
+        "start": "08:10",
+        "end": "08:15",
+        "width_min": 5,
+        "n_days": 2,
+        "dates": [
+          "2026-07-30",
+          "2026-11-25"
+        ],
+        "n_events": 3,
+        "mean_move_pts": 68.8,
+        "max_move_pts": 86.2,
+        "n_events_per_day": 1.5,
+        "spike_vs_section_mean": 2.96,
+        "busiest_day": 2,
+        "up_first": "0/3",
+        "n_significant": 3,
+        "n_consumed_measured": 3,
+        "consumed_mean_pct": 79.6,
+        "consumed_median_pct": 100.0,
+        "grades": {
+          "FULL": "2/3",
+          "HELD": "1/3"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 0
+          },
+          "DOWN": {
+            "n": 3,
+            "consumed_mean_pct": 79.6,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "2/3",
+              "HELD": "1/3"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 2,
+          "cons_start_median_hm": "08:24",
+          "cons_start_mean_min": 504,
+          "cons_start_median_min": 504,
+          "lag_median_min": 6,
+          "lag_mean_min": 6.5
+        }
+      },
+      {
+        "start": "08:16",
+        "end": "08:22",
+        "width_min": 6,
+        "n_days": 2,
+        "dates": [
+          "2026-11-25",
+          "2026-11-26"
+        ],
+        "n_events": 7,
+        "mean_move_pts": 80.5,
+        "max_move_pts": 143.2,
+        "n_events_per_day": 3.5,
+        "spike_vs_section_mean": 3.01,
+        "busiest_day": 6,
+        "up_first": "5/7",
+        "n_significant": 7,
+        "n_consumed_measured": 7,
+        "consumed_mean_pct": 79.8,
+        "consumed_median_pct": 86.6,
+        "grades": {
+          "FULL": "2/7",
+          "PARTIAL": "5/7"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 5,
+            "consumed_mean_pct": 71.7,
+            "consumed_median_pct": 67.2,
+            "grades": {
+              "PARTIAL": "5/5"
+            }
+          },
+          "DOWN": {
+            "n": 2,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "2/2"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 2,
+          "cons_start_median_hm": "08:32",
+          "cons_start_mean_min": 512,
+          "cons_start_median_min": 512,
+          "lag_median_min": 6,
+          "lag_mean_min": 6.0
+        }
+      },
+      {
+        "start": "08:28",
+        "end": "08:34",
+        "width_min": 6,
+        "n_days": 2,
+        "dates": [
+          "2026-11-24",
+          "2026-11-27"
+        ],
+        "n_events": 8,
+        "mean_move_pts": 64.1,
+        "max_move_pts": 98.5,
+        "n_events_per_day": 4.0,
+        "spike_vs_section_mean": 2.5,
+        "busiest_day": 6,
+        "up_first": "6/8",
+        "n_significant": 8,
+        "n_consumed_measured": 8,
+        "consumed_mean_pct": 70.4,
+        "consumed_median_pct": 73.8,
+        "grades": {
+          "FULL": "4/8",
+          "HELD": "4/8"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 6,
+            "consumed_mean_pct": 60.6,
+            "consumed_median_pct": 43.8,
+            "grades": {
+              "FULL": "2/6",
+              "HELD": "4/6"
+            }
+          },
+          "DOWN": {
+            "n": 2,
+            "consumed_mean_pct": 100.0,
+            "consumed_median_pct": 100.0,
+            "grades": {
+              "FULL": "2/2"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 4,
+          "cons_start_median_hm": "08:48",
+          "cons_start_mean_min": 527,
+          "cons_start_median_min": 528,
+          "lag_median_min": 8,
+          "lag_mean_min": 7.5
+        }
+      },
+      {
+        "start": "08:40",
+        "end": "08:44",
+        "width_min": 4,
+        "n_days": 2,
+        "dates": [
+          "2026-09-15",
+          "2026-11-26"
+        ],
+        "n_events": 2,
+        "mean_move_pts": 68.1,
+        "max_move_pts": 98.8,
+        "n_events_per_day": 1.0,
+        "spike_vs_section_mean": 2.12,
+        "busiest_day": 1,
+        "up_first": "1/2",
+        "n_significant": 2,
+        "n_consumed_measured": 2,
+        "consumed_mean_pct": 43.0,
+        "consumed_median_pct": 43.0,
+        "grades": {
+          "HELD": "1/2",
+          "PARTIAL": "1/2"
+        },
+        "by_direction": {
+          "UP": {
+            "n": 1,
+            "consumed_mean_pct": 33.2,
+            "consumed_median_pct": 33.2,
+            "grades": {
+              "HELD": "1/1"
+            }
+          },
+          "DOWN": {
+            "n": 1,
+            "consumed_mean_pct": 52.7,
+            "consumed_median_pct": 52.7,
+            "grades": {
+              "PARTIAL": "1/1"
+            }
+          }
+        },
+        "timing": {
+          "n_timed": 0
+        }
+      }
+    ],
+    "PRICE_ONLY": [
+      {
+        "start": "08:54",
+        "end": "09:00",
+        "width_min": 6,
+        "n_days": 6,
+        "dates": [
+          "2026-07-30",
+          "2026-08-03",
+          "2026-08-04",
+          "2026-08-12",
+          "2026-08-17",
+          "2026-08-21"
+        ],
+        "n_events": 6,
+        "mean_move_pts": 3.8,
+        "max_move_pts": 13.5,
+        "n_events_per_day": 1.0,
+        "spike_vs_section_mean": null,
+        "busiest_day": 1,
+        "up_first": "2/6",
+        "n_significant": 0,
+        "n_consumed_measured": 0,
+        "consumed_mean_pct": null,
+        "consumed_median_pct": null,
+        "grades": {}
+      }
+    ]
+  },
+  "trailing_episodes": {
+    "config": {
+      "baseline_minutes": 30,
+      "spike_ratio": 1.3,
+      "warmup_from": "06:00",
+      "contiguous": true
+    },
+    "episodes": [
+      {
+        "session_date": "2026-07-30",
+        "start_utc": "2026-07-30T07:00:00",
+        "end_utc": "2026-07-30T07:00:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 11970.13,
+        "peak_volume": 16026.0,
+        "mean_episode_volume": 16026.0,
+        "peak_utc": "2026-07-30T07:00:00"
+      },
+      {
+        "session_date": "2026-07-30",
+        "start_utc": "2026-07-30T07:10:00",
+        "end_utc": "2026-07-30T07:10:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 10636.0,
+        "peak_volume": 14931.0,
+        "mean_episode_volume": 14931.0,
+        "peak_utc": "2026-07-30T07:10:00"
+      },
+      {
+        "session_date": "2026-07-30",
+        "start_utc": "2026-07-30T07:59:00",
+        "end_utc": "2026-07-30T08:35:00",
+        "duration_minutes": 37,
+        "baseline_average_volume": 6811.7,
+        "peak_volume": 29334.0,
+        "mean_episode_volume": 14700.16,
+        "peak_utc": "2026-07-30T08:00:00"
+      },
+      {
+        "session_date": "2026-08-03",
+        "start_utc": "2026-08-03T07:00:00",
+        "end_utc": "2026-08-03T07:01:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 4320.97,
+        "peak_volume": 8732.0,
+        "mean_episode_volume": 8290.0,
+        "peak_utc": "2026-08-03T07:00:00"
+      },
+      {
+        "session_date": "2026-08-03",
+        "start_utc": "2026-08-03T07:03:00",
+        "end_utc": "2026-08-03T07:03:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4522.9,
+        "peak_volume": 6809.0,
+        "mean_episode_volume": 6809.0,
+        "peak_utc": "2026-08-03T07:03:00"
+      },
+      {
+        "session_date": "2026-08-03",
+        "start_utc": "2026-08-03T07:15:00",
+        "end_utc": "2026-08-03T07:15:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4364.2,
+        "peak_volume": 6075.0,
+        "mean_episode_volume": 6075.0,
+        "peak_utc": "2026-08-03T07:15:00"
+      },
+      {
+        "session_date": "2026-08-03",
+        "start_utc": "2026-08-03T07:20:00",
+        "end_utc": "2026-08-03T07:20:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4444.43,
+        "peak_volume": 7169.0,
+        "mean_episode_volume": 7169.0,
+        "peak_utc": "2026-08-03T07:20:00"
+      },
+      {
+        "session_date": "2026-08-03",
+        "start_utc": "2026-08-03T07:25:00",
+        "end_utc": "2026-08-03T07:25:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4688.4,
+        "peak_volume": 6803.0,
+        "mean_episode_volume": 6803.0,
+        "peak_utc": "2026-08-03T07:25:00"
+      },
+      {
+        "session_date": "2026-08-03",
+        "start_utc": "2026-08-03T07:30:00",
+        "end_utc": "2026-08-03T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4957.03,
+        "peak_volume": 7712.0,
+        "mean_episode_volume": 7712.0,
+        "peak_utc": "2026-08-03T07:30:00"
+      },
+      {
+        "session_date": "2026-08-03",
+        "start_utc": "2026-08-03T07:59:00",
+        "end_utc": "2026-08-03T08:13:00",
+        "duration_minutes": 15,
+        "baseline_average_volume": 3672.07,
+        "peak_volume": 13158.0,
+        "mean_episode_volume": 7622.33,
+        "peak_utc": "2026-08-03T08:00:00"
+      },
+      {
+        "session_date": "2026-08-03",
+        "start_utc": "2026-08-03T08:16:00",
+        "end_utc": "2026-08-03T08:22:00",
+        "duration_minutes": 7,
+        "baseline_average_volume": 5661.7,
+        "peak_volume": 19658.0,
+        "mean_episode_volume": 12795.57,
+        "peak_utc": "2026-08-03T08:17:00"
+      },
+      {
+        "session_date": "2026-08-04",
+        "start_utc": "2026-08-04T07:00:00",
+        "end_utc": "2026-08-04T07:00:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 5076.6,
+        "peak_volume": 7808.0,
+        "mean_episode_volume": 7808.0,
+        "peak_utc": "2026-08-04T07:00:00"
+      },
+      {
+        "session_date": "2026-08-04",
+        "start_utc": "2026-08-04T07:29:00",
+        "end_utc": "2026-08-04T07:31:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 4239.0,
+        "peak_volume": 8351.0,
+        "mean_episode_volume": 7036.33,
+        "peak_utc": "2026-08-04T07:30:00"
+      },
+      {
+        "session_date": "2026-08-04",
+        "start_utc": "2026-08-04T07:35:00",
+        "end_utc": "2026-08-04T07:35:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4247.13,
+        "peak_volume": 5614.0,
+        "mean_episode_volume": 5614.0,
+        "peak_utc": "2026-08-04T07:35:00"
+      },
+      {
+        "session_date": "2026-08-04",
+        "start_utc": "2026-08-04T07:54:00",
+        "end_utc": "2026-08-04T07:54:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3376.4,
+        "peak_volume": 4409.0,
+        "mean_episode_volume": 4409.0,
+        "peak_utc": "2026-08-04T07:54:00"
+      },
+      {
+        "session_date": "2026-08-04",
+        "start_utc": "2026-08-04T07:59:00",
+        "end_utc": "2026-08-04T08:23:00",
+        "duration_minutes": 25,
+        "baseline_average_volume": 3291.17,
+        "peak_volume": 14897.0,
+        "mean_episode_volume": 9445.6,
+        "peak_utc": "2026-08-04T08:13:00"
+      },
+      {
+        "session_date": "2026-08-06",
+        "start_utc": "2026-08-06T07:00:00",
+        "end_utc": "2026-08-06T07:02:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 6249.57,
+        "peak_volume": 14505.0,
+        "mean_episode_volume": 11095.33,
+        "peak_utc": "2026-08-06T07:00:00"
+      },
+      {
+        "session_date": "2026-08-06",
+        "start_utc": "2026-08-06T07:07:00",
+        "end_utc": "2026-08-06T07:07:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6426.6,
+        "peak_volume": 8784.0,
+        "mean_episode_volume": 8784.0,
+        "peak_utc": "2026-08-06T07:07:00"
+      },
+      {
+        "session_date": "2026-08-06",
+        "start_utc": "2026-08-06T07:12:00",
+        "end_utc": "2026-08-06T07:16:00",
+        "duration_minutes": 5,
+        "baseline_average_volume": 6478.43,
+        "peak_volume": 9830.0,
+        "mean_episode_volume": 8990.6,
+        "peak_utc": "2026-08-06T07:13:00"
+      },
+      {
+        "session_date": "2026-08-06",
+        "start_utc": "2026-08-06T07:18:00",
+        "end_utc": "2026-08-06T07:18:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 7123.97,
+        "peak_volume": 9302.0,
+        "mean_episode_volume": 9302.0,
+        "peak_utc": "2026-08-06T07:18:00"
+      },
+      {
+        "session_date": "2026-08-06",
+        "start_utc": "2026-08-06T07:50:00",
+        "end_utc": "2026-08-06T07:50:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 5054.17,
+        "peak_volume": 6639.0,
+        "mean_episode_volume": 6639.0,
+        "peak_utc": "2026-08-06T07:50:00"
+      },
+      {
+        "session_date": "2026-08-06",
+        "start_utc": "2026-08-06T07:59:00",
+        "end_utc": "2026-08-06T08:12:00",
+        "duration_minutes": 14,
+        "baseline_average_volume": 4565.9,
+        "peak_volume": 19609.0,
+        "mean_episode_volume": 9333.14,
+        "peak_utc": "2026-08-06T08:00:00"
+      },
+      {
+        "session_date": "2026-08-06",
+        "start_utc": "2026-08-06T08:45:00",
+        "end_utc": "2026-08-06T08:45:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 5469.57,
+        "peak_volume": 7655.0,
+        "mean_episode_volume": 7655.0,
+        "peak_utc": "2026-08-06T08:45:00"
+      },
+      {
+        "session_date": "2026-08-06",
+        "start_utc": "2026-08-06T08:48:00",
+        "end_utc": "2026-08-06T08:48:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 5558.63,
+        "peak_volume": 7512.0,
+        "mean_episode_volume": 7512.0,
+        "peak_utc": "2026-08-06T08:48:00"
+      },
+      {
+        "session_date": "2026-08-07",
+        "start_utc": "2026-08-07T07:00:00",
+        "end_utc": "2026-08-07T07:02:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 3979.23,
+        "peak_volume": 8072.0,
+        "mean_episode_volume": 7033.67,
+        "peak_utc": "2026-08-07T07:00:00"
+      },
+      {
+        "session_date": "2026-08-07",
+        "start_utc": "2026-08-07T07:04:00",
+        "end_utc": "2026-08-07T07:06:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 4245.97,
+        "peak_volume": 8360.0,
+        "mean_episode_volume": 7101.0,
+        "peak_utc": "2026-08-07T07:04:00"
+      },
+      {
+        "session_date": "2026-08-07",
+        "start_utc": "2026-08-07T07:24:00",
+        "end_utc": "2026-08-07T07:24:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4538.27,
+        "peak_volume": 10570.0,
+        "mean_episode_volume": 10570.0,
+        "peak_utc": "2026-08-07T07:24:00"
+      },
+      {
+        "session_date": "2026-08-07",
+        "start_utc": "2026-08-07T07:29:00",
+        "end_utc": "2026-08-07T07:30:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 4981.67,
+        "peak_volume": 8864.0,
+        "mean_episode_volume": 8189.0,
+        "peak_utc": "2026-08-07T07:29:00"
+      },
+      {
+        "session_date": "2026-08-07",
+        "start_utc": "2026-08-07T07:59:00",
+        "end_utc": "2026-08-07T08:08:00",
+        "duration_minutes": 10,
+        "baseline_average_volume": 3653.97,
+        "peak_volume": 25190.0,
+        "mean_episode_volume": 9984.7,
+        "peak_utc": "2026-08-07T08:00:00"
+      },
+      {
+        "session_date": "2026-08-07",
+        "start_utc": "2026-08-07T08:10:00",
+        "end_utc": "2026-08-07T08:10:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 5496.13,
+        "peak_volume": 8771.0,
+        "mean_episode_volume": 8771.0,
+        "peak_utc": "2026-08-07T08:10:00"
+      },
+      {
+        "session_date": "2026-08-10",
+        "start_utc": "2026-08-10T07:00:00",
+        "end_utc": "2026-08-10T07:03:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 2753.7,
+        "peak_volume": 7310.0,
+        "mean_episode_volume": 5752.5,
+        "peak_utc": "2026-08-10T07:01:00"
+      },
+      {
+        "session_date": "2026-08-10",
+        "start_utc": "2026-08-10T07:15:00",
+        "end_utc": "2026-08-10T07:15:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2946.9,
+        "peak_volume": 4106.0,
+        "mean_episode_volume": 4106.0,
+        "peak_utc": "2026-08-10T07:15:00"
+      },
+      {
+        "session_date": "2026-08-10",
+        "start_utc": "2026-08-10T07:17:00",
+        "end_utc": "2026-08-10T07:18:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 3007.43,
+        "peak_volume": 5404.0,
+        "mean_episode_volume": 4676.5,
+        "peak_utc": "2026-08-10T07:18:00"
+      },
+      {
+        "session_date": "2026-08-10",
+        "start_utc": "2026-08-10T07:20:00",
+        "end_utc": "2026-08-10T07:25:00",
+        "duration_minutes": 6,
+        "baseline_average_volume": 3204.43,
+        "peak_volume": 6690.0,
+        "mean_episode_volume": 5400.0,
+        "peak_utc": "2026-08-10T07:20:00"
+      },
+      {
+        "session_date": "2026-08-10",
+        "start_utc": "2026-08-10T07:30:00",
+        "end_utc": "2026-08-10T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4071.07,
+        "peak_volume": 6920.0,
+        "mean_episode_volume": 6920.0,
+        "peak_utc": "2026-08-10T07:30:00"
+      },
+      {
+        "session_date": "2026-08-10",
+        "start_utc": "2026-08-10T07:55:00",
+        "end_utc": "2026-08-10T07:56:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 2893.3,
+        "peak_volume": 4355.0,
+        "mean_episode_volume": 4136.5,
+        "peak_utc": "2026-08-10T07:55:00"
+      },
+      {
+        "session_date": "2026-08-10",
+        "start_utc": "2026-08-10T07:58:00",
+        "end_utc": "2026-08-10T08:16:00",
+        "duration_minutes": 19,
+        "baseline_average_volume": 2843.5,
+        "peak_volume": 16199.0,
+        "mean_episode_volume": 6563.63,
+        "peak_utc": "2026-08-10T08:00:00"
+      },
+      {
+        "session_date": "2026-08-10",
+        "start_utc": "2026-08-10T08:45:00",
+        "end_utc": "2026-08-10T08:46:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 3764.63,
+        "peak_volume": 13069.0,
+        "mean_episode_volume": 10099.5,
+        "peak_utc": "2026-08-10T08:45:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:00:00",
+        "end_utc": "2026-08-12T07:01:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 2465.87,
+        "peak_volume": 4277.0,
+        "mean_episode_volume": 3768.5,
+        "peak_utc": "2026-08-12T07:00:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:11:00",
+        "end_utc": "2026-08-12T07:12:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 2467.57,
+        "peak_volume": 3949.0,
+        "mean_episode_volume": 3911.5,
+        "peak_utc": "2026-08-12T07:11:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:15:00",
+        "end_utc": "2026-08-12T07:15:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2609.5,
+        "peak_volume": 3496.0,
+        "mean_episode_volume": 3496.0,
+        "peak_utc": "2026-08-12T07:15:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:20:00",
+        "end_utc": "2026-08-12T07:20:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2776.07,
+        "peak_volume": 5041.0,
+        "mean_episode_volume": 5041.0,
+        "peak_utc": "2026-08-12T07:20:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:25:00",
+        "end_utc": "2026-08-12T07:25:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2944.6,
+        "peak_volume": 4072.0,
+        "mean_episode_volume": 4072.0,
+        "peak_utc": "2026-08-12T07:25:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:27:00",
+        "end_utc": "2026-08-12T07:27:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2976.83,
+        "peak_volume": 3946.0,
+        "mean_episode_volume": 3946.0,
+        "peak_utc": "2026-08-12T07:27:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:30:00",
+        "end_utc": "2026-08-12T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3059.93,
+        "peak_volume": 7734.0,
+        "mean_episode_volume": 7734.0,
+        "peak_utc": "2026-08-12T07:30:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:55:00",
+        "end_utc": "2026-08-12T07:55:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2752.43,
+        "peak_volume": 4233.0,
+        "mean_episode_volume": 4233.0,
+        "peak_utc": "2026-08-12T07:55:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T07:59:00",
+        "end_utc": "2026-08-12T08:04:00",
+        "duration_minutes": 6,
+        "baseline_average_volume": 2572.43,
+        "peak_volume": 17053.0,
+        "mean_episode_volume": 6421.0,
+        "peak_utc": "2026-08-12T08:00:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T08:09:00",
+        "end_utc": "2026-08-12T08:09:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3210.13,
+        "peak_volume": 4780.0,
+        "mean_episode_volume": 4780.0,
+        "peak_utc": "2026-08-12T08:09:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T08:12:00",
+        "end_utc": "2026-08-12T08:12:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3277.9,
+        "peak_volume": 4396.0,
+        "mean_episode_volume": 4396.0,
+        "peak_utc": "2026-08-12T08:12:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T08:36:00",
+        "end_utc": "2026-08-12T08:36:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2884.37,
+        "peak_volume": 3986.0,
+        "mean_episode_volume": 3986.0,
+        "peak_utc": "2026-08-12T08:36:00"
+      },
+      {
+        "session_date": "2026-08-12",
+        "start_utc": "2026-08-12T08:59:00",
+        "end_utc": "2026-08-12T08:59:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2167.2,
+        "peak_volume": 3072.0,
+        "mean_episode_volume": 3072.0,
+        "peak_utc": "2026-08-12T08:59:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T06:59:00",
+        "end_utc": "2026-08-13T07:03:00",
+        "duration_minutes": 5,
+        "baseline_average_volume": 2474.0,
+        "peak_volume": 6795.0,
+        "mean_episode_volume": 5121.2,
+        "peak_utc": "2026-08-13T07:00:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T07:08:00",
+        "end_utc": "2026-08-13T07:11:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 2902.77,
+        "peak_volume": 4708.0,
+        "mean_episode_volume": 4201.75,
+        "peak_utc": "2026-08-13T07:08:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T07:15:00",
+        "end_utc": "2026-08-13T07:15:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3139.5,
+        "peak_volume": 5294.0,
+        "mean_episode_volume": 5294.0,
+        "peak_utc": "2026-08-13T07:15:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T07:30:00",
+        "end_utc": "2026-08-13T07:31:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 3482.57,
+        "peak_volume": 6828.0,
+        "mean_episode_volume": 6007.0,
+        "peak_utc": "2026-08-13T07:30:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T07:34:00",
+        "end_utc": "2026-08-13T07:34:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3387.63,
+        "peak_volume": 4549.0,
+        "mean_episode_volume": 4549.0,
+        "peak_utc": "2026-08-13T07:34:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T07:59:00",
+        "end_utc": "2026-08-13T08:05:00",
+        "duration_minutes": 7,
+        "baseline_average_volume": 3001.1,
+        "peak_volume": 16342.0,
+        "mean_episode_volume": 7898.29,
+        "peak_utc": "2026-08-13T08:00:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T08:07:00",
+        "end_utc": "2026-08-13T08:07:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3830.37,
+        "peak_volume": 5707.0,
+        "mean_episode_volume": 5707.0,
+        "peak_utc": "2026-08-13T08:07:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T08:16:00",
+        "end_utc": "2026-08-13T08:16:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4134.77,
+        "peak_volume": 5681.0,
+        "mean_episode_volume": 5681.0,
+        "peak_utc": "2026-08-13T08:16:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T08:37:00",
+        "end_utc": "2026-08-13T08:37:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3244.73,
+        "peak_volume": 4361.0,
+        "mean_episode_volume": 4361.0,
+        "peak_utc": "2026-08-13T08:37:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T08:41:00",
+        "end_utc": "2026-08-13T08:42:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 3107.73,
+        "peak_volume": 4462.0,
+        "mean_episode_volume": 4253.5,
+        "peak_utc": "2026-08-13T08:42:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T08:47:00",
+        "end_utc": "2026-08-13T08:48:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 3164.33,
+        "peak_volume": 6517.0,
+        "mean_episode_volume": 5703.0,
+        "peak_utc": "2026-08-13T08:48:00"
+      },
+      {
+        "session_date": "2026-08-13",
+        "start_utc": "2026-08-13T08:50:00",
+        "end_utc": "2026-08-13T08:50:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3286.57,
+        "peak_volume": 4457.0,
+        "mean_episode_volume": 4457.0,
+        "peak_utc": "2026-08-13T08:50:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T07:00:00",
+        "end_utc": "2026-08-14T07:03:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 2244.33,
+        "peak_volume": 4497.0,
+        "mean_episode_volume": 4051.75,
+        "peak_utc": "2026-08-14T07:00:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T07:05:00",
+        "end_utc": "2026-08-14T07:06:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 2471.83,
+        "peak_volume": 3847.0,
+        "mean_episode_volume": 3702.0,
+        "peak_utc": "2026-08-14T07:05:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T07:19:00",
+        "end_utc": "2026-08-14T07:20:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 2392.47,
+        "peak_volume": 4094.0,
+        "mean_episode_volume": 3671.0,
+        "peak_utc": "2026-08-14T07:19:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T07:30:00",
+        "end_utc": "2026-08-14T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2519.27,
+        "peak_volume": 5202.0,
+        "mean_episode_volume": 5202.0,
+        "peak_utc": "2026-08-14T07:30:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T07:35:00",
+        "end_utc": "2026-08-14T07:35:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2269.6,
+        "peak_volume": 3422.0,
+        "mean_episode_volume": 3422.0,
+        "peak_utc": "2026-08-14T07:35:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T08:00:00",
+        "end_utc": "2026-08-14T08:18:00",
+        "duration_minutes": 19,
+        "baseline_average_volume": 1686.03,
+        "peak_volume": 10535.0,
+        "mean_episode_volume": 3843.68,
+        "peak_utc": "2026-08-14T08:00:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T08:44:00",
+        "end_utc": "2026-08-14T08:44:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2152.1,
+        "peak_volume": 2982.0,
+        "mean_episode_volume": 2982.0,
+        "peak_utc": "2026-08-14T08:44:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T08:49:00",
+        "end_utc": "2026-08-14T08:49:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 1963.8,
+        "peak_volume": 3195.0,
+        "mean_episode_volume": 3195.0,
+        "peak_utc": "2026-08-14T08:49:00"
+      },
+      {
+        "session_date": "2026-08-14",
+        "start_utc": "2026-08-14T08:59:00",
+        "end_utc": "2026-08-14T08:59:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 1907.7,
+        "peak_volume": 5343.0,
+        "mean_episode_volume": 5343.0,
+        "peak_utc": "2026-08-14T08:59:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T07:00:00",
+        "end_utc": "2026-08-17T07:00:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 1958.67,
+        "peak_volume": 8062.0,
+        "mean_episode_volume": 8062.0,
+        "peak_utc": "2026-08-17T07:00:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T07:02:00",
+        "end_utc": "2026-08-17T07:02:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2039.53,
+        "peak_volume": 3140.0,
+        "mean_episode_volume": 3140.0,
+        "peak_utc": "2026-08-17T07:02:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T07:04:00",
+        "end_utc": "2026-08-17T07:05:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 1947.97,
+        "peak_volume": 5165.0,
+        "mean_episode_volume": 4467.5,
+        "peak_utc": "2026-08-17T07:04:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T07:15:00",
+        "end_utc": "2026-08-17T07:16:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 2175.1,
+        "peak_volume": 3458.0,
+        "mean_episode_volume": 3271.5,
+        "peak_utc": "2026-08-17T07:16:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T07:23:00",
+        "end_utc": "2026-08-17T07:23:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2363.53,
+        "peak_volume": 3381.0,
+        "mean_episode_volume": 3381.0,
+        "peak_utc": "2026-08-17T07:23:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T07:29:00",
+        "end_utc": "2026-08-17T07:29:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2366.43,
+        "peak_volume": 5189.0,
+        "mean_episode_volume": 5189.0,
+        "peak_utc": "2026-08-17T07:29:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T07:31:00",
+        "end_utc": "2026-08-17T07:31:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 2328.57,
+        "peak_volume": 8006.0,
+        "mean_episode_volume": 8006.0,
+        "peak_utc": "2026-08-17T07:31:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T07:33:00",
+        "end_utc": "2026-08-17T07:34:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 2462.97,
+        "peak_volume": 6644.0,
+        "mean_episode_volume": 6639.5,
+        "peak_utc": "2026-08-17T07:33:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T08:00:00",
+        "end_utc": "2026-08-17T08:06:00",
+        "duration_minutes": 7,
+        "baseline_average_volume": 2445.0,
+        "peak_volume": 11870.0,
+        "mean_episode_volume": 5627.29,
+        "peak_utc": "2026-08-17T08:00:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T08:13:00",
+        "end_utc": "2026-08-17T08:15:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 2843.57,
+        "peak_volume": 5670.0,
+        "mean_episode_volume": 4532.67,
+        "peak_utc": "2026-08-17T08:15:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T08:18:00",
+        "end_utc": "2026-08-17T08:18:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3188.67,
+        "peak_volume": 4501.0,
+        "mean_episode_volume": 4501.0,
+        "peak_utc": "2026-08-17T08:18:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T08:36:00",
+        "end_utc": "2026-08-17T08:36:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3467.27,
+        "peak_volume": 5647.0,
+        "mean_episode_volume": 5647.0,
+        "peak_utc": "2026-08-17T08:36:00"
+      },
+      {
+        "session_date": "2026-08-17",
+        "start_utc": "2026-08-17T08:52:00",
+        "end_utc": "2026-08-17T08:52:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3068.2,
+        "peak_volume": 4132.0,
+        "mean_episode_volume": 4132.0,
+        "peak_utc": "2026-08-17T08:52:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T06:58:00",
+        "end_utc": "2026-08-18T07:13:00",
+        "duration_minutes": 16,
+        "baseline_average_volume": 3571.27,
+        "peak_volume": 24005.0,
+        "mean_episode_volume": 9656.19,
+        "peak_utc": "2026-08-18T07:00:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T07:20:00",
+        "end_utc": "2026-08-18T07:20:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 7662.87,
+        "peak_volume": 10442.0,
+        "mean_episode_volume": 10442.0,
+        "peak_utc": "2026-08-18T07:20:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T07:59:00",
+        "end_utc": "2026-08-18T08:06:00",
+        "duration_minutes": 8,
+        "baseline_average_volume": 3890.67,
+        "peak_volume": 15942.0,
+        "mean_episode_volume": 7831.5,
+        "peak_utc": "2026-08-18T08:00:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T08:08:00",
+        "end_utc": "2026-08-18T08:08:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4280.73,
+        "peak_volume": 5954.0,
+        "mean_episode_volume": 5954.0,
+        "peak_utc": "2026-08-18T08:08:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T08:10:00",
+        "end_utc": "2026-08-18T08:10:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4378.63,
+        "peak_volume": 6556.0,
+        "mean_episode_volume": 6556.0,
+        "peak_utc": "2026-08-18T08:10:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T08:12:00",
+        "end_utc": "2026-08-18T08:12:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4625.5,
+        "peak_volume": 6142.0,
+        "mean_episode_volume": 6142.0,
+        "peak_utc": "2026-08-18T08:12:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T08:15:00",
+        "end_utc": "2026-08-18T08:16:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 4910.73,
+        "peak_volume": 9218.0,
+        "mean_episode_volume": 7951.0,
+        "peak_utc": "2026-08-18T08:16:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T08:30:00",
+        "end_utc": "2026-08-18T08:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 5594.2,
+        "peak_volume": 8072.0,
+        "mean_episode_volume": 8072.0,
+        "peak_utc": "2026-08-18T08:30:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T08:50:00",
+        "end_utc": "2026-08-18T08:50:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4518.1,
+        "peak_volume": 6700.0,
+        "mean_episode_volume": 6700.0,
+        "peak_utc": "2026-08-18T08:50:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T08:52:00",
+        "end_utc": "2026-08-18T08:52:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4703.63,
+        "peak_volume": 6925.0,
+        "mean_episode_volume": 6925.0,
+        "peak_utc": "2026-08-18T08:52:00"
+      },
+      {
+        "session_date": "2026-08-18",
+        "start_utc": "2026-08-18T08:56:00",
+        "end_utc": "2026-08-18T08:56:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4998.6,
+        "peak_volume": 6907.0,
+        "mean_episode_volume": 6907.0,
+        "peak_utc": "2026-08-18T08:56:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:00:00",
+        "end_utc": "2026-08-19T07:03:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 5935.27,
+        "peak_volume": 13119.0,
+        "mean_episode_volume": 9992.5,
+        "peak_utc": "2026-08-19T07:00:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:06:00",
+        "end_utc": "2026-08-19T07:06:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6326.47,
+        "peak_volume": 12444.0,
+        "mean_episode_volume": 12444.0,
+        "peak_utc": "2026-08-19T07:06:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:09:00",
+        "end_utc": "2026-08-19T07:09:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6656.73,
+        "peak_volume": 9063.0,
+        "mean_episode_volume": 9063.0,
+        "peak_utc": "2026-08-19T07:09:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:15:00",
+        "end_utc": "2026-08-19T07:15:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6707.57,
+        "peak_volume": 9159.0,
+        "mean_episode_volume": 9159.0,
+        "peak_utc": "2026-08-19T07:15:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:30:00",
+        "end_utc": "2026-08-19T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 7278.1,
+        "peak_volume": 15393.0,
+        "mean_episode_volume": 15393.0,
+        "peak_utc": "2026-08-19T07:30:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:44:00",
+        "end_utc": "2026-08-19T07:45:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 5887.47,
+        "peak_volume": 10187.0,
+        "mean_episode_volume": 9777.5,
+        "peak_utc": "2026-08-19T07:45:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:47:00",
+        "end_utc": "2026-08-19T07:47:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6113.13,
+        "peak_volume": 8623.0,
+        "mean_episode_volume": 8623.0,
+        "peak_utc": "2026-08-19T07:47:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:50:00",
+        "end_utc": "2026-08-19T07:50:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6204.83,
+        "peak_volume": 8530.0,
+        "mean_episode_volume": 8530.0,
+        "peak_utc": "2026-08-19T07:50:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T07:53:00",
+        "end_utc": "2026-08-19T07:53:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6268.07,
+        "peak_volume": 9223.0,
+        "mean_episode_volume": 9223.0,
+        "peak_utc": "2026-08-19T07:53:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T08:00:00",
+        "end_utc": "2026-08-19T08:02:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 6245.67,
+        "peak_volume": 20787.0,
+        "mean_episode_volume": 15138.0,
+        "peak_utc": "2026-08-19T08:00:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T08:07:00",
+        "end_utc": "2026-08-19T08:07:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 7257.67,
+        "peak_volume": 11043.0,
+        "mean_episode_volume": 11043.0,
+        "peak_utc": "2026-08-19T08:07:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T08:31:00",
+        "end_utc": "2026-08-19T08:31:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6559.7,
+        "peak_volume": 9958.0,
+        "mean_episode_volume": 9958.0,
+        "peak_utc": "2026-08-19T08:31:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T08:44:00",
+        "end_utc": "2026-08-19T08:45:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 5102.93,
+        "peak_volume": 7772.0,
+        "mean_episode_volume": 7586.5,
+        "peak_utc": "2026-08-19T08:44:00"
+      },
+      {
+        "session_date": "2026-08-19",
+        "start_utc": "2026-08-19T08:58:00",
+        "end_utc": "2026-08-19T08:58:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4629.43,
+        "peak_volume": 7435.0,
+        "mean_episode_volume": 7435.0,
+        "peak_utc": "2026-08-19T08:58:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T07:00:00",
+        "end_utc": "2026-08-20T07:06:00",
+        "duration_minutes": 7,
+        "baseline_average_volume": 4390.3,
+        "peak_volume": 9313.0,
+        "mean_episode_volume": 7773.86,
+        "peak_utc": "2026-08-20T07:00:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T07:15:00",
+        "end_utc": "2026-08-20T07:16:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 5076.0,
+        "peak_volume": 6942.0,
+        "mean_episode_volume": 6792.5,
+        "peak_utc": "2026-08-20T07:16:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T07:30:00",
+        "end_utc": "2026-08-20T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 5506.57,
+        "peak_volume": 10570.0,
+        "mean_episode_volume": 10570.0,
+        "peak_utc": "2026-08-20T07:30:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T07:57:00",
+        "end_utc": "2026-08-20T07:57:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3864.5,
+        "peak_volume": 5347.0,
+        "mean_episode_volume": 5347.0,
+        "peak_utc": "2026-08-20T07:57:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T08:00:00",
+        "end_utc": "2026-08-20T08:05:00",
+        "duration_minutes": 6,
+        "baseline_average_volume": 3894.1,
+        "peak_volume": 20521.0,
+        "mean_episode_volume": 10061.5,
+        "peak_utc": "2026-08-20T08:00:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T08:07:00",
+        "end_utc": "2026-08-20T08:07:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4762.57,
+        "peak_volume": 6909.0,
+        "mean_episode_volume": 6909.0,
+        "peak_utc": "2026-08-20T08:07:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T08:12:00",
+        "end_utc": "2026-08-20T08:13:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 5059.77,
+        "peak_volume": 8950.0,
+        "mean_episode_volume": 7878.0,
+        "peak_utc": "2026-08-20T08:13:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T08:23:00",
+        "end_utc": "2026-08-20T08:23:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 5806.8,
+        "peak_volume": 11866.0,
+        "mean_episode_volume": 11866.0,
+        "peak_utc": "2026-08-20T08:23:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T08:26:00",
+        "end_utc": "2026-08-20T08:26:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6245.53,
+        "peak_volume": 8324.0,
+        "mean_episode_volume": 8324.0,
+        "peak_utc": "2026-08-20T08:26:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T08:30:00",
+        "end_utc": "2026-08-20T08:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6535.63,
+        "peak_volume": 11617.0,
+        "mean_episode_volume": 11617.0,
+        "peak_utc": "2026-08-20T08:30:00"
+      },
+      {
+        "session_date": "2026-08-20",
+        "start_utc": "2026-08-20T08:36:00",
+        "end_utc": "2026-08-20T08:36:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 6081.43,
+        "peak_volume": 8053.0,
+        "mean_episode_volume": 8053.0,
+        "peak_utc": "2026-08-20T08:36:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T07:00:00",
+        "end_utc": "2026-08-21T07:02:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 4048.93,
+        "peak_volume": 9296.0,
+        "mean_episode_volume": 8233.0,
+        "peak_utc": "2026-08-21T07:00:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T07:05:00",
+        "end_utc": "2026-08-21T07:05:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4439.9,
+        "peak_volume": 5990.0,
+        "mean_episode_volume": 5990.0,
+        "peak_utc": "2026-08-21T07:05:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T07:10:00",
+        "end_utc": "2026-08-21T07:10:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4547.13,
+        "peak_volume": 6569.0,
+        "mean_episode_volume": 6569.0,
+        "peak_utc": "2026-08-21T07:10:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T07:30:00",
+        "end_utc": "2026-08-21T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4470.3,
+        "peak_volume": 5857.0,
+        "mean_episode_volume": 5857.0,
+        "peak_utc": "2026-08-21T07:30:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T07:35:00",
+        "end_utc": "2026-08-21T07:36:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 4005.2,
+        "peak_volume": 5738.0,
+        "mean_episode_volume": 5605.5,
+        "peak_utc": "2026-08-21T07:35:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T07:49:00",
+        "end_utc": "2026-08-21T07:49:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3247.53,
+        "peak_volume": 5858.0,
+        "mean_episode_volume": 5858.0,
+        "peak_utc": "2026-08-21T07:49:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T07:59:00",
+        "end_utc": "2026-08-21T08:03:00",
+        "duration_minutes": 5,
+        "baseline_average_volume": 3084.67,
+        "peak_volume": 13405.0,
+        "mean_episode_volume": 8574.0,
+        "peak_utc": "2026-08-21T08:00:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T08:06:00",
+        "end_utc": "2026-08-21T08:06:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 3789.2,
+        "peak_volume": 5849.0,
+        "mean_episode_volume": 5849.0,
+        "peak_utc": "2026-08-21T08:06:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T08:14:00",
+        "end_utc": "2026-08-21T08:14:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4141.23,
+        "peak_volume": 5945.0,
+        "mean_episode_volume": 5945.0,
+        "peak_utc": "2026-08-21T08:14:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T08:16:00",
+        "end_utc": "2026-08-21T08:17:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 4271.9,
+        "peak_volume": 6903.0,
+        "mean_episode_volume": 6295.0,
+        "peak_utc": "2026-08-21T08:16:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T08:25:00",
+        "end_utc": "2026-08-21T08:25:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 4638.83,
+        "peak_volume": 7491.0,
+        "mean_episode_volume": 7491.0,
+        "peak_utc": "2026-08-21T08:25:00"
+      },
+      {
+        "session_date": "2026-08-21",
+        "start_utc": "2026-08-21T08:32:00",
+        "end_utc": "2026-08-21T08:33:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 4196.3,
+        "peak_volume": 8559.0,
+        "mean_episode_volume": 7826.0,
+        "peak_utc": "2026-08-21T08:33:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:00:00",
+        "end_utc": "2026-09-01T07:00:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 397.7,
+        "peak_volume": 615.0,
+        "mean_episode_volume": 615.0,
+        "peak_utc": "2026-09-01T07:00:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:03:00",
+        "end_utc": "2026-09-01T07:03:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 385.27,
+        "peak_volume": 651.0,
+        "mean_episode_volume": 651.0,
+        "peak_utc": "2026-09-01T07:03:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:05:00",
+        "end_utc": "2026-09-01T07:06:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 392.5,
+        "peak_volume": 862.0,
+        "mean_episode_volume": 759.0,
+        "peak_utc": "2026-09-01T07:05:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:08:00",
+        "end_utc": "2026-09-01T07:08:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 425.6,
+        "peak_volume": 631.0,
+        "mean_episode_volume": 631.0,
+        "peak_utc": "2026-09-01T07:08:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:13:00",
+        "end_utc": "2026-09-01T07:13:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 444.47,
+        "peak_volume": 641.0,
+        "mean_episode_volume": 641.0,
+        "peak_utc": "2026-09-01T07:13:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:15:00",
+        "end_utc": "2026-09-01T07:16:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 443.43,
+        "peak_volume": 753.0,
+        "mean_episode_volume": 676.0,
+        "peak_utc": "2026-09-01T07:16:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:29:00",
+        "end_utc": "2026-09-01T07:30:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 494.33,
+        "peak_volume": 957.0,
+        "mean_episode_volume": 832.0,
+        "peak_utc": "2026-09-01T07:30:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:32:00",
+        "end_utc": "2026-09-01T07:32:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 527.47,
+        "peak_volume": 702.0,
+        "mean_episode_volume": 702.0,
+        "peak_utc": "2026-09-01T07:32:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T07:59:00",
+        "end_utc": "2026-09-01T08:11:00",
+        "duration_minutes": 13,
+        "baseline_average_volume": 425.83,
+        "peak_volume": 2179.0,
+        "mean_episode_volume": 971.08,
+        "peak_utc": "2026-09-01T08:00:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T08:35:00",
+        "end_utc": "2026-09-01T08:38:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 651.7,
+        "peak_volume": 1088.0,
+        "mean_episode_volume": 981.25,
+        "peak_utc": "2026-09-01T08:38:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T08:40:00",
+        "end_utc": "2026-09-01T08:40:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 686.67,
+        "peak_volume": 1079.0,
+        "mean_episode_volume": 1079.0,
+        "peak_utc": "2026-09-01T08:40:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T08:46:00",
+        "end_utc": "2026-09-01T08:46:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 682.93,
+        "peak_volume": 1148.0,
+        "mean_episode_volume": 1148.0,
+        "peak_utc": "2026-09-01T08:46:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T08:48:00",
+        "end_utc": "2026-09-01T08:48:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 707.4,
+        "peak_volume": 967.0,
+        "mean_episode_volume": 967.0,
+        "peak_utc": "2026-09-01T08:48:00"
+      },
+      {
+        "session_date": "2026-09-01",
+        "start_utc": "2026-09-01T08:55:00",
+        "end_utc": "2026-09-01T08:55:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 747.87,
+        "peak_volume": 1090.0,
+        "mean_episode_volume": 1090.0,
+        "peak_utc": "2026-09-01T08:55:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T07:00:00",
+        "end_utc": "2026-09-02T07:05:00",
+        "duration_minutes": 6,
+        "baseline_average_volume": 517.6,
+        "peak_volume": 1321.0,
+        "mean_episode_volume": 1022.33,
+        "peak_utc": "2026-09-02T07:01:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T07:10:00",
+        "end_utc": "2026-09-02T07:10:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 627.8,
+        "peak_volume": 913.0,
+        "mean_episode_volume": 913.0,
+        "peak_utc": "2026-09-02T07:10:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T07:13:00",
+        "end_utc": "2026-09-02T07:13:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 637.1,
+        "peak_volume": 986.0,
+        "mean_episode_volume": 986.0,
+        "peak_utc": "2026-09-02T07:13:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T07:29:00",
+        "end_utc": "2026-09-02T07:30:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 697.83,
+        "peak_volume": 1440.0,
+        "mean_episode_volume": 1299.5,
+        "peak_utc": "2026-09-02T07:30:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T07:35:00",
+        "end_utc": "2026-09-02T07:35:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 696.07,
+        "peak_volume": 983.0,
+        "mean_episode_volume": 983.0,
+        "peak_utc": "2026-09-02T07:35:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T07:37:00",
+        "end_utc": "2026-09-02T07:37:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 703.63,
+        "peak_volume": 1019.0,
+        "mean_episode_volume": 1019.0,
+        "peak_utc": "2026-09-02T07:37:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T07:39:00",
+        "end_utc": "2026-09-02T07:42:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 717.6,
+        "peak_volume": 1340.0,
+        "mean_episode_volume": 1185.5,
+        "peak_utc": "2026-09-02T07:39:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T08:00:00",
+        "end_utc": "2026-09-02T08:03:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 791.03,
+        "peak_volume": 2736.0,
+        "mean_episode_volume": 1721.75,
+        "peak_utc": "2026-09-02T08:00:00"
+      },
+      {
+        "session_date": "2026-09-02",
+        "start_utc": "2026-09-02T08:06:00",
+        "end_utc": "2026-09-02T08:06:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 905.0,
+        "peak_volume": 1198.0,
+        "mean_episode_volume": 1198.0,
+        "peak_utc": "2026-09-02T08:06:00"
+      },
+      {
+        "session_date": "2026-09-15",
+        "start_utc": "2026-09-15T07:00:00",
+        "end_utc": "2026-09-15T07:00:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 8235.83,
+        "peak_volume": 14538.0,
+        "mean_episode_volume": 14538.0,
+        "peak_utc": "2026-09-15T07:00:00"
+      },
+      {
+        "session_date": "2026-09-15",
+        "start_utc": "2026-09-15T07:02:00",
+        "end_utc": "2026-09-15T07:03:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 8255.47,
+        "peak_volume": 11637.0,
+        "mean_episode_volume": 11617.0,
+        "peak_utc": "2026-09-15T07:03:00"
+      },
+      {
+        "session_date": "2026-09-15",
+        "start_utc": "2026-09-15T07:06:00",
+        "end_utc": "2026-09-15T07:07:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 8409.97,
+        "peak_volume": 13222.0,
+        "mean_episode_volume": 12722.5,
+        "peak_utc": "2026-09-15T07:06:00"
+      },
+      {
+        "session_date": "2026-09-15",
+        "start_utc": "2026-09-15T07:30:00",
+        "end_utc": "2026-09-15T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 9095.37,
+        "peak_volume": 12407.0,
+        "mean_episode_volume": 12407.0,
+        "peak_utc": "2026-09-15T07:30:00"
+      },
+      {
+        "session_date": "2026-09-15",
+        "start_utc": "2026-09-15T07:43:00",
+        "end_utc": "2026-09-15T07:43:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 7678.7,
+        "peak_volume": 11146.0,
+        "mean_episode_volume": 11146.0,
+        "peak_utc": "2026-09-15T07:43:00"
+      },
+      {
+        "session_date": "2026-09-15",
+        "start_utc": "2026-09-15T08:00:00",
+        "end_utc": "2026-09-15T08:36:00",
+        "duration_minutes": 37,
+        "baseline_average_volume": 6809.07,
+        "peak_volume": 24746.0,
+        "mean_episode_volume": 12146.95,
+        "peak_utc": "2026-09-15T08:00:00"
+      },
+      {
+        "session_date": "2026-09-15",
+        "start_utc": "2026-09-15T08:47:00",
+        "end_utc": "2026-09-15T08:47:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 11295.2,
+        "peak_volume": 25672.0,
+        "mean_episode_volume": 25672.0,
+        "peak_utc": "2026-09-15T08:47:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T07:03:00",
+        "end_utc": "2026-11-24T07:03:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 15434.2,
+        "peak_volume": 23990.0,
+        "mean_episode_volume": 23990.0,
+        "peak_utc": "2026-11-24T07:03:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T07:06:00",
+        "end_utc": "2026-11-24T07:06:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 15291.77,
+        "peak_volume": 20713.0,
+        "mean_episode_volume": 20713.0,
+        "peak_utc": "2026-11-24T07:06:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T07:11:00",
+        "end_utc": "2026-11-24T07:11:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 14935.23,
+        "peak_volume": 19441.0,
+        "mean_episode_volume": 19441.0,
+        "peak_utc": "2026-11-24T07:11:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T07:17:00",
+        "end_utc": "2026-11-24T07:18:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 14974.1,
+        "peak_volume": 20933.0,
+        "mean_episode_volume": 20823.5,
+        "peak_utc": "2026-11-24T07:17:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T07:20:00",
+        "end_utc": "2026-11-24T07:20:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 15451.17,
+        "peak_volume": 22803.0,
+        "mean_episode_volume": 22803.0,
+        "peak_utc": "2026-11-24T07:20:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T07:22:00",
+        "end_utc": "2026-11-24T07:22:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 15495.43,
+        "peak_volume": 25470.0,
+        "mean_episode_volume": 25470.0,
+        "peak_utc": "2026-11-24T07:22:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T07:26:00",
+        "end_utc": "2026-11-24T07:26:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 16695.43,
+        "peak_volume": 24180.0,
+        "mean_episode_volume": 24180.0,
+        "peak_utc": "2026-11-24T07:26:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T07:50:00",
+        "end_utc": "2026-11-24T07:50:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 15297.13,
+        "peak_volume": 20584.0,
+        "mean_episode_volume": 20584.0,
+        "peak_utc": "2026-11-24T07:50:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T08:00:00",
+        "end_utc": "2026-11-24T08:01:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 14289.47,
+        "peak_volume": 38721.0,
+        "mean_episode_volume": 35716.5,
+        "peak_utc": "2026-11-24T08:00:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T08:29:00",
+        "end_utc": "2026-11-24T08:30:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 16739.73,
+        "peak_volume": 23679.0,
+        "mean_episode_volume": 23128.5,
+        "peak_utc": "2026-11-24T08:29:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T08:32:00",
+        "end_utc": "2026-11-24T08:33:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 16100.67,
+        "peak_volume": 21322.0,
+        "mean_episode_volume": 21248.0,
+        "peak_utc": "2026-11-24T08:33:00"
+      },
+      {
+        "session_date": "2026-11-24",
+        "start_utc": "2026-11-24T08:35:00",
+        "end_utc": "2026-11-24T08:36:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 16580.67,
+        "peak_volume": 23742.0,
+        "mean_episode_volume": 23473.5,
+        "peak_utc": "2026-11-24T08:35:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T07:00:00",
+        "end_utc": "2026-11-25T07:01:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 17238.9,
+        "peak_volume": 29864.0,
+        "mean_episode_volume": 26354.0,
+        "peak_utc": "2026-11-25T07:00:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T07:04:00",
+        "end_utc": "2026-11-25T07:06:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 18100.4,
+        "peak_volume": 38166.0,
+        "mean_episode_volume": 32191.67,
+        "peak_utc": "2026-11-25T07:05:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T07:09:00",
+        "end_utc": "2026-11-25T07:10:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 19689.2,
+        "peak_volume": 29476.0,
+        "mean_episode_volume": 27788.5,
+        "peak_utc": "2026-11-25T07:10:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T07:17:00",
+        "end_utc": "2026-11-25T07:17:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 21423.17,
+        "peak_volume": 30463.0,
+        "mean_episode_volume": 30463.0,
+        "peak_utc": "2026-11-25T07:17:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T07:23:00",
+        "end_utc": "2026-11-25T07:23:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 22984.3,
+        "peak_volume": 31226.0,
+        "mean_episode_volume": 31226.0,
+        "peak_utc": "2026-11-25T07:23:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T07:37:00",
+        "end_utc": "2026-11-25T07:37:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 23876.93,
+        "peak_volume": 32992.0,
+        "mean_episode_volume": 32992.0,
+        "peak_utc": "2026-11-25T07:37:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T07:39:00",
+        "end_utc": "2026-11-25T07:39:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 24619.37,
+        "peak_volume": 32285.0,
+        "mean_episode_volume": 32285.0,
+        "peak_utc": "2026-11-25T07:39:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T07:53:00",
+        "end_utc": "2026-11-25T07:53:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 25723.33,
+        "peak_volume": 35233.0,
+        "mean_episode_volume": 35233.0,
+        "peak_utc": "2026-11-25T07:53:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T08:00:00",
+        "end_utc": "2026-11-25T08:03:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 26029.07,
+        "peak_volume": 59188.0,
+        "mean_episode_volume": 46927.75,
+        "peak_utc": "2026-11-25T08:00:00"
+      },
+      {
+        "session_date": "2026-11-25",
+        "start_utc": "2026-11-25T08:05:00",
+        "end_utc": "2026-11-25T08:08:00",
+        "duration_minutes": 4,
+        "baseline_average_volume": 29200.93,
+        "peak_volume": 49656.0,
+        "mean_episode_volume": 44581.5,
+        "peak_utc": "2026-11-25T08:08:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T07:00:00",
+        "end_utc": "2026-11-26T07:02:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 8895.0,
+        "peak_volume": 14919.0,
+        "mean_episode_volume": 13935.33,
+        "peak_utc": "2026-11-26T07:01:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T07:06:00",
+        "end_utc": "2026-11-26T07:06:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 8914.5,
+        "peak_volume": 14208.0,
+        "mean_episode_volume": 14208.0,
+        "peak_utc": "2026-11-26T07:06:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T07:08:00",
+        "end_utc": "2026-11-26T07:08:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 9082.03,
+        "peak_volume": 12146.0,
+        "mean_episode_volume": 12146.0,
+        "peak_utc": "2026-11-26T07:08:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T07:16:00",
+        "end_utc": "2026-11-26T07:17:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 8926.2,
+        "peak_volume": 15794.0,
+        "mean_episode_volume": 13782.5,
+        "peak_utc": "2026-11-26T07:17:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T07:19:00",
+        "end_utc": "2026-11-26T07:19:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 9536.43,
+        "peak_volume": 13748.0,
+        "mean_episode_volume": 13748.0,
+        "peak_utc": "2026-11-26T07:19:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T07:30:00",
+        "end_utc": "2026-11-26T07:30:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 9803.93,
+        "peak_volume": 15325.0,
+        "mean_episode_volume": 15325.0,
+        "peak_utc": "2026-11-26T07:30:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T07:52:00",
+        "end_utc": "2026-11-26T07:52:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 7738.63,
+        "peak_volume": 10072.0,
+        "mean_episode_volume": 10072.0,
+        "peak_utc": "2026-11-26T07:52:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T07:58:00",
+        "end_utc": "2026-11-26T08:02:00",
+        "duration_minutes": 5,
+        "baseline_average_volume": 8085.6,
+        "peak_volume": 27570.0,
+        "mean_episode_volume": 18395.6,
+        "peak_utc": "2026-11-26T08:00:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T08:06:00",
+        "end_utc": "2026-11-26T08:06:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 9439.3,
+        "peak_volume": 12638.0,
+        "mean_episode_volume": 12638.0,
+        "peak_utc": "2026-11-26T08:06:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T08:12:00",
+        "end_utc": "2026-11-26T08:12:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 10052.73,
+        "peak_volume": 15719.0,
+        "mean_episode_volume": 15719.0,
+        "peak_utc": "2026-11-26T08:12:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T08:15:00",
+        "end_utc": "2026-11-26T08:15:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 10703.37,
+        "peak_volume": 18426.0,
+        "mean_episode_volume": 18426.0,
+        "peak_utc": "2026-11-26T08:15:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T08:17:00",
+        "end_utc": "2026-11-26T08:19:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 11214.1,
+        "peak_volume": 15468.0,
+        "mean_episode_volume": 15089.33,
+        "peak_utc": "2026-11-26T08:17:00"
+      },
+      {
+        "session_date": "2026-11-26",
+        "start_utc": "2026-11-26T08:22:00",
+        "end_utc": "2026-11-26T08:22:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 12448.0,
+        "peak_volume": 17431.0,
+        "mean_episode_volume": 17431.0,
+        "peak_utc": "2026-11-26T08:22:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T07:00:00",
+        "end_utc": "2026-11-27T07:00:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 9431.07,
+        "peak_volume": 14044.0,
+        "mean_episode_volume": 14044.0,
+        "peak_utc": "2026-11-27T07:00:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T07:05:00",
+        "end_utc": "2026-11-27T07:06:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 8854.63,
+        "peak_volume": 13214.0,
+        "mean_episode_volume": 12856.0,
+        "peak_utc": "2026-11-27T07:05:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T07:18:00",
+        "end_utc": "2026-11-27T07:18:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 9689.3,
+        "peak_volume": 13588.0,
+        "mean_episode_volume": 13588.0,
+        "peak_utc": "2026-11-27T07:18:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T07:22:00",
+        "end_utc": "2026-11-27T07:22:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 10057.6,
+        "peak_volume": 14936.0,
+        "mean_episode_volume": 14936.0,
+        "peak_utc": "2026-11-27T07:22:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T07:35:00",
+        "end_utc": "2026-11-27T07:36:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 10697.27,
+        "peak_volume": 14188.0,
+        "mean_episode_volume": 14099.5,
+        "peak_utc": "2026-11-27T07:35:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T07:41:00",
+        "end_utc": "2026-11-27T07:41:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 10773.03,
+        "peak_volume": 14984.0,
+        "mean_episode_volume": 14984.0,
+        "peak_utc": "2026-11-27T07:41:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T07:44:00",
+        "end_utc": "2026-11-27T07:45:00",
+        "duration_minutes": 2,
+        "baseline_average_volume": 10997.1,
+        "peak_volume": 16094.0,
+        "mean_episode_volume": 15328.0,
+        "peak_utc": "2026-11-27T07:45:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T08:00:00",
+        "end_utc": "2026-11-27T08:02:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 11562.8,
+        "peak_volume": 29397.0,
+        "mean_episode_volume": 22643.0,
+        "peak_utc": "2026-11-27T08:00:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T08:05:00",
+        "end_utc": "2026-11-27T08:07:00",
+        "duration_minutes": 3,
+        "baseline_average_volume": 12887.13,
+        "peak_volume": 24780.0,
+        "mean_episode_volume": 21993.67,
+        "peak_utc": "2026-11-27T08:07:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T08:09:00",
+        "end_utc": "2026-11-27T08:09:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 14011.23,
+        "peak_volume": 19624.0,
+        "mean_episode_volume": 19624.0,
+        "peak_utc": "2026-11-27T08:09:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T08:35:00",
+        "end_utc": "2026-11-27T08:35:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 15267.63,
+        "peak_volume": 23501.0,
+        "mean_episode_volume": 23501.0,
+        "peak_utc": "2026-11-27T08:35:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T08:43:00",
+        "end_utc": "2026-11-27T08:43:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 14832.03,
+        "peak_volume": 19887.0,
+        "mean_episode_volume": 19887.0,
+        "peak_utc": "2026-11-27T08:43:00"
+      },
+      {
+        "session_date": "2026-11-27",
+        "start_utc": "2026-11-27T08:53:00",
+        "end_utc": "2026-11-27T08:53:00",
+        "duration_minutes": 1,
+        "baseline_average_volume": 14985.5,
+        "peak_volume": 20819.0,
+        "mean_episode_volume": 20819.0,
+        "peak_utc": "2026-11-27T08:53:00"
+      }
+    ]
+  }
+}

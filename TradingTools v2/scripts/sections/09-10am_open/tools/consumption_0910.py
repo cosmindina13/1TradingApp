@@ -41,7 +41,7 @@ _sys.path.insert(0, str(next(p for p in _pl.Path(__file__).resolve().parents if 
 from shared.population import usable_sessions  # noqa: E402
 from shared.consumption import detect_event7  # noqa: E402
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 # --- the 09-10am windows, supplied by THIS caller ---------------------------
 SCAN_LO, SCAN_HI = 540, 630       # 09:00-10:30

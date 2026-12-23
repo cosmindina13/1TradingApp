@@ -35,7 +35,7 @@ sys.path.insert(0, str(SCRIPTS))
 from shared.population import usable_sessions  # noqa: E402
 from shared.smc_pyvsmc_package import structure_breaks, swings  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 REPORTS = SECTION / "findings"
 OUT = SECTION / "reports" / "event_1100_smc.md"
 SCAN_LO, SCAN_HI = 640, 750          # 10:40 - 12:30 UTC

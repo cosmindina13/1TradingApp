@@ -337,12 +337,12 @@ All commands use the project venv, never bare `python`.
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-S="E:/1TradingApp/TradingTools/miniend/scripts"
+S="E:/1TradingApp/TradingTools v2/scripts"
 D="$S/11-12am_open/event_1100_ladder"
 
 # tests (39 census+pivot, 10 smc)
 "$V" -m pytest "$D/tests" -q
-"$V" -m pytest "E:/1TradingApp/TradingTools/miniend/scripts/shared/tests" -q
+"$V" -m pytest "E:/1TradingApp/TradingTools v2/scripts/shared/tests" -q
 
 # 1. atom census
 "$V" "$D/run_pilot.py" 2026-08-18

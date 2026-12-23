@@ -31,11 +31,11 @@ from typing import Any
 import duckdb
 
 # `shared/` sits beside the section folders (09-10am_open/pipelines -> scripts).
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from shared.coverage import coverage as _coverage  # noqa: E402
 from shared.measurements import segment_metrics  # noqa: E402
 
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 SECTION = Path(__file__).resolve().parent.parent
 #: Section-wide context is not per-date evidence, so it lives in `findings/`
 #: beside the other section-wide artifacts -- not in the retired `event_data/`.

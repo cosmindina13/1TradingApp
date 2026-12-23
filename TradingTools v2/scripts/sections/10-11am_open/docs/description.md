@@ -2,7 +2,7 @@
 
 Date: 2026-09-21 UTC
 Source: `../09-10am_open/`
-Destination: `TradingTools/miniend/scripts/10-11am_open/`
+Destination: `TradingTools v2/scripts/10-11am_open/`
 
 ## Purpose
 

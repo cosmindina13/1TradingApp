@@ -1,1 +1,0 @@
-# TradingTools — HTML Report Renderers

@@ -78,7 +78,7 @@ def legs_from_pivots(bars, pivots):
     """Identity passthrough: build_legs already returns the legs."""
     return pivots
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 SECTION = Path(__file__).resolve().parent.parent
 REPORTS = SECTION / "findings"
 OUT = SECTION / "reports" / "event_1100_ladder_vs_pivots.md"

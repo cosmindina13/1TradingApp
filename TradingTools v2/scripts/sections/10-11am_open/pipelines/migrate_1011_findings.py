@@ -55,7 +55,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))          # 10-11am_open/
-sys.path.insert(0, str(HERE.parent.parent))   # scripts/ -- core/ lives there
+sys.path.insert(0, str(HERE.parent.parent.parent))   # scripts/ -- core/ lives there
 
 from core import store  # noqa: E402
 
@@ -151,7 +151,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         for family in FAMILIES:
             c = counts[family]
-            print(f"  {family:<12s} source={c[\'source\']:>3d}  would-write={c[\'rows\']:>3d}")
+            src = c["source"]; rws = c["rows"]
+            print(f"  {family:<12s} source={src:>3d}  would-write={rws:>3d}")
         return 0
 
     before = {s: _count_protected(s) for s in PROTECTED_SECTIONS}
@@ -176,12 +177,13 @@ def main(argv: list[str] | None = None) -> int:
         f"(section_id={SECTION_ID})"
     )
     for family in FAMILIES:
+        c = counts[family]
         print(
             f"  {family:<12s} written={written.get(family, 0):>3d}  "
-            f"source={counts[family][\'source\']:>3d}"
+            f"source={c['source']:>3d}"
         )
     for s in PROTECTED_SECTIONS:
-        print(f"[1011] section_id=\'{s}\' rows before={before[s]} after={after[s]}")
+        print(f"[1011] section_id='{s}' rows before={before[s]} after={after[s]}")
 
     for s in PROTECTED_SECTIONS:
         if after[s] != before[s]:

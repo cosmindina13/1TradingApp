@@ -66,11 +66,11 @@ The original pending items remain below in ~~`docs/PLAN.md`~~ as the historical 
 ## Where Information Lives
 | What | Where |
 |---|---|
-| Plan | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/~~docs/PLAN.md`~~ |
-| New scanner target | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/tools/shape_0950_1020.py` |
-| Data source | `E:/1TradingApp/TradingTools/data/replaydata.duckdb` |
-| Evidence notebook | `E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/docs/10-11am_event_evidence.md` |
-| Volume baseline | `E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open/volume_filter_scanner.py` |
+| Plan | `E:/1TradingApp/TradingTools v2/scripts/10-11am_open/~~docs/PLAN.md`~~ |
+| New scanner target | `E:/1TradingApp/TradingTools v2/scripts/10-11am_open/tools/shape_0950_1020.py` |
+| Data source | `E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb` |
+| Evidence notebook | `E:/1TradingApp/TradingTools v2/scripts/10-11am_open/docs/10-11am_event_evidence.md` |
+| Volume baseline | `E:/1TradingApp/TradingTools v2/scripts/07-09am_open/volume_filter_scanner.py` |
 
 ## Active Next Steps (late-hour only; in order)
 1. Keep the verified 09:50-10:30 UTC baseline and late-hour MVP frozen; do not tune parameters without new evidence.

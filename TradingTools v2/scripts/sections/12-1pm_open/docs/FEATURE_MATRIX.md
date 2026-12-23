@@ -5,7 +5,7 @@
 *section-locked*. Read this before writing a new detector.
 
 **All times UTC.** All windows half-open `[lo, hi)`. Prices in **POINTS**.
-Instrument NQ. Source `E:/1TradingApp/TradingTools/data/replaydata.duckdb`.
+Instrument NQ. Source `E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb`.
 
 ---
 

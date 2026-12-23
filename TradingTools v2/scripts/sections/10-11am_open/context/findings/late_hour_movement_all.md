@@ -1,9 +1,9 @@
 # NQ 10:20-11:15 UTC Late-Hour Movement
 
-Generated: 2026-11-22T22:39:09.558939Z
+Generated: 2026-12-21T02:02:16.695784Z
 Mode: all
 Discovery envelope: 10:15-11:15
-Data: E:\1TradingApp\TradingTools\data\replaydata.duckdb
+Data: E:\1TradingApp\TradingTools v2\data\duckdb\replaydata.duckdb
 
 ## Session Measurements
 
@@ -26,15 +26,19 @@ Data: E:\1TradingApp\TradingTools\data\replaydata.duckdb
 | 2026-09-01 | COMPLETE | 60/60 | DOWN/STRONG | V | NO |
 | 2026-09-02 | COMPLETE | 60/60 | DOWN/MODERATE | REVERSE_V | NO |
 | 2026-09-15 | COMPLETE | 60/60 | DOWN/MODERATE | REVERSE_V | NO |
+| 2026-11-24 | COMPLETE | 60/60 | DOWN/WEAK | V | NO |
+| 2026-11-25 | COMPLETE | 60/60 | UP/MODERATE | V | NO |
+| 2026-11-26 | COMPLETE | 60/60 | DOWN/STRONG | REVERSE_V | NO |
+| 2026-11-27 | COMPLETE | 60/60 | DOWN/WEAK | REVERSE_V | NO |
 
 ## Observed Recurrence
 
 | Measurement | Count | Denominator | Rate |
 |---|---:|---:|---:|
-| V | 7 | 17 | 41.2% |
-| REVERSE_V | 10 | 17 | 58.8% |
-| NONE | 0 | 17 | 0.0% |
-| CONTEST | 1 | 17 | 5.9% |
+| V | 9 | 21 | 42.9% |
+| REVERSE_V | 12 | 21 | 57.1% |
+| NONE | 0 | 21 | 0.0% |
+| CONTEST | 1 | 21 | 4.8% |
 
 Future likelihood: not eligible
 

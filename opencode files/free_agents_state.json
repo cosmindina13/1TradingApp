@@ -9,9 +9,7 @@
     "nemotron-lightning": "nemotron-3.5-lightning-free",
     "nemotron-super-vl": "nemotron-3.5-super-vl-free",
     "pickle": "big-pickle",
-    "seaglass-alpha": "seaglass-alpha-free",
-    "subq-savant": "subq-savant-1.4-free",
-    "tidepool-alpha": "tidepool-alpha-free"
+    "subq-savant": "subq-savant-1.4-free"
   },
   "slugs": [
     "big-pickle",
@@ -23,10 +21,8 @@
     "muse-ember-1.1-free",
     "nemotron-3.5-lightning-free",
     "nemotron-3.5-super-vl-free",
-    "seaglass-alpha-free",
-    "subq-savant-1.4-free",
-    "tidepool-alpha-free"
+    "subq-savant-1.4-free"
   ],
-  "stamp": "2026-12-11T00:58:33+00:00",
-  "roster_sha": "2920466540"
+  "stamp": "2026-12-19T01:52:44+00:00",
+  "roster_sha": "360852863"
 }

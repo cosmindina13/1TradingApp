@@ -115,3 +115,8 @@ opencode.json.bak-*
 
 # .agents/skills is a machine-local junction -> .hermes/skills (canonical, tracked there)
 .agents/skills
+
+# --- added 2026-12-23: renamed v1 tree left on disk (content-identical to the
+# deleted tracked TradingTools/ — verified sha256 after CRLF normalisation).
+# It is a leftover working copy, not source of record; do not re-add it to git.
+TradingTools (v1 should become retired*/

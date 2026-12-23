@@ -28,7 +28,7 @@ Historical design/audit docs were moved to `../docs/archive/09-10am/` on 2026-11
 ## The one command
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts/09-10am_open
+cd E:/1TradingApp/TradingTools v2/scripts/09-10am_open
 P="E:/1TradingApp/.venv/Scripts/python.exe"
 
 "$P" run_section.py                        # full chain: build + context + outcomes + render + check

@@ -37,7 +37,7 @@ SNAP = FINDINGS / "07-09am_tools_study.json"
 SPIKE = FINDINGS / "0716_spike_event.json"
 EXT = FINDINGS / "event_extension_0830.json"
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 #: mirrors event_french_market_v4.py
 BUILDUP_MIN_TICKS = 40

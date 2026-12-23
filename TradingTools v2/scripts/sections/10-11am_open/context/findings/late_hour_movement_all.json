@@ -1,8 +1,8 @@
 {
   "mode": "all",
   "study_window_utc": "10:15-11:15",
-  "database": "E:\\1TradingApp\\TradingTools\\data\\replaydata.duckdb",
-  "generated_at_utc": "2026-11-22T22:39:09.558939Z",
+  "database": "E:\\1TradingApp\\TradingTools v2\\data\\duckdb\\replaydata.duckdb",
+  "generated_at_utc": "2026-12-21T02:02:16.695784Z",
   "sessions": [
     {
       "date": "2026-07-30",
@@ -4695,29 +4695,1133 @@
         "low_efficiency": false
       },
       "volume_baseline_average": 8380.5
+    },
+    {
+      "date": "2026-11-24",
+      "status": "COMPLETE",
+      "coverage": {
+        "segment": "discovery",
+        "date": "2026-11-24",
+        "expected_bars": 60,
+        "observed_bars": 60,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": [],
+        "complete": true
+      },
+      "prior": {
+        "segment": "prior",
+        "date": "2026-11-24",
+        "bars": 30,
+        "duration_min": 30.0,
+        "first_open": 26555.0,
+        "last_close": 26533.25,
+        "net_points": -21.75,
+        "path_points": 695.25,
+        "range_points": 108.25,
+        "up_excursion_points": 22.0,
+        "down_excursion_points": 86.25,
+        "efficiency": 0.0313,
+        "direction": "DOWN",
+        "strength": "WEAK",
+        "total_volume": 445755,
+        "average_volume": 14858.5,
+        "volume": {
+          "session_average": 15052.6,
+          "session_ratio": 0.9871,
+          "local_baseline_average": null,
+          "local_ratio": null,
+          "local_spike": false
+        },
+        "coverage": {
+          "segment": "prior",
+          "date": "2026-11-24",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "missing_timestamps": [],
+          "complete": true
+        }
+      },
+      "segments": {
+        "early_turn": {
+          "segment": "early_turn",
+          "date": "2026-11-24",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 26534.5,
+          "last_close": 26485.25,
+          "net_points": -49.25,
+          "path_points": 284.0,
+          "range_points": 74.25,
+          "up_excursion_points": 15.25,
+          "down_excursion_points": 59.0,
+          "efficiency": 0.1734,
+          "direction": "DOWN",
+          "strength": "STRONG",
+          "total_volume": 214391,
+          "average_volume": 14292.7,
+          "volume": {
+            "session_average": 15052.6,
+            "session_ratio": 0.9495,
+            "local_baseline_average": 13165.4,
+            "local_ratio": 1.0856,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "early_turn",
+            "date": "2026-11-24",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "continuation": {
+          "segment": "continuation",
+          "date": "2026-11-24",
+          "bars": 13,
+          "duration_min": 13.0,
+          "first_open": 26485.0,
+          "last_close": 26376.0,
+          "net_points": -109.0,
+          "path_points": 382.75,
+          "range_points": 152.25,
+          "up_excursion_points": 20.25,
+          "down_excursion_points": 132.0,
+          "efficiency": 0.2848,
+          "direction": "DOWN",
+          "strength": "STRONG",
+          "total_volume": 195008,
+          "average_volume": 15000.6,
+          "volume": {
+            "session_average": 15052.6,
+            "session_ratio": 0.9965,
+            "local_baseline_average": 14355.6,
+            "local_ratio": 1.0449,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "continuation",
+            "date": "2026-11-24",
+            "expected_bars": 13,
+            "observed_bars": 13,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "contest": {
+          "segment": "contest",
+          "date": "2026-11-24",
+          "bars": 7,
+          "duration_min": 7.0,
+          "first_open": 26376.0,
+          "last_close": 26315.0,
+          "net_points": -61.0,
+          "path_points": 217.75,
+          "range_points": 101.25,
+          "up_excursion_points": 7.25,
+          "down_excursion_points": 94.0,
+          "efficiency": 0.2801,
+          "direction": "DOWN",
+          "strength": "STRONG",
+          "total_volume": 114421,
+          "average_volume": 16345.9,
+          "volume": {
+            "session_average": 15052.6,
+            "session_ratio": 1.0859,
+            "local_baseline_average": 15584.2,
+            "local_ratio": 1.0489,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "contest",
+            "date": "2026-11-24",
+            "expected_bars": 7,
+            "observed_bars": 7,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "pre_transition": {
+          "segment": "pre_transition",
+          "date": "2026-11-24",
+          "bars": 5,
+          "duration_min": 5.0,
+          "first_open": 26313.0,
+          "last_close": 26363.5,
+          "net_points": 50.5,
+          "path_points": 162.25,
+          "range_points": 72.5,
+          "up_excursion_points": 72.0,
+          "down_excursion_points": 0.5,
+          "efficiency": 0.3112,
+          "direction": "UP",
+          "strength": "STRONG",
+          "total_volume": 96894,
+          "average_volume": 19378.8,
+          "volume": {
+            "session_average": 15052.6,
+            "session_ratio": 1.2874,
+            "local_baseline_average": 15799.3,
+            "local_ratio": 1.2266,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "pre_transition",
+            "date": "2026-11-24",
+            "expected_bars": 5,
+            "observed_bars": 5,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "follow_through": {
+          "segment": "follow_through",
+          "date": "2026-11-24",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 26361.25,
+          "last_close": 26295.0,
+          "net_points": -66.25,
+          "path_points": 349.75,
+          "range_points": 92.0,
+          "up_excursion_points": 20.75,
+          "down_excursion_points": 71.25,
+          "efficiency": 0.1894,
+          "direction": "DOWN",
+          "strength": "STRONG",
+          "total_volume": 265563,
+          "average_volume": 17704.2,
+          "volume": {
+            "session_average": 15052.6,
+            "session_ratio": 1.1762,
+            "local_baseline_average": 18127.7,
+            "local_ratio": 0.9766,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "follow_through",
+            "date": "2026-11-24",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        }
+      },
+      "shape": {
+        "shape": "V",
+        "confidence": "PARTIAL",
+        "turn_timestamp_utc": "2026-11-24T10:23:00",
+        "left_direction": "DOWN",
+        "right_direction": "UP",
+        "left_leg": {
+          "start_utc": "2026-11-24T10:21:00",
+          "end_utc": "2026-11-24T10:23:00",
+          "bars": 3,
+          "duration_min": 3.0,
+          "net_points": -12.25,
+          "range_points": 45.5,
+          "direction": "DOWN",
+          "efficiency": 0.1707
+        },
+        "right_leg": {
+          "start_utc": "2026-11-24T10:23:00",
+          "end_utc": "2026-11-24T10:25:00",
+          "bars": 3,
+          "duration_min": 3.0,
+          "net_points": 7.5,
+          "range_points": 28.5,
+          "direction": "UP",
+          "efficiency": 0.12
+        },
+        "recovery_ratio": 0.6122,
+        "range_points": 45.5
+      },
+      "contest": {
+        "contest_proxy": false,
+        "reason": "NOT_CONTEST",
+        "prior_direction": "DOWN",
+        "efficiency": 0.2801,
+        "volume": {
+          "session_average": 15052.6,
+          "session_ratio": 1.0859,
+          "local_baseline_average": 15584.2,
+          "local_ratio": 1.0489,
+          "local_spike": false
+        },
+        "boundary_high": 26463.5,
+        "boundary_low": 26353.0,
+        "upper_failure": true,
+        "lower_failure": false,
+        "boundary_failure": false,
+        "volume_spike": false,
+        "low_efficiency": true
+      },
+      "volume_baseline_average": 15052.6
+    },
+    {
+      "date": "2026-11-25",
+      "status": "COMPLETE",
+      "coverage": {
+        "segment": "discovery",
+        "date": "2026-11-25",
+        "expected_bars": 60,
+        "observed_bars": 60,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": [],
+        "complete": true
+      },
+      "prior": {
+        "segment": "prior",
+        "date": "2026-11-25",
+        "bars": 30,
+        "duration_min": 30.0,
+        "first_open": 25598.25,
+        "last_close": 25662.5,
+        "net_points": 64.25,
+        "path_points": 668.25,
+        "range_points": 120.25,
+        "up_excursion_points": 112.75,
+        "down_excursion_points": 7.5,
+        "efficiency": 0.0961,
+        "direction": "UP",
+        "strength": "MODERATE",
+        "total_volume": 452554,
+        "average_volume": 15085.1,
+        "volume": {
+          "session_average": 16444.4,
+          "session_ratio": 0.9173,
+          "local_baseline_average": null,
+          "local_ratio": null,
+          "local_spike": false
+        },
+        "coverage": {
+          "segment": "prior",
+          "date": "2026-11-25",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "missing_timestamps": [],
+          "complete": true
+        }
+      },
+      "segments": {
+        "early_turn": {
+          "segment": "early_turn",
+          "date": "2026-11-25",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 25662.75,
+          "last_close": 25618.75,
+          "net_points": -44.0,
+          "path_points": 302.75,
+          "range_points": 93.5,
+          "up_excursion_points": 3.25,
+          "down_excursion_points": 90.25,
+          "efficiency": 0.1453,
+          "direction": "DOWN",
+          "strength": "MODERATE",
+          "total_volume": 268500,
+          "average_volume": 17900.0,
+          "volume": {
+            "session_average": 16444.4,
+            "session_ratio": 1.0885,
+            "local_baseline_average": 19143.3,
+            "local_ratio": 0.9351,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "early_turn",
+            "date": "2026-11-25",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "continuation": {
+          "segment": "continuation",
+          "date": "2026-11-25",
+          "bars": 13,
+          "duration_min": 13.0,
+          "first_open": 25619.0,
+          "last_close": 25633.5,
+          "net_points": 14.5,
+          "path_points": 274.0,
+          "range_points": 40.0,
+          "up_excursion_points": 35.0,
+          "down_excursion_points": 5.0,
+          "efficiency": 0.0529,
+          "direction": "UP",
+          "strength": "WEAK",
+          "total_volume": 180923,
+          "average_volume": 13917.2,
+          "volume": {
+            "session_average": 16444.4,
+            "session_ratio": 0.8463,
+            "local_baseline_average": 16757.2,
+            "local_ratio": 0.8305,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "continuation",
+            "date": "2026-11-25",
+            "expected_bars": 13,
+            "observed_bars": 13,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "contest": {
+          "segment": "contest",
+          "date": "2026-11-25",
+          "bars": 7,
+          "duration_min": 7.0,
+          "first_open": 25633.75,
+          "last_close": 25602.25,
+          "net_points": -31.5,
+          "path_points": 123.0,
+          "range_points": 43.5,
+          "up_excursion_points": 5.75,
+          "down_excursion_points": 37.75,
+          "efficiency": 0.2561,
+          "direction": "DOWN",
+          "strength": "STRONG",
+          "total_volume": 112830,
+          "average_volume": 16118.6,
+          "volume": {
+            "session_average": 16444.4,
+            "session_ratio": 0.9802,
+            "local_baseline_average": 14087.1,
+            "local_ratio": 1.1442,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "contest",
+            "date": "2026-11-25",
+            "expected_bars": 7,
+            "observed_bars": 7,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "pre_transition": {
+          "segment": "pre_transition",
+          "date": "2026-11-25",
+          "bars": 5,
+          "duration_min": 5.0,
+          "first_open": 25602.5,
+          "last_close": 25661.0,
+          "net_points": 58.5,
+          "path_points": 109.75,
+          "range_points": 73.25,
+          "up_excursion_points": 61.25,
+          "down_excursion_points": 12.0,
+          "efficiency": 0.533,
+          "direction": "UP",
+          "strength": "STRONG",
+          "total_volume": 90321,
+          "average_volume": 18064.2,
+          "volume": {
+            "session_average": 16444.4,
+            "session_ratio": 1.0985,
+            "local_baseline_average": 16267.0,
+            "local_ratio": 1.1105,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "pre_transition",
+            "date": "2026-11-25",
+            "expected_bars": 5,
+            "observed_bars": 5,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "follow_through": {
+          "segment": "follow_through",
+          "date": "2026-11-25",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 25661.0,
+          "last_close": 25603.0,
+          "net_points": -58.0,
+          "path_points": 303.0,
+          "range_points": 86.0,
+          "up_excursion_points": 4.25,
+          "down_excursion_points": 81.75,
+          "efficiency": 0.1914,
+          "direction": "DOWN",
+          "strength": "STRONG",
+          "total_volume": 188125,
+          "average_volume": 12541.7,
+          "volume": {
+            "session_average": 16444.4,
+            "session_ratio": 0.7627,
+            "local_baseline_average": 17040.1,
+            "local_ratio": 0.736,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "follow_through",
+            "date": "2026-11-25",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        }
+      },
+      "shape": {
+        "shape": "V",
+        "confidence": "PARTIAL",
+        "turn_timestamp_utc": "2026-11-25T10:30:00",
+        "left_direction": "DOWN",
+        "right_direction": "UP",
+        "left_leg": {
+          "start_utc": "2026-11-25T10:28:00",
+          "end_utc": "2026-11-25T10:30:00",
+          "bars": 3,
+          "duration_min": 3.0,
+          "net_points": -26.75,
+          "range_points": 59.25,
+          "direction": "DOWN",
+          "efficiency": 0.2831
+        },
+        "right_leg": {
+          "start_utc": "2026-11-25T10:30:00",
+          "end_utc": "2026-11-25T10:34:00",
+          "bars": 5,
+          "duration_min": 5.0,
+          "net_points": 41.25,
+          "range_points": 50.75,
+          "direction": "UP",
+          "efficiency": 0.3882
+        },
+        "recovery_ratio": 0.6485,
+        "range_points": 59.25
+      },
+      "contest": {
+        "contest_proxy": false,
+        "reason": "NOT_CONTEST",
+        "prior_direction": "UP",
+        "efficiency": 0.2561,
+        "volume": {
+          "session_average": 16444.4,
+          "session_ratio": 0.9802,
+          "local_baseline_average": 14087.1,
+          "local_ratio": 1.1442,
+          "local_spike": false
+        },
+        "boundary_high": 25654.0,
+        "boundary_low": 25614.0,
+        "upper_failure": true,
+        "lower_failure": false,
+        "boundary_failure": true,
+        "volume_spike": false,
+        "low_efficiency": true
+      },
+      "volume_baseline_average": 16444.4
+    },
+    {
+      "date": "2026-11-26",
+      "status": "COMPLETE",
+      "coverage": {
+        "segment": "discovery",
+        "date": "2026-11-26",
+        "expected_bars": 60,
+        "observed_bars": 60,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": [],
+        "complete": true
+      },
+      "prior": {
+        "segment": "prior",
+        "date": "2026-11-26",
+        "bars": 30,
+        "duration_min": 30.0,
+        "first_open": 26252.75,
+        "last_close": 26219.0,
+        "net_points": -33.75,
+        "path_points": 406.25,
+        "range_points": 51.0,
+        "up_excursion_points": 9.25,
+        "down_excursion_points": 41.75,
+        "efficiency": 0.0831,
+        "direction": "DOWN",
+        "strength": "STRONG",
+        "total_volume": 208384,
+        "average_volume": 6946.1,
+        "volume": {
+          "session_average": 7382.8,
+          "session_ratio": 0.9409,
+          "local_baseline_average": null,
+          "local_ratio": null,
+          "local_spike": false
+        },
+        "coverage": {
+          "segment": "prior",
+          "date": "2026-11-26",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "missing_timestamps": [],
+          "complete": true
+        }
+      },
+      "segments": {
+        "early_turn": {
+          "segment": "early_turn",
+          "date": "2026-11-26",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 26219.0,
+          "last_close": 26217.5,
+          "net_points": -1.5,
+          "path_points": 241.75,
+          "range_points": 47.0,
+          "up_excursion_points": 31.0,
+          "down_excursion_points": 16.0,
+          "efficiency": 0.0062,
+          "direction": "FLAT",
+          "strength": "FLAT",
+          "total_volume": 116182,
+          "average_volume": 7745.5,
+          "volume": {
+            "session_average": 7382.8,
+            "session_ratio": 1.0491,
+            "local_baseline_average": 7252.6,
+            "local_ratio": 1.068,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "early_turn",
+            "date": "2026-11-26",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "continuation": {
+          "segment": "continuation",
+          "date": "2026-11-26",
+          "bars": 13,
+          "duration_min": 13.0,
+          "first_open": 26215.5,
+          "last_close": 26142.75,
+          "net_points": -72.75,
+          "path_points": 237.25,
+          "range_points": 84.75,
+          "up_excursion_points": 4.75,
+          "down_excursion_points": 80.0,
+          "efficiency": 0.3066,
+          "direction": "DOWN",
+          "strength": "STRONG",
+          "total_volume": 113904,
+          "average_volume": 8761.8,
+          "volume": {
+            "session_average": 7382.8,
+            "session_ratio": 1.1868,
+            "local_baseline_average": 8025.6,
+            "local_ratio": 1.0917,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "continuation",
+            "date": "2026-11-26",
+            "expected_bars": 13,
+            "observed_bars": 13,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "contest": {
+          "segment": "contest",
+          "date": "2026-11-26",
+          "bars": 7,
+          "duration_min": 7.0,
+          "first_open": 26142.75,
+          "last_close": 26147.25,
+          "net_points": 4.5,
+          "path_points": 100.25,
+          "range_points": 29.75,
+          "up_excursion_points": 20.25,
+          "down_excursion_points": 9.5,
+          "efficiency": 0.0449,
+          "direction": "UP",
+          "strength": "WEAK",
+          "total_volume": 51825,
+          "average_volume": 7403.6,
+          "volume": {
+            "session_average": 7382.8,
+            "session_ratio": 1.0028,
+            "local_baseline_average": 9025.2,
+            "local_ratio": 0.8203,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "contest",
+            "date": "2026-11-26",
+            "expected_bars": 7,
+            "observed_bars": 7,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "pre_transition": {
+          "segment": "pre_transition",
+          "date": "2026-11-26",
+          "bars": 5,
+          "duration_min": 5.0,
+          "first_open": 26147.5,
+          "last_close": 26134.5,
+          "net_points": -13.0,
+          "path_points": 63.75,
+          "range_points": 24.0,
+          "up_excursion_points": 9.5,
+          "down_excursion_points": 14.5,
+          "efficiency": 0.2039,
+          "direction": "DOWN",
+          "strength": "MODERATE",
+          "total_volume": 24296,
+          "average_volume": 4859.2,
+          "volume": {
+            "session_average": 7382.8,
+            "session_ratio": 0.6582,
+            "local_baseline_average": 7580.6,
+            "local_ratio": 0.641,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "pre_transition",
+            "date": "2026-11-26",
+            "expected_bars": 5,
+            "observed_bars": 5,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "follow_through": {
+          "segment": "follow_through",
+          "date": "2026-11-26",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 26134.5,
+          "last_close": 26166.25,
+          "net_points": 31.75,
+          "path_points": 202.75,
+          "range_points": 58.0,
+          "up_excursion_points": 54.25,
+          "down_excursion_points": 3.75,
+          "efficiency": 0.1566,
+          "direction": "UP",
+          "strength": "MODERATE",
+          "total_volume": 103109,
+          "average_volume": 6873.9,
+          "volume": {
+            "session_average": 7382.8,
+            "session_ratio": 0.9311,
+            "local_baseline_average": 5993.1,
+            "local_ratio": 1.147,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "follow_through",
+            "date": "2026-11-26",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        }
+      },
+      "shape": {
+        "shape": "REVERSE_V",
+        "confidence": "PARTIAL",
+        "turn_timestamp_utc": "2026-11-26T10:30:00",
+        "left_direction": "UP",
+        "right_direction": "DOWN",
+        "left_leg": {
+          "start_utc": "2026-11-26T10:25:00",
+          "end_utc": "2026-11-26T10:30:00",
+          "bars": 6,
+          "duration_min": 6.0,
+          "net_points": 25.25,
+          "range_points": 34.0,
+          "direction": "UP",
+          "efficiency": 0.2658
+        },
+        "right_leg": {
+          "start_utc": "2026-11-26T10:30:00",
+          "end_utc": "2026-11-26T10:32:00",
+          "bars": 3,
+          "duration_min": 3.0,
+          "net_points": -14.75,
+          "range_points": 34.0,
+          "direction": "DOWN",
+          "efficiency": 0.2161
+        },
+        "recovery_ratio": 0.5842,
+        "range_points": 34.0
+      },
+      "contest": {
+        "contest_proxy": false,
+        "reason": "NOT_CONTEST",
+        "prior_direction": "DOWN",
+        "efficiency": 0.0449,
+        "volume": {
+          "session_average": 7382.8,
+          "session_ratio": 1.0028,
+          "local_baseline_average": 9025.2,
+          "local_ratio": 0.8203,
+          "local_spike": false
+        },
+        "boundary_high": 26209.25,
+        "boundary_low": 26135.5,
+        "upper_failure": true,
+        "lower_failure": false,
+        "boundary_failure": false,
+        "volume_spike": false,
+        "low_efficiency": true
+      },
+      "volume_baseline_average": 7382.8
+    },
+    {
+      "date": "2026-11-27",
+      "status": "COMPLETE",
+      "coverage": {
+        "segment": "discovery",
+        "date": "2026-11-27",
+        "expected_bars": 60,
+        "observed_bars": 60,
+        "missing_bars": 0,
+        "duplicate_bars": 0,
+        "missing_timestamps": [],
+        "complete": true
+      },
+      "prior": {
+        "segment": "prior",
+        "date": "2026-11-27",
+        "bars": 30,
+        "duration_min": 30.0,
+        "first_open": 26736.5,
+        "last_close": 26730.25,
+        "net_points": -6.25,
+        "path_points": 456.5,
+        "range_points": 61.75,
+        "up_excursion_points": 20.25,
+        "down_excursion_points": 41.5,
+        "efficiency": 0.0137,
+        "direction": "DOWN",
+        "strength": "WEAK",
+        "total_volume": 427007,
+        "average_volume": 14233.6,
+        "volume": {
+          "session_average": 11754.8,
+          "session_ratio": 1.2109,
+          "local_baseline_average": null,
+          "local_ratio": null,
+          "local_spike": false
+        },
+        "coverage": {
+          "segment": "prior",
+          "date": "2026-11-27",
+          "expected_bars": 30,
+          "observed_bars": 30,
+          "missing_bars": 0,
+          "duplicate_bars": 0,
+          "missing_timestamps": [],
+          "complete": true
+        }
+      },
+      "segments": {
+        "early_turn": {
+          "segment": "early_turn",
+          "date": "2026-11-27",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 26731.25,
+          "last_close": 26776.75,
+          "net_points": 45.5,
+          "path_points": 201.25,
+          "range_points": 60.0,
+          "up_excursion_points": 50.75,
+          "down_excursion_points": 9.25,
+          "efficiency": 0.2261,
+          "direction": "UP",
+          "strength": "STRONG",
+          "total_volume": 183309,
+          "average_volume": 12220.6,
+          "volume": {
+            "session_average": 11754.8,
+            "session_ratio": 1.0396,
+            "local_baseline_average": 11319.5,
+            "local_ratio": 1.0796,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "early_turn",
+            "date": "2026-11-27",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "continuation": {
+          "segment": "continuation",
+          "date": "2026-11-27",
+          "bars": 13,
+          "duration_min": 13.0,
+          "first_open": 26777.0,
+          "last_close": 26784.5,
+          "net_points": 7.5,
+          "path_points": 145.25,
+          "range_points": 29.75,
+          "up_excursion_points": 16.5,
+          "down_excursion_points": 13.25,
+          "efficiency": 0.0516,
+          "direction": "UP",
+          "strength": "WEAK",
+          "total_volume": 150719,
+          "average_volume": 11593.8,
+          "volume": {
+            "session_average": 11754.8,
+            "session_ratio": 0.9863,
+            "local_baseline_average": 12374.3,
+            "local_ratio": 0.9369,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "continuation",
+            "date": "2026-11-27",
+            "expected_bars": 13,
+            "observed_bars": 13,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "contest": {
+          "segment": "contest",
+          "date": "2026-11-27",
+          "bars": 7,
+          "duration_min": 7.0,
+          "first_open": 26784.75,
+          "last_close": 26781.5,
+          "net_points": -3.25,
+          "path_points": 73.75,
+          "range_points": 18.5,
+          "up_excursion_points": 9.5,
+          "down_excursion_points": 9.0,
+          "efficiency": 0.0441,
+          "direction": "DOWN",
+          "strength": "WEAK",
+          "total_volume": 59115,
+          "average_volume": 8445.0,
+          "volume": {
+            "session_average": 11754.8,
+            "session_ratio": 0.7184,
+            "local_baseline_average": 11404.0,
+            "local_ratio": 0.7405,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "contest",
+            "date": "2026-11-27",
+            "expected_bars": 7,
+            "observed_bars": 7,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "pre_transition": {
+          "segment": "pre_transition",
+          "date": "2026-11-27",
+          "bars": 5,
+          "duration_min": 5.0,
+          "first_open": 26781.5,
+          "last_close": 26786.25,
+          "net_points": 4.75,
+          "path_points": 35.5,
+          "range_points": 10.5,
+          "up_excursion_points": 8.25,
+          "down_excursion_points": 2.25,
+          "efficiency": 0.1338,
+          "direction": "UP",
+          "strength": "MODERATE",
+          "total_volume": 37694,
+          "average_volume": 7538.8,
+          "volume": {
+            "session_average": 11754.8,
+            "session_ratio": 0.6413,
+            "local_baseline_average": 9590.6,
+            "local_ratio": 0.7861,
+            "local_spike": false
+          },
+          "coverage": {
+            "segment": "pre_transition",
+            "date": "2026-11-27",
+            "expected_bars": 5,
+            "observed_bars": 5,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        },
+        "follow_through": {
+          "segment": "follow_through",
+          "date": "2026-11-27",
+          "bars": 15,
+          "duration_min": 15.0,
+          "first_open": 26786.25,
+          "last_close": 26736.25,
+          "net_points": -50.0,
+          "path_points": 230.0,
+          "range_points": 68.75,
+          "up_excursion_points": 2.0,
+          "down_excursion_points": 66.75,
+          "efficiency": 0.2174,
+          "direction": "DOWN",
+          "strength": "STRONG",
+          "total_volume": 176315,
+          "average_volume": 11754.3,
+          "volume": {
+            "session_average": 11754.8,
+            "session_ratio": 1.0,
+            "local_baseline_average": 8077.8,
+            "local_ratio": 1.4551,
+            "local_spike": true
+          },
+          "coverage": {
+            "segment": "follow_through",
+            "date": "2026-11-27",
+            "expected_bars": 15,
+            "observed_bars": 15,
+            "missing_bars": 0,
+            "duplicate_bars": 0,
+            "missing_timestamps": [],
+            "complete": true
+          }
+        }
+      },
+      "shape": {
+        "shape": "REVERSE_V",
+        "confidence": "PARTIAL",
+        "turn_timestamp_utc": "2026-11-27T10:25:00",
+        "left_direction": "UP",
+        "right_direction": "DOWN",
+        "left_leg": {
+          "start_utc": "2026-11-27T10:22:00",
+          "end_utc": "2026-11-27T10:25:00",
+          "bars": 4,
+          "duration_min": 4.0,
+          "net_points": 26.0,
+          "range_points": 38.25,
+          "direction": "UP",
+          "efficiency": 0.4127
+        },
+        "right_leg": {
+          "start_utc": "2026-11-27T10:25:00",
+          "end_utc": "2026-11-27T10:26:00",
+          "bars": 2,
+          "duration_min": 2.0,
+          "net_points": -18.0,
+          "range_points": 24.75,
+          "direction": "DOWN",
+          "efficiency": 0.5538
+        },
+        "recovery_ratio": 0.6923,
+        "range_points": 38.25
+      },
+      "contest": {
+        "contest_proxy": false,
+        "reason": "NOT_CONTEST",
+        "prior_direction": "UP",
+        "efficiency": 0.0441,
+        "volume": {
+          "session_average": 11754.8,
+          "session_ratio": 0.7184,
+          "local_baseline_average": 11404.0,
+          "local_ratio": 0.7405,
+          "local_spike": false
+        },
+        "boundary_high": 26793.5,
+        "boundary_low": 26776.75,
+        "upper_failure": false,
+        "lower_failure": false,
+        "boundary_failure": false,
+        "volume_spike": false,
+        "low_efficiency": true
+      },
+      "volume_baseline_average": 11754.8
     }
   ],
   "aggregate": {
     "observed_recurrence": {
       "V": {
-        "count": 7,
-        "denominator": 17,
-        "rate_pct": 41.2
+        "count": 9,
+        "denominator": 21,
+        "rate_pct": 42.9
       },
       "REVERSE_V": {
-        "count": 10,
-        "denominator": 17,
-        "rate_pct": 58.8
+        "count": 12,
+        "denominator": 21,
+        "rate_pct": 57.1
       },
       "NONE": {
         "count": 0,
-        "denominator": 17,
+        "denominator": 21,
         "rate_pct": 0.0
       },
       "CONTEST": {
         "count": 1,
-        "denominator": 17,
-        "rate_pct": 5.9
+        "denominator": 21,
+        "rate_pct": 4.8
       }
     },
     "conditional_rate": {},

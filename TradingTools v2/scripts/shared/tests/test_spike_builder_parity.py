@@ -39,7 +39,7 @@ sys.path.insert(0, str(SCRIPTS))
 from shared.population import usable_sessions  # noqa: E402
 from shared.spike_builder import build_spike_events  # noqa: E402
 
-DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 
 #: 09-10am window: the section, its pre-roll, and its own-range denominator.
 LO_0910, HI_0910, PRE_0910 = time(9, 0), time(10, 0), time(8, 0)

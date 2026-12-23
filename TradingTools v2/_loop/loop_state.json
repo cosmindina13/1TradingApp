@@ -32,6 +32,30 @@
     },
     "P4.1": {
       "evidence": "all 4 subtasks done: BUILDUP p4a, 26-col schema p4b, sell-gate two-owner p4c 1.5/2.0, 6 examples scoped out"
+    },
+    "LOOP-P1": {
+      "evidence": "repro: facet_query.py --facet D.mae_mfe_ratio --session 2026-11-26 | wc -l -> 40; tail -1 -> sum(pnl)=3518.60; --list -> 6 facets"
+    },
+    "LOOP-P2": {
+      "evidence": "repro: measure_facets.py --session 2026-11-26 | wc -l -> 40; pytest tests/test_measure_facets.py -q -> 6 passed; two runs cmp identical"
+    },
+    "LOOP-P3": {
+      "evidence": "repro: measure_facets.py --session 2026-11-26 --out tmp -> header A1,A1late,A2,A3,A4,B1,B2,B3,B4 (40 rows); pytest tests/test_measure_facets.py -q -> 6 passed (5-bar fixture)"
+    },
+    "LOOP-P4": {
+      "evidence": "repro: t4_write.py --session 2026-11-26 --out tmp -> rows=57 trades=40 blocks=17; cmp tmp INSTANCE-TABLE-v1.csv identical; pytest tests/test_t4_write.py -q -> 8 passed; verdicts 25/17/15"
+    },
+    "LOOP-P4b": {
+      "evidence": "repro: lessons_sheets.py --date 2026-11-26 --out tmp -> cmp tmp trading_sessions/2026-11-26/lessons_sheets.md identical; 34 cols; 57 rows"
+    },
+    "LOOP-P4c": {
+      "evidence": "repro: eod_write.py --session 2026-11-26 -> day_net=3518.60 trades=40 blocks=17 verdicts=25/17/15 lessons=57 rule_check=R-MGMT-01|R-ENTRY-02 verdict=VIOLATED; cmp EOD-2026-11-26.csv + eod.md + LESSON-EOD-2026-11-26.csv identical; UPLOAD-2026-11-26.md lists sha256"
+    },
+    "LOOP-P5": {
+      "evidence": "repro: violation_detector.py -> VIOLATIONS-2026-11-26.csv 9 rows / 5 rule_ids (R-ENTRY-02 3, R-ENTRY-10 2, R-ENTRY-03 2, R-ENTRY-05 1, R-MGMT-03 1), trade_id=trades.id, catalogue-only ids, re-run cmp identical, live rule_violations 11-26 still 0"
+    },
+    "LOOP-P6": {
+      "evidence": "repro: loop_state.py --list -> LOOP-P1..P6 DONE, LOOP-P4-apply/LOOP-P4c-live HOLD; LOOP-FINDINGS-2026-11-26.md 3 facts each with a reproducing query"
     }
   },
   "current": null,
@@ -40,6 +64,8 @@
     "P3.1": "issue #13/#14: needs user formal trade format (count RESOLVED = 484)",
     "P3.2": "issue #10: records upload ON HOLD by user",
     "P3.4": "issue #13: needs P3.1 + real normalised fills",
-    "P4.2": "issue #15 + #16: rollback UNPROVEN; AND the plan corpus must NOT be deleted until the ~77 plan gates are audited against the 16 build gates (coverage audit owed) \u2014 deleting 24 docs before that destroys the record of what was owed"
+    "P4.2": "issue #15 + #16: rollback UNPROVEN; AND the plan corpus must NOT be deleted until the ~77 plan gates are audited against the 16 build gates (coverage audit owed) \u2014 deleting 24 docs before that destroys the record of what was owed",
+    "LOOP-P4-apply": "owner stamp pending",
+    "LOOP-P4c-live": "owner stamp pending"
   }
 }

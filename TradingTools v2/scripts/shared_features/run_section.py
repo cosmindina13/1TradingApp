@@ -71,7 +71,8 @@ sys.path.insert(0, str(HERE.parent))
 
 #: ``TradingTools/data/global_processed.duckdb`` -- the evidence DB. THE ONLY
 #: writer is ``core/store.py``; this runner opens it ``read_only=True``.
-GLOBAL_DB_PATH = HERE.parents[2] / "data" / "global_processed.duckdb"
+# v2: HERE.parents[2] = TradingTools v2/ ; the evidence DB lives at <v2>/data/duckdb/
+GLOBAL_DB_PATH = HERE.parents[2] / "data" / "duckdb" / "global_processed.duckdb"
 
 #: The six section names, copied from ``charttools/sections/registry.json``.
 #: Hard-coded (with the source named) so importing this module can never fail on

@@ -63,7 +63,7 @@ from report_parser import parse_section1
 Always use the project venv. Bare `python` fails on `duckdb`/`numpy`.
 
 ```bash
-cd "E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open/chart"
+cd "E:/1TradingApp/TradingTools v2/scripts/07-09am_open/chart"
 E:/1TradingApp/.venv/Scripts/python.exe build_section1_marks.py
 ```
 
@@ -133,7 +133,7 @@ Several revisions passed every JSON check while the rendered chart was broken
   --headless=new --disable-gpu --hide-scrollbars \
   --window-size=1600,1400 --virtual-time-budget=10000 \
   --screenshot="C:/Users/cosmin/AppData/Local/Temp/check.png" \
-  "file:///E:/1TradingApp/TradingTools/miniend/scripts/07-09am_open/reports/section_overlay_2026-09-15_avgvol.html"
+  "file:///E:/1TradingApp/TradingTools v2/scripts/07-09am_open/reports/section_overlay_2026-09-15_avgvol.html"
 ```
 
 Then look at the PNG.

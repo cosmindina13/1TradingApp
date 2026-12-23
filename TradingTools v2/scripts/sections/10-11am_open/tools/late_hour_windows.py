@@ -9,11 +9,11 @@ from typing import Any, Iterable
 import duckdb
 
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.coverage import bind_coverage  # noqa: E402
 
 
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 INSTRUMENT = "NQ"
 Row = tuple[datetime, float, float, float, float, int]
 

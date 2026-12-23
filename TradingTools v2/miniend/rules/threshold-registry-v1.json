@@ -1,0 +1,129 @@
+{
+  "schema": "threshold-registry-v1",
+  "gate": "S3-G4",
+  "source_of_truth": "miniend/rules/rulebook-v1.md",
+  "key": "concept+scope is unique (S3-D15: one value per (concept,scope); arbitrary pick = silent risk change — rejected)",
+  "note": "Every value is quoted from the named rule record; a family that the book states in two different scopes gets TWO NAMED SCOPES instead of one arbitrary pick. No value is invented: if the book does not state a number, there is no entry.",
+  "entries": [
+    {
+      "concept": "compression-pct",
+      "scope": "transition-regime",
+      "value": ">30",
+      "unit": "percent",
+      "source_ids": ["R-LIQ-04"],
+      "note": "R-LIQ-04 Transition: 'Range compressing > 30% from trend range' — regime-classifier cue, not the digestion filter."
+    },
+    {
+      "concept": "compression-pct",
+      "scope": "post-structural-event-digestion",
+      "value": ">50",
+      "unit": "percent",
+      "source_ids": ["R-SESSION-01"],
+      "note": "R-SESSION-01 Trigger Conditions: 'Range compression: >50% from event range' — measured from the event range; the AND of volume drop >40% + CVD ±50 gates NO NEW ENTRIES. Two values, two scopes: the 30% is a regime cue (R-LIQ-04 classification), the 50% is a hard no-new-entry gate (R-SESSION-01)."
+    },
+    {
+      "concept": "volume-drop-pct",
+      "scope": "post-structural-event-digestion",
+      "value": ">40",
+      "unit": "percent",
+      "source_ids": ["R-SESSION-01"],
+      "note": "R-SESSION-01: 'Volume drop: >40% from structural event peak' — joins the compression-pct/50% gate. Same family as compression; recorded so the digestion gate is complete."
+    },
+    {
+      "concept": "stop-distance",
+      "scope": "standard",
+      "value": "1-2",
+      "unit": "ATR",
+      "source_ids": ["R-MGMT-04"],
+      "note": "R-MGMT-04 Stop Placement, Trigger Conditions + What to Do Differently: '1-2 ATR from entry' / 'Use 1-2 ATR for stop distance'. Default scope is the rule record."
+    },
+    {
+      "concept": "stop-distance",
+      "scope": "pre-london",
+      "value": "5-8",
+      "unit": "ticks",
+      "source_ids": ["R-LIQ-06"],
+      "note": "R-LIQ-06 Pre-London Session Behavior, What to Do Differently: 'Stops tight (5-8 ticks)'. Same concept, narrower named scope (07:00-08:00 UTC); neither number overrides the other."
+    },
+    {
+      "concept": "target-ladder",
+      "scope": "standard",
+      "value": "T1 10-15 | T2 20-25 | T3 30-40",
+      "unit": "ticks",
+      "source_ids": ["R-MGMT-05"],
+      "note": "R-MGMT-05 Target Logic, What to Do Differently: 'Set Target1 at 10-15 ticks. Set Target2 at 20-25 ticks. Set Target3 at 30-40 ticks.' Ladder with three rungs; T1 hit rate should be >80%."
+    },
+    {
+      "concept": "target-ladder",
+      "scope": "pre-london",
+      "value": "10-15",
+      "unit": "ticks",
+      "source_ids": ["R-LIQ-06"],
+      "note": "R-LIQ-06: 'Targets 10-15 ticks' — single rung in the pre-London scope, no graduated ladder stated."
+    },
+    {
+      "concept": "target-ladder",
+      "scope": "post-capitulation-stabilization",
+      "value": "15-20",
+      "unit": "ticks",
+      "source_ids": ["R-ENTRY-10"],
+      "note": "R-ENTRY-10 Post-Capitulation Stabilization Entry: 'Target: prior swing or 15-20 ticks' — same family, distinct scope (the reversal entry itself), not the trend ladder."
+    },
+    {
+      "concept": "volume-multiple",
+      "scope": "trending-regime",
+      "value": ">1.5",
+      "unit": "x average",
+      "source_ids": ["R-LIQ-04"],
+      "note": "R-LIQ-04 Trending: 'Volume on trend legs > 1.5x avg, delta consistent sign'."
+    },
+    {
+      "concept": "volume-multiple",
+      "scope": "absorption-distribution",
+      "value": ">1.5",
+      "unit": "x average",
+      "source_ids": ["R-ENTRY-08"],
+      "note": "R-ENTRY-08 Delta-Price Divergence: both query branches require 'volume > 1.5 * AVG(volume)' over the prior 10 bars."
+    },
+    {
+      "concept": "volume-multiple",
+      "scope": "exhaustion-print",
+      "value": ">2",
+      "unit": "x average",
+      "source_ids": ["R-ENTRY-06"],
+      "note": "R-ENTRY-06 Exhaustion Print: 'Volume: > 2x recent 10-bar average' AND 'Delta: > 2x recent 10-bar average magnitude'."
+    },
+    {
+      "concept": "volume-multiple",
+      "scope": "structural-event-confirmation",
+      "value": ">3",
+      "unit": "x average",
+      "source_ids": ["R-SESSION-02"],
+      "note": "R-SESSION-02 Structural Event Windows, What to Do Differently: 'Check volume > 3x avg AND delta directional' before trading the event."
+    },
+    {
+      "concept": "volume-multiple",
+      "scope": "digestion-exit-expansion",
+      "value": ">2",
+      "unit": "x average",
+      "source_ids": ["R-SESSION-01"],
+      "note": "R-SESSION-01 What to Do Differently: 'volume expansion >2x recent avg' is the condition that ends a digestion zone."
+    },
+    {
+      "concept": "cvd-flat-band",
+      "scope": "ranging-and-digestion",
+      "value": "±50",
+      "unit": "cvd",
+      "source_ids": ["R-LIQ-04", "R-SESSION-01"],
+      "note": "R-LIQ-04 Ranging: 'CVD flat (±50)'; R-SESSION-01: 'CVD flat: ±50 cumulative volume delta'. One value, two rules agree — no conflict."
+    },
+    {
+      "concept": "fake-reversal-volume",
+      "scope": "fake-vs-real-reversal",
+      "value": "<50",
+      "unit": "percent of trend bars",
+      "source_ids": ["R-ENTRY-09"],
+      "note": "R-ENTRY-09 Fake Reversal Detection: 'volume < 50% of trend bars'; a REAL reversal needs volume ≥ trend bars. A different concept (single-bar volume vs trend bars) from compression-pct, so a separate entry — see report: 40% volume-drop and 50% fake-reversal are further % thresholds in the same book."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "detected": [
+    {
+      "start_idx": 3,
+      "end_idx": 17,
+      "start_time": "10:03",
+      "end_time": "10:17",
+      "start_hm": "10:03",
+      "end_hm": "10:17",
+      "start_price": 29645.0,
+      "end_price": 29633.25,
+      "duration_min": 14,
+      "bars": 15,
+      "direction": "DOWN",
+      "net_pts": 11.75,
+      "net_ticks": 47.0,
+      "range_pts": 22.5,
+      "range_ticks": 90.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_1"
+    },
+    {
+      "start_idx": 27,
+      "end_idx": 60,
+      "start_time": "10:27",
+      "end_time": "11:00",
+      "start_hm": "10:27",
+      "end_hm": "11:00",
+      "start_price": 29641.25,
+      "end_price": 29621.75,
+      "duration_min": 33,
+      "bars": 34,
+      "direction": "DOWN",
+      "net_pts": 19.5,
+      "net_ticks": 78.0,
+      "range_pts": 32.75,
+      "range_ticks": 131.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_2"
+    }
+  ],
+  "summary": [
+    "EVENT_1",
+    "EVENT_2"
+  ],
+  "primary_fired": true
+}

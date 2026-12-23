@@ -47,7 +47,7 @@ from typing import Any, Callable
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent.parent))  # scripts/ (v2: sections/ adds a level)
 # The ladder tools import their sibling libraries (detect_atoms,
 # pivot_separation) by bare module name; both now live in tools/.
 sys.path.insert(0, str(HERE / "tools"))
@@ -78,6 +78,12 @@ STAGES: dict[str, tuple[str, str, list[str]]] = {
         "pipelines/run_ab.py",
         "Ladder A/B vs pivots",
         ["event_1100_ladder_vs_pivots.md", "pivot_depth_ladder.json"]),
+    # The per-date ladder evidence migrates into section_findings (one row per
+    # (tool, session_date), window_name=''); the files stay the source, the
+    # DB is the output. No file outputs: nothing for the freshness gate to age.
+    "migrate": ("pipelines/migrate_1112_findings.py",
+                "per-date ladder evidence into section_findings",
+                []),
 }
 
 #: every JSON the section's Markdown is generated from
@@ -225,6 +231,26 @@ def check_consistency() -> list[str]:
                 or has_date):
             problems.append(
                 f"{name}: cannot state which sessions it measured")
+
+    # The DB is the authority for the per-date ladder rows: stale per-date
+    # files left on disk keep a census passing long after the migration
+    # stopped writing, and prove nothing.
+    try:
+        from core import store
+        rows = store.read_rows("section_findings",
+                               section_id="11-12am_open")
+        n = len({row["session_date"] for row in rows})
+        if not n:
+            problems.append("section_findings has no 11-12am_open rows; "
+                            "the migration did not run")
+        elif n != 21:
+            problems.append(
+                f"{n} distinct session_date in section_findings for "
+                f"11-12am_open, expected 21 -- the population is wrong, not "
+                f"just incomplete")
+    except Exception as exc:
+        problems.append(f"section_findings unreadable: "
+                        f"{type(exc).__name__}: {exc}")
 
     for name in REPORTS:
         path = find_output(name)

@@ -28,7 +28,7 @@ from datetime import time as dtime
 from pathlib import Path
 import duckdb
 
-SCRIPTS = Path(__file__).resolve().parents[2]
+SCRIPTS = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(SCRIPTS))
 #: SMC's OWN calibrated instruments. 07-09am must not invent its own scale.
 from shared.smc_events import (            # noqa: E402
@@ -39,7 +39,7 @@ from shared.spike_recurrence import SpikeConfig, episodes  # noqa: E402
 from shared.spike_builder import build_spike_events  # noqa: E402
 from shared.population import usable_sessions  # noqa: E402
 
-DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 OUT = Path(__file__).resolve().parent.parent / "findings" / "07-09am_scan.json"
 
 # --- config, all published with the results ---------------------------

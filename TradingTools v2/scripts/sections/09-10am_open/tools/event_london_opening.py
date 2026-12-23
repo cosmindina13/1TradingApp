@@ -37,7 +37,7 @@ _sys.path.insert(0, str(next(p for p in _pl.Path(__file__).resolve().parents if 
 from shared.population import usable_sessions  # noqa: E402
 import duckdb
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 TICK = 0.25
 WINDOW_START = "08:45:00"
 WINDOW_END = "09:15:00"

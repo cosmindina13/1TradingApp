@@ -38,11 +38,11 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 from core import store  # noqa: E402
 
-SECTION_ID = "07-09am"
+SECTION_ID = "07-09am_open"
 TOOL = "start_of_hour"
 SOURCE_TOOL = "pipelines/scan_start_of_hour.py"
 TOOL_VERSION = "soh/1"

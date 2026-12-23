@@ -27,12 +27,12 @@ from pathlib import Path
 import duckdb
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 from shared import population as population  # noqa: E402
 from shared import spike_recurrence as S  # noqa: E402
 
-DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 OUT = HERE.parent / "reports" / "shared_spike_recurrence.md"
 
 # Minutes of day, UTC only. Half-open [start, end), matching the 150-bar

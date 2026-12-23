@@ -44,8 +44,8 @@ _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 from legs import net_points  # noqa: E402
 import duckdb
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-OUTPUT_DIR = "E:/1TradingApp/TradingTools/miniend/scripts/09-10am_open/findings"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
+OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")  # v2
 
 CHOP_THRESHOLD_TICKS = 15   # |net| < 15 ticks = chop
 TICK = 0.25                 # NQ tick size

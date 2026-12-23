@@ -1,0 +1,127 @@
+{
+  "detected": [
+    {
+      "start_idx": 0,
+      "end_idx": 3,
+      "start_time": "10:00",
+      "end_time": "10:03",
+      "start_hm": "10:00",
+      "end_hm": "10:03",
+      "start_price": 26258.5,
+      "end_price": 26245.25,
+      "duration_min": 3,
+      "bars": 4,
+      "direction": "DOWN",
+      "net_pts": 13.25,
+      "net_ticks": 53.0,
+      "range_pts": 20.5,
+      "range_ticks": 82.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_1"
+    },
+    {
+      "start_idx": 4,
+      "end_idx": 16,
+      "start_time": "10:04",
+      "end_time": "10:16",
+      "start_hm": "10:04",
+      "end_hm": "10:16",
+      "start_price": 26245.25,
+      "end_price": 26230.5,
+      "duration_min": 12,
+      "bars": 13,
+      "direction": "DOWN",
+      "net_pts": 14.75,
+      "net_ticks": 59.0,
+      "range_pts": 35.75,
+      "range_ticks": 143.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_1"
+    },
+    {
+      "start_idx": 17,
+      "end_idx": 25,
+      "start_time": "10:17",
+      "end_time": "10:25",
+      "start_hm": "10:17",
+      "end_hm": "10:25",
+      "start_price": 26230.75,
+      "end_price": 26224.75,
+      "duration_min": 8,
+      "bars": 9,
+      "direction": "DOWN",
+      "net_pts": 6.0,
+      "net_ticks": 24.0,
+      "range_pts": 33.25,
+      "range_ticks": 133.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_1"
+    },
+    {
+      "start_idx": 26,
+      "end_idx": 32,
+      "start_time": "10:26",
+      "end_time": "10:32",
+      "start_hm": "10:26",
+      "end_hm": "10:32",
+      "start_price": 26223.0,
+      "end_price": 26216.25,
+      "duration_min": 6,
+      "bars": 7,
+      "direction": "DOWN",
+      "net_pts": 6.75,
+      "net_ticks": 27.0,
+      "range_pts": 34.0,
+      "range_ticks": 136.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_2"
+    },
+    {
+      "start_idx": 33,
+      "end_idx": 60,
+      "start_time": "10:33",
+      "end_time": "11:00",
+      "start_hm": "10:33",
+      "end_hm": "11:00",
+      "start_price": 26218.0,
+      "end_price": 26136.0,
+      "duration_min": 27,
+      "bars": 28,
+      "direction": "DOWN",
+      "net_pts": 82.0,
+      "net_ticks": 328.0,
+      "range_pts": 94.25,
+      "range_ticks": 377.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_2"
+    }
+  ],
+  "summary": [
+    "EVENT_1",
+    "EVENT_1",
+    "EVENT_1",
+    "EVENT_2",
+    "EVENT_2"
+  ],
+  "primary_fired": true
+}

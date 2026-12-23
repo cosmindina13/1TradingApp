@@ -30,7 +30,7 @@ if str(SCRIPTS) not in sys.path:
 
 from shared_features import grading               # noqa: E402
 
-GLOBAL_DB = SCRIPTS.parent.parent / "data" / "global_processed.duckdb"
+GLOBAL_DB = SCRIPTS.parents[0] / "data" / "duckdb" / "global_processed.duckdb"  # v2: <v2>/data/duckdb/
 OUT = HERE.parent / "reports" / "baseline_view.md"
 
 FEATURE_TABLE = "market_features"

@@ -5,7 +5,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(r"E:/1TradingApp/TradingTools v2")
+ROOT = Path(__file__).resolve().parents[1]
 PAT = re.compile(r"E:[/\\][^\"')\s,;>]*")
 
 files = {}
@@ -29,6 +29,6 @@ print("--- literal histogram ---")
 for lit, n in lits.most_common(200):
     print(f"{n:4d}  {lit}")
 
-Path(r"E:/1TradingApp/TradingTools v2/tests/_scan_literals.json").write_text(
+Path(ROOT / "tests/_scan_literals.json").write_text(
     json.dumps(files, indent=1), encoding="utf-8"
 )

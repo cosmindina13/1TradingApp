@@ -34,5 +34,5 @@ Generated 2026-12-08 20:03 UTC · trigger=run_daily.py · platforms=6
 ## Storage
 
 - JSONL: `data/daily_2026-12-08.jsonl` + per-platform `data/<platform>.jsonl`
-- DuckDB: `TradingTools/data/news_sentiment.duckdb` table `sentiment_daily` (upsert per date+platform)
+- DuckDB: `TradingTools v2/data/duckdb/news_sentiment.duckdb` table `sentiment_daily` (upsert per date+platform)
 - History-capable platforms only: danelfin, marketaux — the other 4 are today-only and must be logged forward.

@@ -61,7 +61,7 @@ mean (see DECISIONS.md).
 
 ## How to run it
 
-From `TradingTools/miniend/scripts/`:
+From `TradingTools v2/scripts/`:
 
 ```bash
 python shared_features/run_section.py                  # build + render + check

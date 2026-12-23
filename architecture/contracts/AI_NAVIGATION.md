@@ -1,7 +1,7 @@
 ---
 kind: ai-navigation-protocol
 status: active
-last_audited: 2026-09-20
+last_audited: 2026-12-20
 root: E:/1TradingApp
 ---
 
@@ -29,8 +29,15 @@ Use the user's intent to classify the work before reading files:
 | Market-data ETL or replay import | `db-data-pipeline` skill and its embedded `## Contract` |
 | Event research | `daily-events` skill and its embedded `## Contract` |
 | Query, analysis, or performance work | `miniend` skill and its embedded `## Contract` |
+| v2 (`TradingTools v2/`) work — any section or shared feature | `architecture/docs/v2-navigation.md`, then `architecture/docs/v2-map.md`; per-section facts in `architecture/docs/v2-sections.md`. No owning skill `## Contract` exists yet (known gap, stated in `v2-navigation.md`) |
 | Architecture or coding task | `architecture/ARCHITECTURE.md`, then the relevant skill contract |
 | Tooling or repository question | `architecture/DEVELOPMENT.md` and the relevant shared contract |
+
+**Canonical section routing table:** this table and the
+`## Section Contract Convention` in `architecture/ARCHITECTURE.md` name the same units;
+when either lists a unit the other does not, treat this table as the entry point and
+`architecture/docs/v2-map.md` as the v2 area map. Do not restate a section's entry
+point or data authority in another doc — point here.
 
 Do not scan the whole project to make this choice. `architecture/contracts/`
 contains shared protocols, not active section contract files.

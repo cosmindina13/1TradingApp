@@ -48,7 +48,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 sys.path.insert(0, str(HERE.parent / "tools"))
 #: summarise_soh.py has ONE implementation, in the 07-09am section's tools dir.
 #: Reuse it rather than copying it into every section (the copy would drift).
@@ -471,3 +471,22 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# --- run_section contract (v2): render_one() calls module.render() then
+# module.write(md, REPORTS).  This standalone renderer keeps its own main();
+# these two wrappers expose the same document through the common interface.
+def render() -> str:
+    """Build the start-of-hour markdown (same text main() writes)."""
+    import io, contextlib
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        # main() writes OUT directly; capture the produced file content
+        main()
+    return OUT.read_text(encoding="utf-8")
+
+
+def write(text: str, reports_dir) -> list:
+    from pathlib import Path as _P
+    out = _P(reports_dir) / "report_start_of_hour.md"
+    out.write_text(text, encoding="utf-8")
+    return [out]

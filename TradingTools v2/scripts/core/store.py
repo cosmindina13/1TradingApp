@@ -46,8 +46,12 @@ import duckdb
 # The binding target in plan §1 is ``TradingTools/data/global_processed.duckdb``,
 # so the anchor is ``parents[3]`` and ``_assert_db_path()`` proves it.
 # ---------------------------------------------------------------------------
-TOOLS_ROOT = Path(__file__).resolve().parents[3]
-DB_PATH = TOOLS_ROOT / "data" / "global_processed.duckdb"
+# v2 layout: <repo>/TradingTools v2/scripts/core/store.py -> parents[2] is the
+# v2 root ("TradingTools v2"); the data owner is <v2>/data/duckdb/ (the v1 tree
+# TradingTools/ is GONE — never resolve through it).
+# _assert_db_path() still proves the value ends .../data/duckdb/<file>.
+TOOLS_ROOT = Path(__file__).resolve().parents[2]
+DB_PATH = TOOLS_ROOT / "data" / "duckdb" / "global_processed.duckdb"
 
 INSTRUMENT_DEFAULT = "NQ"
 
@@ -314,13 +318,13 @@ def _column_names(table: str) -> list[str]:
 # Path / connection plumbing
 # ---------------------------------------------------------------------------
 def _assert_db_path(path: Path | None = None) -> Path:
-    """Fail loud if the resolved path is not ``.../TradingTools/data/*.duckdb``."""
+    """Fail loud if the resolved path is not ``.../data/duckdb/*.duckdb``."""
     p = Path(path or DB_PATH)
     if not _PATH_CHECK:
         return p
-    if p.parent.name != "data" or p.parent.parent.name != "TradingTools":
+    if p.parent.name != "duckdb" or p.parent.parent.name != "data":
         raise RuntimeError(
-            f"DB_PATH resolved to {p} -- expected <repo>/TradingTools/data/<file>.duckdb"
+            f"DB_PATH resolved to {p} -- expected <v2>/data/duckdb/<file>.duckdb"
         )
     return p
 
@@ -581,6 +585,39 @@ def write_finding(
     )
 
 
+def delete_rows(table: str, **filters: Any) -> int:
+    """DELETE rows matching equality filters; return the number deleted.
+
+    Filters use the SAME equality semantics as :func:`read_rows` (column = value).
+    A filter set is REQUIRED -- a filterless call would wipe the table and is
+    rejected on purpose.  Unknown tables / unknown filter columns raise, exactly
+    like ``read_rows``, so a typo cannot silently delete the wrong thing.
+    """
+    if table not in TABLES:
+        raise ValueError(f"unknown table {table!r}; known={sorted(TABLES)}")
+    if not filters:
+        raise ValueError(
+            f"{table}: delete_rows requires at least one filter "
+            "(a filterless delete would wipe the table)"
+        )
+    cols = _column_names(table)
+    bad = sorted(set(filters) - set(cols))
+    if bad:
+        raise ValueError(f"{table}: unknown filter(s) {bad}; known={cols}")
+
+    sql = f"DELETE FROM {table} WHERE " + " AND ".join(f"{c} = ?" for c in filters)
+    con = connect(read_only=False)
+    try:
+        before = con.execute(
+            f"SELECT count(*) FROM {table} WHERE " + " AND ".join(f"{c} = ?" for c in filters),
+            list(filters.values()),
+        ).fetchone()[0]
+        con.execute(sql, list(filters.values()))
+        return int(before)
+    finally:
+        con.close()
+
+
 # ---------------------------------------------------------------------------
 # Read side
 # ---------------------------------------------------------------------------
@@ -680,7 +717,7 @@ def selftest() -> int:
             raise AssertionError("second write duplicated a row (not idempotent)")
 
         f1 = write_finding(
-            section_id="12-1pm",
+            section_id="12-1pm_open",
             tool="events",
             session_date="2026-09-15",
             payload=payload,
@@ -693,7 +730,7 @@ def selftest() -> int:
         if json.loads(stored) != payload:
             raise AssertionError("section_findings payload did not round-trip")
         f2 = write_finding(
-            section_id="12-1pm",
+            section_id="12-1pm_open",
             tool="events",
             session_date="2026-09-15",
             payload=payload,

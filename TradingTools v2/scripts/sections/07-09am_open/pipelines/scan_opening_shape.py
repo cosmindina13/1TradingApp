@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 sys.path.insert(0, str(HERE.parent))
 
 import duckdb  # noqa: E402
@@ -21,7 +21,7 @@ from shared.anchors import ANCHORS  # noqa: E402
 from shared.opening_shape import aggregate, measure_opening_shape  # noqa: E402
 from shared.population import usable_sessions  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 OUT = HERE.parent / "findings" / "opening_shape_all.json"
 WINDOW_MIN = 10  # the shape window is 10 minutes: 5 FH + 5 SH
 

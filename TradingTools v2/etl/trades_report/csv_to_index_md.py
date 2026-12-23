@@ -89,19 +89,19 @@ if str(_V2_ROOT) not in sys.path:
 from _paths import (                                  # noqa: E402
     PERF_DB as _PERF_DB,
     REPLAY_DB as _REPLAY_DB,
-    V2_TRADING_WORKFLOW_ROOT as _V2_TRADING_WORKFLOW_ROOT,
-    V2_TRADING_SESSONS as _V2_TRADING_SESSONS,
-    V2_INDEX_MD as _V2_INDEX_MD,
-    GRID_CSV_DIR as _GRID_CSV_DIR,
+    RAW_ROOT as _RAW_ROOT,
+    OUT_ROOT as _OUT_ROOT,
 )
 SCRIPT_DIR = str(_HERE.parent)
-# CSV_DIR must point at a directory that ACTUALLY CONTAINS Grid CSVs.
-# GRID_CSV_DIR is populated (Old TradingSessons, 6 CSVs); V2_TRADING_SESSONS is empty.
-# A dead dir returns an empty glob and raises nothing -- see tests/test_paths_resolve.py.
-CSV_DIR = str(_GRID_CSV_DIR) if os.path.isdir(str(_GRID_CSV_DIR)) \
-    else str(_V2_TRADING_SESSIONS) if os.path.isdir(str(_V2_TRADING_SESSIONS)) \
-    else str(_V2_TRADING_WORKFLOW_ROOT)
-INDEX_MD = str(_V2_INDEX_MD)
+# v2 corpus (owner ruling 2026-12-20): the v1 Trading sessons tree is retired.
+# Grid CSVs live in data/raw/sessions-*/ containers; scan, don't hardcode.
+def _csv_dirs():
+    if _RAW_ROOT.is_dir():
+        return [str(d) for d in sorted(_RAW_ROOT.glob("sessions-*")) if d.is_dir()]
+    return []
+
+CSV_DIR = (_csv_dirs() or [str(_RAW_ROOT)])[0]
+INDEX_MD = str(_OUT_ROOT / "Trading_Index.md")
 REPLAY_DB = str(_REPLAY_DB)
 PERF_DB = str(_PERF_DB)
 

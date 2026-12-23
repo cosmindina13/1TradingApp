@@ -51,7 +51,7 @@ FEATURE_VERSIONS: dict[str, str] = {
 INSTRUMENT = "NQ"
 SCOPE_START = time(6, 0)
 SCOPE_END = time(14, 30)
-REPLAY_DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+REPLAY_DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 SOURCE_TOOL = "shared_features/features"
 
 #: The 19 columns of the legacy ``replaydata.market_features_30m`` table, in its order.

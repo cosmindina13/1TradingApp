@@ -52,6 +52,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent.parent))  # scripts/ (v2: sections/ adds a level)
 EVENT_DATA = HERE / "event_data"
 REPORTS = HERE / "reports"
 
@@ -62,12 +64,17 @@ REPORT = "1-230pm.md"
 ALL_REPORTS = (REPORT,)
 
 #: stage key -> (module, label, evidence it owns)
-#: ONE stage only: this section has a single evidence pipeline, and the
-#: renderers read nothing else.
 STAGES: dict[str, tuple[str, str, list[str]]] = {
     "build": ("pipelines/build_event_data.py",
               "normalized per-session evidence for every module",
               ["event_data/normalized", "event_data/manifest.json"]),
+    # The per-date event_data evidence migrates into section_findings (one
+    # row per (tool, session_date), window_name=''); the files stay the
+    # source, the DB is the output. No file outputs: nothing for the
+    # freshness gate to age.
+    "migrate": ("pipelines/migrate_1230_findings.py",
+                "per-date event_data evidence into section_findings",
+                []),
 }
 
 #: OPTIONAL stages are NOT part of the default chain. They are run by name
@@ -187,11 +194,33 @@ def stage_buffer(day: _date | None = None) -> None:
     print("[buffer] context buffer: 08:45-10:15 UTC (read-only context)")
 
 
+def stage_migrate(day: _date | None = None) -> None:
+    """Write the per-date event_data evidence into section_findings.
+
+    The module has its own argparse, so it is given a clean argv (passing
+    `--only migrate` through made argparse print a usage error). A non-zero
+    return (no records to migrate, protected-section drift) fails the build:
+    the DB is the output and a silent skip would let the check pass on a
+    missing population.
+    """
+    module = load_stage("migrate_1230_findings.py")
+    saved = sys.argv
+    sys.argv = [str(HERE / "pipelines" / "migrate_1230_findings.py")]
+    try:
+        rc = module.main()
+    finally:
+        sys.argv = saved
+    if rc not in (0, None):
+        raise RuntimeError(f"migrate_1230_findings.py exited with {rc}")
+    print("[build] migrate: per-date event_data evidence in section_findings")
+
+
 STAGE_FUNCS: dict[str, Callable[..., None]] = {
     "build": stage_build,
     "volume_context": stage_volume_context,
     "outcomes": stage_outcomes,
     "buffer": stage_buffer,
+    "migrate": stage_migrate,
 }
 
 
@@ -348,6 +377,25 @@ def check_consistency() -> list[str]:
     # its registered schema (an unknown `schema` id is invalid, never "n/a").
     problems += validate_evidence_dir(HERE / "findings")
     problems += validate_manifest(HERE / "event_data" / "manifest.json")
+    # The DB is the authority for the per-date event_data rows: stale per-date
+    # files left on disk keep a census passing long after the migration
+    # stopped writing, and prove nothing.
+    try:
+        from core import store
+        rows = store.read_rows("section_findings",
+                               section_id="1-230pm_open")
+        n = len({row["session_date"] for row in rows})
+        if not n:
+            problems.append("section_findings has no 1-230pm_open rows; "
+                            "the migration did not run")
+        elif n != 21:
+            problems.append(
+                f"{n} distinct session_date in section_findings for "
+                f"1-230pm_open, expected 21 -- the population is wrong, not "
+                f"just incomplete")
+    except Exception as exc:
+        problems.append(f"section_findings unreadable: "
+                        f"{type(exc).__name__}: {exc}")
     # Report freshness: a report older than the newest JSON is stale.
     # The optional context buffer is context, not evidence any report quotes, so a
     # fresh `--only buffer` run must not mark the reports stale.

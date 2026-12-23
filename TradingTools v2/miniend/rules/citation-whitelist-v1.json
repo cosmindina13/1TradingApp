@@ -1,0 +1,98 @@
+{
+  "schema": "citation-whitelist-v1",
+  "gate": "S3-G7",
+  "source_of_truth": "miniend/rules/rulebook-v1.md",
+  "rule": "A record carries a numeric trigger iff its **Trigger Conditions:** block contains a quantity (a number, %, ticks, ATR, ×). A record with none is a JUDGMENT rule and must be listed here, with the record line quoted as evidence and why a numeric trigger is impossible. A rule that already carries a numeric trigger must NOT appear here (scripts/core/citation_shape.py reports that as a whitelist override FAIL).",
+  "note": "Evidence is quoted verbatim from the record's Trigger Conditions block; nothing is invented and the rulebook is never edited by this gate.",
+  "entries": [
+    {
+      "rule_id": "R-LIQ-01",
+      "reason": "The trigger is the VISIBLE SHAPE of the order book (a green bid cluster on the DOM) plus a qualitative bounce expectation — the book names no size, depth, or threshold for 'large', so a number would be invented by whoever picked it.",
+      "evidence": {
+        "line": "- Large bid liquidity visible on your DOM (green clusters).",
+        "trigger_conditions": [
+          "- Large bid liquidity visible on your DOM (green clusters).",
+          "- Price often bounces upward when it touches that zone.",
+          "- Indicates demand strength — traders see value there.",
+          "- If broken, it often flips into new resistance (buyers become trapped and sell)."
+        ]
+      }
+    },
+    {
+      "rule_id": "R-LIQ-02",
+      "reason": "Mirror of R-LIQ-01 on the ask side: the trigger is a red ask cluster on the DOM and a qualitative stall/reversal tendency — no size or level is quantified, so there is no number to cite.",
+      "evidence": {
+        "line": "- Large ask liquidity (red clusters).",
+        "trigger_conditions": [
+          "- Large ask liquidity (red clusters).",
+          "- Price tends to stall or reverse downward.",
+          "- Indicates supply strength — traders think price is too high.",
+          "- If broken, it often becomes new support (sellers flip to buyers)."
+        ]
+      }
+    },
+    {
+      "rule_id": "R-ENTRY-01",
+      "reason": "The trigger is a TIME-OF-PROCESS rule: 'the bar is still forming' — whether a bar has closed is a state of the bar clock, not a quantity; the record states no bar period, tolerance, or threshold.",
+      "evidence": {
+        "line": "- The bar is still forming — you can't see the full picture yet.",
+        "trigger_conditions": [
+          "- Entry urge comes during a bar that's moving against your intended direction.",
+          "- Price is at or near a key level (support/resistance) but hasn't confirmed a bounce/rejection.",
+          "- The bar is still forming — you can't see the full picture yet.",
+          "- Entering before close means you're gambling on the bar's final direction."
+        ]
+      }
+    },
+    {
+      "rule_id": "R-ENTRY-02",
+      "reason": "The trigger is the STRUCTURAL DEFINITION of a trend (higher highs / higher lows), a directional pattern — the record names no period, percentage move, or lookback, so no numeric threshold exists to cite.",
+      "evidence": {
+        "line": "- **Uptrend:** Higher highs and higher lows — each bounce holds above the prior low.",
+        "trigger_conditions": [
+          "- **Uptrend:** Higher highs and higher lows — each bounce holds above the prior low.",
+          "- **Downtrend:** Lower highs and lower lows — each rally fails below the prior high.",
+          "- **Ranging:** No clear higher highs/lows or lower highs/lows — price bounces between support and resistance.",
+          "- Trend alignment means your entry direction matches the dominant price movement."
+        ]
+      }
+    },
+    {
+      "rule_id": "R-ENTRY-04",
+      "reason": "The trigger is a RELATIONAL state (price above/below/at VWAP) with no distance band: 'significantly against VWAP' is deliberately unquantified in the record, so any number would be an invention, not a citation.",
+      "evidence": {
+        "line": "- Price above VWAP = bullish bias — longs are favored, shorts are fighting the tape.",
+        "trigger_conditions": [
+          "- Price above VWAP = bullish bias — longs are favored, shorts are fighting the tape.",
+          "- Price below VWAP = bearish bias — shorts are favored, longs are fighting the tape.",
+          "- Price at VWAP = neutral — either direction is acceptable with confirmation.",
+          "- The further from VWAP, the stronger the bias."
+        ]
+      }
+    },
+    {
+      "rule_id": "R-MGMT-02",
+      "reason": "The trigger is the QUALITY ARGUMENT of a scale-out plan ('graduated exits … total beats a single exit') — good vs bad is a qualitative judgment about the plan, and the record names no target, count, or size, so no number exists to cite.",
+      "evidence": {
+        "line": "- **Good:** Graduated exits as price moves favorably. Each partial has a defined target. Total beats what a single exit would yield.",
+        "trigger_conditions": [
+          "- **Good:** Graduated exits as price moves favorably. Each partial has a defined target. Total beats what a single exit would yield.",
+          "- **Bad:** First partial at target, rest left to drift. No plan for the remaining size. Last partial near break-even or worse."
+        ]
+      }
+    },
+    {
+      "rule_id": "R-ENTRY-08",
+      "reason": "The trigger is a DIRECTIONAL DIVERGENCE (price rising while delta is negative, or vice versa) — a sign relationship between two lines, with no magnitude or bar window in the record, so there is no quantity to cite.",
+      "evidence": {
+        "line": "- **Absorption:** Price rises, delta negative (sellers hitting bid aggressively, large passive buyers absorbing) → often precedes reversal down",
+        "trigger_conditions": [
+          "- **Absorption:** Price rises, delta negative (sellers hitting bid aggressively, large passive buyers absorbing) → often precedes reversal down",
+          "- **Distribution:** Price falls, delta positive (buyers lifting offer aggressively, large passive sellers absorbing) → often precedes reversal up",
+          "- **Key:** High volume + delta opposite to price direction = passive side absorbing aggressive side",
+          "- **NOT a trend signal:** Do not enter in the direction of price move when delta diverges"
+        ]
+      }
+    }
+  ]
+}

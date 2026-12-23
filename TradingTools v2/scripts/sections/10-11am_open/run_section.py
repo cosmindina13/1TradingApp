@@ -52,7 +52,7 @@ from typing import Any, Callable
 HERE = Path(__file__).resolve().parent
 FINDINGS = HERE / "findings"
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent.parent))  # scripts/ (v2: sections/ adds a level)
 
 #: stage key -> (module, label, argv, evidence globs it owns)
 STAGES: dict[str, tuple[str, str, list[str], list[str]]] = {
@@ -73,6 +73,19 @@ STAGES: dict[str, tuple[str, str, list[str], list[str]]] = {
                ["--all-dates", "--resolution", "both",
                 "--json", "--markdown"],
                ["findings/shape_0950_1020_both_all.json"]),
+    # REPORT_SOURCES also lists the per-resolution shape reports. They are
+    # produced by two extra invocations of the SAME tool (1min all-dates, and
+    # the 15sec 2026-08-10 day); without them --check fails on the 2 .md files.
+    "shapes_1min": ("tools/shape_0950_1020.py",
+                    "shape taxonomy, 1min resolution, all dates",
+                    ["--all-dates", "--resolution", "1min",
+                     "--json", "--markdown"],
+                    ["findings/shape_0950_1020_1min_all.json"]),
+    "shapes_15sec": ("tools/shape_0950_1020.py",
+                     "shape taxonomy, 15sec resolution, 2026-08-10",
+                     ["--date", "2026-08-10", "--resolution", "15sec",
+                      "--json", "--markdown"],
+                     ["findings/shape_0950_1020_15sec_2026-08-10.json"]),
     # The late-hour study used to be reachable only through the root
     # orchestrator calling context/late_hour_cli.py directly -- a second
     # entrypoint with its own flag mode. It is a stage now (see
@@ -89,6 +102,12 @@ STAGES: dict[str, tuple[str, str, list[str], list[str]]] = {
                       "start-of-hour measurement at the 10:00 anchor, tolerance ladder",
                       ["--all-dates"],
                       ["findings/start_of_hour_all.json"]),
+    # spike measurements: its own window/episode table, written to
+    # findings/spike_measurements_1011.json; the report renderer reads it.
+    "spike_measurements": ("pipelines/spike_measurements.py",
+                           "spike measurements, 10:00-11:00 trailing episodes",
+                           ["--all-dates"],
+                           ["findings/spike_measurements_1011.json"]),
 }
 
 #: report -> the evidence it is generated from
@@ -99,6 +118,36 @@ REPORT_SOURCES = {
         "findings/shape_0950_1020_1min_all.json",
     "findings/shape_0950_1020_15sec_2026-08-10.md":
         "findings/shape_0950_1020_15sec_2026-08-10.json",
+    # the spike-measurements report is generated from its own evidence file;
+    # freshness-gate it here so a stale report is caught by --check.
+    "reports/10-11am_spike_measurements.md":
+        "findings/spike_measurements_1011.json",
+}
+
+#: renderer -> (module, the report it writes, the evidence it reads)
+#: The shared report renderers are thin shims over `shared/` modules; they are
+#: NOT stages (they read evidence, never write JSON) and they were previously
+#: run only by hand. Wired here so `run_section.py` regenerates every report
+#: in `reports/` in one pass.
+RENDERERS: dict[str, tuple[str, str, str]] = {
+    "report": ("renderers/compose_report.py",
+               "reports/10-11am.md",
+               "findings/aggregate_event_data.json"),
+    "shared_legs": ("renderers/render_shared_legs.py",
+                    "reports/shared_legs.md",
+                    "findings/aggregate_phase.json"),
+    "shared_event_phase": ("renderers/render_shared_event_phase.py",
+                           "reports/shared_event_phase.md",
+                           "findings/aggregate_phase.json"),
+    "shared_smc_events": ("renderers/render_shared_smc_events.py",
+                          "reports/shared_smc_events.md",
+                          "findings/aggregate_event_data.json"),
+    "shared_spike_recurrence": ("renderers/render_shared_spike_recurrence.py",
+                                "reports/shared_spike_recurrence.md",
+                                "findings/spike_measurements_1011.json"),
+    "spike_measurements": ("renderers/render_spike_measurements.py",
+                           "reports/10-11am_spike_measurements.md",
+                           "findings/spike_measurements_1011.json"),
 }
 
 #: per-session evidence the length measurer writes. The aggregate is named
@@ -142,8 +191,10 @@ def run_stages(only: str | None) -> None:
 
 def render() -> None:
     """Re-render reports/ from existing evidence. Never rescans."""
-    call("renderers/compose_report.py", [])
-    print("[render] reports/10-11am.md from existing evidence")
+    for name, (rel, report, _) in RENDERERS.items():
+        call(rel, [])
+        print(f"[render] {report} from existing evidence")
+    print(f"[render] {len(RENDERERS)} report(s) in reports/")
 
 
 def check_consistency() -> list[str]:
@@ -191,10 +242,10 @@ def check_consistency() -> list[str]:
         if not n:
             problems.append("section_findings has no 10-11am_open rows; "
                             "the migration did not run")
-        elif n != 17:
+        elif n != 21:
             problems.append(
                 f"{n} distinct session_date in section_findings for "
-                f"10-11am_open, expected 17 -- the population is wrong, not "
+                f"10-11am_open, expected 21 -- the population is wrong, not "
                 f"just incomplete")
     except Exception as exc:
         problems.append(f"section_findings unreadable: "

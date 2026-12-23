@@ -67,7 +67,7 @@ from pathlib import Path
 import duckdb
 
 # From pipelines/ the scripts dir is pipelines -> 10-11am_open -> scripts/.
-SCRIPTS = Path(__file__).resolve().parents[2]
+SCRIPTS = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(SCRIPTS))
 
 from shared.population import usable_sessions  # noqa: E402
@@ -82,7 +82,7 @@ from shared.spike_builder import (  # noqa: E402
 )
 from shared.spike_recurrence import SpikeConfig, episodes  # noqa: E402
 
-DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 OUT = Path(__file__).resolve().parent.parent / "findings" / "spike_measurements_1011.json"
 
 # --- defaults, all published with the results and all CLI-overridable -----

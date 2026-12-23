@@ -31,13 +31,13 @@ from pathlib import Path
 
 # Population is owned by shared/population.py -- do NOT inline a date range here.
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.population import usable_sessions  # noqa: E402
 from shared.anchors import ANCHORS  # noqa: E402
 from shared.start_of_hour import measure_ladder  # noqa: E402
 import duckdb
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 OUTPUT_DIR = str(_pl.Path(__file__).resolve().parents[1] / "findings")
 
 ANCHOR_HHMM = "10:00"

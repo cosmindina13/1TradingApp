@@ -328,7 +328,7 @@ writable run (forbidden in Phase 0).
 
 | # | Item | Verdict | Evidence |
 |---|---|---|---|
-| D1 | "The code this file indexed has been deleted" | **DONE** | `:3,5-8`; `ls legacy_scaffold` → absent; `git log --all -- TradingTools/miniend/scripts/11-12am_open/legacy_scaffold` → `a7d8740 refactor(11-12am): remove superseded legacy code` |
+| D1 | "The code this file indexed has been deleted" | **DONE** | `:3,5-8`; `ls legacy_scaffold` → absent; `git log --all -- TradingTools v2/scripts/11-12am_open/legacy_scaffold` → `a7d8740 refactor(11-12am): remove superseded legacy code` |
 | D2 | Recovery recipe is correct | **DONE** | `:24-31`; the same path resolves in git (`a7d8740`, `de22ee1`) |
 | D3 | "What to use instead" table points at `KNOWN_ISSUES.md` / `PLAN.md` / `what_i_noticed.md` | **NOT DONE** | `:60-62`; all three absent |
 | D4 | "Everything else rests on internal consistency and is labelled provisional" | **DONE** | `:74-76`; `event_1100_structures.md:14`, `event_1100_consumption.md:15` |

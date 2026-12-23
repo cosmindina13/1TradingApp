@@ -22,9 +22,7 @@ only when the specialty matches the subtask · **?** = unrated (add a row to MOD
 | `flint` | `opencode/flint-v1.1-free` | ? | fast, mechanical edits and precise single-value outputs |
 | `hy4-flash` | `opencode/hy4-flash-free` | ? | general-purpose worker tasks |
 | `muse-ember` | `opencode/muse-ember-1.1-free` | ? | general-purpose worker tasks |
-| `seaglass-alpha` | `opencode/seaglass-alpha-free` | ? | general-purpose worker tasks |
 | `subq-savant` | `opencode/subq-savant-1.4-free` | ? | general-purpose worker tasks |
-| `tidepool-alpha` | `opencode/tidepool-alpha-free` | ? | general-purpose worker tasks |
 
 ## Picking rules (apply these, not vibes)
 1. Default to tier **A**: `deepseek` for reasoning/edits, `glm` for web research.
@@ -36,4 +34,4 @@ only when the specialty matches the subtask · **?** = unrated (add a row to MOD
 5. ONE worker per subtask. Never spawn three overlapping models to compare.
 6. Never spawn a worker whose model is absent from this table.
 
-**Unrated live models (no MODEL_NOTES.md row):** flint-v1.1-free, hy4-flash-free, muse-ember-1.1-free, seaglass-alpha-free, subq-savant-1.4-free, tidepool-alpha-free
+**Unrated live models (no MODEL_NOTES.md row):** flint-v1.1-free, hy4-flash-free, muse-ember-1.1-free, subq-savant-1.4-free

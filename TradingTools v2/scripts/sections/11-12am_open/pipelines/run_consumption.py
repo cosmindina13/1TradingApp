@@ -48,7 +48,7 @@ from shared.consumption import (  # noqa: E402
 )
 from shared.population import usable_sessions  # noqa: E402
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 REPORTS = SECTION / "findings"
 OUT = SECTION / "reports" / "event_1100_consumption.md"
 

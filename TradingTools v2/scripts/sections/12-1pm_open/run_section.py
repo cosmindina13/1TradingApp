@@ -32,7 +32,7 @@ from typing import Any, Callable
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent.parent))  # scripts/ (v2: sections/ adds a level)
 
 #: Each stage MEASURES only. The Markdown for its `.md` output is built by
 #: `renderers/render_*.py`, which the stage calls; the split changed no path,

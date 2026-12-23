@@ -39,7 +39,7 @@ import duckdb
 from shared.anchors import ANCHORS, TOLERANCE_LADDER, anchor_for
 from shared import start_of_hour as SOH
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 UP_DATE = "2026-08-17"       # exact UP parity session
 DOWN_DATE = "2026-08-21"     # DOWN event session
 

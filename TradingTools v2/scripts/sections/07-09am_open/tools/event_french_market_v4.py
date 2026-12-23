@@ -27,7 +27,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 import duckdb
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 WINDOW_START = "06:45:00"
 WINDOW_END = "07:50:00"

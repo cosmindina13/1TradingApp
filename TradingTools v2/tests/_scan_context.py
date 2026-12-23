@@ -4,7 +4,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(r"E:/1TradingApp/TradingTools v2")
+ROOT = Path(__file__).resolve().parents[1]
 d = json.load(open(ROOT / "tests/_scan_literals.json", encoding="utf-8"))
 
 # One representative line per unique literal

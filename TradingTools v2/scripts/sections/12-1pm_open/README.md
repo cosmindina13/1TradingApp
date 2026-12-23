@@ -26,7 +26,7 @@ scripts to find out what exists.
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-S="E:/1TradingApp/TradingTools/miniend/scripts"
+S="E:/1TradingApp/TradingTools v2/scripts"
 
 "$V" "$S/orchestrator/run_reports.py" --list
 "$V" "$S/orchestrator/run_reports.py" --section 12-1pm --section 12-1pm-moves
@@ -124,7 +124,7 @@ disagreement stays visible instead of being averaged away.
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-S="E:/1TradingApp/TradingTools/miniend/scripts"
+S="E:/1TradingApp/TradingTools v2/scripts"
 D="$S/12-1pm_open"
 
 # tool 1 — major 12:00-13:00 moves

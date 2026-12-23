@@ -13,7 +13,7 @@ so **QQQ is the shared proxy** (NDX/SPY as backup). UTC only. The product is the
 | **Historical** | `python run_historical.py --date 2026-09-15` | Danelfin + Marketaux only | `data/historical_<date>.jsonl`, `HISTORICAL_<date>.md`, DuckDB |
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts/shared_features/news_sentiment
+cd E:/1TradingApp/TradingTools v2/scripts/shared_features/news_sentiment
 
 E:/1TradingApp/.venv/Scripts/python.exe run_daily.py                  # today
 E:/1TradingApp/.venv/Scripts/python.exe run_daily.py --date 2026-09-15 # explicit day, all 6
@@ -35,7 +35,7 @@ divergence; the full 3-lens (AI/crowd/news) accumulates forward from `run_daily.
 
 ## Storage
 
-**DuckDB** `TradingTools/data/news_sentiment.duckdb` (central, beside `global_processed`,
+**DuckDB** `TradingTools v2/data/duckdb/news_sentiment.duckdb` (central, beside `global_processed`,
 `replaydata`, `historicaldata`), table `sentiment_daily` (append + upsert). Override the
 path with `NEWS_SENTIMENT_DB` (tests). A pre-2026-11-25 local copy is migrated once.
 
@@ -92,7 +92,7 @@ Daily cost ≈ 11–16 API calls + 1 browser scrape — inside every free quota.
 ## Testing
 
 ```bash
-cd E:/1TradingApp/TradingTools/miniend/scripts && E:/1TradingApp/.venv/Scripts/python.exe -m pytest shared_features/ -q
+cd E:/1TradingApp/TradingTools v2/scripts && E:/1TradingApp/.venv/Scripts/python.exe -m pytest shared_features/ -q
 ```
 
 44 passed. Note: the repo-root `pyproject.toml` already sets `addopts = "-q"`, so passing

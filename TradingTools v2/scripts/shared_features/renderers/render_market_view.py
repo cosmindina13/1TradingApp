@@ -55,7 +55,7 @@ from typing import Any
 from shared_features import grading
 from shared.measurements import summary_stats  # noqa: E402
 
-GLOBAL_DB = SCRIPTS.parent.parent / "data" / "global_processed.duckdb"
+GLOBAL_DB = SCRIPTS.parents[0] / "data" / "duckdb" / "global_processed.duckdb"  # v2: <v2>/data/duckdb/
 OUT = HERE.parent / "reports" / "market_view.md"
 
 FEATURES_VERSION = "market_features/2"

@@ -213,7 +213,7 @@ def raw_brief(raw_text: str, session: Path, lock: str, count: int, review_every:
 FILE THE USER'S PREDICTION. HARD BUDGET: 3 tool calls total. STOP when filed. Never restate steps.
 
 STEP 1 (1 call) — locked query (READ-ONLY, no future bars):
-cd "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts"
+cd "E:/1TradingApp/TradingTools v2/scripts/live/query-ai"
 E:/1TradingApp/.venv/Scripts/python.exe _raccoon_query.py --date 2026-11-26 --from 06:30 --lock {lock} --compact
 Also read obv_mfi_1min for the last 10 minutes before {lock} with the project venv.
 Use ONLY bars at or before {lock}. No --to.
@@ -254,7 +254,7 @@ STEP 1 (1 call) — read ONLY the inbox: {inbox}
 The inbox is the AUTHORITATIVE source. Hermes' feedback there is already verified by scripts. DO NOT question it, DO NOT recompute it, DO NOT cross-check it against the bars. Copy its numbers verbatim.
 
 STEP 2 (SKIP for post-session trade reports — the inbox marks lock POST-SESSION; otherwise 1 call) — locked read:
-cd "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts"
+cd "E:/1TradingApp/TradingTools v2/scripts/live/query-ai"
 E:/1TradingApp/.venv/Scripts/python.exe _raccoon_query.py --date 2026-11-26 --from 06:30 --lock {lock} --compact
 Use the printed QUICK READ line only. No --to, no bars after {lock}. DO NOT write a DISAGREEMENT line — scripts own verification.
 

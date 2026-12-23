@@ -38,7 +38,7 @@ from datetime import date, datetime, time, timezone
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 import duckdb
 
@@ -48,7 +48,7 @@ from shared import start_of_hour as SOH
 from shared.event_zigzag import ZigzagConfig, detect_zigzag
 from shared.population import ROLLOVER_SESSIONS
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 INSTRUMENT = "NQ"
 HERE = Path(__file__).resolve().parent
 #: The default output is the ALL-ANCHORS snapshot. It used to default to

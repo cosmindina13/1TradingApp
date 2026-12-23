@@ -30,15 +30,15 @@ import duckdb
 # Population and the net/range/path primitives are owned by `shared/`; the
 # scanner keeps only its shape taxonomy and calibrated thresholds.
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.measurements import segment_metrics  # noqa: E402
 from shared.population import usable_sessions  # noqa: E402
 
 
-DB_PATH = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
-DEFAULT_OUTPUT_DIR = Path(
-    "E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/findings"
-)
+DB_PATH = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
+DEFAULT_OUTPUT_DIR = (
+    Path(__file__).resolve().parents[1] / "findings"
+)  # v2: section's own findings/ (was a hardcoded v1 path)
 TICK = 0.25
 INSTRUMENT = "NQ"
 

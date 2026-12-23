@@ -55,7 +55,7 @@ HERE = Path(__file__).resolve().parent
 SNAP = (HERE.parent / "findings") / "07-09am_tools_study.json"
 OUT = (HERE.parent / "findings") / "event_extension_0830.json"
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 WIN_START = "06:45"
 TOOL_END = "07:50"        # the parent tool's boundary

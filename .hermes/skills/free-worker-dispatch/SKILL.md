@@ -1,97 +1,99 @@
 ---
 name: free-worker-dispatch
-description: "Playbook for dispatching free-tier opencode workers."
-whenToUse: Load when the human coordinator is about to dispatch an opencode free worker (opencode run --agent) or needs to brief one.
-provenance_source: "agents/bonsai/~/.hermes/skills"
+description: "Brief + dispatch the opencode free worker team (TradingApp)."
+whenToUse: Load when dispatching an opencode free worker (rail B) from the 1TradingApp repo — the brief format, the live roster, the cut-off fallback.
+trigger_keywords: ["opencode worker", "free worker", "dispatch worker", "oc-team", "supervisor", "traderwork", "dex", "worker brief", "rail B", "worker roster"]
+provenance_source: "project-store: E:/1TradingApp/.hermes/skills"
 provenance_version: "2.0"
-provenance_verified_utc: "2026-12-09"
+provenance_verified_utc: "2026-12-20"
 ---
 
-# Free Worker Dispatch — Coordinator Playbook
+# Free Worker Dispatch — coordinator playbook (rail B, TradingApp)
 
-**Scope:** this skill owns the *brief and run loop* for rail B only. Rail selection (opencode vs
-local Bonsai vs cloud) is owned by skill `worker-route` — load it first if the rail is in doubt.
+**Scope:** the *TradingApp-specific* half of dispatching the opencode free worker team.
 
-Operational playbook for dispatching the **opencode free worker team** (`traderwork` / `dex` / `glm`) via the opencode CLI.
+- **Rail selection** (opencode vs local Bonsai vs cloud) -> global skill `worker-route`. Load it first if in doubt.
+- **opencode CLI mechanics** (dispatch loop, `--model` bug, `--continue`, trust ladder, REVIEW schema, tier matrix, pitfalls) -> global skill `opencode-zen`. **Do NOT re-teach it here.**
+- **This skill owns:** the TradingApp brief, the live roster, the cut-off fallback, and the project file pointers.
 
-## The Dispatch Path
+## Dispatch — one command
 
 ```bash
-unset PWD; cd "E:/1TradingApp"; ~/.opencode/bin/opencode.exe run \
-  --auto --agent <name> --model opencode/<slug> [--continue] "<task>"
+unset PWD; cd "E:/1TradingApp"; bash "opencode files/oc-team.sh" "<brief>"
 ```
 
-- `--agent` only valid with `run`, never bare TUI.
-- `--model` is mandatory for CONTROL — `run --agent` does NOT apply the agent's pinned model (v2.0.31 bug), it falls back to the top-level default. `supervisor`/`traderwork`/`dex` now carry NO pin on purpose, so `--model` sets the model for the primary and every unpinned subagent.
-- **Preferred entrypoint: `bash "opencode files/oc-team.sh" "<brief>"`** — it runs `sync_free_agents.py` first (so the roster matches the live catalog), then dispatches `supervisor`. Override per dispatch with `OC_MODEL=opencode/<slug>` / `OC_AGENT=<name>`; omit `OC_MODEL` to inherit the top-level model.
-- The worker roster is GENERATED in `.opencode/team/WORKERS.md` (injected via `instructions[]`). Never hardcode a worker name from memory — read that table or re-run the sync.
-- Use `--continue` for continuity across dispatches; do NOT fragment a task across fresh sessions.
-- Launch via Hermes `terminal(background=true, notify=true, ...)` — never poll; `notify` may be omitted by the model, so the `auto-notify` Hermes plugin arms it anyway.
+`oc-team.sh` syncs the free roster first (`sync_free_agents.py`), then runs
+`opencode run --auto --agent supervisor --model <slug>`. Override per dispatch with
+`OC_MODEL=opencode/<slug>` / `OC_AGENT=<name>`; omit `OC_MODEL` to inherit the top-level
+`opencode.json` model. Launch via `terminal(background=True, notify=True)` — never poll;
+`run` exits and the REVIEW arrives as a notification.
 
-## Worker Roles
+## The live roster — read it, never remember it
 
-| Agent | Role | Use for |
-|---|---|---|
-| `traderwork` | reasoning / analysis / drafting | narrative, structure, opinion, self-contained edits |
-| `dex` | mechanical / precise / single-value | byte-exact copies, counts, small edits, verification |
-| `glm` | web research / external docs | citations, APIs, up-to-date facts |
+`.opencode/team/WORKERS.md` is **GENERATED** by `opencode files/sync_free_agents.py` from
+`opencode models` merged with `opencode files/MODEL_NOTES.md`. It is injected into every
+opencode session via `opencode.json` `instructions[]`.
 
-## Self-Contained Brief Requirements (critical)
+**Never hardcode a worker name or slug from memory** — read that table or re-run the sync
+(`python "opencode files/sync_free_agents.py" --check` exits 1 on drift). Flexible roles
+(`supervisor`, `traderwork`, `dex`) carry NO pinned model — `--model` / `OC_MODEL` selects
+the model for the primary and every unpinned worker. Specialists (`glm`, `mimo`, `flint`,
+`nemotron-*`, ...) keep their own pins.
 
-The worker does NOT share your conversation. The brief must include:
+## Self-contained brief — the checklist
 
-1. **Goal** in one line.
-2. **Exact deliverables** (absolute paths; one may be `runs/<task-id>/`).
-3. **Exact literals / paths / times / numbers** — never guess; if ambiguous → `BLOCKED: <question>`.
-4. **Exact keep/drop list** for destructive edits.
-5. **For destructive overwrites:** require a pre-overwrite copy (`cp "$f" "$f.orig"`) for untracked targets.
+The worker does not share your conversation. The brief must carry:
 
-## Verification Ladder (worker → coordinator)
+1. **Goal** — one line.
+2. **Exact deliverables** — absolute paths (one may be `.opencode/team/runs/<task-id>/`).
+3. **Exact literals** — paths / times / numbers, never "the last date"; ambiguous -> the worker returns `BLOCKED: <question>`.
+4. **Exact keep/drop list** for crops/destructive edits.
+5. **Acceptance command** — the one command that proves it; the worker runs it and quotes it under `VERIFIED:`.
+6. **Guardrails** — "do not delete, do not touch *.duckdb, do not git commit", plus the pre-overwrite copy `cp "$f" "$f.orig"` for untracked targets.
+7. **Scope** — read-only | may edit `<paths>`.
 
-- **Worker VERIFIED:** run the check and report exact command + result in its `REVIEW:` block.
-- **Coordinator L3:** for any write, read back / `git diff` / byte-diff before accepting.
+## Destructive edits (project rule)
 
-## Destructive Edit Protocol
+- Pre-overwrite copy: `cp "$f" "$f.orig"` for untracked targets.
+- Bulk line-range surgery -> `shell` + `sed` (or Python file ops), NOT `edit` with a huge
+  `oldString`.
+- Verbatim-copy deliverables -> write the full content directly.
 
-1. Require pre-overwrite copy (`cp "$f" "$f.orig"`) for untracked targets.
-2. For verbatim-copy deliverables: write full content directly (write-early does NOT apply).
-3. For bulk line-range surgery: use `shell` + `sed`; not `edit` with huge oldString.
+## Verification (worker -> coordinator)
 
-## Worker Guardrails (for the briefing)
+- **Worker:** runs the acceptance command and reports the exact command + result in `REVIEW:`.
+- **Coordinator L3:** for ANY write — read back / `git diff` / byte-diff / test before accepting.
+  A worker's `VERIFIED:` is a self-report, not proof.
 
-- File work goes through `read` / `write` / `edit` / `shell`. Do NOT use `execute` for file ops (it has no fs tool).
-- During work turns: terse. Only the final `REVIEW:` block is precise.
-- Final message format: `DONE:` / `PARTIAL:` / `BLOCKED:` + `WORK` / `FILES` / `VERIFIED` / `UNCERTAIN` / `NEXT`.
+## When the free tier cuts you off
 
-## When NOT to dispatch
+`*-free` slugs have a daily budget; a run can die mid-task with no REVIEW.
 
-- Single-turn work / one or two tool calls → do inline (no theatre).
-- Reasoning-heavy + context needed → consider native subagent.
-- Real positions / proprietary logic → do NOT use `*-free`; use paid model.
-
-## When the free tier cuts you off — the local fallback
-
-`*-free` slugs have a daily step budget and a run can die mid-task with no REVIEW at all.
-Two moves, in this order:
-
-1. **Check the work before re-dispatching.** `git status` + run the acceptance command. A cut
+1. **Check the work before re-dispatching** — `git status` + run the acceptance command. A cut
    run often leaves a usable partial (measured: 2 of 5 truncations were salvageable).
-2. **Hand the remainder to the local model** (rail A, selected by `worker-route`) — it has no daily quota:
+2. **Hand the remainder to the local model** (rail A, per `worker-route`) — no daily quota:
    ```bash
    hermes -z "<task + acceptance command>" --provider bonsai -m bonsai-2.5-27b -t file,terminal --yolo
    ```
-   A full Hermes agent on the local 27B: every tool, `--skills` to inject a skill, `-t` to
-   restrict the surface. Verified 2026-11-28 — shell tool, 68 s, exit 0.
+   Pin `-t`, keep "never `rm`" in the task, expect 10-15 min. Do NOT hand it judgement work
+   (deletion, in-place edits of live code) — coordinator work, see
+   `agents/bonsai/BONSAI_OPERATIONS.md` 17.
 
-   **Pin `-t` and keep "never `rm`" in the task.** Mode B is more *capable* than a delegate
-   child, not more trustworthy. Expect 10–15 min for real work (`-np 1`, one slot).
+## Project pointers
 
-Do NOT hand it judgement work — deletion, in-place edits of live code, anything whose failure
-is silent. That is coordinator work: `E:/1TradingApp/agents/bonsai/BONSAI_OPERATIONS.md` §17.
+| What | Where |
+|---|---|
+| Dispatch wrapper (sync + run) | `opencode files/oc-team.sh` |
+| Live roster (GENERATED) | `.opencode/team/WORKERS.md` |
+| Worker brief contract / REVIEW schema | `.opencode/team/contract.md` |
+| Task map (what to read per task) | `.opencode/team/README.md` |
+| Worker feedback channel (generated; old worker KNOWN_ISSUES retired 2026-12-23 -> `opencode files/_retired/20261029_KNOWN_ISSUES_WORKER.md`) | `opencode files/RETRO_INDEX.md` |
+| Coordinator loop issues | `opencode files/KNOWN_ISSUES.md` |
+| Bonsai operating rules | `agents/bonsai/BONSAI_OPERATIONS.md` 17 |
+| Model limits / notes | `opencode files/MODEL_LIMITS.md`, `opencode files/MODEL_NOTES.md` |
 
-## Known issues reference
+## When NOT to dispatch
 
-- Worker-experience / briefing / deliverable frictions → consult
-  `E:/1TradingApp/opencode files/WORKER_KNOWN_ISSUES.md`.
-- Loop / coordinator-side issues → consult
-  `E:/1TradingApp/opencode files/KNOWN_ISSUES.md`.
+- One or two tool calls -> do it inline (no theatre).
+- Reasoning-heavy + context needed -> consider a native subagent.
+- Real positions / account info / proprietary strategy -> never a `*-free` rail; paid model only.

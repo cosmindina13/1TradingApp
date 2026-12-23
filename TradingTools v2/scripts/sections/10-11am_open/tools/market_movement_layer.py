@@ -24,18 +24,14 @@ from typing import Any, Iterable
 import duckdb
 
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.coverage import bind_coverage  # noqa: E402
 
 
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
-DEFAULT_SCANNER_JSON = Path(
-    "E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/findings/"
-    "shape_0950_1020_both_all.json"
-)
-DEFAULT_OUTPUT_DIR = Path(
-    "E:/1TradingApp/TradingTools/miniend/scripts/10-11am_open/context/findings"
-)
+DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
+_SEC = Path(__file__).resolve().parents[1]  # v2: section root (was a v1 hardcoded path)
+DEFAULT_SCANNER_JSON = _SEC / "findings" / "shape_0950_1020_both_all.json"
+DEFAULT_OUTPUT_DIR = _SEC / "context" / "findings"
 INSTRUMENT = "NQ"
 TICK = 0.25
 

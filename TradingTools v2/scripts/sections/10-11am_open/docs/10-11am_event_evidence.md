@@ -4,7 +4,7 @@ Date started: 2026-09-21 UTC
 Instrument: NQ
 Primary window: **10:00–11:00 UTC**
 Discovery envelope: **09:45–11:15 UTC** (±15 minutes around the requested window)
-Data authority: `E:/1TradingApp/TradingTools/data/replaydata.duckdb`
+Data authority: `E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb`
 
 ## Purpose
 
@@ -123,7 +123,7 @@ These are questions, not conclusions:
 
 ## 1-minute volume baseline and recurring spike scan
 
-Analysis source: `E:/1TradingApp/TradingTools/data/replaydata.duckdb`
+Analysis source: `E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb`
 Resolution: `bars_1min`, instrument `NQ`
 Time zone: UTC
 Sample: 17 complete sessions from 2026-07-30 through 2026-09-15. A session was included only when all 60 bars were present in each hour.

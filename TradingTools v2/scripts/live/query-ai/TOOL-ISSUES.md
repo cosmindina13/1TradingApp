@@ -14,7 +14,7 @@
 
 | Tool that failed | Switch to | Verify by |
 |---|---|---|
-| `write_file` drops content (>8KB) | `chunk_writer.py --target X --from-file Y` | MD5 match |
+| `write_file` drops content (>8KB) | split the write into two `write_file` calls at a paragraph boundary | re-read the file, byte count |
 | `patch` (non-unique / missing params) | `execute_code` Python `open(..., 'a')` or read→replace→write | count rows before/after |
 | `execute_code` subprocess POSIX cmd (`cat`) | plain Python `open()` — sandbox is native Windows Python, NOT bash | print result |
 | `terminal` (command dropped / NoneType) | re-issue once; if it fails again, use `execute_code` → `terminal()` from hermes_tools | exit_code == 0 |
@@ -37,14 +37,14 @@
 - **Content complexity** — nested JSON, deep markdown, and tables stress serialization more than plain text
 - **Retry degradation** — after one failed attempt, the model's output fidelity diminishes, making re-emission harder
 
-**Practical rule:** The 6KB proactive threshold in `chunk_writer.py` is a safety margin, not the failure point. A 5KB plain-text file with no special characters will almost always work. A 6KB file with code blocks, tables, and nested markdown — route through `chunk_writer.py` without testing. The 6KB rule is deliberately conservative so you never hit the failure.
+**Practical rule:** The 6KB proactive threshold is a safety margin, not the failure point. A 5KB plain-text file with no special characters will almost always work. A 6KB file with code blocks, tables, and nested markdown — split the write into two calls without testing. The 6KB rule is deliberately conservative so you never hit the failure.
 
-**Fix:** For files ≤8KB, `write_file` is fine. For anything bigger, use `chunk_writer.py` — one call, splits at safe boundaries, verifies each chunk, reassembles byte-perfect. Tested at 22.9KB: 4 chunks, MD5 match confirmed. `z-ai/glm-5.3` handles large payloads fine — model choice matters.
+**Fix:** For files ≤8KB, `write_file` is fine. For anything bigger, split the write across two `write_file` calls at a paragraph/table boundary and re-read to confirm the byte count. (`chunk_writer.py` was removed 2026-12-19, S5-G2.) `z-ai/glm-5.3` handles large payloads fine — model choice matters.
 
 **⚠️ PROACTIVE RULE — don't wait for failure:**
-If the file you're about to write is **>6KB**, route through `chunk_writer.py` **immediately**. Do NOT try `write_file` first and then switch after it drops. The failure is predictable — the model collapses tool-call args above ~8KB on free/preview tiers. Every wasted attempt burns a turn and risks a repeated_exact_failure_warning loop. Check the byte size first, decide in one step, execute in one step.
+If the file you're about to write is **>6KB**, split it into two `write_file` calls **immediately**. Do NOT try `write_file` first and then switch after it drops. The failure is predictable — the model collapses tool-call args above ~8KB on free/preview tiers. Every wasted attempt burns a turn and risks a repeated_exact_failure_warning loop. Check the byte size first, decide in one step, execute in one step.
 
-**Prevention:** Never write files >8KB through `write_file` on free/preview models. Route through `chunk_writer.py` and always verify read-back. `chunk_writer.py` lives at `query-ai-scripts/chunk_writer.py` — same directory as this file.
+**Prevention:** Never write files >8KB through `write_file` on free/preview models — split into two calls and verify read-back.
 
 ---
 
@@ -108,23 +108,15 @@ If the file you're about to write is **>6KB**, route through `chunk_writer.py` *
 
 ---
 
-## Issue #7 — `chunk_writer.py`: automate chunked writes
+## Issue #7 — `chunk_writer.py` (REMOVED 2026-12-19, S5-G2)
 
-**Context:** Manual chunking burns 4+ tool calls per file — split, write chunk 1, write chunk 2, verify, stitch. Error-prone: chunks drift, mid-sentence cuts, order mixups.
+**Status:** REMOVED from the live toolset. The tool lived in `query-ai-scripts/`
+(the v1 archive tree keeps the only copy). It is not part of `scripts/live/query-ai/`
+and nothing imports or calls it.
 
-**Fix:** `chunk_writer.py` at `query-ai-scripts/chunk_writer.py`. One call does it all:
-
-```bash
-python chunk_writer.py --target file.md --from-file source.md   # write + auto-reassemble
-python chunk_writer.py --target file.md --reassemble            # reassemble existing chunks
-cat big_file.md | python chunk_writer.py --target file.md      # pipe via stdin
-```
-
-**How it works:** Splits at paragraph breaks first, then table-row boundaries, never mid-row. Each chunk verified on write (byte count + content equality). Reassembly sorted by chunk index with gap detection. Chunks auto-cleaned after reassemble. Tested: 22.9KB → 4 chunks → byte-perfect MD5 match.
-
-**Prevention:** Use this instead of manual chunking for any file >8KB. The script itself is small enough for `write_file` to deploy directly.
-
----
+**What to do instead:** keep `write_file` payloads small (the ~8KB JSON-payload
+ceiling) — split the file yourself at paragraph/table boundaries and write two
+calls. Or use `execute_code` with a plain Python `open(...,'w')`.
 
 ---
 
@@ -137,7 +129,7 @@ cat big_file.md | python chunk_writer.py --target file.md      # pipe via stdin
 **Fix:** Before any `execute_code` call, verify the `code` parameter is non-empty and syntactically complete. If a call returns `No code provided`, do NOT re-send the same call — the payload was dropped. Instead:
 1. Reduce the code size (smaller, focused snippets)
 2. Use `terminal` for simple commands instead
-3. For file writes, use `write_file` with small payloads or `chunk_writer.py`
+3. For file writes, use `write_file` with small payloads (split >8KB into two calls)
 
 **Prevention:** The `execute_code` tool is reliable for small, focused code snippets (<2KB). For larger code blocks, split into multiple smaller calls or write to a file first via `write_file` then execute the file. Never send a large `execute_code` payload when context pressure is high.
 
@@ -161,4 +153,4 @@ bash
 
 ---
 
-*Created: 2026-09-02 · Updated: 2026-09-10 (Issue #10 execute_code empty-code drop, Issue #11 python3 WindowsApps stub, headroom launcher verification trap)* (threshold confirmed, chunk_writer.py verified)* ✨
+*Created: 2026-09-02 · Updated: 2026-12-19 (S5-G2: chunk_writer.py removed; routes rewritten to split-write) · 2026-09-10 (Issue #10 execute_code empty-code drop, Issue #11 python3 WindowsApps stub, headroom launcher verification trap)* (threshold confirmed, chunk_writer.py verified)* ✨

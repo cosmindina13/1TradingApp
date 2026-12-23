@@ -35,7 +35,7 @@ import sys
 from pathlib import Path
 
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.population import usable_sessions  # noqa: E402
 
 import duckdb
@@ -49,7 +49,7 @@ from shared.smc_events import (  # noqa: E402
     ladder_count,
 )
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 REPORTS = SECTION / "findings"
 OUT = SECTION / "reports" / "event_1100_structures.md"
 

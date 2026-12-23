@@ -65,7 +65,7 @@ beside `STAGES`. A skip is not a pass.
 ## Run order that cannot lie
 
 ```bash
-cd TradingTools/miniend/scripts/11-12am_open
+cd TradingTools v2/scripts/11-12am_open
 "E:/1TradingApp/.venv/Scripts/python.exe" run_section.py --check   # exit 0 expected, exit 2 on drift
 ```
 

@@ -6,7 +6,7 @@ real `0700_chart_payload.json`). The probe output must be byte-for-byte
 identical to the real payload (md5 3058df8942482c219f38df67ff855971).
 
 Run from the scripts root:
-    cd "E:/1TradingApp/TradingTools/miniend/scripts" \
+    cd "E:/1TradingApp/TradingTools v2/scripts/sections" \
     && E:/1TradingApp/.venv/Scripts/python.exe 07-09am_open/chart/_probe_0700.py
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent          # .../07-09am_open/chart
 SECTION = HERE.parent                            # .../07-09am_open
 # scripts/ is two levels up from chart/: .../scripts
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(HERE))
 
 from shared.emitters.spike_section_payload import SectionCfg, emit  # noqa: E402
@@ -38,7 +38,7 @@ NAMED_WINDOWS = [
 ]
 
 CFG = SectionCfg(
-    db="E:/1TradingApp/TradingTools/data/global_processed.duckdb",
+    db="E:/1TradingApp/TradingTools v2/data/duckdb/global_processed.duckdb",
     bars_table="bars",
     section="07-09am_open",
     scan_path=SECTION / "findings" / "07-09am_scan.json",

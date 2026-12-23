@@ -48,7 +48,7 @@ from pathlib import Path
 #: the section still runs exactly as it did before this migration.
 USE_DB = True
 
-SECTION_ID = "12-1pm"
+SECTION_ID = "12-1pm_open"
 
 #: The shared modules this section imports. This is the adapter's real surface
 #: (plan §0): the tools that produce the numbers, not the section's own name.
@@ -85,7 +85,7 @@ LEGACY_STEMS: dict[str, str] = {
 try:  # pragma: no cover - path bootstrap, not logic
     import core.store  # noqa: F401  (already reachable: leave sys.path alone)
 except ImportError:  # pragma: no cover - only when this module is imported cold
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 
 # ---------------------------------------------------------------- read side

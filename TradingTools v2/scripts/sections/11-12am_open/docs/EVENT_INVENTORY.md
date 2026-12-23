@@ -188,7 +188,7 @@ reporting.
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-S="E:/1TradingApp/TradingTools/miniend/scripts"
+S="E:/1TradingApp/TradingTools v2/scripts"
 D="$S/11-12am_open"
 
 # tests — 110 passing (19 of them for the structure engine)

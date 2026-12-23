@@ -16,3 +16,9 @@ TradingTools v2/**/*.parquet
 TradingTools v2/**/__pycache__/
 TradingTools v2/**/*.pyc
 TradingTools v2/**/data/
+
+# --- added 2026-12-21: normalized* extraction temps are NOT tracked ---
+# event_data/normalized/ and normalized_15s/ are intermediate extraction output
+# (rebuilt from the event CSVs); treat as temp, never commit.
+scripts/sections/1-230pm_open/event_data/normalized*/
+scripts/sections/1-230pm_open/event_data/normalized_15s/

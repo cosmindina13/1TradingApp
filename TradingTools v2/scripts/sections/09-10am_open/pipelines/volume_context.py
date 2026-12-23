@@ -40,10 +40,10 @@ from typing import Any
 
 import duckdb
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # scripts/ -- core/
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # scripts/ -- core/
 from core import store  # noqa: E402
 
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 DB = DB_PATH  # run_section.check_consistency() imports this name
 SECTION = Path(__file__).resolve().parent.parent
 SECTION_ID = "09-10am_open"

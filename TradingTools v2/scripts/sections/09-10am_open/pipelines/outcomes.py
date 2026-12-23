@@ -45,17 +45,17 @@ SOURCE_TOOL = "pipelines/outcomes.py"
 TOOL_VERSION = "0910/1"
 
 # `shared/` sits beside the section folders (scripts/shared).
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from shared.consumption import FULL_PCT, NOTABLE_PCT, detect_event7  # noqa: E402
 from shared.population import ROLLOVER_SESSIONS, usable_sessions  # noqa: E402
 
 # `core.store` is the single writer for section_findings; core/ lives in scripts/.
-SCRIPTS_ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS_ROOT = Path(__file__).resolve().parents[3]
 if str(SCRIPTS_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_ROOT))
 from core import store  # noqa: E402
 
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 DB = DB_PATH  # run_section.check_consistency() imports this name
 SECTION = Path(__file__).resolve().parent.parent
 FINDINGS = SECTION / "findings" / "outcomes_0910.json"

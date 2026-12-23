@@ -7,7 +7,7 @@ import duckdb
 
 SECTION = Path(__file__).resolve().parents[1]
 SCRIPTS = SECTION.parent
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 VALIDATOR_PATH = SCRIPTS / "contract_validator.py"
 
 

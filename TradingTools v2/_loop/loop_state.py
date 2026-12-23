@@ -74,6 +74,61 @@ GATES = [
     ("P4.2", "HARDEN", "S1_FINAL.md",
      "Delete gate: old folders + 21 plan docs. Requires rollback proof.",
      "Rollback proven from the P0 snapshot; manifest sign-off."),
+    # ── LOOP-* gates — Rules → Lessons → Report loop, 2026-11-26_NQ only ──────
+    # Added 2026-12-19. Each verifier is a reproducing command (run by supervisor).
+    ("LOOP-P1", "LOOP", "loop-rules-lessons/PLAN.md",
+     "facet_query — read-only facet query on perf.db (6 SOURCED facets).",
+     'python "TradingTools v2/scripts/core/facet_query.py" --facet D.mae_mfe_ratio '
+     "--session 2026-11-26 | wc -l -> 40; same | tail -1 -> sum(pnl)=3518.60; "
+     "--list -> 6 facet names"),
+    ("LOOP-P2", "LOOP", "loop-rules-lessons/PLAN.md",
+     "measure_facets — clocked facets A1-A4 from bars_1min, 40 rows.",
+     'python "TradingTools v2/scripts/core/measure_facets.py" --session 2026-11-26 '
+     "| wc -l -> 40; pytest \"TradingTools v2/tests/test_measure_facets.py\" -q -> 6 passed; "
+     "two runs --out tmp -> cmp identical"),
+    ("LOOP-P3", "LOOP", "loop-rules-lessons/PLAN.md",
+     "B1-B4 — facets from replaydata obv_mfi_1min / bars_1min.",
+     'python "TradingTools v2/scripts/core/measure_facets.py" --session 2026-11-26 '
+     "--out <tmp> -> header has trade_num...A1..A4,B1,B2,B3,B4 (40 rows); "
+     'pytest "TradingTools v2/tests/test_measure_facets.py" -q -> 6 passed (5-bar fixture)'),
+    ("LOOP-P4", "LOOP", "loop-rules-lessons/PLAN.md",
+     "t4_write + commit_lessons — 57 rows x 34 cols instance table.",
+     'python "TradingTools v2/scripts/core/t4_write.py" --session 2026-11-26 --out <tmp> '
+     "-> rows=57 trades=40 blocks=17; cmp <tmp> "
+     '"TradingTools v2/miniend/rules/INSTANCE-TABLE-v1.csv" -> identical; '
+     'pytest "TradingTools v2/tests/test_t4_write.py" -q -> passed'),
+    ("LOOP-P4-apply", "LOOP", "loop-rules-lessons/PLAN.md",
+     "STAMP GATE: commit_lessons --apply -> perf.db.lessons.",
+     'python "TradingTools v2/scripts/core/commit_lessons.py" --csv '
+     '"TradingTools v2/miniend/rules/INSTANCE-TABLE-v1.csv" --apply --db '
+     '"TradingTools v2/data/duckdb/perf.db" -> "refusing to write the live perf.db" exit 3; '
+     "owner stamp pending"),
+    ("LOOP-P4b", "LOOP", "loop-rules-lessons/PLAN.md",
+     "lesson sheets v2 — 34-col rows rendered to lessons_sheets.md.",
+     'python "TradingTools v2/scripts/core/lessons_sheets.py" --date 2026-11-26 --out <tmp> '
+     '-> cmp <tmp> "TradingTools v2/miniend/trading_sessions/2026-11-26/lessons_sheets.md" '
+     "-> identical; INSTANCE-TABLE-v1.csv = 57 rows x 34 cols"),
+    ("LOOP-P4c", "LOOP", "loop-rules-lessons/PLAN.md",
+     "EOD + upload pair — EOD csv/md, LESSON-EOD row, UPLOAD doc.",
+     'python "TradingTools v2/scripts/core/eod_write.py" --session 2026-11-26 --out <tmp> '
+     "--md <tmp> --lesson-out <tmp> -> day_net=3518.60 trades=40 blocks=17 "
+     "verdicts=25/17/15 lessons=57; cmp with EOD-2026-11-26.csv, eod.md, "
+     "LESSON-EOD-2026-11-26.csv -> identical; UPLOAD-2026-11-26.md lists sha256"),
+    ("LOOP-P4c-live", "LOOP", "loop-rules-lessons/PLAN.md",
+     "STAMP GATE: --target live --stamp upload of 11-26 session data.",
+     "not run: --target live --stamp requires the owner stamp; live perf.db untouched "
+     "(mtime 2026-12-12 02:00:08.694562700 +0000)"),
+    ("LOOP-P5", "LOOP", "loop-rules-lessons/PLAN.md",
+     "violation detector — read-only VIOLATIONS-2026-11-26.csv.",
+     'python "TradingTools v2/scripts/core/violation_detector.py" -> 9 rows / 5 rule_ids, '
+     "catalogue-only ids, trade_id in trades.id; re-run --out tmp -> cmp identical; "
+     "live rule_violations 11-26 still 0"),
+    ("LOOP-P6", "LOOP", "loop-rules-lessons/PLAN.md",
+     "fact_store findings + LOOP-* gates on the board.",
+     'python "TradingTools v2/_loop/loop_state.py" --list -> LOOP-P1..P6 DONE, '
+     "LOOP-P4-apply/LOOP-P4c-live HOLD; "
+     '"TradingTools v2/miniend/rules/LOOP-FINDINGS-2026-11-26.md" <=3 facts, '
+     "each with a reproducing query"),
 ]
 
 BRIEF = """\

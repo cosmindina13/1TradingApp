@@ -149,7 +149,7 @@ far choppier than a simple V — consistent with the user's own note that
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-S="E:/1TradingApp/TradingTools/miniend/scripts"
+S="E:/1TradingApp/TradingTools v2/scripts"
 D="$S/12-1pm_open"
 
 # tests — 104 passing (93 shared + 11 section)

@@ -74,3 +74,14 @@ A failed retro step warns and skips the row; it never alters a dispatch's exit c
 2026-11-27 | Flatten 09-10am_open section restructure | supervisor | 204 | 8 | 0 | 4 | .opencode/team/runs/20261127-0900-flatten-0910am/retro.md
 2026-11-27 | Resuming 09-10am_open flatten | supervisor | 30 | 1 | 0 | 1 | .opencode/team/runs/retro-20261127-031254/retro.md
 2026-11-29 | Section 10-11am_open flat-shape gaps G1-G8 via Bonsai | supervisor | 82 | 3 | 0 | 2 | .opencode/team/runs/20261129-0538-1011-flat/retro.md
+2026-12-20 | V2 architecture navigation map documentation | supervisor | 74 | 3 | 0 | 1 | .opencode/team/runs/20261220-v2-navmap/retro.md
+2026-12-20 | Six thin v2 skill contracts & nav registration | supervisor | 32 | 3 | 0 | 1 | .opencode/team/runs/20261220-2226-v2-skill-contracts/retro.md
+2026-12-20 | "Task: Close the \"all data in the DB\" gap — add DB writers | supervisor | 0 | 0 | 0 | 1 | .opencode/team/runs/retro-20261220-223949/retro.md
+2026-12-20 | Migrate findings for 11-12am and 1-230pm | supervisor | 65 | 1 | 6 | 1 | .opencode/team/runs/20261220-2246-db-writers-1112-1230/retro.md
+2026-12-20 | TradingTools v2 docs audit: gaps + v1 refs | supervisor | 86 | 1 | 0 | 6 | .opencode/team/runs/20261220-2317-docs-audit/retro.md
+2026-12-20 | Repointing stale v1 paths in 21 v2 docs | supervisor | 56 | 2 | 1 | 0 | .opencode/team/runs/20261220-2323-repoint-v1-paths/retro.md
+2026-12-23 | v2 leftover: replay window fix, chart server, tests | supervisor | 27 | 1 | 0 | 2 | .opencode/team/runs/20261223-0308-v2-leftover/retro.md
+2026-12-23 | Fixing four pre-existing test/path drifts in TradingTools v2 | supervisor | 48 | 0 | 0 | 1 | .opencode/team/runs/20261223-charttools-path-pins/retro.md
+2026-12-23 | TradingTools v2 test fixes and charttools docs | supervisor | 37 | 0 | 0 | 4 | .opencode/team/runs/20261223-charttools-ops/retro.md
+2026-12-23 | ChartTools v2 fixes and operations doc | supervisor | 123 | 0 | 0 | 1 | .opencode/team/runs/retro-20261223-034244/retro.md
+2026-12-23 | Fix path-literal gates and opencode files cleanup | supervisor | 45 | 1 | 0 | 0 | .opencode/team/runs/20261223-ocfiles-cleanup/retro.md

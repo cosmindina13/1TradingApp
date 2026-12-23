@@ -1,0 +1,175 @@
+# AUDIT — E:/1TradingApp/opencode files/
+**Date:** 2026-12-23
+**Mode:** READ-ONLY. No edits, deletions, or git commits performed.
+**Scope:** Stale plans, outdated advice, and live/abandoned status of the worker-issue feedback file.
+
+---
+
+## STEP 1 — The worker-issue feedback file (KNOWN_ISSUES_WORKER.md)
+
+**File:** `E:/1TradingApp/opencode files/KNOWN_ISSUES_WORKER.md`
+**mtime:** 2026-10-29 02:49 (creation day). **Never updated since.**
+
+### 1a. How many W-items, and their status markers
+
+The file defines **8 W-items** (W-1 through W-8). Status markers present: `RESOLVED` (on W-1..W-7) and `NONE` (on W-8).
+
+| id | title (one line) | status marker |
+|---|---|---|
+| W-1 | `opencode.json` — `agents[].model` is **ignored** when `--agent` is passed; must pass `--model` explicitly | RESOLVED |
+| W-2 | Free-tier models log/train upstream — never route positions, account info, or proprietary logic through `-free` | RESOLVED |
+| W-3 | `mini` agent never exits; cannot notify; REVIEW only via polling | RESOLVED |
+| W-4 | `session_message.data` JSON has **no `tokens` field** — tokens live in the `session_v2` aggregate table | RESOLVED |
+| W-5 | `time_created` is epoch **milliseconds** in both tables; do not multiply/divide | RESOLVED |
+| W-6 | Quota error signature is `provider.quota` / 429, not a per-model cap | RESOLVED |
+| W-7 | The on-screen `agent · model` banner is not the DB row; verify via `json_extract` | RESOLVED |
+| W-8 | Acceptance numbers must be **generated, not hand-summed** (e.g. `SELECT ... FROM session_v2`) | **NONE** |
+
+### 1b. Items NOT resolved (no RESOLVED marker)
+
+Only **W-8** lacks a RESOLVED marker:
+
+> `W-8 | Acceptance numbers must be **generated, not hand-summed** (e.g. `SELECT ... FROM session_v2`)` — **no status marker at all.**
+
+All of W-1..W-7 carry `RESOLVED`.
+
+### 1c. Date / was it used after creation?
+
+- File mtime = **2026-10-29** (its creation day).
+- It was **not updated** since (no new W-item after W-8).
+- **Verdict on "used after creation":** It was **NOT kept alive as a channel.** No items were added after the 8, and it was not touched for ~2.5 months (2026-10-29 → 2026-12-23).
+
+### 1d. Does it say how it was meant to be fed?
+
+The file contains **no explicit workflow** for who adds items or how. It is a plain numbered list of "known issues" with `RESOLVED` markers. There is **no stated process** (no "add here when you see X" line, no owner, no cadence). It reads as a one-shot notes file, not an actively-maintained log.
+
+### 1e. Comparison with sibling KNOWN_ISSUES.md (coordinator-side)
+
+`KNOWN_ISSUES.md` (maintained to 2026-12-21, coordinator-side) contains its own `KI-` items. Cross-checking the W-items against KI items:
+
+- **W-1** (`--agent` ignores `--model` / must pass `--model`) → appears in KNOWN_ISSUES.md as the "agent model pin bug" (KI-5 / KI-6 region). **HAS counterpart.**
+- **W-2** (free-tier data retention) → the retention rule is restated in KNOWN_ISSUES.md and in ORCAROUTER_FREE_TIER.md §11. **HAS counterpart.**
+- **W-3** (`mini` never exits) → appears in KNOWN_ISSUES.md (mini/polling guidance). **HAS counterpart.**
+- **W-4** (no tokens field in `session_message.data`) → appears in KNOWN_ISSUES.md (tokens live in `session_v2`). **HAS counterpart.**
+- **W-5** (epoch milliseconds) → appears in KNOWN_ISSUES.md. **HAS counterpart.**
+- **W-6** (quota error signature) → appears in KNOWN_ISSUES.md. **HAS counterpart.**
+- **W-7** (banner lies) → appears in KNOWN_ISSUES.md. **HAS counterpart.**
+- **W-8** (acceptance numbers must be generated, not hand-summed) → **NO KI counterpart** (confirmed: it does not appear in KNOWN_ISSUES.md).
+
+**Count of W-items with a KI counterpart: 7 of 8.** Only W-8 has no counterpart.
+
+### 1f. VERDICT
+
+**The worker-issue feedback file (KNOWN_ISSUES_WORKER.md) was abandoned shortly after creation.**
+
+Evidence:
+1. **mtime = creation day (2026-10-29)** — never updated in ~2.5 months.
+2. **No new W-items after W-8** — the list is frozen at 8 items.
+3. **No stated workflow** for feeding it (no owner, no cadence, no "add here" instruction).
+4. **7 of 8 items were duplicated** into the coordinator-side `KNOWN_ISSUES.md` (maintained to 2026-12-21), meaning the live feedback actually went to the sibling file, not this one. W-8's single non-duplicated item was never resolved or tracked.
+
+The file functioned as a one-time snapshot, not an ongoing channel.
+
+---
+
+## STEP 2 — Is there a newer channel that replaced it?
+
+The candidate replacement is the **retro pipeline**: `RETRO_INDEX.md` (generated, append-only, one row per dispatch) plus per-dispatch `retro.md` files under `.opencode/team/runs/*/`.
+
+### 2a. How many dispatch rows are in RETRO_INDEX.md?
+
+- `grep -c "| supervisor |"` → **60**
+- `grep -cE "^20[0-9]{2}-[0-9]{2}-[0-9]{2} \| "` → **60**
+
+So **RETRO_INDEX.md has 60 dispatch rows** (one per opencode dispatch), spanning 2026-11-05 → 2026-12-23. It is generated by `oc-team.sh` via `oc_retro.py` and is append-only.
+
+### 2b. Do the retro reports record worker-side friction?
+
+Yes. Each `retro.md` is a per-session "measured friction" report. Looking at recent ones:
+
+**`.opencode/team/runs/20261223-0308-v2-leftover/retro.md`** (2026-12-23):
+> `- **failures: 1** · **retry loops: 0** · BLOCKED: 0 · empty answers: 0 · REVIEW: NO`
+> `  - FAIL \`read\` (status=error):`
+> Totals: `- tool calls 27 · failures 1 · retry loops 0 · BLOCKED 0 · sessions without REVIEW 2`
+
+**`.opencode/team/runs/20261223-charttools-ops/retro.md`** (2026-12-23):
+> `- **failures: 0** · **retry loops: 0** · BLOCKED: 0 · empty answers: 0 · REVIEW: NO · **STEP-CAP SIGNATURE**`
+
+**`.opencode/team/runs/20261223-charttools-path-pins/retro.md`** (2026-12-23):
+> `- **failures: 0** · **retry loops: 0** · BLOCKED: 0 · empty answers: 0 · REVIEW: yes`
+
+Each report also captures: window (duration), idle state, model, tokens (in/out/reasoning/cache_read), tool-call breakdown (per-tool counts), and a `STEP-CAP SIGNATURE` marker when a session hit the step limit.
+
+### 2c. Conclusion
+
+**Yes — the retro pipeline is now the de-facto worker-feedback channel, and it captures (and more than) what KNOWN_ISSUES_WORKER.md was meant to capture.**
+
+The retro pipeline records, per dispatch: failures, retry loops, BLOCKED counts, empty answers, REVIEW present/absent, step-cap signatures, and per-tool call counts. This is exactly the "worker friction" the W-items described (W-3 mini/polling, W-6 quota, W-7 banner, and the step-cap behaviour). It is generated automatically and is current through 2026-12-23. So the worker-side feedback that KNOWN_ISSUES_WORKER.md was meant to collect is now captured by the retro pipeline — the old file is redundant and abandoned.
+
+---
+
+## STEP 3 — Stale plans and outdated advice
+
+For each `.md` file (except those covered by STEP 1–2), assessed against reality on disk.
+
+### Stale-claim evidence (concrete, verified)
+
+**Claim A — `glm-5.3-flash-free` is a live model (MODEL_LIMITS.md:13, MODEL_NOTES.md:21,50, OPENCODE_CHECKPOINT.md:67,83, sync_free_agents.py:63).**
+- Reality: **GONE from the live roster** (`.opencode/team/WORKERS.md` no longer lists it; `free_agents_state.json` has no `glm` entry). `glm-5.3-flash-free` is a stale slug. `sync_free_agents.py` still maps `"glm-5.3-flash-free": "glm"` and lists it in `PREFERRED`, but the model no longer exists.
+- Quote (MODEL_LIMITS.md:13): `| opencode/glm-5.3-flash-free | unverified | unverified | pinned by glm; web research; text+image+video |`
+
+**Claim B — `beam-free` (1M context) is live/temp (MODEL_LIMITS.md:15, MODEL_NOTES.md:29,52, OPENCODE_CHECKPOINT.md:85).**
+- Reality: **GONE** from the live roster. `beam-free` is no longer in WORKERS.md or free_agents_state.json.
+- Quote (MODEL_NOTES.md:29): `| opencode/beam-free | TEMP | Temporary — will probably be removed in less than one month. 1M context ... |`
+
+**Claim C — `flint-40b-free` is live (MODEL_LIMITS.md:17, MODEL_NOTES.md:25,51, OPENCODE_CHECKPOINT.md:89,209).**
+- Reality: **GONE.** The live roster has `flint-v1.1-free`, not `flint-40b-free`. So the slug referenced throughout the docs no longer exists.
+- Quote (MODEL_NOTES.md:25): `| opencode/flint-40b-free | SIT | For kids / simple tasks. Same fast/mechanical niche as mimo. Has 503'd in the past ... |`
+
+**Claim D — `space-bunny-free` is the workhorse (opencode_proxy.py:77,190,202).**
+- Reality: **GONE / deprecated.** The workhorse is now `deepseek-v4.1-flash-free`. `opencode_proxy.py` still defaults to `space-bunny-free` and lists it in `FREE_MODELS`. (OPENCODE_CHECKPOINT.md:19 correctly notes space-bunny is gone, but opencode_proxy.py was not updated.)
+- Quote (opencode_proxy.py:77): `FREE_MODELS = ["space-bunny-free", "deepseek-v4.1-flash-free", "glm-5.3-flash-free", "big-pickle"]`
+
+**Claim E — Agent steps are 12 (worker) / 16 (supervisor) (COORDINATOR_COST_PLAN.md:434, OPENCODE_CHECKPOINT.md:67, USAGE_TRACKING.md:146).**
+- Reality: **GONE / changed.** The live `opencode.json` shows `steps: 20` for all agent entries and `steps: 40` for the primary. So the "12/16 steps" advice is stale; it is now 20 (200K for the primary). The step-cap signature in recent retros reflects the new step values.
+- Live (opencode.json): `"steps": 20` (all agents), `"steps": 40` (primary).
+
+**Claim F — `TradingTools/miniend/scripts/Restructure 2.0` path (briefs/12-1pm_restructure_brief.md).**
+- Reality: **MISSING.** `TradingTools/miniend` does not exist. The v1 tree was deleted (v2 now owns the DBs). The brief references a path that no longer exists.
+
+### Per-file assessment
+
+- **COORDINATOR_COST_PLAN.md (2026-10-29, 33K)** — **LARGELY STALE / superseded.** Token figures are from 2026-10-24 and explicitly "not re-measured" (§13.3, §14). The `steps` values (12/16) are now wrong (live: 20/40). The `glm-5.3-flash-free` ground-truth (line 206-207) references a model that is now gone. The "fresh session per burst" lever is marked retired. The plan is a historical record of an implemented optimization, not current advice. Keep as archive; do not use for current decisions.
+
+- **MODEL_LIMITS.md (2026-11-05)** — **STALE.** Lists `glm-5.3-flash-free`, `beam-free`, `flint-40b-free` (all gone), and `space-bunny-free` (deprecated). The live roster is `deepseek-v4.1-flash-free`, `mimo-v2.6-flash-free`, `nemotron-3.5-*`, `big-pickle`, `iceman-free`, `flint-v1.1-free`, `hy4-flash-free`, `muse-ember-1.1-free`, `subq-savant-1.4-free`. The whole table is outdated. **This file should be deleted or regenerated from the live roster.**
+
+- **MODEL_NOTES.md (2026-11-12)** — **PARTIALLY STALE but still the intended input to the roster generator.** It is the "hand-written judgment" file that `sync_free_agents.py` merges into WORKERS.md. However, it still lists many gone slugs (`glm-5.3-flash-free`, `beam-free`, `flint-40b-free`, `crouton-alpha-free`, `pulse-alpha-free`, `inkling-2-small-free`, `longcat-2.5-free`, `minimax-m3.1-flash-free`). The generated WORKERS.md only keeps the live ones, so the stale rows in MODEL_NOTES.md are inert (the generator filters by live models). **Action: prune the dead slug rows so the judgment file matches reality.** This is the file that SHOULD be edited (per its own header) — the one that's stale.
+
+- **USAGE_TRACKING.md (2026-11-16)** — **MOSTLY CURRENT / still valid.** It documents the budget (~250-320 tool-calling turns/day, ~950K-1.15M billed tokens/day, $0.00) and the measurement recipe (session_v2 table, epoch-ms). The "step cap (12)" note (line 146) is now stale (live: 20), but the core budget and measurement guidance is still accurate and the recipe still works. **Keep, with a minor note that the step cap is now 20, not 12.**
+
+- **ORCAROUTER_FREE_TIER.md (2026-11-22)** — **CURRENT / still valid.** This is a "living log" of provider-side free-tier limits (429/400/402 taxonomy, tier ladder, rejection taxonomy). It is provider-specific and not tied to model slugs, so it remains accurate. It has an explicit OPEN section (§9) for unresolved items. **Keep.**
+
+- **OPENCODE_CHECKPOINT.md (2026-12-04)** — **MOSTLY CURRENT but with stale steps.** It correctly documents the current model landscape (space-bunny gone, deepseek is workhorse, big-pickle live), the `--agent` model-pin bug, and the free-tier data-retention warning. However, it states agent steps as 12 (worker) / 16 (supervisor) (line 67), which is now stale (live: 20/40). **Keep, update the steps values.**
+
+- **PLAN_retro_pipeline.md (2026-11-05)** — **COMPLETED / superseded.** Its deliverables D1-D4 (oc-team.sh auto-retro, RETRO_INDEX, FRICTION: line, --index-row mode) are all implemented — the retro pipeline is live with 60 rows through 2026-12-23. The "Later (not this run)" tuning section is superseded. **Keep as an archive of the completed plan.**
+
+- **briefs/ subdirectory** — contains 4 files:
+  - `12-1pm_restructure_brief.md` (Nov 11) — **SUPERSEDED.** References `TradingTools/miniend/scripts/Restructure 2.0` which no longer exists (v1 tree deleted). This brief is dead.
+  - `shared-tool-reports-07-09am-batch1.md` (Nov 19) — **SUPERSEDED.** The 07-09am section is now in the v2 tree (`TradingTools v2/scripts/sections/07-09am_open/`); the old brief is dead.
+  - `shared-tool-reports-07-09am-batch2.md` (Nov 19) — **SUPERSEDED** (same reason).
+  - `shared-tool-reports-07-09am-batch2-ANSWERS.md` (Nov 19) — **SUPERSEDED** (same reason).
+
+- **temp/ subdirectory** — 20 files, all dated **Nov 11-12, 2026**. These are throwaway scratch files (briefs, proposals, fanout scripts, logs, probes, a watchdog log, an err file). All are superseded by later work. The `fanout_*.log` and `watchdog_*.log` files are debug output. **All are dead leftovers; safe to delete (but this is a read-only audit — not doing so).**
+
+---
+
+## SUMMARY
+
+- **(a) Worker-feedback file:** `KNOWN_ISSUES_WORKER.md` was **abandoned ~2.5 months after creation** (mtime = creation day 2026-10-29, no new items after W-8, 7 of 8 items duplicated into the live coordinator-side `KNOWN_ISSUES.md`). The retro pipeline (`RETRO_INDEX.md` + `retro.md`) is now the de-facto worker-feedback channel.
+- **(b) Top 3 stale things to fix/delete:**
+  1. `MODEL_LIMITS.md` — entire table is stale (lists gone slugs: glm-5.3-flash-free, beam-free, flint-40b-free, space-bunny). **Delete or regenerate from live roster.**
+  2. `MODEL_NOTES.md` — dead slug rows (glm, beam, flint-40b, crouton, pulse, inkling, longcat, minimax) should be **pruned** (it is the one file the roster generator reads).
+  3. `briefs/` + `temp/` — 4 superseded briefs (miniend path deleted) + 20 Nov-11/12 scratch files. **Delete.**
+- **(c) Single obvious owner/index:** **No.** There is no index/README in `opencode files/` that tells a newcomer what is current vs archived. (The generated `.opencode/team/WORKERS.md` covers the roster only.)
+
+---

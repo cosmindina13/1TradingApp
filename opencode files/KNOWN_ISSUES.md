@@ -6,10 +6,11 @@
 > **Status:** OPEN | WONTFIX | BY-DESIGN · **Date** = first seen.
 > **Audited:** 2026-10-29 (post workflow-test #20261029-0128 findings) — this revision re-checked only `opencode.json`, `.opencode/team/contract.md`, `.opencode/team/README.md`, the `.agents/skills/` directory list, and the live model roster; the entries below were not re-verified one by one.
 
-> **Scope split:** Worker-experience / briefing / deliverable frictions live in the
-> sibling file [`WORKER_KNOWN_ISSUES.md`](./WORKER_KNOWN_ISSUES.md) — consult that when a
-> *worker* is hitting briefing / deliverable / tool friction. Consult THIS file when the
-> *coordinator* is hitting loop / dispatch / infra problems.
+> **Scope split:** The worker-feedback channel is the generated [`RETRO_INDEX.md`](./RETRO_INDEX.md)
+> (60 rows, append-only; per-run detail in `.opencode/team/runs/*/retro.md`). The old
+> `KNOWN_ISSUES_WORKER.md` was **retired 2026-12-23** and moved to
+> [`_retired/20261029_KNOWN_ISSUES_WORKER.md`](./_retired/20261029_KNOWN_ISSUES_WORKER.md) — history only.
+> Consult THIS file when the *coordinator* is hitting loop / dispatch / infra problems.
 
 ---
 
@@ -182,7 +183,7 @@ within a single turn.
 
 ## Worker-experience frictions — owned elsewhere
 
-The seven worker-experience frictions formerly logged here are owned by [`KNOWN_ISSUES_WORKER.md`](./KNOWN_ISSUES_WORKER.md);
+The seven worker-experience frictions formerly logged here were retired on 2026-12-23: the old `KNOWN_ISSUES_WORKER.md` now lives at [`_retired/20261029_KNOWN_ISSUES_WORKER.md`](./_retired/20261029_KNOWN_ISSUES_WORKER.md) (history only); the live worker-feedback channel is [`RETRO_INDEX.md`](./RETRO_INDEX.md) (generated, with per-run `.opencode/team/runs/*/retro.md`);
 the coordinator-side rules they produced now live in `.opencode/team/contract.md` (:14–19, :40–46) and `.opencode/team/README.md` (:19–27).
 
 **Still open:** parallel fan-out is still untested — the one workflow capability not exercised.

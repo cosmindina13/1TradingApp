@@ -25,7 +25,7 @@ were never protecting anything.
 
 ```bash
 git log --all --oneline -- 11-12am_open/legacy_scaffold
-git checkout <commit>^ -- TradingTools/miniend/scripts/11-12am_open/legacy_scaffold
+git checkout <commit>^ -- TradingTools v2/scripts/11-12am_open/legacy_scaffold
 ```
 
 The snapshot commit is the one immediately preceding the deletion.

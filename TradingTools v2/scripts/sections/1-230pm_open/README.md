@@ -36,7 +36,7 @@ emitters were built by reading it. `SPIKE_X` comes from
 ## Running it
 
 ```bash
-cd TradingTools/miniend/scripts
+cd TradingTools v2/scripts
 E:/1TradingApp/.venv/Scripts/python.exe 1-230pm_open/run_section.py --check
 E:/1TradingApp/.venv/Scripts/python.exe 1-230pm_open/chart/build_1230_chart.py
 ```
@@ -52,3 +52,7 @@ E:/1TradingApp/.venv/Scripts/python.exe 1-230pm_open/chart/build_1230_chart.py
 
 `tools/section_meta.py --check` reports this section as **not promoted** until
 `docs/FEATURE_MATRIX.md` exists. Writing a README alone does not promote it.
+
+## migrate stage
+
+The `migrate` stage runs `<section>/pipelines/migrate_*_findings.py` (`1-230pm_open/pipelines/migrate_1230_findings.py`) and writes `section_findings` rows (`event_data`) for 21 dates. `--check` asserts 21 distinct `session_date`.

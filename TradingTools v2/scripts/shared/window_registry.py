@@ -30,6 +30,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent
 REGISTRY = SCRIPTS / "charttools" / "sections" / "registry.json"
+# v2 layout: the real charttools package sits at scripts/pipeline/charttools/
+# (scripts/charttools/ is an empty .role placeholder) — fall back to it.
+if not REGISTRY.exists():
+    REGISTRY = SCRIPTS / "pipeline" / "charttools" / "sections" / "registry.json"
 
 INSTRUMENT = "NQ"
 

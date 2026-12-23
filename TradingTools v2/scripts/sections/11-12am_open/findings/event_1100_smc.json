@@ -1,0 +1,6274 @@
+{
+  "2026-07-30": {
+    "1": {
+      "swings": 45,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 18,
+          "time": "10:58",
+          "in_frame": false,
+          "level": 27539.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 25,
+          "time": "11:05",
+          "in_frame": true,
+          "level": 27524.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 29,
+          "time": "11:09",
+          "in_frame": true,
+          "level": 27552.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 27565.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 46,
+          "time": "11:26",
+          "in_frame": true,
+          "level": 27616.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 27631.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 73,
+          "time": "11:53",
+          "in_frame": true,
+          "level": 27628.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 83,
+          "time": "12:03",
+          "in_frame": false,
+          "level": 27649.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 27662.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 96,
+          "time": "12:16",
+          "in_frame": false,
+          "level": 27682.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 27702.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 5,
+        "bos_bearish": 1,
+        "choch_bullish": 3,
+        "choch_bearish": 2
+      }
+    },
+    "2": {
+      "swings": 31,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 18,
+          "time": "10:58",
+          "in_frame": false,
+          "level": 27539.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 25,
+          "time": "11:05",
+          "in_frame": true,
+          "level": 27524.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 27565.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 46,
+          "time": "11:26",
+          "in_frame": true,
+          "level": 27617.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 27633.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 73,
+          "time": "11:53",
+          "in_frame": true,
+          "level": 27628.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 83,
+          "time": "12:03",
+          "in_frame": false,
+          "level": 27649.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 97,
+          "time": "12:17",
+          "in_frame": false,
+          "level": 27687.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 27702.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 5,
+        "bos_bearish": 1,
+        "choch_bullish": 2,
+        "choch_bearish": 1
+      }
+    },
+    "3": {
+      "swings": 24,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 18,
+          "time": "10:58",
+          "in_frame": false,
+          "level": 27539.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 27565.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 46,
+          "time": "11:26",
+          "in_frame": true,
+          "level": 27617.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 27633.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 63,
+          "time": "11:43",
+          "in_frame": true,
+          "level": 27633.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 83,
+          "time": "12:03",
+          "in_frame": false,
+          "level": 27649.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 97,
+          "time": "12:17",
+          "in_frame": false,
+          "level": 27687.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 27702.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 6,
+        "bos_bearish": 1,
+        "choch_bullish": 1,
+        "choch_bearish": 0
+      }
+    },
+    "5": {
+      "swings": 16,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 18,
+          "time": "10:58",
+          "in_frame": false,
+          "level": 27537.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 27565.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 83,
+          "time": "12:03",
+          "in_frame": false,
+          "level": 27649.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 97,
+          "time": "12:17",
+          "in_frame": false,
+          "level": 27687.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 27702.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 1,
+        "choch_bullish": 1,
+        "choch_bearish": 0
+      }
+    }
+  },
+  "2026-08-03": {
+    "1": {
+      "swings": 56,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 4,
+          "time": "10:44",
+          "in_frame": false,
+          "level": 28545.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 10,
+          "time": "10:50",
+          "in_frame": false,
+          "level": 28543.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 28520.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 28496.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 28508.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 59,
+          "time": "11:39",
+          "in_frame": true,
+          "level": 28524.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 73,
+          "time": "11:53",
+          "in_frame": true,
+          "level": 28530.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 75,
+          "time": "11:55",
+          "in_frame": true,
+          "level": 28533.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 28533.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 86,
+          "time": "12:06",
+          "in_frame": false,
+          "level": 28481.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 28488.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 28486.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 28486.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 109,
+          "time": "12:29",
+          "in_frame": false,
+          "level": 28471.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 7,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "2": {
+      "swings": 31,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 10,
+          "time": "10:50",
+          "in_frame": false,
+          "level": 28543.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 18,
+          "time": "10:58",
+          "in_frame": false,
+          "level": 28560.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 34,
+          "time": "11:14",
+          "in_frame": true,
+          "level": 28529.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 28529.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 28520.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 28496.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 28512.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 75,
+          "time": "11:55",
+          "in_frame": true,
+          "level": 28536.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 28514.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 86,
+          "time": "12:06",
+          "in_frame": false,
+          "level": 28481.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 97,
+          "time": "12:17",
+          "in_frame": false,
+          "level": 28504.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 28486.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 28486.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 6,
+        "choch_bullish": 3,
+        "choch_bearish": 3
+      }
+    },
+    "3": {
+      "swings": 16,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 10,
+          "time": "10:50",
+          "in_frame": false,
+          "level": 28543.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 28536.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 33,
+          "time": "11:13",
+          "in_frame": true,
+          "level": 28536.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 39,
+          "time": "11:19",
+          "in_frame": true,
+          "level": 28536.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 28512.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 75,
+          "time": "11:55",
+          "in_frame": true,
+          "level": 28536.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 28514.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 97,
+          "time": "12:17",
+          "in_frame": false,
+          "level": 28504.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 28486.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 28486.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 5,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 11,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 28536.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 33,
+          "time": "11:13",
+          "in_frame": true,
+          "level": 28536.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 39,
+          "time": "11:19",
+          "in_frame": true,
+          "level": 28536.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 75,
+          "time": "11:55",
+          "in_frame": true,
+          "level": 28536.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 28514.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 3,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-08-04": {
+    "1": {
+      "swings": 51,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 5,
+          "time": "10:45",
+          "in_frame": false,
+          "level": 29081.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 18,
+          "time": "10:58",
+          "in_frame": false,
+          "level": 29069.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 26,
+          "time": "11:06",
+          "in_frame": true,
+          "level": 29088.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 35,
+          "time": "11:15",
+          "in_frame": true,
+          "level": 29099.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 47,
+          "time": "11:27",
+          "in_frame": true,
+          "level": 29107.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29093.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29094.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29123.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 89,
+          "time": "12:09",
+          "in_frame": false,
+          "level": 29133.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 99,
+          "time": "12:19",
+          "in_frame": false,
+          "level": 29150.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 108,
+          "time": "12:28",
+          "in_frame": false,
+          "level": 29167.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 5,
+        "bos_bearish": 2,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "2": {
+      "swings": 27,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 26,
+          "time": "11:06",
+          "in_frame": true,
+          "level": 29088.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 29094.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29094.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29108.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 99,
+          "time": "12:19",
+          "in_frame": false,
+          "level": 29150.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 108,
+          "time": "12:28",
+          "in_frame": false,
+          "level": 29167.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 1,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    },
+    "3": {
+      "swings": 18,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 27,
+          "time": "11:07",
+          "in_frame": true,
+          "level": 29089.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29085.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29116.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 99,
+          "time": "12:19",
+          "in_frame": false,
+          "level": 29150.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 108,
+          "time": "12:28",
+          "in_frame": false,
+          "level": 29167.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 0,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 12,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 27,
+          "time": "11:07",
+          "in_frame": true,
+          "level": 29089.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29085.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29116.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 99,
+          "time": "12:19",
+          "in_frame": false,
+          "level": 29147.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 108,
+          "time": "12:28",
+          "in_frame": false,
+          "level": 29167.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 0,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-08-06": {
+    "1": {
+      "swings": 41,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 7,
+          "time": "10:47",
+          "in_frame": false,
+          "level": 29499.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 14,
+          "time": "10:54",
+          "in_frame": false,
+          "level": 29509.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29511.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 29505.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 33,
+          "time": "11:13",
+          "in_frame": true,
+          "level": 29501.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 29513.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29521.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29506.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29489.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 77,
+          "time": "11:57",
+          "in_frame": true,
+          "level": 29471.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29482.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29467.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 86,
+          "time": "12:06",
+          "in_frame": false,
+          "level": 29377.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 89,
+          "time": "12:09",
+          "in_frame": false,
+          "level": 29404.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 94,
+          "time": "12:14",
+          "in_frame": false,
+          "level": 29416.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29458.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 5,
+        "bos_bearish": 3,
+        "choch_bullish": 4,
+        "choch_bearish": 4
+      }
+    },
+    "2": {
+      "swings": 27,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 7,
+          "time": "10:47",
+          "in_frame": false,
+          "level": 29499.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 14,
+          "time": "10:54",
+          "in_frame": false,
+          "level": 29509.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29511.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 29513.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 42,
+          "time": "11:22",
+          "in_frame": true,
+          "level": 29513.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29521.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29499.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29489.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 77,
+          "time": "11:57",
+          "in_frame": true,
+          "level": 29471.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29482.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29467.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 106,
+          "time": "12:26",
+          "in_frame": false,
+          "level": 29462.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 0,
+        "choch_bullish": 4,
+        "choch_bearish": 4
+      }
+    },
+    "3": {
+      "swings": 16,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 7,
+          "time": "10:47",
+          "in_frame": false,
+          "level": 29499.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 14,
+          "time": "10:54",
+          "in_frame": false,
+          "level": 29509.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29512.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29499.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29468.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 106,
+          "time": "12:26",
+          "in_frame": false,
+          "level": 29462.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 2,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 9,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29499.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29468.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 106,
+          "time": "12:26",
+          "in_frame": false,
+          "level": 29462.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 2,
+        "choch_bullish": 1,
+        "choch_bearish": 0
+      }
+    }
+  },
+  "2026-08-07": {
+    "1": {
+      "swings": 48,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 5,
+          "time": "10:45",
+          "in_frame": false,
+          "level": 29631.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 17,
+          "time": "10:57",
+          "in_frame": false,
+          "level": 29621.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 22,
+          "time": "11:02",
+          "in_frame": true,
+          "level": 29623.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29614.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 34,
+          "time": "11:14",
+          "in_frame": true,
+          "level": 29611.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 36,
+          "time": "11:16",
+          "in_frame": true,
+          "level": 29611.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 41,
+          "time": "11:21",
+          "in_frame": true,
+          "level": 29600.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 45,
+          "time": "11:25",
+          "in_frame": true,
+          "level": 29608.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29613.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 66,
+          "time": "11:46",
+          "in_frame": true,
+          "level": 29616.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 73,
+          "time": "11:53",
+          "in_frame": true,
+          "level": 29608.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29622.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 91,
+          "time": "12:11",
+          "in_frame": false,
+          "level": 29642.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 108,
+          "time": "12:28",
+          "in_frame": false,
+          "level": 29654.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 4,
+        "choch_bullish": 3,
+        "choch_bearish": 3
+      }
+    },
+    "2": {
+      "swings": 32,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 17,
+          "time": "10:57",
+          "in_frame": false,
+          "level": 29621.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29614.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 34,
+          "time": "11:14",
+          "in_frame": true,
+          "level": 29611.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 36,
+          "time": "11:16",
+          "in_frame": true,
+          "level": 29611.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 41,
+          "time": "11:21",
+          "in_frame": true,
+          "level": 29600.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 45,
+          "time": "11:25",
+          "in_frame": true,
+          "level": 29608.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29608.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 66,
+          "time": "11:46",
+          "in_frame": true,
+          "level": 29616.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 73,
+          "time": "11:53",
+          "in_frame": true,
+          "level": 29608.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29622.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29652.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 6,
+        "choch_bullish": 2,
+        "choch_bearish": 1
+      }
+    },
+    "3": {
+      "swings": 27,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 17,
+          "time": "10:57",
+          "in_frame": false,
+          "level": 29621.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 21,
+          "time": "11:01",
+          "in_frame": true,
+          "level": 29621.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29614.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 34,
+          "time": "11:14",
+          "in_frame": true,
+          "level": 29611.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 36,
+          "time": "11:16",
+          "in_frame": true,
+          "level": 29611.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 41,
+          "time": "11:21",
+          "in_frame": true,
+          "level": 29600.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 45,
+          "time": "11:25",
+          "in_frame": true,
+          "level": 29608.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29608.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 66,
+          "time": "11:46",
+          "in_frame": true,
+          "level": 29616.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 73,
+          "time": "11:53",
+          "in_frame": true,
+          "level": 29608.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29622.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29652.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 7,
+        "choch_bullish": 2,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 12,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 17,
+          "time": "10:57",
+          "in_frame": false,
+          "level": 29621.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 21,
+          "time": "11:01",
+          "in_frame": true,
+          "level": 29621.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29614.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 34,
+          "time": "11:14",
+          "in_frame": true,
+          "level": 29614.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29625.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29648.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 4,
+        "choch_bullish": 1,
+        "choch_bearish": 0
+      }
+    }
+  },
+  "2026-08-10": {
+    "1": {
+      "swings": 42,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 3,
+          "time": "10:43",
+          "in_frame": false,
+          "level": 29937.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 10,
+          "time": "10:50",
+          "in_frame": false,
+          "level": 29947.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 16,
+          "time": "10:56",
+          "in_frame": false,
+          "level": 29940.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29950.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29950.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 51,
+          "time": "11:31",
+          "in_frame": true,
+          "level": 29938.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29928.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 29918.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 71,
+          "time": "11:51",
+          "in_frame": true,
+          "level": 29925.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 77,
+          "time": "11:57",
+          "in_frame": true,
+          "level": 29919.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29908.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 92,
+          "time": "12:12",
+          "in_frame": false,
+          "level": 29873.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 101,
+          "time": "12:21",
+          "in_frame": false,
+          "level": 29883.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29892.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 6,
+        "choch_bullish": 4,
+        "choch_bearish": 3
+      }
+    },
+    "2": {
+      "swings": 23,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 10,
+          "time": "10:50",
+          "in_frame": false,
+          "level": 29947.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29950.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29932.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 29915.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 71,
+          "time": "11:51",
+          "in_frame": true,
+          "level": 29925.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29916.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 87,
+          "time": "12:07",
+          "in_frame": false,
+          "level": 29883.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 101,
+          "time": "12:21",
+          "in_frame": false,
+          "level": 29883.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29892.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 2,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "3": {
+      "swings": 17,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 10,
+          "time": "10:50",
+          "in_frame": false,
+          "level": 29947.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29953.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29932.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 29915.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 71,
+          "time": "11:51",
+          "in_frame": true,
+          "level": 29925.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29916.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 101,
+          "time": "12:21",
+          "in_frame": false,
+          "level": 29883.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29892.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 1,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 10,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29953.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29932.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 29915.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 71,
+          "time": "11:51",
+          "in_frame": true,
+          "level": 29925.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29909.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 1,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    }
+  },
+  "2026-08-12": {
+    "1": {
+      "swings": 49,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29815.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 29816.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29826.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 29829.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 45,
+          "time": "11:25",
+          "in_frame": true,
+          "level": 29837.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 58,
+          "time": "11:38",
+          "in_frame": true,
+          "level": 29834.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 29841.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29837.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29819.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 89,
+          "time": "12:09",
+          "in_frame": false,
+          "level": 29832.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 94,
+          "time": "12:14",
+          "in_frame": false,
+          "level": 29825.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 104,
+          "time": "12:24",
+          "in_frame": false,
+          "level": 29808.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 3,
+        "choch_bullish": 3,
+        "choch_bearish": 3
+      }
+    },
+    "2": {
+      "swings": 33,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29815.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 29816.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 29829.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 58,
+          "time": "11:38",
+          "in_frame": true,
+          "level": 29834.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 29841.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29837.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29819.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 89,
+          "time": "12:09",
+          "in_frame": false,
+          "level": 29832.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 29816.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 104,
+          "time": "12:24",
+          "in_frame": false,
+          "level": 29806.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 2,
+        "choch_bullish": 3,
+        "choch_bearish": 3
+      }
+    },
+    "3": {
+      "swings": 23,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 29829.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29832.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29819.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 89,
+          "time": "12:09",
+          "in_frame": false,
+          "level": 29832.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 104,
+          "time": "12:24",
+          "in_frame": false,
+          "level": 29806.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 0,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 13,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 29834.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29832.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 89,
+          "time": "12:09",
+          "in_frame": false,
+          "level": 29832.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 0,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-08-13": {
+    "1": {
+      "swings": 51,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29865.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 17,
+          "time": "10:57",
+          "in_frame": false,
+          "level": 29874.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 22,
+          "time": "11:02",
+          "in_frame": true,
+          "level": 29870.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 26,
+          "time": "11:06",
+          "in_frame": true,
+          "level": 29870.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 29878.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 42,
+          "time": "11:22",
+          "in_frame": true,
+          "level": 29881.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 29874.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29877.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29879.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29885.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 85,
+          "time": "12:05",
+          "in_frame": false,
+          "level": 29877.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29875.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 29874.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 97,
+          "time": "12:17",
+          "in_frame": false,
+          "level": 29870.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29860.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 6,
+        "bos_bearish": 4,
+        "choch_bullish": 2,
+        "choch_bearish": 3
+      }
+    },
+    "2": {
+      "swings": 34,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29865.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 17,
+          "time": "10:57",
+          "in_frame": false,
+          "level": 29874.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 22,
+          "time": "11:02",
+          "in_frame": true,
+          "level": 29870.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 29878.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 42,
+          "time": "11:22",
+          "in_frame": true,
+          "level": 29881.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 29874.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29878.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29885.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 85,
+          "time": "12:05",
+          "in_frame": false,
+          "level": 29877.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29875.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 29874.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29857.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 3,
+        "choch_bullish": 2,
+        "choch_bearish": 3
+      }
+    },
+    "3": {
+      "swings": 24,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29865.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 29877.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 42,
+          "time": "11:22",
+          "in_frame": true,
+          "level": 29881.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 29874.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29878.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 71,
+          "time": "11:51",
+          "in_frame": true,
+          "level": 29878.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29885.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 85,
+          "time": "12:05",
+          "in_frame": false,
+          "level": 29877.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29875.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 29875.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29857.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 5,
+        "bos_bearish": 3,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 12,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 29877.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 41,
+          "time": "11:21",
+          "in_frame": true,
+          "level": 29877.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29878.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 71,
+          "time": "11:51",
+          "in_frame": true,
+          "level": 29878.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29886.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 97,
+          "time": "12:17",
+          "in_frame": false,
+          "level": 29868.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29857.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 5,
+        "bos_bearish": 1,
+        "choch_bullish": 0,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-08-14": {
+    "1": {
+      "swings": 44,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 30226.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 18,
+          "time": "10:58",
+          "in_frame": false,
+          "level": 30228.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 30247.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 36,
+          "time": "11:16",
+          "in_frame": true,
+          "level": 30238.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 39,
+          "time": "11:19",
+          "in_frame": true,
+          "level": 30235.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 30228.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 53,
+          "time": "11:33",
+          "in_frame": true,
+          "level": 30232.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 30225.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 30235.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 30233.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 72,
+          "time": "11:52",
+          "in_frame": true,
+          "level": 30238.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 30248.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 30251.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 2,
+        "choch_bullish": 3,
+        "choch_bearish": 4
+      }
+    },
+    "2": {
+      "swings": 28,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 30226.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 30231.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 35,
+          "time": "11:15",
+          "in_frame": true,
+          "level": 30240.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 30228.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 30225.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 30235.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 72,
+          "time": "11:52",
+          "in_frame": true,
+          "level": 30241.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 30248.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 30251.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 2,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    },
+    "3": {
+      "swings": 21,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 30231.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 30228.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 30225.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 65,
+          "time": "11:45",
+          "in_frame": true,
+          "level": 30237.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 72,
+          "time": "11:52",
+          "in_frame": true,
+          "level": 30241.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 30248.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 1,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 12,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 30231.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 30228.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 65,
+          "time": "11:45",
+          "in_frame": true,
+          "level": 30237.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 72,
+          "time": "11:52",
+          "in_frame": true,
+          "level": 30241.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 30248.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 85,
+          "time": "12:05",
+          "in_frame": false,
+          "level": 30248.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 0,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-08-17": {
+    "1": {
+      "swings": 53,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 18,
+          "time": "10:58",
+          "in_frame": false,
+          "level": 30283.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 25,
+          "time": "11:05",
+          "in_frame": true,
+          "level": 30286.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 30278.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 32,
+          "time": "11:12",
+          "in_frame": true,
+          "level": 30284.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 47,
+          "time": "11:27",
+          "in_frame": true,
+          "level": 30283.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 49,
+          "time": "11:29",
+          "in_frame": true,
+          "level": 30290.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 61,
+          "time": "11:41",
+          "in_frame": true,
+          "level": 30306.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 30314.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 30307.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 85,
+          "time": "12:05",
+          "in_frame": false,
+          "level": 30315.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 89,
+          "time": "12:09",
+          "in_frame": false,
+          "level": 30320.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 30314.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 30301.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 30297.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 3,
+        "choch_bullish": 4,
+        "choch_bearish": 4
+      }
+    },
+    "2": {
+      "swings": 32,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 25,
+          "time": "11:05",
+          "in_frame": true,
+          "level": 30286.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 30278.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 34,
+          "time": "11:14",
+          "in_frame": true,
+          "level": 30293.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 47,
+          "time": "11:27",
+          "in_frame": true,
+          "level": 30284.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 49,
+          "time": "11:29",
+          "in_frame": true,
+          "level": 30303.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 61,
+          "time": "11:41",
+          "in_frame": true,
+          "level": 30306.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 30314.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 30305.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 91,
+          "time": "12:11",
+          "in_frame": false,
+          "level": 30309.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 1,
+        "choch_bullish": 2,
+        "choch_bearish": 3
+      }
+    },
+    "3": {
+      "swings": 22,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 25,
+          "time": "11:05",
+          "in_frame": true,
+          "level": 30290.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 30278.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 34,
+          "time": "11:14",
+          "in_frame": true,
+          "level": 30293.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 47,
+          "time": "11:27",
+          "in_frame": true,
+          "level": 30285.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 49,
+          "time": "11:29",
+          "in_frame": true,
+          "level": 30303.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 30314.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 30305.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 30296.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 1,
+        "choch_bullish": 2,
+        "choch_bearish": 3
+      }
+    },
+    "5": {
+      "swings": 17,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 25,
+          "time": "11:05",
+          "in_frame": true,
+          "level": 30290.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 30278.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 34,
+          "time": "11:14",
+          "in_frame": true,
+          "level": 30293.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 49,
+          "time": "11:29",
+          "in_frame": true,
+          "level": 30303.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 30314.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 30305.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 30296.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 1,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    }
+  },
+  "2026-08-18": {
+    "1": {
+      "swings": 51,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 5,
+          "time": "10:45",
+          "in_frame": false,
+          "level": 29702.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29695.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 16,
+          "time": "10:56",
+          "in_frame": false,
+          "level": 29724.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29723.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 33,
+          "time": "11:13",
+          "in_frame": true,
+          "level": 29719.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 38,
+          "time": "11:18",
+          "in_frame": true,
+          "level": 29726.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 39,
+          "time": "11:19",
+          "in_frame": true,
+          "level": 29716.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 45,
+          "time": "11:25",
+          "in_frame": true,
+          "level": 29707.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29718.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 53,
+          "time": "11:33",
+          "in_frame": true,
+          "level": 29738.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 61,
+          "time": "11:41",
+          "in_frame": true,
+          "level": 29732.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29735.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 77,
+          "time": "11:57",
+          "in_frame": true,
+          "level": 29743.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29751.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29767.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 101,
+          "time": "12:21",
+          "in_frame": false,
+          "level": 29761.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 103,
+          "time": "12:23",
+          "in_frame": false,
+          "level": 29761.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 5,
+        "choch_bullish": 5,
+        "choch_bearish": 5
+      }
+    },
+    "2": {
+      "swings": 32,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29695.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 16,
+          "time": "10:56",
+          "in_frame": false,
+          "level": 29724.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29723.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 39,
+          "time": "11:19",
+          "in_frame": true,
+          "level": 29717.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 45,
+          "time": "11:25",
+          "in_frame": true,
+          "level": 29707.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29718.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 61,
+          "time": "11:41",
+          "in_frame": true,
+          "level": 29732.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29746.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 77,
+          "time": "11:57",
+          "in_frame": true,
+          "level": 29743.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29751.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29767.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 101,
+          "time": "12:21",
+          "in_frame": false,
+          "level": 29761.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 103,
+          "time": "12:23",
+          "in_frame": false,
+          "level": 29761.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 4,
+        "choch_bullish": 4,
+        "choch_bearish": 4
+      }
+    },
+    "3": {
+      "swings": 23,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29695.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 16,
+          "time": "10:56",
+          "in_frame": false,
+          "level": 29724.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 39,
+          "time": "11:19",
+          "in_frame": true,
+          "level": 29715.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 45,
+          "time": "11:25",
+          "in_frame": true,
+          "level": 29707.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29718.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29746.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29751.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 2,
+        "choch_bullish": 2,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 13,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 57,
+          "time": "11:37",
+          "in_frame": true,
+          "level": 29743.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29746.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29752.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 0,
+        "choch_bullish": 0,
+        "choch_bearish": 0
+      }
+    }
+  },
+  "2026-08-19": {
+    "1": {
+      "swings": 48,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 7,
+          "time": "10:47",
+          "in_frame": false,
+          "level": 29558.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29548.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 15,
+          "time": "10:55",
+          "in_frame": false,
+          "level": 29544.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29536.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29518.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 29530.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 43,
+          "time": "11:23",
+          "in_frame": true,
+          "level": 29532.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 46,
+          "time": "11:26",
+          "in_frame": true,
+          "level": 29516.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29535.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29543.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 29546.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 72,
+          "time": "11:52",
+          "in_frame": true,
+          "level": 29537.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 75,
+          "time": "11:55",
+          "in_frame": true,
+          "level": 29529.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29528.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 88,
+          "time": "12:08",
+          "in_frame": false,
+          "level": 29567.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 89,
+          "time": "12:09",
+          "in_frame": false,
+          "level": 29555.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 29540.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 108,
+          "time": "12:28",
+          "in_frame": false,
+          "level": 29549.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 7,
+        "choch_bullish": 3,
+        "choch_bearish": 4
+      }
+    },
+    "2": {
+      "swings": 30,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29548.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 15,
+          "time": "10:55",
+          "in_frame": false,
+          "level": 29548.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29536.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29518.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 29530.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 46,
+          "time": "11:26",
+          "in_frame": true,
+          "level": 29516.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29535.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29542.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 29546.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 84,
+          "time": "12:04",
+          "in_frame": false,
+          "level": 29559.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 87,
+          "time": "12:07",
+          "in_frame": false,
+          "level": 29559.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 29543.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 104,
+          "time": "12:24",
+          "in_frame": false,
+          "level": 29553.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 4,
+        "choch_bullish": 4,
+        "choch_bearish": 3
+      }
+    },
+    "3": {
+      "swings": 22,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29548.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 15,
+          "time": "10:55",
+          "in_frame": false,
+          "level": 29548.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29536.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 46,
+          "time": "11:26",
+          "in_frame": true,
+          "level": 29516.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29535.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29542.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 29545.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 84,
+          "time": "12:04",
+          "in_frame": false,
+          "level": 29559.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 87,
+          "time": "12:07",
+          "in_frame": false,
+          "level": 29559.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29556.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 4,
+        "choch_bullish": 2,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 11,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 29536.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29544.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 29545.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 84,
+          "time": "12:04",
+          "in_frame": false,
+          "level": 29559.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 87,
+          "time": "12:07",
+          "in_frame": false,
+          "level": 29559.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 1,
+        "choch_bullish": 2,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-08-20": {
+    "1": {
+      "swings": 51,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 5,
+          "time": "10:45",
+          "in_frame": false,
+          "level": 29536.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29530.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29536.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29540.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 36,
+          "time": "11:16",
+          "in_frame": true,
+          "level": 29551.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 52,
+          "time": "11:32",
+          "in_frame": true,
+          "level": 29541.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29528.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29543.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 73,
+          "time": "11:53",
+          "in_frame": true,
+          "level": 29546.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29560.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29541.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 29477.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 100,
+          "time": "12:20",
+          "in_frame": false,
+          "level": 29463.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29441.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 3,
+        "choch_bullish": 4,
+        "choch_bearish": 5
+      }
+    },
+    "2": {
+      "swings": 26,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29536.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29540.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29526.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29543.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29560.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29538.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 29477.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 100,
+          "time": "12:20",
+          "in_frame": false,
+          "level": 29463.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 2,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    },
+    "3": {
+      "swings": 20,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 28,
+          "time": "11:08",
+          "in_frame": true,
+          "level": 29540.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29526.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29549.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29560.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29538.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 29477.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 100,
+          "time": "12:20",
+          "in_frame": false,
+          "level": 29463.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 2,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 13,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 29,
+          "time": "11:09",
+          "in_frame": true,
+          "level": 29547.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29547.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 29526.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 67,
+          "time": "11:47",
+          "in_frame": true,
+          "level": 29549.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29561.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29515.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 100,
+          "time": "12:20",
+          "in_frame": false,
+          "level": 29463.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 1,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    }
+  },
+  "2026-08-21": {
+    "1": {
+      "swings": 49,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29483.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29492.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 32,
+          "time": "11:12",
+          "in_frame": true,
+          "level": 29485.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 39,
+          "time": "11:19",
+          "in_frame": true,
+          "level": 29480.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 45,
+          "time": "11:25",
+          "in_frame": true,
+          "level": 29478.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29487.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 29479.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29475.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 72,
+          "time": "11:52",
+          "in_frame": true,
+          "level": 29482.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 78,
+          "time": "11:58",
+          "in_frame": true,
+          "level": 29477.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29470.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 92,
+          "time": "12:12",
+          "in_frame": false,
+          "level": 29467.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 98,
+          "time": "12:18",
+          "in_frame": false,
+          "level": 29477.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 101,
+          "time": "12:21",
+          "in_frame": false,
+          "level": 29482.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 104,
+          "time": "12:24",
+          "in_frame": false,
+          "level": 29510.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 5,
+        "bos_bearish": 4,
+        "choch_bullish": 3,
+        "choch_bearish": 3
+      }
+    },
+    "2": {
+      "swings": 26,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29483.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29493.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 33,
+          "time": "11:13",
+          "in_frame": true,
+          "level": 29484.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 29476.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 48,
+          "time": "11:28",
+          "in_frame": true,
+          "level": 29488.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 72,
+          "time": "11:52",
+          "in_frame": true,
+          "level": 29483.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 78,
+          "time": "11:58",
+          "in_frame": true,
+          "level": 29474.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29474.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 92,
+          "time": "12:12",
+          "in_frame": false,
+          "level": 29467.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 98,
+          "time": "12:18",
+          "in_frame": false,
+          "level": 29480.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 101,
+          "time": "12:21",
+          "in_frame": false,
+          "level": 29480.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 3,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "3": {
+      "swings": 20,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 11,
+          "time": "10:51",
+          "in_frame": false,
+          "level": 29483.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29495.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 33,
+          "time": "11:13",
+          "in_frame": true,
+          "level": 29484.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 29476.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 72,
+          "time": "11:52",
+          "in_frame": true,
+          "level": 29483.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 78,
+          "time": "11:58",
+          "in_frame": true,
+          "level": 29474.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29474.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 98,
+          "time": "12:18",
+          "in_frame": false,
+          "level": 29480.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 101,
+          "time": "12:21",
+          "in_frame": false,
+          "level": 29480.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 2,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 14,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29495.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 29476.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 78,
+          "time": "11:58",
+          "in_frame": true,
+          "level": 29474.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29474.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 102,
+          "time": "12:22",
+          "in_frame": false,
+          "level": 29487.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 2,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-09-01": {
+    "1": {
+      "swings": 56,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 5,
+          "time": "10:45",
+          "in_frame": false,
+          "level": 29509.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 38,
+          "time": "11:18",
+          "in_frame": true,
+          "level": 29507.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 41,
+          "time": "11:21",
+          "in_frame": true,
+          "level": 29522.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 49,
+          "time": "11:29",
+          "in_frame": true,
+          "level": 29530.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 29540.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 29536.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29525.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29496.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 2,
+        "choch_bullish": 2,
+        "choch_bearish": 3
+      }
+    },
+    "2": {
+      "swings": 31,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 41,
+          "time": "11:21",
+          "in_frame": true,
+          "level": 29522.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 29540.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29525.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29494.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 1,
+        "choch_bullish": 0,
+        "choch_bearish": 1
+      }
+    },
+    "3": {
+      "swings": 23,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 41,
+          "time": "11:21",
+          "in_frame": true,
+          "level": 29522.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 29544.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29522.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29522.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29484.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 2,
+        "choch_bullish": 0,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 15,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 41,
+          "time": "11:21",
+          "in_frame": true,
+          "level": 29522.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 29544.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 29522.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 29522.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29484.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 85,
+          "time": "12:05",
+          "in_frame": false,
+          "level": 29484.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 3,
+        "choch_bullish": 0,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-09-02": {
+    "1": {
+      "swings": 51,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 13,
+          "time": "10:53",
+          "in_frame": false,
+          "level": 29255.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 16,
+          "time": "10:56",
+          "in_frame": false,
+          "level": 29258.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 22,
+          "time": "11:02",
+          "in_frame": true,
+          "level": 29250.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 33,
+          "time": "11:13",
+          "in_frame": true,
+          "level": 29255.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 43,
+          "time": "11:23",
+          "in_frame": true,
+          "level": 29263.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 51,
+          "time": "11:31",
+          "in_frame": true,
+          "level": 29264.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29269.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29244.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 87,
+          "time": "12:07",
+          "in_frame": false,
+          "level": 29230.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 94,
+          "time": "12:14",
+          "in_frame": false,
+          "level": 29285.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29313.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 1,
+        "choch_bullish": 3,
+        "choch_bearish": 3
+      }
+    },
+    "2": {
+      "swings": 31,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 16,
+          "time": "10:56",
+          "in_frame": false,
+          "level": 29258.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 24,
+          "time": "11:04",
+          "in_frame": true,
+          "level": 29240.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 35,
+          "time": "11:15",
+          "in_frame": true,
+          "level": 29272.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29269.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29244.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 94,
+          "time": "12:14",
+          "in_frame": false,
+          "level": 29285.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29313.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 0,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "3": {
+      "swings": 24,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 16,
+          "time": "10:56",
+          "in_frame": false,
+          "level": 29255.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 24,
+          "time": "11:04",
+          "in_frame": true,
+          "level": 29240.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 35,
+          "time": "11:15",
+          "in_frame": true,
+          "level": 29272.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29269.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29244.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 94,
+          "time": "12:14",
+          "in_frame": false,
+          "level": 29285.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29317.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 0,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 16,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 16,
+          "time": "10:56",
+          "in_frame": false,
+          "level": 29255.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 35,
+          "time": "11:15",
+          "in_frame": true,
+          "level": 29272.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 29269.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 29244.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 94,
+          "time": "12:14",
+          "in_frame": false,
+          "level": 29284.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 29317.5
+        }
+      ],
+      "counts": {
+        "bos_bullish": 4,
+        "bos_bearish": 0,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-09-15": {
+    "1": {
+      "swings": 47,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 6,
+          "time": "10:46",
+          "in_frame": false,
+          "level": 29301.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29346.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29350.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 36,
+          "time": "11:16",
+          "in_frame": true,
+          "level": 29341.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 29350.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 29354.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 52,
+          "time": "11:32",
+          "in_frame": true,
+          "level": 29363.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 29371.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 63,
+          "time": "11:43",
+          "in_frame": true,
+          "level": 29365.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 71,
+          "time": "11:51",
+          "in_frame": true,
+          "level": 29378.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 75,
+          "time": "11:55",
+          "in_frame": true,
+          "level": 29386.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29396.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29420.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 98,
+          "time": "12:18",
+          "in_frame": false,
+          "level": 29419.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 103,
+          "time": "12:23",
+          "in_frame": false,
+          "level": 29413.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 10,
+        "bos_bearish": 0,
+        "choch_bullish": 2,
+        "choch_bearish": 3
+      }
+    },
+    "2": {
+      "swings": 28,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 6,
+          "time": "10:46",
+          "in_frame": false,
+          "level": 29301.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29346.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29350.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 29354.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 52,
+          "time": "11:32",
+          "in_frame": true,
+          "level": 29363.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 70,
+          "time": "11:50",
+          "in_frame": true,
+          "level": 29376.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29396.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29420.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 96,
+          "time": "12:16",
+          "in_frame": false,
+          "level": 29412.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29408.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 8,
+        "bos_bearish": 1,
+        "choch_bullish": 0,
+        "choch_bearish": 1
+      }
+    },
+    "3": {
+      "swings": 20,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29346.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29350.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 52,
+          "time": "11:32",
+          "in_frame": true,
+          "level": 29361.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 70,
+          "time": "11:50",
+          "in_frame": true,
+          "level": 29376.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 29396.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29420.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29408.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 109,
+          "time": "12:29",
+          "in_frame": false,
+          "level": 29408.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 6,
+        "bos_bearish": 1,
+        "choch_bullish": 0,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 13,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 29346.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 29350.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 53,
+          "time": "11:33",
+          "in_frame": true,
+          "level": 29367.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 70,
+          "time": "11:50",
+          "in_frame": true,
+          "level": 29376.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 90,
+          "time": "12:10",
+          "in_frame": false,
+          "level": 29420.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 29408.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 109,
+          "time": "12:29",
+          "in_frame": false,
+          "level": 29408.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 5,
+        "bos_bearish": 1,
+        "choch_bullish": 0,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-11-24": {
+    "1": {
+      "swings": 48,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 5,
+          "time": "10:45",
+          "in_frame": false,
+          "level": 26379.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 8,
+          "time": "10:48",
+          "in_frame": false,
+          "level": 26353.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 26346.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 39,
+          "time": "11:19",
+          "in_frame": true,
+          "level": 26287.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 26304.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 61,
+          "time": "11:41",
+          "in_frame": true,
+          "level": 26365.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 26444.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 26445.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 87,
+          "time": "12:07",
+          "in_frame": false,
+          "level": 26396.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 26347.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 100,
+          "time": "12:20",
+          "in_frame": false,
+          "level": 26324.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 4,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "2": {
+      "swings": 23,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 26334.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 61,
+          "time": "11:41",
+          "in_frame": true,
+          "level": 26365.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 26436.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 26347.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 96,
+          "time": "12:16",
+          "in_frame": false,
+          "level": 26347.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 3,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    },
+    "3": {
+      "swings": 17,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 31,
+          "time": "11:11",
+          "in_frame": true,
+          "level": 26334.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 58,
+          "time": "11:38",
+          "in_frame": true,
+          "level": 26359.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 60,
+          "time": "11:40",
+          "in_frame": true,
+          "level": 26359.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 26436.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 26347.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 96,
+          "time": "12:16",
+          "in_frame": false,
+          "level": 26347.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 3,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 11,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 35,
+          "time": "11:15",
+          "in_frame": true,
+          "level": 26282.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 26382.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 26436.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 26347.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 96,
+          "time": "12:16",
+          "in_frame": false,
+          "level": 26347.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 3,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-11-25": {
+    "1": {
+      "swings": 48,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 12,
+          "time": "10:52",
+          "in_frame": false,
+          "level": 25613.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 25638.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 25641.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 25609.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 47,
+          "time": "11:27",
+          "in_frame": true,
+          "level": 25568.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 50,
+          "time": "11:30",
+          "in_frame": true,
+          "level": 25544.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 53,
+          "time": "11:33",
+          "in_frame": true,
+          "level": 25570.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 25526.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 65,
+          "time": "11:45",
+          "in_frame": true,
+          "level": 25555.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 68,
+          "time": "11:48",
+          "in_frame": true,
+          "level": 25561.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 75,
+          "time": "11:55",
+          "in_frame": true,
+          "level": 25566.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 25525.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 83,
+          "time": "12:03",
+          "in_frame": false,
+          "level": 25500.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 91,
+          "time": "12:11",
+          "in_frame": false,
+          "level": 25496.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 93,
+          "time": "12:13",
+          "in_frame": false,
+          "level": 25504.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 99,
+          "time": "12:19",
+          "in_frame": false,
+          "level": 25487.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 25528.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 4,
+        "choch_bullish": 6,
+        "choch_bearish": 5
+      }
+    },
+    "2": {
+      "swings": 25,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 12,
+          "time": "10:52",
+          "in_frame": false,
+          "level": 25613.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 25650.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 25636.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 47,
+          "time": "11:27",
+          "in_frame": true,
+          "level": 25577.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 25526.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 65,
+          "time": "11:45",
+          "in_frame": true,
+          "level": 25555.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 25518.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 83,
+          "time": "12:03",
+          "in_frame": false,
+          "level": 25500.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 100,
+          "time": "12:20",
+          "in_frame": false,
+          "level": 25478.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 25528.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 5,
+        "choch_bullish": 3,
+        "choch_bearish": 2
+      }
+    },
+    "3": {
+      "swings": 19,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 12,
+          "time": "10:52",
+          "in_frame": false,
+          "level": 25623.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 25654.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 30,
+          "time": "11:10",
+          "in_frame": true,
+          "level": 25636.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 47,
+          "time": "11:27",
+          "in_frame": true,
+          "level": 25577.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 25526.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 65,
+          "time": "11:45",
+          "in_frame": true,
+          "level": 25555.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 25518.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 82,
+          "time": "12:02",
+          "in_frame": false,
+          "level": 25518.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 100,
+          "time": "12:20",
+          "in_frame": false,
+          "level": 25478.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 107,
+          "time": "12:27",
+          "in_frame": false,
+          "level": 25528.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 5,
+        "choch_bullish": 3,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 12,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 47,
+          "time": "11:27",
+          "in_frame": true,
+          "level": 25577.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 62,
+          "time": "11:42",
+          "in_frame": true,
+          "level": 25527.75
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 70,
+          "time": "11:50",
+          "in_frame": true,
+          "level": 25582.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 80,
+          "time": "12:00",
+          "in_frame": false,
+          "level": 25518.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 82,
+          "time": "12:02",
+          "in_frame": false,
+          "level": 25518.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 105,
+          "time": "12:25",
+          "in_frame": false,
+          "level": 25519.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 3,
+        "choch_bullish": 2,
+        "choch_bearish": 1
+      }
+    }
+  },
+  "2026-11-26": {
+    "1": {
+      "swings": 52,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 19,
+          "time": "10:59",
+          "in_frame": false,
+          "level": 26135.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 21,
+          "time": "11:01",
+          "in_frame": true,
+          "level": 26147.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 26154.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 26,
+          "time": "11:06",
+          "in_frame": true,
+          "level": 26165.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 32,
+          "time": "11:12",
+          "in_frame": true,
+          "level": 26174.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 26188.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 55,
+          "time": "11:35",
+          "in_frame": true,
+          "level": 26231.25
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 59,
+          "time": "11:39",
+          "in_frame": true,
+          "level": 26225.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 61,
+          "time": "11:41",
+          "in_frame": true,
+          "level": 26240.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 65,
+          "time": "11:45",
+          "in_frame": true,
+          "level": 26229.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 26246.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 26233.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 26247.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 86,
+          "time": "12:06",
+          "in_frame": false,
+          "level": 26282.5
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 99,
+          "time": "12:19",
+          "in_frame": false,
+          "level": 26303.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 104,
+          "time": "12:24",
+          "in_frame": false,
+          "level": 26286.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 109,
+          "time": "12:29",
+          "in_frame": false,
+          "level": 26298.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 6,
+        "bos_bearish": 2,
+        "choch_bullish": 5,
+        "choch_bearish": 4
+      }
+    },
+    "2": {
+      "swings": 27,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 21,
+          "time": "11:01",
+          "in_frame": true,
+          "level": 26147.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 26147.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 32,
+          "time": "11:12",
+          "in_frame": true,
+          "level": 26174.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 26188.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 59,
+          "time": "11:39",
+          "in_frame": true,
+          "level": 26225.25
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 61,
+          "time": "11:41",
+          "in_frame": true,
+          "level": 26240.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 26246.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 26233.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 26257.75
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 109,
+          "time": "12:29",
+          "in_frame": false,
+          "level": 26298.0
+        }
+      ],
+      "counts": {
+        "bos_bullish": 6,
+        "bos_bearish": 0,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "3": {
+      "swings": 17,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 26,
+          "time": "11:06",
+          "in_frame": true,
+          "level": 26163.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 59,
+          "time": "11:39",
+          "in_frame": true,
+          "level": 26222.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 26246.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 79,
+          "time": "11:59",
+          "in_frame": true,
+          "level": 26233.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 26257.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 0,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "5": {
+      "swings": 13,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 69,
+          "time": "11:49",
+          "in_frame": true,
+          "level": 26246.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 81,
+          "time": "12:01",
+          "in_frame": false,
+          "level": 26257.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 2,
+        "bos_bearish": 0,
+        "choch_bullish": 0,
+        "choch_bearish": 0
+      }
+    }
+  },
+  "2026-11-27": {
+    "1": {
+      "swings": 51,
+      "events": [
+        {
+          "kind": "bos_bullish",
+          "idx": 8,
+          "time": "10:48",
+          "in_frame": false,
+          "level": 26787.75
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 26778.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 23,
+          "time": "11:03",
+          "in_frame": true,
+          "level": 26741.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 37,
+          "time": "11:17",
+          "in_frame": true,
+          "level": 26733.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 26710.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 26700.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 58,
+          "time": "11:38",
+          "in_frame": true,
+          "level": 26681.0
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 26675.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 77,
+          "time": "11:57",
+          "in_frame": true,
+          "level": 26638.0
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 91,
+          "time": "12:11",
+          "in_frame": false,
+          "level": 26624.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 26650.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 109,
+          "time": "12:29",
+          "in_frame": false,
+          "level": 26664.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 3,
+        "bos_bearish": 6,
+        "choch_bullish": 1,
+        "choch_bearish": 2
+      }
+    },
+    "2": {
+      "swings": 29,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 26775.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 26719.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 26710.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 53,
+          "time": "11:33",
+          "in_frame": true,
+          "level": 26714.5
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 54,
+          "time": "11:34",
+          "in_frame": true,
+          "level": 26701.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 26675.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 91,
+          "time": "12:11",
+          "in_frame": false,
+          "level": 26624.25
+        },
+        {
+          "kind": "bos_bullish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 26650.0
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 109,
+          "time": "12:29",
+          "in_frame": false,
+          "level": 26664.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 1,
+        "bos_bearish": 4,
+        "choch_bullish": 2,
+        "choch_bearish": 2
+      }
+    },
+    "3": {
+      "swings": 22,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 26775.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 26719.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 44,
+          "time": "11:24",
+          "in_frame": true,
+          "level": 26710.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 26700.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 64,
+          "time": "11:44",
+          "in_frame": true,
+          "level": 26675.0
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 26650.25
+        },
+        {
+          "kind": "choch_bearish",
+          "idx": 109,
+          "time": "12:29",
+          "in_frame": false,
+          "level": 26664.75
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 5,
+        "choch_bullish": 1,
+        "choch_bearish": 1
+      }
+    },
+    "5": {
+      "swings": 14,
+      "events": [
+        {
+          "kind": "bos_bearish",
+          "idx": 20,
+          "time": "11:00",
+          "in_frame": true,
+          "level": 26775.75
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 40,
+          "time": "11:20",
+          "in_frame": true,
+          "level": 26719.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 43,
+          "time": "11:23",
+          "in_frame": true,
+          "level": 26719.5
+        },
+        {
+          "kind": "bos_bearish",
+          "idx": 56,
+          "time": "11:36",
+          "in_frame": true,
+          "level": 26700.5
+        },
+        {
+          "kind": "choch_bullish",
+          "idx": 95,
+          "time": "12:15",
+          "in_frame": false,
+          "level": 26650.25
+        }
+      ],
+      "counts": {
+        "bos_bullish": 0,
+        "bos_bearish": 4,
+        "choch_bullish": 1,
+        "choch_bearish": 0
+      }
+    }
+  }
+}

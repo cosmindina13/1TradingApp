@@ -1,6 +1,6 @@
 # `core/` — the global processed layer
 
-One new DuckDB, one writer. `TradingTools/data/global_processed.duckdb` sits outside every
+One new DuckDB, one writer. `TradingTools v2/data/duckdb/global_processed.duckdb` sits outside every
 section; `replaydata.duckdb` stays ETL-owned and is **never** written here.
 
 - `core/store.py` — the **only** module that opens the DB for writing. Sections get
@@ -38,7 +38,7 @@ section; `replaydata.duckdb` stays ETL-owned and is **never** written here.
 Every payload table is PK scalars + one `payload` JSON `VARCHAR`, plus the four provenance
 columns. `section_findings` is **the only table a section writes**.
 
-## Commands (cwd = `TradingTools/miniend/scripts`)
+## Commands (cwd = `TradingTools v2/scripts`)
 
 ```bash
 python -m core.store --selftest          # temp-DB round trip, never touches the real file
@@ -69,4 +69,4 @@ keyed by session date plus a `population` key, so rule 2 finds no date in their 
 --init`, then re-run the section runners: every row is rebuilt from `replaydata.duckdb`. It is
 never the only copy of anything — which is what makes the migration safe.
 
-Full design: `TradingTools/miniend/scripts/Restructure 2.0/plans/PHASE1_IMPLEMENTATION_PLAN.md`.
+Full design: `TradingTools v2/scripts/Restructure 2.0/plans/PHASE1_IMPLEMENTATION_PLAN.md`.

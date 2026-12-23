@@ -14,7 +14,7 @@ with NO_DATA — **excluded, never "missing"**.
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-cd E:/1TradingApp/TradingTools/miniend/scripts/12-1pm_open
+cd E:/1TradingApp/TradingTools v2/scripts/12-1pm_open
 "$V" run_section.py --check        # verify only, writes nothing, exit 2 on drift
 "$V" run_section.py                # full rebuild + reports + check
 "$V" run_section.py --date 2026-08-18

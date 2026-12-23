@@ -47,16 +47,16 @@ import duckdb
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 from core import store  # noqa: E402
 from shared import coverage as coverage  # noqa: E402
 from shared import population as population  # noqa: E402
 from shared import window_registry  # noqa: E402
 
-DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 
-SECTION_ID = "07-09am"
+SECTION_ID = "07-09am_open"
 TOOL = "coverage"
 SOURCE_TOOL = "shared/coverage"
 TOOL_VERSION = "coverage/2"
@@ -69,7 +69,7 @@ def _config() -> dict:
     Both are recorded in the payload so a reader can see WHY a date is in the
     denominator. A coverage number with no stated rule is unfalsifiable.
     """
-    win = window_registry.window_for(f"{SECTION_ID}_open")
+    win = window_registry.window_for(SECTION_ID)
     start = time(win.start_min // 60, win.start_min % 60)
     end = time(win.end_min // 60, win.end_min % 60)
     buf = timedelta(minutes=BUFFER_MIN)
@@ -246,7 +246,7 @@ SELECT session_date,
        json_extract(payload, '$.duplicate_bars')::INT   AS duplicate,
        derived_at_utc
 FROM section_findings
-WHERE section_id = '07-09am' AND tool = 'coverage'
+WHERE section_id = '07-09am_open' AND tool = 'coverage'
 ORDER BY session_date;"""
 
 

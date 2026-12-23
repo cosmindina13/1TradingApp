@@ -8,14 +8,14 @@ import sys
 from datetime import date, datetime, time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 import duckdb
 
 from shared.anchors import anchor_for
 from shared import start_of_hour as SOH
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 DATES = ["2026-07-30", "2026-08-03", "2026-08-12"]
 
 

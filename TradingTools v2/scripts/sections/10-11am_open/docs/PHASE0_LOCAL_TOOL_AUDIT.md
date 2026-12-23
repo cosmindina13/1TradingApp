@@ -41,7 +41,7 @@ side tools with their own CLIs; `run_section.py:57-75` declares exactly three st
 - **Observed CLI** (`--help`, rc=0):
   `[-h] [--date DATE] [--all-dates] [--resolution {1min,15sec,both}] [--include-details] [--json] [--markdown] [--output-dir OUTPUT_DIR]`
 - **Inputs:** `bars_1min` and `bars_15sec` from
-  `E:/1TradingApp/TradingTools/data/replaydata.duckdb` (`:31`); core 09:50–10:20, context
+  `E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb` (`:31`); core 09:50–10:20, context
   09:45–10:25 (`:36-40`). Population is **not** `shared/population.py` — it is "every date with
   valid context coverage" derived from the DB (`:1069`, `load_resolution_data` `:725`).
 - **Outputs:** `findings/shape_0950_1020_{both_all|1min_all|15sec_<date>|both_<date>}.json` and

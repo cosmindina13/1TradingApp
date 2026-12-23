@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 
 #: The replay database. Opened READ-ONLY by every emitter.
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 #: Payload size budget, in KB.
 PAYLOAD_WARN_KB = 250.0

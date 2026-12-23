@@ -49,15 +49,15 @@ import duckdb
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 from core import store  # noqa: E402
 from shared import population as population  # noqa: E402
 
-DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 OUT = HERE.parent / "findings" / "range_episodes.json"
 
-SECTION_ID = "07-09am"
+SECTION_ID = "07-09am_open"
 TOOL = "range_episodes"
 SOURCE_TOOL = "pipelines/scan_range_episodes.py"
 TOOL_VERSION = "range_episodes/1"

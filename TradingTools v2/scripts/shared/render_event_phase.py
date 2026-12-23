@@ -22,7 +22,7 @@ from shared import population as population  # noqa: E402
 from shared.event_phase import PhaseWindows, decompose  # noqa: E402
 from shared.measurements import summary_stats  # noqa: E402
 
-DB_DEFAULT = Path("E:/1TradingApp/TradingTools/data/global_processed.duckdb")
+DB_DEFAULT = Path("E:/1TradingApp/TradingTools v2/data/duckdb/global_processed.duckdb")
 
 SQL_BARS = (
     "SELECT bucket, open, high, low, close, volume FROM bars "

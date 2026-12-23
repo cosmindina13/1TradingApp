@@ -106,7 +106,7 @@
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-cd "E:/1TradingApp/TradingTools/miniend/scripts/12-1pm_open"
+cd "E:/1TradingApp/TradingTools v2/scripts/12-1pm_open"
 
 # 1. Check passes on clean tree
 "$V" run_section.py --check                               # expect exit 0
@@ -126,7 +126,7 @@ cd "E:/1TradingApp/TradingTools/miniend/scripts/12-1pm_open"
 pytest tests -q
 
 # 6. No unintended Python changes outside 12-1pm_open
-git status --porcelain -- 'TradingTools/miniend/scripts/12-1pm_open/*.py'
+git status --porcelain -- 'TradingTools v2/scripts/12-1pm_open/*.py'
 ```
 
 ## Forbidden (do not touch)

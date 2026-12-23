@@ -29,7 +29,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 from shared.population import ROLLOVER_SESSIONS, usable_sessions
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 #: the three real sessions the old range threw away
 SEPTEMBER = ("2026-09-01", "2026-09-02", "2026-09-15")

@@ -130,7 +130,7 @@ direct user answer rather than an estimate.
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-S="E:/1TradingApp/TradingTools/miniend/scripts"
+S="E:/1TradingApp/TradingTools v2/scripts"
 D="$S/11-12am_open"
 
 # the full suite — 110 tests

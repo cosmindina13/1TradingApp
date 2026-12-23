@@ -1,0 +1,31 @@
+{
+  "detected": [
+    {
+      "start_idx": 0,
+      "end_idx": 44,
+      "start_time": "10:00",
+      "end_time": "10:44",
+      "start_hm": "10:00",
+      "end_hm": "10:44",
+      "start_price": 30298.75,
+      "end_price": 30282.25,
+      "duration_min": 44,
+      "bars": 45,
+      "direction": "DOWN",
+      "net_pts": 16.5,
+      "net_ticks": 66.0,
+      "range_pts": 37.0,
+      "range_ticks": 148.0,
+      "extra": {
+        "structure": {
+          "qualifies": true
+        }
+      },
+      "class": "EVENT_1"
+    }
+  ],
+  "summary": [
+    "EVENT_1"
+  ],
+  "primary_fired": true
+}

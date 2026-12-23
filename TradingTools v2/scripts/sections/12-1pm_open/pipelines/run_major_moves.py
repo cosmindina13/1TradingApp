@@ -46,7 +46,7 @@ import sys
 from pathlib import Path
 
 import sys as _sys, pathlib as _pl  # noqa: E402
-_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[3]))
 from shared.population import usable_sessions  # noqa: E402
 
 import duckdb
@@ -69,7 +69,7 @@ try:  # loaded by run_section.py: the section dir is on sys.path
 except ImportError:  # run directly: `python pipelines/run_major_moves.py`
     import store_adapter  # noqa: E402,F401
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 REPORTS = SECTION / "reports"
 OUT = SECTION / "12-1pm_moves.md"
 

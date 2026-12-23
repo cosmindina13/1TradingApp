@@ -112,7 +112,7 @@ def render(ctx) -> list[str]:
         f"({len(MODULES)} modules).",
         "- **Manifest:** `event_data/manifest.json` "
         f"(schema `{ctx['manifest'].get('schema', 'n/a')}`).",
-        "- **Bars:** `TradingTools/data/replaydata.duckdb` (`bars_1min`, NQ), read-only.",
+        "- **Bars:** `TradingTools v2/data/duckdb/replaydata.duckdb` (`bars_1min`, NQ), read-only.",
         "- **Never write to:** `replaydata.duckdb`.",
         "",
         "> This chapter is mandatory per the section blueprint. It must be present "

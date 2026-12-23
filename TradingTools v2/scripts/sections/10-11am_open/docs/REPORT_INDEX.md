@@ -24,7 +24,7 @@ python run_section.py --check         # verify only; writes nothing
 ```
 
 All commands below are section-relative — run them from
-`TradingTools/miniend/scripts/10-11am_open`.
+`TradingTools v2/scripts/10-11am_open`.
 
 ---
 

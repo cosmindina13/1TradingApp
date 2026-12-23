@@ -62,7 +62,6 @@ MUST_BE_FILE = {
     ("_paths", "HISTORICAL_DB"),
     ("_paths", "PERF_DB"),
     ("_paths", "NEWS_DB"),
-    ("_paths", "V2_INDEX_MD"),
 }
 
 # These must be DIRECTORIES.
@@ -73,7 +72,6 @@ MUST_BE_DIR = {
     ("_paths", "PARQUET_ROOT"),
     ("_paths", "RAW_ROOT"),
     ("_paths", "CANONICAL_DATA"),
-    ("_paths", "SRC_ROOT"),
 }
 
 
@@ -170,9 +168,9 @@ def main() -> int:
           f"({p.CANONICAL_DATA} vs {p.FORBIDDEN_DATA})")
 
     # The two corpora that gate P1.2 must be reachable AND populated.
-    for label, d in (("V2_TRADING_WORKFLOW_ROOT", p.V2_TRADING_WORKFLOW_ROOT),
-                     ("V2_TRADING_SESSONS", p.V2_TRADING_SESSONS),
-                     ("TRADING_SESSIONS (v1)", p.TRADING_SESSIONS)):
+    # The v2 corpora must be reachable AND populated (v1 corpus retired).
+    for label, d in (("RAW_ROOT", p.RAW_ROOT),
+                     ("SESSION_CONTAINERS", p.SESSION_CONTAINERS)):
         populated = d.is_dir() and any(d.iterdir())
         check(f"{label} exists and is non-empty", populated, f"({d})")
 

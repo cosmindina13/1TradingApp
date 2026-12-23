@@ -1,7 +1,7 @@
 ---
 kind: architecture
 status: active
-last_audited: 2026-12-12
+last_audited: 2026-12-20
 root: E:/1TradingApp
 ---
 
@@ -19,13 +19,27 @@ sectional migration (`TradingTools v2/`, see pointer below). Legacy files remain
 are proven. This document distinguishes current ownership from target
 ownership without treating every existing file as active.
 
-## v2 realization pointer (2026-12-12)
-The planned v2 sectional migration exists as `TradingTools v2/` (built beside frozen v1).
-Its canonical map is `TradingTools v2/Plans/Approved plan (not started)/Trading PRODUCTION/S1_FINAL.md`
-+ MANIFEST in the same folder — do not duplicate them here. v2 enforcement for v2 areas:
-`.role` markers + `test_tree_frozen` (P2.4 gate) + `root_manifest.json`; documentation home:
-`TradingTools v2/miniend/docs/INDEX.md`. The contracts/schema registry below (`miniend.*`)
-governs v1 areas only, until a v2 section emits evidence artifacts needing schema gates.
+## v2 realization pointer (2026-12-12, orientation added 2026-12-20)
+The v2 sectional migration exists as `TradingTools v2/` (built beside frozen v1).
+Its **tree spec** (frozen ownership, not an orientation map) is
+`TradingTools v2/Plans/Approved plan (not started)/Trading PRODUCTION/S1_FINAL.md`
++ MANIFEST in the same folder — do not duplicate or paraphrase them. v2 enforcement:
+`.role` markers + `test_tree_frozen` (P2.4 gate) + `root_manifest.json`; documentation
+home: `TradingTools v2/miniend/docs/INDEX.md`. The contracts/schema registry below
+(`miniend.*`) governs v1 areas only, until a v2 section emits evidence artifacts
+needing schema gates.
+
+**Where to read v2** — each file has one job, one direction:
+| Question | Read |
+|---|---|
+| where do I go first for v2 work | `architecture/docs/v2-navigation.md` (start-here routing) |
+| what owns what across the v2 tree | `architecture/docs/v2-map.md` (whole-area map) |
+| what does section X measure / how do I run it | `architecture/docs/v2-sections.md` (per-section table) |
+| what is the frozen tree spec | `S1_FINAL.md` + MANIFEST (spec + proof, not a map) |
+| internal miniend docs (areas/operations/rules) | `TradingTools v2/miniend/docs/INDEX.md` |
+
+The v2 area has **no owning skill `## Contract`** yet; `architecture/config/contracts.toml`
+registers `v2-miniend` unadopted (evidence is DuckDB rows + rendered MD, no JSON artifacts).
 
 ## Logical Components
 

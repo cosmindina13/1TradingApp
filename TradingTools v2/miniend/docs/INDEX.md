@@ -43,6 +43,9 @@ Find the heading, find the fact — in any area.
 | [rules/README.md](rules/README.md) | Which rules live where (this folder's guide) |
 | [rules/editing/INDEX.md](rules/editing/INDEX.md) | Which script adds/edits what + per-script config knobs (matrix + 15 docs; permanent home since BUILD_LOG 43 — v1 Plans copies are a frozen snapshot) |
 | Report-format law (RPT-4) | [rules/report-format.md](rules/report-format.md) (canonical home since BUILD_LOG 52 split) |
+| Lesson sheet (34-col row + facet key + EOD row) | [rules/lesson-template.md](rules/lesson-template.md) |
+| End-of-day block (trader's verbatim review) | [rules/lesson-template.md](rules/lesson-template.md) §1b / §1b.1 (in the lesson file; `end-of-day-template.md` is a moved-stub) |
+| **Rules → Lessons → Report operator guide** | [rules/RULES-LESSONS-OPERATOR.md](rules/RULES-LESSONS-OPERATOR.md) (templates, scripts, Bonsai slot, upload) |
 | Step 9 storage plan | `TradingTools v2/docs/preserved/STEP9_SESSION_STORAGE_PLAN.md` (built; live rules in rules/editing/) |
 | Build history | `TradingTools v2/docs/preserved/BUILD_LOG.md` (archived at 2026-12-12 split; final entry 52) |
 | Remaining features | `TradingTools v2/Plans/Approved plan (not started)/Trading PRODUCTION/NEXT_FEATURES_PLAN.md` (single remaining-work plan) |
@@ -61,3 +64,5 @@ Find the heading, find the fact — in any area.
 Superseded docs move to `archive/` with their Status flipped to ARCHIVED and a successor link.
 Nothing in `archive/` is current. (`trading_sessions/<date>/archive/` is a DATA archive —
 the flattened day doc lives there; it is not this docs archive.)
+
+- `section_findings` rule: every section: 21 distinct session_date (09-10am 24), no NULL derived_at_utc; asserted by each `run_section.py --check`.

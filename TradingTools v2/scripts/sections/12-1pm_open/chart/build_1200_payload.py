@@ -50,7 +50,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent                 # .../12-1pm_open/chart
 SECTION = HERE.parent                                  # .../12-1pm_open
 # scripts/shared lives two levels up from chart/: .../scripts/shared
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(HERE))
 
 import duckdb  # noqa: E402

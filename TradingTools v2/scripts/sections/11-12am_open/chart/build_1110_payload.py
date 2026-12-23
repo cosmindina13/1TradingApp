@@ -48,7 +48,7 @@ The payload is reduced BY DESIGN, never truncated: window minutes stored once,
 `open`/`high`/`low` dropped, the 15s overlay absent (every panel is
 1-minute), and event rows reduced to (minute, family, kind, in_frame).
 
-Bars come from `TradingTools/data/replaydata.duckdb`, opened READ-ONLY.
+Bars come from `TradingTools v2/data/duckdb/replaydata.duckdb`, opened READ-ONLY.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent                 # .../11-12am_open/chart
 SECTION = HERE.parent                                  # .../11-12am_open
 # scripts/shared lives two levels up from chart/: .../scripts/shared
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(HERE))
 
 import duckdb  # noqa: E402

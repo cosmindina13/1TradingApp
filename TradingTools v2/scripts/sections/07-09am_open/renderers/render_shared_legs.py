@@ -22,7 +22,7 @@ from pathlib import Path
 import duckdb
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 import shared.event_zigzag as event_zigzag  # noqa: E402
 import shared.population as population  # noqa: E402
@@ -35,7 +35,7 @@ from shared.measurements import (  # noqa: E402
     summary_stats,
 )
 
-DB = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 OUT = HERE.parent / "reports" / "shared_legs.md"
 
 WINDOW_LO, WINDOW_HI = "06:45", "09:15"

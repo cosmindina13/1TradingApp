@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 # From renderers/ the scripts dir is renderers -> 10-11am_open -> scripts/.
-SCRIPTS = Path(__file__).resolve().parents[2]
+SCRIPTS = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(SCRIPTS))
 
 HERE = Path(__file__).resolve().parent

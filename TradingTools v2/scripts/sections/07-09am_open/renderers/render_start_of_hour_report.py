@@ -48,7 +48,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 sys.path.insert(0, str(HERE.parent / "tools"))
 
 from shared.measurements import summary_stats  # noqa: E402
@@ -464,3 +464,18 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+def render() -> str:
+    """run_section contract: build the markdown (main() writes OUT)."""
+    import io, contextlib
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        main()
+    return OUT.read_text(encoding="utf-8")
+
+
+def write(text: str, reports_dir) -> list:
+    from pathlib import Path as _P
+    out = _P(reports_dir) / "report_start_of_hour.md"
+    out.write_text(text, encoding="utf-8")
+    return [out]

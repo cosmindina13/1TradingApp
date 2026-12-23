@@ -40,7 +40,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))          # 09-10am_open/
-sys.path.insert(0, str(HERE.parent.parent))   # scripts/ -- core/ lives there
+sys.path.insert(0, str(HERE.parent.parent.parent))   # scripts/ -- core/ lives there
 
 from core import store  # noqa: E402
 

@@ -51,7 +51,7 @@ All commands use the project venv, never bare `python`.
 
 ```bash
 V="E:/1TradingApp/.venv/Scripts/python.exe"
-S="E:/1TradingApp/TradingTools/miniend/scripts"
+S="E:/1TradingApp/TradingTools v2/scripts"
 
 # tests
 "$V" -m pytest "$S/shared/tests" -q                          # 38
@@ -302,3 +302,7 @@ discards a leg, and produces the two required numbers per event. It does.
 8. Prices in POINTS, thresholds named with their unit.
 9. Half-open windows `[lo, hi)`.
 10. The census never discards.
+
+## migrate stage
+
+The `migrate` stage runs `<section>/pipelines/migrate_*_findings.py` (`11-12am_open/pipelines/migrate_1112_findings.py`) and writes `section_findings` rows (`event_1100_ladder`) for 21 dates. `--check` asserts 21 distinct `session_date`.

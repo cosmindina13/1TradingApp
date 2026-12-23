@@ -25,10 +25,10 @@ trigger_keywords:
 section: raccoon-coach
 contract: .hermes/skills/raccoon-coach/SKILL.md
 focus_roots:
-  - TradingTools/miniend/TradingWorkflow
+  - TradingTools v2/data/raw/TradingWorkflow
 seed_hints:
-  - TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/_raccoon_query.py
-  - TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py
+  - TradingTools v2/scripts/live/query-ai/_raccoon_query.py
+  - TradingTools v2/scripts/live/query-ai/session_startup.py
 seed_protocol: architecture/contracts/SEED_PROTOCOL.md
 provenance_source: "project-store: E:/1TradingApp/.hermes/skills"
 provenance_version: "2.0"
@@ -47,15 +47,15 @@ future or execute trades.
 ## Navigation
 
 - This section's entry points:
-  `TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/_raccoon_query.py`
+  `TradingTools v2/scripts/live/query-ai/_raccoon_query.py`
   (locked query),
-  `.../query-ai-scripts/session_startup.py` (session startup).
-- For any path or data-source route, use the `project-structure` skill and
+  `TradingTools v2/scripts/live/query-ai/session_startup.py` (session startup).
+- For any path or data-source route, use the `v2-project-structure` skill and
   `architecture/tools/nav.py`. Authority: `architecture/ARCHITECTURE.md`; the embedded
   **Contract** below is this section's authority.
 - **Live rule:** never generate a focus map or scan the project during a live
-  coaching query. Load `references/operational.md` for the full startup, query,
-  playbook, and coaching procedure.
+  coaching query. The full startup, query, playbook, and coaching procedure is
+  INLINE below (this SKILL.md) — load nothing else on a live query.
 
 ## Contract
 
@@ -66,18 +66,18 @@ future or execute trades.
   session-context preparation.
 - Does not own market-data ingestion, database schemas, event algorithms,
   vision capture, automatic trade execution, or financial guarantees.
-- Current query tool: `TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/_raccoon_query.py`
-- Current startup tool: `TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py`
-- Current playbooks and records: `TradingTools/miniend/TradingWorkflow/`.
+- Current query tool: `TradingTools v2/scripts/live/query-ai/_raccoon_query.py`
+- Current startup tool: `TradingTools v2/scripts/live/query-ai/session_startup.py`
+- Current playbooks and records: `TradingTools v2/data/raw/TradingWorkflow/`.
 
 ### Data authority
 
 | Need | Authority | Rule |
 |---|---|---|
-| Open-trade and session state | `TradingTools/data/perf.db` plus declared session context | Lock to the user-provided UTC timestamp. |
-| Bars and levels | `TradingTools/data/replaydata.duckdb` | Never read bars after the lock time. |
-| Playbook rules | `TradingTools/miniend/TradingWorkflow/` Markdown | Read only the sections needed now. |
-| Trade uploads | `Trading sessons/Trading_Index.md` and the import pipeline | Never parse around the pipeline. |
+| Open-trade and session state | `TradingTools v2/data/duckdb/perf.db` (via `_paths.PERF_DB`) plus declared session context | Lock to the user-provided UTC timestamp. |
+| Bars and levels | `TradingTools v2/data/duckdb/replaydata.duckdb` (via `_paths.REPLAY_DB`) | Never read bars after the lock time. |
+| Playbook rules | `TradingTools v2/data/raw/TradingWorkflow/` Markdown | Read only the sections needed now. |
+| Trade uploads | `upload_reports.py` (v2 orchestrator) + review stamp in `miniend/processed/reconciliation/` | Never parse around the pipeline. |
 
 ### Entry points
 
@@ -89,12 +89,12 @@ future or execute trades.
 
 ### Relationships
 
-- `miniend` provides command and query orchestration.
-- `db-data-pipeline` supplies canonical market-data stores.
-- `daily-events` can provide verified event context, not a coaching decision.
+- `v2-miniend` provides command and query orchestration.
+- `v2-etl` supplies canonical market-data stores.
+- `v2-daily-events` can provide verified event context, not a coaching decision.
 - `trading-session-prep` owns the pre-session setup runbook (server, day-check,
   screenshot, sentiment); load it before this skill's live lock.
-- `project-structure` routes architecture questions here.
+- `v2-project-structure` routes architecture questions here.
 
 ### Verification
 
@@ -104,10 +104,10 @@ the response separates observed facts from coaching interpretation.
 
 ## Detailed Reference
 
-`references/operational.md` retains the full session-start sequence, query
-flags, output contract, three-question coaching protocol, trade upload rules,
-and playbook map. Load it on demand rather than loading the whole procedure on
-every trigger.
+The full session-start sequence, query flags, output contract, three-question
+coaching protocol, trade upload rules, and playbook map are INLINE in this file
+(§ Session Start Protocol → § Playbook Reference Map). There is no separate
+`references/operational.md` — it was folded into this SKILL.md (do not chase it).
 
 # raccoon-coach
 
@@ -146,12 +146,12 @@ When user indicates a new trading session:
 
 1. **Run session startup** (if script exists):
    ```bash
-   cd "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts"
-   # session_startup.py lives here (tool location: E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/session_startup.py)
+   cd "E:/1TradingApp/TradingTools v2/scripts/live/query-ai"
+   # session_startup.py lives here (tool location: E:/1TradingApp/TradingTools v2/scripts/live/query-ai/session_startup.py)
    python session_startup.py --date YYYY-MM-DD
    ```
 
-2. **Read playbooks** from `E:\1TradingApp\TradingTools\miniend\TradingWorkflow\`:
+2. **Read playbooks** from `E:\1TradingApp\TradingTools v2\data\raw\TradingWorkflow\`:
    - `trade-analysis.md` — exit decision matrix, stop management, pre-trade checklist, volume-divergence/exhaustion rules (this is the volume-analysis authority; `market-feedback.md` was retired)
    - `trading-reference.md` — hard rules, entry timing, session phases, coaching philosophy
    - `trade-analysis.md` — exit decision matrix, stop management, pre-trade checklist, coaching rules
@@ -175,8 +175,8 @@ When user indicates a new trading session:
 
 ## 🦝 Raccoon Query Tool — `_raccoon_query.py`
 
-**Location:** `E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts/_raccoon_query.py`  (co-located with `session_startup.py` in `query-ai-scripts/`)
-However `cd "E:/1TradingApp/TradingTools/miniend/TradingWorkflow/Trading sessons/query-ai-scripts"` and run it there, or use the project venv interpreter: `"E:/1TradingApp/.venv/Scripts/python.exe" _raccoon_query.py`
+**Location:** `E:/1TradingApp/TradingTools v2/scripts/live/query-ai/_raccoon_query.py`  (co-located with `session_startup.py` in `scripts/live/query-ai/`)
+However `cd "E:/1TradingApp/TradingTools v2/scripts/live/query-ai"` and run it there, or use the project venv interpreter: `"E:/1TradingApp/.venv/Scripts/python.exe" _raccoon_query.py`
 
 **For bar data queries — this is the go-to script.** Change flags, not code.
 
@@ -313,7 +313,7 @@ Now go make a decision — don't let it drift."
 ## Trade Data Scan
 
 When user says "check the trades" or "scan the trades":
-1. Find latest `.csv` in `TradingTools/miniend/TradingWorkflow/Trading sessons/`
+1. Find latest `.csv` in `TradingTools v2/miniend/raw/incoming/<date>/`
 2. Read it — NinjaTrader Grid export with actual executions
 3. Analyze only trades that entered at or before locked timestamp
 4. CSV columns: Trade number, Instrument, Account, Strategy, Market pos., Qty, Entry price, Exit price, Entry time, Exit time, Entry name, Exit name, Profit, Cum. net profit, Commission, MAE, MFE, ETD, Bars
@@ -323,10 +323,10 @@ When user says "check the trades" or "scan the trades":
 When user says "upload the trades" or "commit trades":
 - **Run the pipeline, never manual file parsing:**
   ```bash
-  cd E:/1TradingApp/TradingTools/etl/trades_report
-  python migrate_index_md.py --commit
+  cd "E:/1TradingApp/TradingTools v2/etl/trades_report"
+  python upload_reports.py --date <YYYY-MM-DD>   # the v2 trigger (stamp-gated)
   ```
-- Source of truth: `TradingTools/miniend/TradingWorkflow/Trading sessons/Trading_Index.md`
+- Source of truth: the review-stamped fragments under `TradingTools v2/miniend/processed/` (the v2 trigger is `upload_reports.py --date <d>`); the legacy `Trading_Index.md` is a read-only historical input
 - Only trades with valid grades (A+ through F) are committed
 - Flags: `--commit` to write to DB, `--replace` to overwrite existing session
 

@@ -34,11 +34,10 @@ if str(_V2_ROOT) not in sys.path:
 from _paths import (                                  # noqa: E402
     PERF_DB as _PERF_DB,
     REPLAY_DB as _REPLAY_DB,
-    V2_TRADING_SESSONS as _V2_TRADING_SESSONS,
-    V2_INDEX_MD as _V2_INDEX_MD,
+    OUT_ROOT as _OUT_ROOT,
 )
 SCRIPT_DIR = str(_HERE.parent)
-INDEX_MD = str(_V2_INDEX_MD)
+INDEX_MD = str(_OUT_ROOT / "Trading_Index.md")
 REPLAY_DB = str(_REPLAY_DB)
 PERF_DB = str(_PERF_DB)
 OUTPUT_JSON = os.path.join(SCRIPT_DIR, 'migrated_trades.json')

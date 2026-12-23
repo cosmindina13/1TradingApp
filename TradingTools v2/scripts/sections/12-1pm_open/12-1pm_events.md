@@ -5,7 +5,7 @@
 | Engine | `shared/smc_events.py` + `shared/returns.py` |
 | Data | `replaydata.duckdb`, `bars_1min`, NQ |
 | Scan | 11:50–13:10 · section **12:00–13:00** |
-| Coverage | **17/17** sessions |
+| Coverage | **21/21** sessions |
 | Box gate | (33.0, 50.0, 67.0, 80.0) % of the opening leg |
 | Return tolerance | (0.5, 1.0, 2.0, 3.0) pt |
 | Hold required | **15 min** (user-set) |
@@ -17,10 +17,10 @@
 
 | read this | value |
 |---|---|
-| openings OK | **17/17** sessions |
-| reversal reached the origin | **9/17** reversals |
-| reversal held ≥15 min (**success**) | **1/17** reversals |
-| close event readable | **17/17** sessions |
+| openings OK | **21/21** sessions |
+| reversal reached the origin | **9/21** reversals |
+| reversal held ≥15 min (**success**) | **1/21** reversals |
+| close event readable | **21/21** sessions |
 
 **Read first:** section 2 (the reversal) — it is the only place the section returns to its own origin.
 
@@ -32,10 +32,10 @@ bar, or a drift over 5–8 minutes. Both are reported.
 
 | opening shape | sessions |
 |---|---:|
-| `V` | 9/17 |
-| `BOX` | 8/17 |
+| `V` | 11/21 |
+| `BOX` | 10/21 |
 
-**One-bar openings** (a single bar ≥50% of the window's range): **8/17**. The rest drifted.
+**One-bar openings** (a single bar ≥50% of the window's range): **9/21**. The rest drifted.
 
 | date | shape | first leg | min | pts | % of window | biggest bar |
 |---|---|---|---:|---:|---:|---|
@@ -56,6 +56,10 @@ bar, or a drift over 5–8 minutes. Both are reported.
 | 2026-09-01 | `BOX` | DOWN 12:03–12:05 | 3 | 64.0 | 81.0 | 12:05 (76.3%) |
 | 2026-09-02 | `V` | UP 12:02–12:15 | 14 | 192.5 | 100.0 | 12:02 (56.4%) |
 | 2026-09-15 | `V` | DOWN 12:02–12:05 | 4 | 28.0 | 80.0 | 12:00 (54.8%) |
+| 2026-11-24 | `BOX` | UP 12:03–12:07 | 5 | 66.0 | 50.5 | 12:01 (31.1%) |
+| 2026-11-25 | `V` | UP 12:08–12:16 | 9 | 49.0 | 69.0 | 12:22 (59.5%) |
+| 2026-11-26 | `V` | DOWN 12:08–12:12 | 5 | 53.5 | 100.0 | 12:01 (33.8%) |
+| 2026-11-27 | `BOX` | UP 12:05–12:08 | 4 | 26.25 | 26.9 | 12:15 (40.7%) |
 
 ## 2. The section reversal, 12:30
 
@@ -67,8 +71,8 @@ bar, or a drift over 5–8 minutes. Both are reported.
 - Turned within 12:30 ±5 min: **gate dropped** — see the two turn
   definitions below. No pass/fail is published, because both
   definitions were window-edge artifacts in opposite directions.
-- Returned to the origin: **9/17**
-- Returned AND held ≥15 min (**success**): **1/17**
+- Returned to the origin: **9/21**
+- Returned AND held ≥15 min (**success**): **1/21**
 - Median bars from the turn to the return: **7** (n=9)
 - Extra swings beyond the simple V: median **9**, max **12**
 
@@ -100,7 +104,7 @@ window starts or ends, so it has no edge bias by construction.
 | first leg's end | **-21 min** | -26 to -10 |
 | half-range covered | **+7 min** | -30 to +29 |
 
-The two definitions land on the same bar in **2/17**
+The two definitions land on the same bar in **2/21**
 sessions. Where they disagree, the disagreement is the signal: the
 leg ended early, or the range was covered early.
 
@@ -140,6 +144,14 @@ leg ended early, or the range was covered early.
 | no |
 | 2026-09-15 | DOWN 28.0pt (70.9%) | 12:05 | -25 | 12:32 | +2 
 | no |
+| 2026-11-24 | UP 66.0pt (34.5%) | 12:07 | -23 | 12:00 | -30 
+| no |
+| 2026-11-25 | UP 49.0pt (50.5%) | 12:16 | -14 | 12:37 | +7 
+| no |
+| 2026-11-26 | DOWN 53.5pt (51.9%) | 12:12 | -18 | 12:00 | -30 
+| no |
+| 2026-11-27 | UP 26.25pt (19.1%) | 12:08 | -22 | 12:59 | +29 
+| no |
 
 ### Return and hold
 
@@ -169,6 +181,10 @@ hold: it asks whether the reversal held, not whether price parked.
 | 2026-09-01 | yes | 12:12 | 7 | 1 | 3 | no | 6 |
 | 2026-09-02 | no | — | — | 0 | 0 | no | 8 |
 | 2026-09-15 | yes | 12:25 | 20 | 1 | 1 | no | 12 |
+| 2026-11-24 | no | — | — | 0 | 0 | no | 10 |
+| 2026-11-25 | no | — | — | 0 | 0 | no | 8 |
+| 2026-11-26 | no | — | — | 0 | 0 | no | 12 |
+| 2026-11-27 | no | — | — | 0 | 0 | no | 9 |
 
 ## 3. The 12:45–13:10 close event
 
@@ -181,16 +197,16 @@ it against afterwards.
 
 | first bar | sessions |
 |---|---:|
-| UP | 10/17 |
-| DOWN | 7/17 |
-| FLAT | 0/17 |
+| UP | 11/21 |
+| DOWN | 10/21 |
+| FLAT | 0/21 |
 
-A coin flip on 17 sessions is expected to read near 8.5/17. It is reported with its denominator and **no inference is drawn from it** — see rule 3.
+A coin flip on 21 sessions is expected to read near 10.5/21. It is reported with its denominator and **no inference is drawn from it** — see rule 3.
 
 ### Q1 / Q5 — against the last-30-min market direction
 
-- First bar **with** the 12:15–12:45 direction: **9/17**
-- First bar **against** it: **8/17**
+- First bar **with** the 12:15–12:45 direction: **12/21**
+- First bar **against** it: **9/21**
 
 | date | market dir (12:15–12:45) | first bar | with? | leg | min | biggest bar |
 |---|---|---|:--:|---|---:|---|
@@ -211,16 +227,20 @@ A coin flip on 17 sessions is expected to read near 8.5/17. It is reported with 
 | 2026-09-01 | UP | DOWN | no | UP 12:48 | 6 | 12:56 (36.0%) |
 | 2026-09-02 | UP | UP | yes | DOWN 12:47 | 3 | 12:59 (29.7%) |
 | 2026-09-15 | DOWN | UP | no | DOWN 12:47 | 2 | 12:47 (61.5%) |
+| 2026-11-24 | DOWN | DOWN | yes | UP 12:47 | 8 | 13:08 (91.9%) |
+| 2026-11-25 | UP | DOWN | no | DOWN 12:48 | 7 | 13:09 (91.5%) |
+| 2026-11-26 | UP | UP | yes | UP 12:49 | 5 | 13:00 (34.3%) |
+| 2026-11-27 | DOWN | DOWN | yes | DOWN 13:00 | 3 | 13:08 (33.9%) |
 
 ### Q2 — how long before the market tries to recover
 
-- Recovered to the leg's own origin: **8/17**
-- Median bars to recovery: **7.5** (n=8)
+- Recovered to the leg's own origin: **10/21**
+- Median bars to recovery: **7.5** (n=10)
 
 ### Q3 — the 1–2 minute delay
 
 Delay measured from the first **structural break** in the leg's own
-direction: **1/17** sessions have one; median **12** bars.
+direction: **2/21** sessions have one; median **9.5** bars.
 
 **Why not from the biggest bar.** If the delay were measured from the
 largest bar of the move, it would find a delay on *every* day — the
@@ -236,10 +256,10 @@ A result that holds at one setting only is a threshold artefact.
 
 | box_pct \ tol | 0.5pt | 1pt | 2pt | 3pt |
 |---|---:|---:|---:|---:|
-| 33% | 1/17 | 1/17 | 1/17 | 1/17 |
-| 50% | 1/17 | 1/17 | 1/17 | 1/17 |
-| 67% | 1/17 | 1/17 | 1/17 | 1/17 |
-| 80% | 1/17 | 1/17 | 1/17 | 1/17 |
+| 33% | 1/21 | 1/21 | 1/21 | 1/21 |
+| 50% | 1/21 | 1/21 | 1/21 | 1/21 |
+| 67% | 1/21 | 1/21 | 1/21 | 1/21 |
+| 80% | 1/21 | 1/21 | 1/21 | 1/21 |
 
 Hold ≥15 min counted, per cell. The hold does not depend on `box_pct`,
 so the row repeats by construction — that is a **structural artifact**,
@@ -250,9 +270,9 @@ not evidence, and it is the same class as the 10-minute anchor grid in
 
 | window | openings OK | reversals OK | reversals successful | close OK |
 |---:|---:|---:|---:|---:|
-| 2 | 17/17 | 17/17 | 1/17 | 17/17 |
-| 3 | 17/17 | 17/17 | 1/17 | 17/17 |
-| 5 | 13/17 | 17/17 | 0/17 | 17/17 |
+| 2 | 21/21 | 21/21 | 1/21 | 21/21 |
+| 3 | 21/21 | 21/21 | 1/21 | 21/21 |
+| 5 | 17/21 | 21/21 | 0/21 | 21/21 |
 
 ## 5. The minute census — the direction-free table
 
@@ -340,9 +360,9 @@ the first escape — three numbers that can disagree.
 
 | band | sessions with an escape | median inside % |
 |---:|---:|---:|
-| ±2pt | 17/17 | 16.7% |
-| ±5pt | 17/17 | 25% |
-| ±10pt | 17/17 | 46.7% |
+| ±2pt | 21/21 | 13.3% |
+| ±5pt | 21/21 | 25% |
+| ±10pt | 21/21 | 46.7% |
 
 ### Day-relative bands — the comparable ladder
 
@@ -353,9 +373,9 @@ the session's own range is.
 
 | band | sessions with an escape | median inside % |
 |---:|---:|---:|
-| ±10% of own range | 17/17 | 38.3% |
-| ±20% of own range | 17/17 | 65% |
-| ±30% of own range | 17/17 | 85% |
+| ±10% of own range | 21/21 | 41.7% |
+| ±20% of own range | 21/21 | 68.3% |
+| ±30% of own range | 21/21 | 85% |
 
 **The absolute table is not day-relative** — a 5pt band is loose on
 a 30pt afternoon and tight on a 250pt one, so those escape counts are

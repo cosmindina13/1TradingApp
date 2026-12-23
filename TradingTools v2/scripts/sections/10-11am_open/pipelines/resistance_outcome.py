@@ -22,7 +22,7 @@ core = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = core
 SPEC.loader.exec_module(core)
 
-DB_PATH = Path("E:/1TradingApp/TradingTools/data/replaydata.duckdb")
+DB_PATH = Path("E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb")
 FINDINGS = HERE.parent / "context" / "findings"
 ANCHOR_TIME = time(10, 54)
 HORIZONS = (5, 10, 15)

@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 from shared import window_registry as W          # noqa: E402
 OUT = HERE.parent / "reports" / "shared_window_registry.md"
 

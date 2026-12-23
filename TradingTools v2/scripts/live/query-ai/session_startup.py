@@ -28,7 +28,8 @@ def parse_args():
     parser.add_argument("--date", required=True, help="Session date (YYYY-MM-DD or YYYYMMDD)")
     parser.add_argument("--instrument", default="NQ", help="Instrument symbol")
     parser.add_argument("--replay-db", default=str(PROJECT_ROOT / "TradingTools" / "data" / "replaydata.duckdb"))
-    parser.add_argument("--daily-checks-dir", default=str(PROJECT_ROOT / "TradingTools" / "miniend" / "TradingWorkflow" / "Trading sessons"))
+    parser.add_argument("--daily-checks-dir",
+                        default=str(PROJECT_ROOT / "TradingTools v2" / "miniend" / "trading_sessions"))
     return parser.parse_args()
 
 

@@ -15,7 +15,7 @@ import statistics
 import datetime
 from pathlib import Path
 
-sys.path.insert(0, "E:/1TradingApp/TradingTools/miniend/scripts")
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # scripts/ (v2)
 
 import duckdb
 from shared import smc_events
@@ -24,7 +24,7 @@ from shared.population import usable_sessions
 LO, HI = "06:55", "07:15"
 OUT = Path(__file__).resolve().parent.parent / "findings" / "07_00am_opening.json"
 
-DB = "E:/1TradingApp/TradingTools/data/replaydata.duckdb"
+DB = "E:/1TradingApp/TradingTools v2/data/duckdb/replaydata.duckdb"
 
 
 def _session_dates(con):

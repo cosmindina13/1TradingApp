@@ -20,7 +20,7 @@ from shared import population as population  # noqa: E402
 from shared import smc_events as smc  # noqa: E402
 from shared.measurements import summary_stats  # noqa: E402
 
-DB_DEFAULT = Path("E:/1TradingApp/TradingTools/data/global_processed.duckdb")
+DB_DEFAULT = Path("E:/1TradingApp/TradingTools v2/data/duckdb/global_processed.duckdb")
 
 FRACTAL_WINDOW = 2
 BOX_PCT = 50.0

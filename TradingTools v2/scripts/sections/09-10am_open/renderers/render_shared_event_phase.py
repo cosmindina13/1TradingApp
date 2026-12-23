@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent.parent))
+sys.path.insert(0, str(HERE.parent.parent.parent))
 
 from shared.event_phase import PhaseWindows  # noqa: E402
 from shared.render_event_phase import PhaseReportCfg, run  # noqa: E402

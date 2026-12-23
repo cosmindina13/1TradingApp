@@ -1,6 +1,6 @@
 # News Sentiment — Top Metrics for a Blind Session (2026-11-24)
 
-Source: `TradingTools/data/news_sentiment.duckdb` → `sentiment_daily` (date 2026-11-24).
+Source: `TradingTools v2/data/duckdb/news_sentiment.duckdb` → `sentiment_daily` (date 2026-11-24).
 Question answered: which 5–8 metrics matter most, and are they split by **who uses them** (human vs AI).
 Short answer: **the raw metrics are AI-oriented by construction; only the `derived` block is dual-use, and only `divergence` is genuinely human-first.**
 
@@ -35,6 +35,6 @@ Short answer: **the raw metrics are AI-oriented by construction; only the `deriv
 ## Reproduce
 ```bash
 cd "E:/1TradingApp"
-.venv/Scripts/python.exe -c "import duckdb; c=duckdb.connect('TradingTools/data/news_sentiment.duckdb',read_only=True); \
+.venv/Scripts/python.exe -c "import duckdb; c=duckdb.connect('TradingTools v2/data/duckdb/news_sentiment.duckdb',read_only=True); \
 [print(r) for r in c.execute(\"SELECT platform,metric,value FROM sentiment_daily WHERE date='2026-11-24' AND platform='derived'\").fetchall()]"
 ```

@@ -140,7 +140,7 @@ This section is a **second consumer** of the retrace-BOX variant (the first bein
 
 ## VERIFIED
 
-Run 2026-11-10T16:48Z, from `TradingTools/miniend/scripts/12-1pm_open/`:
+Run 2026-11-10T16:48Z, from `TradingTools v2/scripts/12-1pm_open/`:
 
 ```
 $ wc -l docs/PHASE0_LOCAL_TOOL_AUDIT.md
@@ -150,7 +150,7 @@ $ "E:/1TradingApp/.venv/Scripts/python.exe" run_section.py --check
 [check] OK at 2026-11-10T16:48:47.549433Z
 exit=0
 
-$ git status --porcelain -- 'TradingTools/miniend/scripts/12-1pm_open/*.py' | wc -l
+$ git status --porcelain -- 'TradingTools v2/scripts/12-1pm_open/*.py' | wc -l
 0
 
 $ ls .opencode/team/runs/20261110-1646-12-1pm-phase0/
